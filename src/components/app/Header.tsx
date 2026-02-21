@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, usePathname } from 'next/navigation';
-import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Home, Briefcase } from "lucide-react";
+import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -79,20 +79,44 @@ export default function Header() {
                 </span>
               </div>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end">
-              <DropdownMenuLabel>Teslimat Adresi</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {user && addresses.map(address => (
-                <DropdownMenuItem key={address.id} onSelect={() => selectAddress(address.id)} className={cn(address.id === selectedAddressId && "bg-secondary")}>
-                  <AddressIcon icon={address.icon} className="w-4 h-4 mr-2" />
-                  <span>{address.name}</span>
-                </DropdownMenuItem>
-              ))}
-              {!user && <DropdownMenuItem disabled>Giriş yapmalısınız</DropdownMenuItem>}
-               <DropdownMenuSeparator />
-               <DropdownMenuItem onSelect={() => { router.push('/profile'); }}>
-                  Adresleri Yönet
-               </DropdownMenuItem>
+            <DropdownMenuContent className="w-64 p-0" align="end">
+              {user ? (
+                <>
+                  <div className="p-2">
+                    <DropdownMenuLabel className="px-2">Teslimat Adresi</DropdownMenuLabel>
+                    
+                    {addresses.length > 0 ? (
+                      <>
+                        <DropdownMenuSeparator />
+                        {addresses.map(address => (
+                          <DropdownMenuItem key={address.id} onSelect={() => selectAddress(address.id)} className={cn(address.id === selectedAddressId && "bg-secondary")}>
+                            <AddressIcon icon={address.icon} className="w-4 h-4 mr-2" />
+                            <span>{address.name}</span>
+                          </DropdownMenuItem>
+                        ))}
+                      </>
+                    ) : (
+                      <p className="px-2 py-4 text-center text-xs text-muted-foreground">Henüz kayıtlı adresiniz yok.</p>
+                    )}
+                  </div>
+                  <DropdownMenuSeparator />
+                  <div className="p-2">
+                    <DropdownMenuItem onSelect={() => handleProfileNav()}>
+                      <Settings className="w-4 h-4 mr-2" />
+                      <span>Adresleri Yönet</span>
+                    </DropdownMenuItem>
+                  </div>
+                </>
+              ) : (
+                <div className="p-4 text-center">
+                  <Lock className="w-10 h-10 text-primary/30 mx-auto mb-4" />
+                  <p className="text-sm font-bold text-foreground mb-1">Adresleri Yönetin</p>
+                  <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
+                  <Button onClick={() => { handleProfileNav() }} className="w-full h-9">
+                    Giriş Yap
+                  </Button>
+                </div>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
 
