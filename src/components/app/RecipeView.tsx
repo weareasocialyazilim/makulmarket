@@ -28,7 +28,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
   }, [activeRecipeCategory, allDisplayRecipes]);
   
   return (
-    <div className="animate-in fade-in duration-500">
+    <div>
       <div className="bg-card p-6 rounded-b-[40px] shadow-sm relative overflow-hidden">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-2 mb-3">
@@ -49,9 +49,10 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerateRecipe(); }}}
                placeholder="Örn: Evde yumurta ve un var. Tatlı ne yapabilirim?"
                className="w-full bg-transparent text-foreground placeholder:text-muted-foreground text-sm font-medium focus-visible:ring-0 outline-none resize-none h-20 p-3 border-none"
+               disabled={isAiGenerating}
             />
             <div className="flex justify-between items-end px-2 pb-1">
-              <Button onClick={simulateVoiceTyping} size="icon" variant="ghost" className={cn("rounded-full transition-all active:scale-90 text-muted-foreground", isListening ? 'bg-destructive/10 text-destructive animate-pulse' : 'hover:bg-primary/10 hover:text-primary')}>
+              <Button onClick={simulateVoiceTyping} size="icon" variant="ghost" className={cn("rounded-full transition-all active:scale-90 text-muted-foreground", isListening ? 'bg-destructive/10 text-destructive animate-pulse' : 'hover:bg-primary/10 hover:text-primary')} disabled={isAiGenerating}>
                 <Mic className="w-5 h-5" />
               </Button>
               <Button onClick={handleGenerateRecipe} disabled={!aiPrompt.trim() || isAiGenerating} className="px-5 py-2.5 h-auto bg-primary text-primary-foreground rounded-full font-black text-sm shadow-lg shadow-primary/30 hover:bg-primary/90 active:scale-95">
@@ -64,25 +65,25 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
 
       <div className="p-5 mt-4 max-w-5xl mx-auto space-y-8">
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-black text-foreground">Tarif Kategorileri</h3>
-          </div>
+          <h3 className="text-xl font-black text-foreground mb-4 px-1">Tarif Kategorileri</h3>
           <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2 select-none">
             {categories.map(cat => (
-              <Button
+              <button
                 key={cat.id}
                 onClick={() => setActiveRecipeCategory(cat.id)}
-                variant={activeRecipeCategory === cat.id ? 'default' : 'secondary'}
-                className="px-5 py-3 h-auto rounded-2xl font-black text-sm flex-shrink-0 transition-all active:scale-95 shadow-sm"
+                className={cn(
+                  'flex items-center gap-3 flex-shrink-0 px-5 py-3 rounded-xl transition-all duration-300 font-black text-sm active:scale-95 shadow-sm',
+                  activeRecipeCategory === cat.id ? 'bg-primary text-primary-foreground' : 'bg-card text-card-foreground border hover:border-primary/20 hover:bg-primary/5'
+                )}
               >
                 {cat.name}
-              </Button>
+              </button>
             ))}
           </div>
         </div>
         
         <div>
-          <h3 className="text-xl font-black text-foreground mb-4 flex items-center gap-2">
+          <h3 className="text-xl font-black text-foreground mb-4 flex items-center gap-2 px-1">
             <CookingPot className="w-6 h-6 text-primary" /> Şefin Seçimleri
           </h3>
            {isAiGenerating && (
