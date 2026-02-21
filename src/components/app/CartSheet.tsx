@@ -1,0 +1,85 @@
+"use client";
+
+import { X, Plus, Minus, ShoppingBag, ShoppingCart, Trash2, Activity, Sparkles } from 'lucide-react';
+import { useKiler } from '@/context/KilerContext';
+import { getImageUrl } from '@/lib/placeholder-images';
+import Image from 'next/image';
+import { useMemo } from 'react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+
+export default function CartSheet() {
+  const { isCartOpen, closeCart, cart, updateCartQuantity, removeFromCart, clearCart, openCompare } = useKiler();
+
+  const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const cartNutritionSummary = useMemo(() => {
+    let protein = 0;
+    cart.forEach(item => {
+      if (item.product.nutrition) {
+         protein += item.product.nutrition.protein * item.quantity;
+      }
+    });
+    return { protein: Math.round(protein) };
+  }, [cart]);
+
+  return (
+    <Sheet open={isCartOpen} onOpenChange={(open) => !open && closeCart()}>
+      <SheetContent className="max-w-lg p-0 gap-0 flex flex-col">
+        <SheetHeader className="p-6 flex-row items-center justify-between border-b">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+              <ShoppingCart className="w-5 h-5 text-primary"/>
+            </div>
+            <div>
+              <SheetTitle className="font-black text-xl leading-none">Sepetim</SheetTitle>
+              <SheetDescription className="text-xs font-bold mt-1">{cartTotalItems} ürün eklendi</SheetDescription>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button onClick={clearCart} size="icon" variant="ghost" className="text-destructive hover:bg-destructive/10 rounded-full"><Trash2 className="w-5 h-5"/></Button>
+            <Button onClick={closeCart} size="icon" variant="ghost" className="text-muted-foreground bg-secondary hover:bg-secondary/80 rounded-full"><X className="w-5 h-5"/></Button>
+          </div>
+        </SheetHeader>
+        
+        <div className="flex-1 overflow-y-auto p-5">
+          {cart.length === 0 ? (
+            <div className="text-center py-20 flex flex-col items-center justify-center h-full">
+              <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center mb-6"><ShoppingBag className="w-10 h-10 text-primary/20" /></div>
+              <h3 className="text-xl font-black text-foreground mb-2">Sepetiniz Bomboş!</h3>
+              <p className="text-sm text-muted-foreground mb-8 max-w-[250px]">En uygun fiyatlı ürünleri keşfetmek için markete dönün.</p>
+              <Button onClick={() => { closeCart(); }} className="px-8 py-4 h-auto rounded-2xl font-black text-lg">Alışverişe Başla</Button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex justify-between items-center shadow-sm">
+                 <div className="flex items-center gap-2 text-primary/80"><Activity className="w-5 h-5" /><span className="font-black text-sm">Toplam Besin Değeri</span></div>
+                 <p className="text-primary font-black">{cartNutritionSummary.protein} <span className="text-xs uppercase text-primary/60">g Protein</span></p>
+              </div>
+              <div className="space-y-3">
+                {cart.map(item => (
+                  <div key={item.product.id} className="flex gap-4 bg-card p-3 rounded-2xl shadow-sm border items-center relative">
+                    <Button onClick={() => removeFromCart(item.product.id)} size="icon" variant="ghost" className="absolute -top-2 -right-2 bg-card text-muted-foreground hover:text-destructive p-1.5 h-6 w-6 rounded-full shadow-md border z-10"><X className="w-3.5 h-3.5" /></Button>
+                    <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><Image src={getImageUrl(item.product.image)} alt={item.product.name} width={64} height={64} className="w-full h-full object-contain mix-blend-multiply" /></div>
+                    <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">₺{item.product.nutrition!.kcal.toFixed(2)}</div></div>
+                    <div className="flex items-center bg-secondary rounded-xl border p-0.5">
+                      <Button onClick={() => updateCartQuantity(item.product.id, -1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg"><Minus className="w-3.5 h-3.5" /></Button>
+                      <span className="font-black text-sm w-6 text-center">{item.quantity}</span>
+                      <Button onClick={() => updateCartQuantity(item.product.id, 1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg"><Plus className="w-3.5 h-3.5" /></Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {cart.length > 0 && (
+          <div className="p-5 bg-card border-t pb-safe shadow-[0_-10px_20px_rgba(0,0,0,0.02)] z-10">
+            <Button onClick={() => { closeCart(); openCompare(); }} className="w-full h-16 text-lg font-black rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-primary/30">Piyasa Fiyatlarını Analiz Et <Sparkles className="w-5 h-5" /></Button>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}

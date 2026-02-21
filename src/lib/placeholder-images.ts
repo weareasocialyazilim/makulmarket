@@ -7,4 +7,10 @@ export type ImagePlaceholder = {
   imageHint: string;
 };
 
-export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
+export const PLACEHOLDER_IMAGES: ImagePlaceholder[] = data.placeholderImages;
+
+const imageMap = new Map(PLACEHOLDER_IMAGES.map(img => [img.id, img.imageUrl]));
+
+export const getImageUrl = (id: string): string => {
+  return imageMap.get(id) || 'https://picsum.photos/seed/placeholder/200/200';
+};

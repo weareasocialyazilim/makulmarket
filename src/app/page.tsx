@@ -1,3 +1,3 @@
-export default function Home() {
-  return <></>;
-}
+import MarketPage from './(main)/page';
+
+export default MarketPage;

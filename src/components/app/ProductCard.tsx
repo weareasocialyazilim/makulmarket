@@ -1,0 +1,109 @@
+"use client";
+
+import Image from "next/image";
+import { Plus, Minus, Heart, Package, Percent, Scale } from "lucide-react";
+import { useKiler } from "@/context/KilerContext";
+import { usePriceCalculations } from "@/lib/hooks";
+import { getImageUrl } from "@/lib/placeholder-images";
+import type { Product } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+
+export default function ProductCard({ product }: { product: Product }) {
+  const { cart, addToCart, updateCartQuantity, toggleFavorite, favorites, pantry, priceMatrix, flashingProducts, setSelectedProduct } = useKiler();
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+
+  const { price: minPrice, oldPrice } = getMinPriceData(product.id);
+  const cartItem = cart.find(c => c.product.id === product.id);
+  const unitPrice = minPrice > 0 ? (minPrice / product.baseAmount).toFixed(2) : 0;
+  const discountPercent = oldPrice > minPrice ? Math.round(((oldPrice - minPrice) / oldPrice) * 100) : 0;
+  const isFlashing = flashingProducts.includes(product.id);
+  const isFav = favorites.includes(product.id);
+  const isInPantry = pantry[product.id] !== undefined;
+
+  return (
+    <div
+      onClick={() => setSelectedProduct(product)}
+      className={cn(
+        "relative flex flex-col bg-card rounded-3xl border cursor-pointer select-none",
+        isFlashing ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.02]' : 'border-gray-100 hover:shadow-xl hover:shadow-primary/5',
+        "transition-all duration-500 group p-2.5 pb-3"
+      )}
+    >
+      <div className="relative mb-3 bg-gradient-to-b from-gray-50 to-white rounded-2xl p-3 aspect-square flex items-center justify-center">
+        <div className="absolute top-2 left-2 flex flex-col gap-1.5 z-10">
+          {discountPercent > 0 && (
+            <div className="flex items-center gap-0.5 text-[10px] font-black bg-destructive text-destructive-foreground px-1.5 py-1 rounded-md shadow-md shadow-destructive/20">
+              <Percent className="w-3 h-3" /> {discountPercent}
+            </div>
+          )}
+          {product.tag && (
+            <div className={cn("flex items-center gap-1 text-[9px] font-black uppercase px-1.5 py-1 rounded-md border shadow-sm", product.tagColor)}>
+              {product.tag}
+            </div>
+          )}
+        </div>
+        
+        <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={(e) => { e.stopPropagation(); toggleFavorite(product.id); }}
+            className="w-8 h-8 bg-white/80 backdrop-blur-sm rounded-full shadow-sm hover:bg-white active:scale-90"
+          >
+            <Heart className={cn("w-4 h-4 transition-colors", isFav ? 'text-destructive fill-destructive' : 'text-slate-300')} />
+          </Button>
+          {isInPantry && (
+             <div className="p-1.5 bg-emerald-100/90 backdrop-blur-sm rounded-full shadow-sm" title="Kilerinizde Mevcut">
+               <Package className="w-4 h-4 text-emerald-600" />
+             </div>
+          )}
+        </div>
+
+        <Image
+          src={getImageUrl(product.image)}
+          alt={product.name}
+          width={120}
+          height={120}
+          data-ai-hint="product image"
+          className="object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500"
+        />
+        
+        <div className="absolute -bottom-4 right-2 z-20">
+          {cartItem ? (
+            <div className="flex items-center bg-primary rounded-xl shadow-lg shadow-primary/30 text-primary-foreground p-0.5 transform scale-105 transition-transform select-none" onClick={e => e.stopPropagation()}>
+              <Button size="icon" variant="ghost" onClick={() => updateCartQuantity(product.id, -1)} className="w-8 h-8 rounded-lg text-primary-foreground hover:bg-primary/80 active:scale-90"><Minus className="w-4 h-4" /></Button>
+              <span className="text-xs font-black w-6 text-center">{cartItem.quantity}</span>
+              <Button size="icon" variant="ghost" onClick={() => updateCartQuantity(product.id, 1)} className="w-8 h-8 rounded-lg text-primary-foreground hover:bg-primary/80 active:scale-90"><Plus className="w-4 h-4" /></Button>
+            </div>
+          ) : (
+            <Button
+              size="icon"
+              onClick={(e) => { e.stopPropagation(); addToCart(product); }}
+              className="bg-card text-primary shadow-lg shadow-primary/10 rounded-xl w-12 h-12 hover:bg-primary/10 active:scale-90 transition-all border"
+            >
+              <Plus className="w-5 h-5 stroke-[3]" />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="px-1.5 flex-1 flex flex-col mt-2">
+        <div className="flex items-baseline gap-1.5 mb-1.5">
+          <span className="font-black text-lg tracking-tight transition-colors duration-500 text-primary">₺{minPrice.toFixed(2)}</span>
+          {oldPrice > 0 && <span className="text-[11px] font-bold text-gray-400 line-through">₺{oldPrice.toFixed(2)}</span>}
+        </div>
+        <div className="text-xs font-bold text-foreground leading-tight line-clamp-2 mb-2 group-hover:text-primary transition-colors">{product.name}</div>
+        
+        <div className="mt-auto flex items-center justify-between border-t pt-2">
+          <span className="text-[10px] font-black text-secondary-foreground bg-secondary px-1.5 py-0.5 rounded-md">{product.volume}</span>
+          {minPrice > 0 && (
+            <span className="text-[9px] font-bold text-muted-foreground flex items-center gap-0.5">
+              <Scale className="w-3 h-3" /> ₺{unitPrice}/{product.unitType}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,133 @@
+"use client";
+
+import Image from "next/image";
+import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2 } from "lucide-react";
+import { useKiler } from "@/context/KilerContext";
+import { usePriceCalculations } from "@/lib/hooks";
+import { getImageUrl } from "@/lib/placeholder-images";
+import { PRODUCTS, getSafeProduct } from "@/lib/data";
+import { cn } from "@/lib/utils";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+
+export default function ProductDetailModal() {
+  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, priceMatrix, user } = useKiler();
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+
+  if (!selectedProduct) return null;
+
+  const { price } = getMinPriceData(selectedProduct.id);
+  const isFav = favorites.includes(selectedProduct.id);
+  const inPantry = pantry[selectedProduct.id] !== undefined;
+
+  const relatedProducts = PRODUCTS.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 3);
+
+  return (
+    <Dialog open={!!selectedProduct} onOpenChange={(isOpen) => !isOpen && setSelectedProduct(null)}>
+      <DialogContent className="max-w-md p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="flex-1 overflow-y-auto max-h-[85dvh]">
+          <div className="relative h-64 sm:h-80 w-full bg-gray-50 flex items-center justify-center p-6 flex-shrink-0">
+            <Image
+              src={getImageUrl(selectedProduct.image)}
+              alt={selectedProduct.name}
+              width={200}
+              height={200}
+              className="object-contain mix-blend-multiply drop-shadow-xl"
+            />
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setSelectedProduct(null)}
+              className="absolute top-4 right-4 bg-white/80 backdrop-blur-md rounded-full hover:bg-white shadow-sm z-10 active:scale-90"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+            {selectedProduct.tag && (
+              <div className={cn("absolute top-4 left-4 text-[10px] font-black uppercase px-2.5 py-1.5 rounded-lg border shadow-sm", selectedProduct.tagColor)}>
+                {selectedProduct.tag}
+              </div>
+            )}
+          </div>
+          
+          <div className="p-6">
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <h3 className="text-2xl font-black text-foreground leading-tight mb-1">{selectedProduct.name}</h3>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{selectedProduct.category}</p>
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => toggleFavorite(selectedProduct.id)}
+                className="w-12 h-12 bg-secondary rounded-full hover:bg-destructive/10"
+              >
+                <Heart className={cn("w-6 h-6 transition-colors", isFav ? 'text-destructive fill-destructive' : 'text-slate-300')} />
+              </Button>
+            </div>
+            
+            <p className="text-sm font-medium text-secondary-foreground leading-relaxed mb-6">{selectedProduct.description || 'Bu ürün için henüz detaylı bir açıklama girilmemiştir.'}</p>
+            
+            {user && (
+              <Button
+                onClick={() => togglePantry(selectedProduct.id)}
+                variant={inPantry ? 'outline' : 'default'}
+                className={cn(
+                  'w-full py-3 mb-6 h-auto rounded-xl font-bold text-sm border-2 transition-all active:scale-95 select-none',
+                  inPantry ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-secondary border-border text-secondary-foreground hover:border-primary'
+                )}
+              >
+                {inPantry ? <CheckCircle2 className="w-5 h-5 mr-2"/> : <PlusCircle className="w-5 h-5 mr-2"/>}
+                {inPantry ? 'Kilerinizde Mevcut' : 'Kilerime Ekle (Evde Var)'}
+              </Button>
+            )}
+
+            {selectedProduct.nutrition && (
+              <div className="mb-6">
+                <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive"/> Besin Değerleri <span className="text-muted-foreground normal-case tracking-normal">(1 Paket İçin)</span></h4>
+                <div className="space-y-3">
+                  <NutritionBar label="Protein" value={selectedProduct.nutrition.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
+                  <NutritionBar label="Karbonhidrat" value={selectedProduct.nutrition.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
+                </div>
+              </div>
+            )}
+
+            {relatedProducts.length > 0 && (
+              <div className="mb-6">
+                <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3">Bunlar da İlgini Çekebilir</h4>
+                <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2 select-none">
+                  {relatedProducts.map(simProd => (
+                    <div key={simProd.id} onClick={() => setSelectedProduct(simProd)} className="w-24 flex-shrink-0 cursor-pointer group active:scale-95 transition-transform">
+                      <div className="bg-secondary rounded-xl p-2 mb-2 border group-hover:border-primary/20 transition-colors">
+                        <Image src={getImageUrl(simProd.image)} alt={simProd.name} width={80} height={80} className="w-full aspect-square object-contain mix-blend-multiply" />
+                      </div>
+                      <p className="text-[10px] font-bold text-secondary-foreground line-clamp-2 leading-tight">{simProd.name}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="p-5 bg-card border-t pb-safe flex-shrink-0 z-10 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">En Uygun Fiyat</p>
+            <p className="text-3xl font-black text-primary leading-none">₺{price.toFixed(2)}</p>
+          </div>
+          <Button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="h-14 px-8 text-base font-black rounded-2xl shadow-xl shadow-primary/30 flex-1">
+            <Plus className="w-5 h-5 mr-2" /> Sepete Ekle
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const NutritionBar = ({ label, value, unit, icon: Icon, color, max }: { label: string, value: number, unit: string, icon: React.ElementType, color: string, max: number }) => (
+  <div>
+    <div className="flex justify-between text-xs font-black text-foreground mb-1">
+      <span className="flex items-center gap-1"><Icon className="w-3.5 h-3.5"/> {label}</span>
+      <span>{value}{unit}</span>
+    </div>
+    <div className="w-full bg-secondary rounded-full h-1.5"><div className={cn("h-1.5 rounded-full", color)} style={{ width: `${Math.min(100, (value/max)*100)}%` }}></div></div>
+  </div>
+);

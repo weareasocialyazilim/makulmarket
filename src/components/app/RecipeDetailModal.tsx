@@ -1,0 +1,249 @@
+"use client";
+
+import { useState, useMemo, useEffect } from 'react';
+import Image from 'next/image';
+import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight } from 'lucide-react';
+import { useKiler } from '@/context/KilerContext';
+import { getImageUrl } from '@/lib/placeholder-images';
+import { getSafeProduct, formatAmount } from '@/lib/data';
+import { usePriceCalculations } from '@/lib/hooks';
+import type { RecipeIngredient } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+
+export default function RecipeDetailModal() {
+  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart } = useKiler();
+  const [servingsCount, setServingsCount] = useState(1);
+  const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [swappedIngredients, setSwappedIngredients] = useState<Record<string, string>>({});
+  
+  useEffect(() => {
+    if (selectedRecipe) {
+      setServingsCount(selectedRecipe.baseServings);
+      const initialSelected: string[] = [];
+      selectedRecipe.ingredients.forEach(ing => {
+        if (!pantry[ing.productId]) {
+          initialSelected.push(ing.productId);
+        }
+      });
+      setRecipeSelectedItems(initialSelected);
+      setCompletedSteps([]);
+      setSwappedIngredients({});
+    }
+  }, [selectedRecipe, pantry]);
+  
+  const handleCloseRecipe = () => {
+    setSelectedRecipe(null);
+  };
+  
+  const toggleRecipeIngredient = (currentProductId: string) => {
+    setRecipeSelectedItems(prev => prev.includes(currentProductId) ? prev.filter(id => id !== currentProductId) : [...prev, currentProductId]);
+  };
+
+  const toggleRecipeStep = (index: number) => {
+    setCompletedSteps(prev => prev.includes(index) ? prev.filter(i => i !== index) : [...prev, i]);
+  };
+  
+  const handleSwapIngredient = (originalId: string, substitutes: string[], e: React.MouseEvent) => {
+    e.stopPropagation();
+    const currentActiveId = swappedIngredients[originalId] || originalId;
+    const allOptions = [originalId, ...substitutes];
+    const currentIndex = allOptions.indexOf(currentActiveId);
+    const nextIndex = (currentIndex + 1) % allOptions.length;
+    const newIdToUse = allOptions[nextIndex];
+
+    setSwappedIngredients(prev => ({ ...prev, [originalId]: newIdToUse }));
+    setRecipeSelectedItems(prev => {
+      const isSelected = prev.includes(currentActiveId);
+      let newSelection = prev.filter(id => id !== currentActiveId);
+      if (isSelected && !pantry[newIdToUse]) {
+         newSelection.push(newIdToUse);
+      }
+      return newSelection;
+    });
+  };
+
+  const addSmartRecipeToCart = () => {
+    if (!selectedRecipe || recipeSelectedItems.length === 0) return;
+    const multiplier = Math.max(0.1, servingsCount / (selectedRecipe.baseServings || 1));
+    selectedRecipe.ingredients.forEach(ing => {
+      const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+      if (recipeSelectedItems.includes(activeProductId)) {
+        const activeProduct = getSafeProduct(activeProductId);
+        const totalNeeded = ing.reqAmount * multiplier;
+        const packagesToBuy = Math.max(1, Math.ceil(totalNeeded / activeProduct.baseAmount));
+        addToCart(activeProduct, packagesToBuy);
+      }
+    });
+    handleCloseRecipe();
+    openCart();
+  };
+
+  const { priceMatrix } = useKiler();
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+
+  const recipeModalTotal = useMemo(() => {
+    if (!selectedRecipe) return 0;
+    const multiplier = Math.max(0.1, servingsCount / (selectedRecipe.baseServings || 1));
+    const sum = selectedRecipe.ingredients.reduce((acc, ing) => {
+        const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+        if (!recipeSelectedItems.includes(activeProductId)) return acc;
+        const activeProduct = getSafeProduct(activeProductId);
+        const totalNeeded = ing.reqAmount * multiplier;
+        const packagesToBuy = Math.max(1, Math.ceil(totalNeeded / activeProduct.baseAmount));
+        const { price } = getMinPriceData(activeProductId);
+        return acc + (price * packagesToBuy);
+    }, 0);
+    return Number(sum.toFixed(2));
+  }, [selectedRecipe, recipeSelectedItems, getMinPriceData, servingsCount, swappedIngredients]);
+
+  const recipeMacrosPerServing = useMemo(() => {
+    if (!selectedRecipe) return null;
+    let totalProtein = 0, totalCarbs = 0;
+    selectedRecipe.ingredients.forEach(ing => {
+      const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+      const activeProduct = getSafeProduct(activeProductId);
+      const ratio = ing.reqAmount / activeProduct.baseAmount; 
+      if(activeProduct.nutrition) {
+        totalProtein += activeProduct.nutrition.protein * ratio;
+        totalCarbs += activeProduct.nutrition.carbs * ratio;
+      }
+    });
+    const servings = selectedRecipe.baseServings || 1;
+    return {
+      protein: Math.max(0, Math.round(totalProtein / servings) || 0),
+      carbs: Math.max(0, Math.round(totalCarbs / servings) || 0)
+    };
+  }, [selectedRecipe, swappedIngredients]);
+
+
+  if (!selectedRecipe) return null;
+
+  return (
+    <Dialog open={!!selectedRecipe} onOpenChange={(isOpen) => !isOpen && handleCloseRecipe()}>
+      <DialogContent className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="flex-1 overflow-y-auto max-h-[85dvh]">
+          <div className="relative h-64 sm:h-80 w-full flex-shrink-0">
+            <Image src={getImageUrl(selectedRecipe.image)} alt={selectedRecipe.title} fill className="object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-white via-slate-900/20 to-slate-900/40"></div>
+            <Button size="icon" variant="ghost" onClick={handleCloseRecipe} className="absolute top-5 right-5 bg-white/20 backdrop-blur-md text-white rounded-full hover:bg-white/40 z-50 active:scale-90"><X className="w-5 h-5" /></Button>
+          </div>
+          <div className="px-6 relative -mt-8 bg-white rounded-t-[32px] pt-8 z-10">
+            <div className="flex gap-2 mb-3">
+              <span className="bg-primary text-primary-foreground text-xs font-black px-3 py-1.5 rounded-lg uppercase tracking-wide shadow-lg shadow-primary/20">{selectedRecipe.category}</span>
+              <span className="bg-accent text-accent-foreground text-xs font-black px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-lg shadow-accent/20"><Trophy className="w-3.5 h-3.5"/> +{selectedRecipe.xpReward} XP</span>
+            </div>
+            <h3 className="text-3xl font-black text-foreground leading-tight mb-4">{selectedRecipe.title}</h3>
+            
+            <div className="flex items-center justify-between py-4 border-y mb-6">
+              <div className="text-center px-4 border-r flex-1"><Clock className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase">Hazırlama</p><p className="text-sm font-black text-foreground">{selectedRecipe.prepTime || '-'}</p></div>
+              <div className="text-center px-4 border-r flex-1"><CookingPot className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase">Pişirme</p><p className="text-sm font-black text-foreground">{selectedRecipe.cookTime || '-'}</p></div>
+              <div className="text-center px-4 flex-1 flex flex-col items-center justify-center">
+                <Users className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase mb-1">Porsiyon</p>
+                <div className="flex items-center bg-secondary rounded-lg p-0.5 select-none">
+                  <Button size="icon" variant="ghost" onClick={() => setServingsCount(Math.max(1, servingsCount - 1))} className="w-6 h-6 rounded-md"><Minus className="w-3.5 h-3.5"/></Button>
+                  <span className="text-sm font-black text-foreground w-6 text-center">{servingsCount}</span>
+                  <Button size="icon" variant="ghost" onClick={() => setServingsCount(servingsCount + 1)} className="w-6 h-6 rounded-md"><Plus className="w-3.5 h-3.5"/></Button>
+                </div>
+              </div>
+            </div>
+            {recipeMacrosPerServing && (
+              <div className="mb-8">
+                  <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive"/> Diyetisyen Analizi <span className="text-muted-foreground normal-case tracking-normal">(1 Porsiyon İçin)</span></h4>
+                  <div className="space-y-3">
+                    <NutritionBar label="Protein" value={recipeMacrosPerServing.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
+                    <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
+                  </div>
+              </div>
+            )}
+          </div>
+          <div className="px-6 pb-8">
+            <section className="mb-8">
+              <h4 className="text-xl font-black text-foreground mb-5 flex items-center gap-2"><ChefHat className="w-6 h-6 text-primary"/> Adım Adım Nasıl Yapılır?</h4>
+              <div className="space-y-3">
+                {selectedRecipe.steps.map((step, idx) => (
+                  <div key={idx} onClick={() => toggleRecipeStep(idx)} className={cn('flex gap-4 items-start p-4 rounded-2xl border cursor-pointer transition-all active:scale-[0.99] select-none', completedSteps.includes(idx) ? 'bg-secondary border-transparent opacity-60' : 'bg-card border-gray-100 shadow-sm hover:border-primary/20')}>
+                    <div className={cn('w-8 h-8 rounded-full font-black text-sm flex items-center justify-center flex-shrink-0 shadow-md transition-colors', completedSteps.includes(idx) ? 'bg-emerald-500 text-white' : 'bg-primary text-primary-foreground')}>
+                      {completedSteps.includes(idx) ? <Check className="w-4 h-4 stroke-[3]" /> : idx + 1}
+                    </div>
+                    <p className={cn('text-sm leading-relaxed transition-all', completedSteps.includes(idx) ? 'text-muted-foreground line-through' : 'text-secondary-foreground font-medium')}>{step}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h4 className="text-lg font-black text-foreground mb-4 flex items-center gap-2"><ShoppingBag className="w-5 h-5 text-primary"/> Malzeme Listesi</h4>
+              <div className="bg-emerald-50 border border-emerald-200/50 p-4 rounded-2xl flex gap-3 items-start mb-4">
+                <Box className="w-6 h-6 text-emerald-600 flex-shrink-0" />
+                <div>
+                  <h4 className="text-sm font-black text-emerald-900">Akıllı Kiler & Porsiyon</h4>
+                  <p className="text-xs font-medium text-emerald-700 mt-1 leading-tight">Gramajlar porsiyona göre ayarlandı. Kilerde olanlar sepetten çıkarıldı.</p>
+                </div>
+              </div>
+              <div className="space-y-3 select-none">
+                {selectedRecipe.ingredients.map((ing, i) => <IngredientItem key={i} ing={ing} isSelected={recipeSelectedItems.includes(swappedIngredients[ing.productId] || ing.productId)} onToggle={toggleRecipeIngredient} servingsCount={servingsCount} baseServings={selectedRecipe.baseServings} swappedId={swappedIngredients[ing.productId]} onSwap={handleSwapIngredient} />)}
+              </div>
+            </section>
+          </div>
+        </div>
+        <div className="p-5 bg-card border-t pb-safe flex-shrink-0 z-10 flex items-center justify-between gap-4">
+          <div>
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Eklenecek Tutar</span>
+            <span className="text-3xl font-black text-primary leading-none">₺{recipeModalTotal.toFixed(2)}</span>
+          </div>
+          <Button onClick={addSmartRecipeToCart} disabled={recipeSelectedItems.length === 0} className="h-14 px-6 text-base font-black rounded-2xl shadow-xl shadow-primary/30 flex-1">
+            {recipeSelectedItems.length > 0 ? `Sepete At & İlerle` : 'Malzeme Seçin'}
+            {recipeSelectedItems.length > 0 && <ArrowRight className="w-5 h-5 ml-2" />}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings, swappedId, onSwap }: { ing: RecipeIngredient, isSelected: boolean, onToggle: (id: string) => void, servingsCount: number, baseServings: number, swappedId: string | undefined, onSwap: (id: string, subs: string[], e: React.MouseEvent) => void }) {
+  const { pantry, priceMatrix } = useKiler();
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+  
+  const activeProductId = swappedId || ing.productId;
+  const activeProduct = getSafeProduct(activeProductId);
+  const inPantry = pantry[activeProduct.id];
+  
+  const multiplier = Math.max(0.1, servingsCount / (baseServings || 1));
+  const totalNeededAmount = ing.reqAmount * multiplier;
+  const packagesToBuy = Math.max(1, Math.ceil(totalNeededAmount / activeProduct.baseAmount));
+  const formattedNeeded = formatAmount(totalNeededAmount, ing.reqUnit);
+  const { price } = getMinPriceData(activeProduct.id);
+  
+  return (
+    <div onClick={() => onToggle(activeProduct.id)} className={cn('flex items-center gap-3 p-3 rounded-2xl shadow-sm border transition-all cursor-pointer active:scale-[0.99]', isSelected ? 'bg-card border-primary/20 shadow-md' : 'bg-secondary/50 border-gray-200 opacity-60 grayscale-[30%]')}>
+      <div className={cn('w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 transition-colors border-2', isSelected ? 'bg-primary border-primary text-primary-foreground' : 'border-slate-300 bg-card')}>
+        {isSelected && <Check className="w-4 h-4 stroke-[3]" />}
+      </div>
+      <div className="w-14 h-14 rounded-xl bg-white p-1.5 flex-shrink-0 border"><Image src={getImageUrl(activeProduct.image)} alt={activeProduct.name} width={56} height={56} className="w-full h-full object-contain mix-blend-multiply" /></div>
+      <div className="flex-1">
+        <div className="flex items-center gap-2">
+          <span className={cn('text-sm font-black leading-tight', isSelected ? 'text-foreground' : 'text-muted-foreground line-through')}>{activeProduct.name}</span>
+          {ing.substitutes && ing.substitutes.length > 0 && <Button variant="outline" size="sm" onClick={(e) => onSwap(ing.productId, ing.substitutes!, e)} className="h-auto text-xs px-1.5 py-0.5 rounded gap-1 active:scale-95"><Repeat className="w-3 h-3"/> Değiştir</Button>}
+        </div>
+        {inPantry ? <div className="text-[10px] font-black text-emerald-600 flex items-center gap-1 mt-1 bg-emerald-100/50 inline-flex px-1.5 py-0.5 rounded"><CheckCircle2 className="w-3 h-3"/> Kilerinde Var</div> : <div className="text-[11px] font-medium text-muted-foreground mt-0.5">Gereken: <span className="font-bold text-foreground">{formattedNeeded}</span></div>}
+      </div>
+      <div className="text-right">
+        <div className={cn('font-black text-base transition-colors', isSelected ? 'text-primary' : 'text-slate-400')}>₺{(price * packagesToBuy).toFixed(2)}</div>
+        <div className="text-[10px] font-bold text-muted-foreground uppercase mt-0.5 text-center bg-secondary rounded px-1">Alınacak: {packagesToBuy} Paket</div>
+      </div>
+    </div>
+  );
+}
+
+const NutritionBar = ({ label, value, unit, icon: Icon, color, max }: { label: string, value: number, unit: string, icon: React.ElementType, color: string, max: number }) => (
+    <div>
+      <div className="flex justify-between text-xs font-black text-foreground mb-1">
+        <span className="flex items-center gap-1"><Icon className="w-3.5 h-3.5"/> {label}</span>
+        <span>{value}{unit}</span>
+      </div>
+      <div className="w-full bg-secondary rounded-full h-1.5"><div className={cn("h-1.5 rounded-full", color)} style={{ width: `${Math.min(100, (value/max)*100)}%` }}></div></div>
+    </div>
+);

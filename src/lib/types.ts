@@ -1,0 +1,110 @@
+export type Market = {
+  id: string;
+  name: string;
+  color: string;
+  textColor: string;
+  deliveryFee: number;
+  minOrder: number;
+  logo: string;
+  url: string;
+};
+
+export type MarketCategory = {
+  id: string;
+  name: string;
+  icon: string;
+};
+
+export type RecipeCategory = {
+  id: string;
+  name: string;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  volume: string;
+  baseAmount: number;
+  unitType: 'L' | 'kg' | 'adet';
+  category: string;
+  image: string;
+  tag: string | null;
+  tagColor: string | null;
+  description: string;
+  nutrition: {
+    kcal: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+  } | null;
+};
+
+export type RecipeIngredient = {
+  productId: string;
+  reqAmount: number;
+  reqUnit: string;
+  note: string;
+  substitutes?: string[];
+};
+
+export type Recipe = {
+  id: string;
+  title: string;
+  prepTime: string;
+  cookTime: string;
+  baseServings: number;
+  difficulty: string;
+  category: string;
+  xpReward: number;
+  isPremium: boolean;
+  image: string;
+  description: string;
+  ingredients: RecipeIngredient[];
+  steps: string[];
+};
+
+export type PriceMatrix = Record<string, Record<string, { price: number; oldPrice?: number }>>;
+
+export type CartItem = {
+  product: Product;
+  quantity: number;
+};
+
+export type AppUser = {
+  name: string;
+  email: string;
+};
+
+export type Pantry = Record<string, { date: string }>;
+
+export type Order = {
+  id: string;
+  date: string;
+  items: CartItem[];
+  total: number;
+  markets: string[];
+};
+
+export type ComparisonResult = Market & {
+  productsTotal: number;
+  grandTotal: number;
+  missingItems: number;
+  missingItemsList: string[];
+  canDeliver: boolean;
+};
+
+export type SmartSplit = {
+  grandTotal: number;
+  savedAmount: number;
+  markets: Market[];
+  breakdown: Record<string, CartItem[]>;
+};
+
+export type TransferState = {
+  status: 'idle' | 'checkout_address' | 'checkout_payment' | 'transferring' | 'success';
+  markets: Market[];
+  breakdown?: Record<string, CartItem[]>;
+  clickedLinks: string[];
+  totalPrice: number;
+  missingItemsList: string[];
+};
