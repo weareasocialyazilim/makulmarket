@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Button } from '@/components/ui/button';
 
 export default function CartSheet() {
-  const { isCartOpen, closeCart, cart, updateCartQuantity, openCompare, getMinPriceData, clearCart } = useKiler();
+  const { isCartOpen, closeCart, cart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart } = useKiler();
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -85,12 +85,15 @@ export default function CartSheet() {
                       <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><Image src={getImageUrl(item.product.image)} alt={item.product.name} width={64} height={64} className="w-full h-full object-contain mix-blend-multiply" /></div>
                       <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">₺{price.toFixed(2)}</div></div>
                       <div className="flex items-center bg-secondary rounded-xl border p-0.5">
-                        <Button onClick={() => updateCartQuantity(item.product.id, -1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg">
-                          {item.quantity > 1 ? <Minus className="w-4 h-4" /> : <Trash2 className="w-4 h-4 text-destructive" />}
+                        <Button onClick={() => updateCartQuantity(item.product.id, -1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg disabled:opacity-50" disabled={item.quantity <= 1}>
+                          <Minus className="w-4 h-4" />
                         </Button>
                         <span className="font-black text-sm w-6 text-center">{item.quantity}</span>
                         <Button onClick={() => updateCartQuantity(item.product.id, 1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg"><Plus className="w-4 h-4" /></Button>
                       </div>
+                      <Button onClick={() => removeFromCart(item.product.id)} size="icon" variant="ghost" className="h-9 w-9 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                          <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
                   );
                 })}
