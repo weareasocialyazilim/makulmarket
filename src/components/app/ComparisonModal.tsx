@@ -148,7 +148,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
         {results.map((result, index) => {
           const isWinner = index === 0 && (!split || split.savedAmount <= 0);
           return (
-            <div key={result.id} className={cn('bg-card rounded-2xl p-5 border-2 transition-all relative', isWinner ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.01]' : 'border-border shadow-sm', !result.canDeliver && 'opacity-60')}>
+            <div key={result.id} className={cn('bg-card rounded-2xl p-5 border-2 transition-all relative', isWinner ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.01]' : 'border-border shadow-sm')}>
               {isWinner && <div className="absolute -top-3 right-5 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md"><Star className="w-3.5 h-3.5 fill-current"/> En Ucuz Tekil Sepet</div>}
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-start gap-3.5">
@@ -270,4 +270,5 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => (
 );
 
     
+
 

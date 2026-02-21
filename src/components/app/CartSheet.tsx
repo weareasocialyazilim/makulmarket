@@ -14,13 +14,21 @@ export default function CartSheet() {
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const cartNutritionSummary = useMemo(() => {
-    let protein = 0;
+    let protein = 0, carbs = 0, fat = 0, kcal = 0;
     cart.forEach(item => {
       if (item.product.nutrition) {
-         protein += item.product.nutrition.protein * item.quantity;
+         protein += (item.product.nutrition.protein || 0) * item.quantity;
+         carbs += (item.product.nutrition.carbs || 0) * item.quantity;
+         fat += (item.product.nutrition.fat || 0) * item.quantity;
+         kcal += (item.product.nutrition.kcal || 0) * item.quantity;
       }
     });
-    return { protein: Math.round(protein) };
+    return { 
+        protein: Math.round(protein),
+        carbs: Math.round(carbs),
+        fat: Math.round(fat),
+        kcal: Math.round(kcal)
+    };
   }, [cart]);
 
   return (
@@ -38,7 +46,6 @@ export default function CartSheet() {
           </div>
           <div className="flex items-center gap-2">
             <Button onClick={clearCart} size="icon" variant="ghost" className="text-destructive hover:bg-destructive/10 rounded-full"><Trash2 className="w-5 h-5"/></Button>
-            <Button onClick={closeCart} size="icon" variant="ghost" className="text-muted-foreground bg-secondary hover:bg-secondary/80 rounded-full"><X className="w-5 h-5"/></Button>
           </div>
         </SheetHeader>
         
@@ -52,9 +59,26 @@ export default function CartSheet() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex justify-between items-center shadow-sm">
-                 <div className="flex items-center gap-2 text-primary/80"><Activity className="w-5 h-5" /><span className="font-black text-sm">Toplam Besin Değeri</span></div>
-                 <p className="text-primary font-black">{cartNutritionSummary.protein} <span className="text-xs uppercase text-primary/60">g Protein</span></p>
+              <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+                 <div className="flex items-center gap-2 text-primary/80"><Activity className="w-5 h-5" /><span className="font-black text-sm">Sepet Toplam Besin Değerleri</span></div>
+                 <div className="flex justify-around text-center">
+                    <div>
+                        <p className="text-primary font-black text-lg">{cartNutritionSummary.kcal}</p>
+                        <p className="text-xs uppercase text-primary/60 font-bold">Kcal</p>
+                    </div>
+                    <div>
+                        <p className="text-primary font-black text-lg">{cartNutritionSummary.protein}g</p>
+                        <p className="text-xs uppercase text-primary/60 font-bold">Protein</p>
+                    </div>
+                    <div>
+                        <p className="text-primary font-black text-lg">{cartNutritionSummary.carbs}g</p>
+                        <p className="text-xs uppercase text-primary/60 font-bold">Karbonhidrat</p>
+                    </div>
+                    <div>
+                        <p className="text-primary font-black text-lg">{cartNutritionSummary.fat}g</p>
+                        <p className="text-xs uppercase text-primary/60 font-bold">Yağ</p>
+                    </div>
+                 </div>
               </div>
               <div className="space-y-3">
                 {cart.map(item => {
