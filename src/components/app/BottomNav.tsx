@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { useKiler } from "@/context/KilerContext";
-import { Store, ChefHat, User, ShoppingBag, Sparkles } from "lucide-react";
+import { Store, ChefHat, User, ShoppingBag, Sparkles, AlertCircle } from "lucide-react";
 import { useCartOptimization } from "@/lib/hooks";
 
 export default function BottomNav() {
@@ -38,7 +38,7 @@ export default function BottomNav() {
             >
               <div className="bg-white/10 h-full px-5 rounded-2xl flex flex-col justify-center items-start border border-white/10">
                 <span className="text-[9px] text-slate-100 uppercase font-black tracking-wider leading-none mb-0.5 flex items-center gap-1">
-                  {bestValidTotal > 0 ? <><Sparkles className="w-2.5 h-2.5"/> En Uygun Sepet</> : <>Min. Tutar Gerekli</>}
+                  {bestValidTotal > 0 ? <><Sparkles className="w-2.5 h-2.5"/> En Uygun Sepet</> : <><AlertCircle className="w-2.5 h-2.5"/> Min. Tutar Gerekli</>}
                 </span>
                 <span className="text-lg font-black text-white leading-none">
                   ₺{bestValidTotal > 0 ? bestValidTotal.toFixed(2) : (cart.reduce((s, i) => s + i.product.nutrition!.kcal * i.quantity, 0)).toFixed(2)}

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useMemo, useTransition } from 'react';
-import { Bot, Wand2, Mic, Loader2, CookingPot } from 'lucide-react';
+import { Bot, Wand2, Mic, Loader2, CookingPot, ChefHat } from 'lucide-react';
 import { useKiler } from '@/context/KilerContext';
-import { generateRecipeAction } from '@/app/(main)/recipes/actions';
+import { generateRecipeAction } from '@/app/recipes/actions';
 import RecipeCard from './RecipeCard';
 import type { Recipe, RecipeCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -61,7 +61,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
   
   return (
     <>
-      <div className="bg-gradient-to-br from-primary via-green-800 to-slate-900 text-white p-6 pt-10 pb-16 rounded-b-[40px] shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-primary via-indigo-800 to-slate-900 text-white p-6 pt-10 pb-16 rounded-b-[40px] shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 opacity-10 pointer-events-none"><ChefHat className="w-64 h-64" /></div>
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-2 mb-4">

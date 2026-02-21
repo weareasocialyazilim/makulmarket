@@ -16,7 +16,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const { price: minPrice, oldPrice } = getMinPriceData(product.id);
   const cartItem = cart.find(c => c.product.id === product.id);
   const unitPrice = minPrice > 0 ? (minPrice / product.baseAmount).toFixed(2) : 0;
-  const discountPercent = oldPrice > minPrice ? Math.round(((oldPrice - minPrice) / oldPrice) * 100) : 0;
+  const discountPercent = oldPrice > 0 && oldPrice > minPrice ? Math.round(((oldPrice - minPrice) / oldPrice) * 100) : 0;
   const isFlashing = flashingProducts.includes(product.id);
   const isFav = favorites.includes(product.id);
   const isInPantry = pantry[product.id] !== undefined;
