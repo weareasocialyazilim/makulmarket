@@ -110,7 +110,7 @@ export default function ComparisonModal() {
 
 const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: any, onSelect: any }) => (
   <div className="flex-1 overflow-y-auto p-5 space-y-6">
-    {split && (
+    {split && split.savedAmount > 0 && (
       <div className="animate-in slide-in-from-bottom-5 duration-500 delay-100">
         <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wider mb-3 px-1">Sistem Önerisi (Maksimum Kâr)</h3>
         <div className="bg-gradient-to-br from-primary to-green-800 rounded-[24px] p-1 shadow-xl shadow-primary/20">
@@ -139,7 +139,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
       <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wider mb-3 px-1">Kendi Seçimim (Tek Market)</h3>
       <div className="space-y-4">
         {results.map((result, index) => {
-          const isWinner = index === 0 && !split;
+          const isWinner = index === 0 && (!split || split.savedAmount <= 0);
           return (
             <div key={result.id} className={cn('bg-card rounded-2xl p-5 border-2 transition-all relative', isWinner ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.01]' : 'border-border shadow-sm')}>
               {isWinner && <div className="absolute -top-3 right-5 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md"><Star className="w-3.5 h-3.5 fill-current"/> En Ucuz Tekil Sepet</div>}
@@ -160,7 +160,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                 </div>
               </div>
               {!result.canDeliver ? (
-                <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4"/> Min. Tutar: ₺{result.minOrder}</div>
+                 <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4"/> Min. Tutar: ₺{result.minOrder}</div>
               ) : (
                 <Button onClick={() => onSelect([result], result.grandTotal, undefined, result.missingItemsList)} className={cn('w-full py-3.5 h-auto rounded-xl font-black text-sm flex items-center justify-center gap-2', isWinner ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'bg-foreground text-background')}>Bunu Seç & İlerle <ArrowRight className="w-4 h-4" /></Button>
               )}
@@ -259,3 +259,5 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => (
     )}
   </div>
 );
+
+    
