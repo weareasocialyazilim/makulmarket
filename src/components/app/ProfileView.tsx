@@ -273,10 +273,23 @@ const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: () => v
                 <FormItem className="space-y-3">
                   <FormLabel>İkon</FormLabel>
                   <FormControl>
-                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4">
-                      <FormItem><FormControl><RadioGroupItem value="Home" className="hidden"/></FormControl><Label className={cn("p-3 rounded-lg border-2 cursor-pointer", field.value === 'Home' && "border-primary text-primary")}><Home /></Label></FormItem>
-                      <FormItem><FormControl><RadioGroupItem value="Briefcase" className="hidden"/></FormControl><Label className={cn("p-3 rounded-lg border-2 cursor-pointer", field.value === 'Briefcase' && "border-primary text-primary")}><Briefcase /></Label></FormItem>
-                      <FormItem><FormControl><RadioGroupItem value="MapPin" className="hidden"/></FormControl><Label className={cn("p-3 rounded-lg border-2 cursor-pointer", field.value === 'MapPin' && "border-primary text-primary")}><MapPin /></Label></FormItem>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex gap-4"
+                    >
+                      <Label className={cn("p-3 rounded-lg border-2 cursor-pointer transition-colors", field.value === 'Home' ? "border-primary text-primary bg-primary/5" : "hover:border-primary/20")}>
+                        <RadioGroupItem value="Home" className="hidden" />
+                        <Home className="h-5 w-5" />
+                      </Label>
+                      <Label className={cn("p-3 rounded-lg border-2 cursor-pointer transition-colors", field.value === 'Briefcase' ? "border-primary text-primary bg-primary/5" : "hover:border-primary/20")}>
+                        <RadioGroupItem value="Briefcase" className="hidden" />
+                        <Briefcase className="h-5 w-5" />
+                      </Label>
+                      <Label className={cn("p-3 rounded-lg border-2 cursor-pointer transition-colors", field.value === 'MapPin' ? "border-primary text-primary bg-primary/5" : "hover:border-primary/20")}>
+                        <RadioGroupItem value="MapPin" className="hidden" />
+                        <MapPin className="h-5 w-5" />
+                      </Label>
                     </RadioGroup>
                   </FormControl>
                   <FormMessage />
