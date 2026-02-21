@@ -3,12 +3,14 @@
 import { MapPin, TrendingDown } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 export default function Header() {
-  const { user, setCurrentTab } = useKiler();
+  const { user } = useKiler();
+  const router = useRouter();
 
   const handleLogoClick = () => {
-    setCurrentTab('market');
+    router.push('/');
   };
 
   return (

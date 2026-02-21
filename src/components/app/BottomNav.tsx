@@ -1,19 +1,29 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useMemo } from "react";
 import { useKiler } from "@/context/KilerContext";
 import { Store, ChefHat, User, ShoppingBag, Sparkles } from "lucide-react";
 import { useCartOptimization } from "@/lib/hooks";
 
 export default function BottomNav() {
-  const { currentTab, setCurrentTab, cart, openCart, isCartOpen, isCompareOpen, priceMatrix } = useKiler();
+  const { cart, openCart, isCartOpen, isCompareOpen, priceMatrix } = useKiler();
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const { bestValidTotal } = useCartOptimization(cart, priceMatrix);
+  const pathname = usePathname();
 
   const tabs = [
-    { name: 'Market', id: 'market' as const, icon: Store },
-    { name: 'Tarifler', id: 'recipes' as const, icon: ChefHat },
-    { name: 'Profil', id: 'profile' as const, icon: User },
+    { name: 'Market', id: 'market' as const, icon: Store, href: '/' },
+    { name: 'Tarifler', id: 'recipes' as const, icon: ChefHat, href: '/recipes' },
+    { name: 'Profil', id: 'profile' as const, icon: User, href: '/profile' },
   ];
+  
+  const currentTab = useMemo(() => {
+    if (pathname === '/recipes') return 'recipes';
+    if (pathname === '/profile') return 'profile';
+    return 'market';
+  }, [pathname]);
 
   return (
     <>
@@ -50,9 +60,9 @@ export default function BottomNav() {
         <div className="w-full bg-white/90 backdrop-blur-xl border-t border-gray-200/50 pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.06)] pointer-events-auto">
           <div className="max-w-md mx-auto flex justify-around items-center h-16 px-2 select-none">
             {tabs.map((tab) => (
-              <button
+              <Link
                 key={tab.id}
-                onClick={() => setCurrentTab(tab.id)}
+                href={tab.href}
                 className={`flex flex-col items-center justify-center w-full h-full transition-colors active:scale-95 ${
                   currentTab === tab.id ? 'text-primary' : 'text-gray-400 hover:text-gray-600'
                 }`}
@@ -62,7 +72,7 @@ export default function BottomNav() {
                   strokeWidth={currentTab === tab.id ? 2.5 : 2}
                 />
                 <span className="text-[10px] font-black tracking-wide">{tab.name}</span>
-              </button>
+              </Link>
             ))}
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useKiler } from '@/context/KilerContext';
 import Image from 'next/image';
 import { Lock, User, Gift, Trophy, History, Package, Heart, LogOut, ChevronRight, ChevronLeft, Trash2 } from 'lucide-react';
@@ -11,7 +12,8 @@ import { getImageUrl } from '@/lib/placeholder-images';
 import { usePriceCalculations } from '@/lib/hooks';
 
 export default function ProfileView() {
-  const { user, login, logout, chefScore, orders, pantry, favorites, toggleFavorite, addToCart, setSelectedProduct, setCurrentTab, priceMatrix } = useKiler();
+  const { user, login, logout, chefScore, orders, pantry, favorites, toggleFavorite, addToCart, setSelectedProduct, priceMatrix } = useKiler();
+  const router = useRouter();
   const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites'>('main');
 
   let userLevel = 1, levelTitle = 'Çırak Şef', nextTarget = 200;
@@ -21,7 +23,7 @@ export default function ProfileView() {
   const progressPercent = chefScore >= nextTarget ? 100 : (chefScore / nextTarget) * 100;
   
   if (profileView === 'orders' && user) {
-    return <OrdersView onBack={() => setProfileView('main')} orders={orders} onShopClick={() => { setCurrentTab('market'); setProfileView('main'); }} />;
+    return <OrdersView onBack={() => setProfileView('main')} orders={orders} onShopClick={() => { router.push('/'); setProfileView('main'); }} />;
   }
   if (profileView === 'pantry' && user) {
     return <PantryView onBack={() => setProfileView('main')} />;
@@ -105,7 +107,8 @@ const OrdersView = ({ onBack, orders, onShopClick }: { onBack: () => void, order
 );
 
 const PantryView = ({ onBack }: { onBack: () => void }) => {
-    const { pantry, togglePantry, setSelectedProduct, setCurrentTab } = useKiler();
+    const { pantry, togglePantry, setSelectedProduct } = useKiler();
+    const router = useRouter();
     return (
         <div className="animate-in slide-in-from-right duration-300 p-5 space-y-4">
             <div className="flex items-center gap-3 mb-6">
@@ -115,7 +118,7 @@ const PantryView = ({ onBack }: { onBack: () => void }) => {
             <p className="text-xs text-muted-foreground font-medium -mt-2">MarketApp, burada bulunan ürünleri yeni bir tarif yaparken sizden habersiz sepete eklemez.</p>
             
             {Object.keys(pantry).length === 0 ? (
-                <div className="text-center py-10 opacity-60"><p className="font-bold text-slate-500 mb-4">Kileriniz tamamen boş.</p><Button onClick={() => setCurrentTab('market')} variant="outline">Market'ten Alışveriş Yap</Button></div>
+                <div className="text-center py-10 opacity-60"><p className="font-bold text-slate-500 mb-4">Kileriniz tamamen boş.</p><Button onClick={() => router.push('/')} variant="outline">Market'ten Alışveriş Yap</Button></div>
             ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {Object.entries(pantry).map(([pId, data]) => {
@@ -136,14 +139,15 @@ const PantryView = ({ onBack }: { onBack: () => void }) => {
 };
 
 const FavoritesView = ({ onBack }: { onBack: () => void }) => {
-    const { favorites, toggleFavorite, addToCart, setSelectedProduct, setCurrentTab, priceMatrix } = useKiler();
+    const { favorites, toggleFavorite, addToCart, setSelectedProduct, priceMatrix } = useKiler();
     const { getMinPriceData } = usePriceCalculations(priceMatrix);
+    const router = useRouter();
 
     return (
         <div className="animate-in slide-in-from-right duration-300 p-5">
             <div className="flex items-center gap-3 mb-6"><Button onClick={onBack} size="icon" variant="outline" className="rounded-full h-8 w-8"><ChevronLeft className="w-5 h-5"/></Button><h2 className="text-xl font-black text-foreground flex items-center gap-2"><Heart className="w-6 h-6 text-destructive fill-destructive"/> Favorilerim</h2></div>
             {favorites.length === 0 ? (
-                <div className="text-center py-10 opacity-60"><p className="font-bold text-slate-500 mb-4">Favoriye eklenmiş ürün yok.</p><Button onClick={() => setCurrentTab('market')} variant="outline">Market'i Keşfet</Button></div>
+                <div className="text-center py-10 opacity-60"><p className="font-bold text-slate-500 mb-4">Favoriye eklenmiş ürün yok.</p><Button onClick={() => router.push('/')} variant="outline">Market'i Keşfet</Button></div>
             ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {favorites.map(pId => {

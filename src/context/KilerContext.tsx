@@ -1,13 +1,13 @@
 "use client";
 
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState } from '@/lib/types';
 import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 
 interface KilerContextType {
   // State
-  currentTab: 'market' | 'recipes' | 'profile';
   cart: CartItem[];
   user: AppUser | null;
   pantry: Pantry;
@@ -29,7 +29,6 @@ interface KilerContextType {
   transferState: TransferState;
 
   // Setters & Handlers
-  setCurrentTab: (tab: 'market' | 'recipes' | 'profile') => void;
   addToCart: (product: Product, quantity?: number) => void;
   updateCartQuantity: (productId: string, delta: number) => void;
   removeFromCart: (productId: string) => void;
@@ -57,7 +56,7 @@ const KilerContext = createContext<KilerContextType | undefined>(undefined);
 
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
-  const [currentTab, setCurrentTab] = useState<'market' | 'recipes' | 'profile'>('market');
+  const router = useRouter();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [user, setUser] = useState<AppUser | null>(null);
   const [pantry, setPantry] = useState<Pantry>(INITIAL_PANTRY);
@@ -143,7 +142,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     showToast('Giriş Başarılı!', 'Sisteme başarıyla giriş yaptınız.');
     if (pendingCheckout && cart.length > 0) {
       setPendingCheckout(false);
-      setCurrentTab('market');
+      router.push('/');
       setIsCompareOpen(true);
     }
   };
@@ -182,9 +181,9 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, [cart.length, isCompareOpen, transferState.status]);
 
   const value = {
-    currentTab, cart, user, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
+    cart, user, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
-    setCurrentTab, addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry, login, logout,
+    addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry, login, logout,
     openCart, closeCart, openCompare, closeCompare,
     setSelectedProduct, setSelectedRecipe,
     setPendingCheckout, setTransferState, addOrder, addGeneratedRecipe
