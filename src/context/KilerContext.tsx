@@ -3,7 +3,7 @@
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState } from '@/lib/types';
-import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, getSafeProduct } from '@/lib/data';
+import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, getSafeProduct, PRODUCTS } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';

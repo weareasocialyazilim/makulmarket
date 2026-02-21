@@ -23,7 +23,7 @@ export default function MarketView({ products, categories }: MarketViewProps) {
   
   const { getMinPriceData } = useKiler();
 
-  const filteredProducts = useFilteredProducts(products, marketSearchQuery, activeMarketCategory, marketSort, getMinPriceData);
+  const filteredProducts = useFilteredProducts(products, marketSearchQuery, activeMarketCategory, marketSort, getMinPriceData, categories);
   
   const activeCategoryName = useMemo(() => {
     if (marketSearchQuery) return "Arama Sonuçları";

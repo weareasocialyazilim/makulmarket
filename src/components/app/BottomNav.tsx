@@ -13,8 +13,14 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  // The hook now correctly receives its dependencies
   const { comparisonResults, bestValidTotal } = useCartOptimization(cart, priceMatrix);
-  const bestSingleMarket = useMemo(() => comparisonResults.find(r => r.canDeliver), [comparisonResults]);
+  
+  const bestSingleMarket = useMemo(() => {
+    if (!comparisonResults) return null;
+    return comparisonResults.find(r => r.canDeliver);
+  }, [comparisonResults]);
 
   const tabs = [
     { name: 'Market', href: '/', icon: Store },

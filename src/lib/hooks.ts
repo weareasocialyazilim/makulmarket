@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useCallback } from 'react';
-import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit, Product } from './types';
-import { MARKETS, MARKET_CATEGORIES } from './data';
+import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit, Product, MarketCategory } from './types';
+import { MARKETS } from './data';
 
 export const usePriceCalculations = (priceMatrix: PriceMatrix) => {
   const getMinPriceData = useCallback((productId: string) => {
@@ -109,13 +109,13 @@ export const useCartOptimization = (cart: CartItem[], priceMatrix: PriceMatrix) 
   return { comparisonResults, smartSplitOptimization, bestValidTotal };
 };
 
-export const useFilteredProducts = (products: Product[], searchQuery: string, activeCategory: string, sort: 'default' | 'price_asc' | 'price_desc', getMinPriceData: (id: string) => { price: number; oldPrice: number }) => {
+export const useFilteredProducts = (products: Product[], searchQuery: string, activeCategory: string, sort: 'default' | 'price_asc' | 'price_desc', getMinPriceData: (id: string) => { price: number; oldPrice: number }, categories: MarketCategory[]) => {
   return useMemo(() => {
     let result = products.filter(p => {
       const lowerQuery = searchQuery.toLocaleLowerCase('tr-TR');
       const matchesSearch = p.name.toLocaleLowerCase('tr-TR').includes(lowerQuery) || p.category.toLocaleLowerCase('tr-TR').includes(lowerQuery);
       
-      const categoryFromData = MARKET_CATEGORIES.find(c => c.name === p.category);
+      const categoryFromData = categories.find(c => c.name === p.category);
       const matchesCategory = activeCategory === 'all' || (categoryFromData && categoryFromData.id === activeCategory);
 
       return matchesSearch && matchesCategory;
@@ -127,5 +127,5 @@ export const useFilteredProducts = (products: Product[], searchQuery: string, ac
       result.sort((a, b) => getMinPriceData(b.id).price - getMinPriceData(a.id).price);
     }
     return result;
-  }, [products, searchQuery, activeCategory, sort, getMinPriceData]);
+  }, [products, searchQuery, activeCategory, sort, getMinPriceData, categories]);
 };
