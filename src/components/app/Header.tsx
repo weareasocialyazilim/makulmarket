@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/placeholder-images";
 import type { UserAddress } from "@/lib/types";
@@ -19,7 +19,6 @@ export default function Header() {
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const router = useRouter();
   const pathname = usePathname();
-  const [addressMenuOpen, setAddressMenuOpen] = useState(false);
 
   const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [addresses, selectedAddressId]);
 
@@ -40,24 +39,6 @@ export default function Header() {
         kcal: Math.round(kcal)
     };
   }, [cart]);
-
-  // This function is for navigating to the profile page to manage addresses
-  const handleManageAddressNav = () => {
-    if (pathname !== '/profile') {
-      router.push('/profile');
-    }
-    // The onSelect event will close the menu automatically.
-  };
-
-  // This function is specifically for the "Giriş Yap" button.
-  // It handles navigation AND explicitly closes the dropdown to prevent flickering.
-  const handleLoginNav = () => {
-    if (pathname !== '/profile') {
-      router.push('/profile');
-    }
-    setAddressMenuOpen(false); // Explicitly close the menu
-  };
-
 
   const handleShopNow = () => {
     closeCart();
@@ -90,7 +71,7 @@ export default function Header() {
           </div>
         </Link>
         <div className="flex items-center gap-4">
-          <DropdownMenu open={addressMenuOpen} onOpenChange={setAddressMenuOpen}>
+          <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <div className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none">
                 <MapPin className="w-4 h-4 text-primary mr-1.5" />
@@ -121,7 +102,7 @@ export default function Header() {
                   </div>
                   <DropdownMenuSeparator />
                   <div className="p-2">
-                    <DropdownMenuItem onSelect={handleManageAddressNav} className="cursor-pointer">
+                    <DropdownMenuItem onSelect={() => router.push('/profile')} className="cursor-pointer">
                       <Settings className="w-4 h-4 mr-2" />
                       <span>Adresleri Yönet</span>
                     </DropdownMenuItem>
@@ -135,8 +116,7 @@ export default function Header() {
                     <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
                   </div>
                   <DropdownMenuItem 
-                    onSelect={(e) => e.preventDefault()} 
-                    onClick={handleLoginNav} 
+                    onSelect={() => router.push('/profile')}
                     className="m-2 mt-0 h-9 justify-center cursor-pointer bg-primary text-primary-foreground font-bold focus:bg-primary/90 focus:text-primary-foreground">
                       Giriş Yap
                   </DropdownMenuItem>
