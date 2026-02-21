@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Bot, Wand2, Mic, Loader2, CookingPot, ChefHat } from 'lucide-react';
+import { Wand2, Mic, Loader2, CookingPot, Sparkles } from 'lucide-react';
 import { useKiler } from '@/context/KilerContext';
 import RecipeCard from './RecipeCard';
 import type { Recipe, RecipeCategory } from '@/lib/types';
@@ -29,31 +29,32 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
   
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="bg-gradient-to-br from-primary via-green-800 to-slate-900 text-white p-6 pt-10 pb-16 rounded-b-[40px] shadow-xl relative overflow-hidden">
-        <div className="absolute -right-10 -top-10 opacity-10 pointer-events-none"><ChefHat className="w-64 h-64" /></div>
+      <div className="bg-card p-6 rounded-b-[40px] shadow-sm relative overflow-hidden">
         <div className="max-w-3xl mx-auto">
-          <div className="flex items-center gap-2 mb-4">
-            <Bot className="w-6 h-6 text-accent" />
-            <span className="text-xs font-black uppercase tracking-widest text-accent">Yapay Zeka Şefiniz</span>
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-primary" />
+            </div>
+            <span className="text-sm font-black uppercase tracking-wider text-primary">Yapay Zeka Şefiniz</span>
           </div>
-          <h2 className="text-3xl font-black mb-2 leading-tight">Evde Ne Var?<br/>Ne Yemek İstersiniz?</h2>
-          <p className="text-primary-foreground/70 text-sm font-medium mb-6 max-w-md">
+          <h2 className="text-3xl font-black mb-2 leading-tight text-foreground">Ne Yemek İstersiniz?</h2>
+          <p className="text-muted-foreground text-sm font-medium mb-6 max-w-md">
             Malzemelerinizi yazın veya söyleyin. Size özel tarif ve pazar sepeti oluşturayım.
           </p>
 
-          <div className="relative bg-white/10 backdrop-blur-md rounded-[24px] p-2 border border-white/20 shadow-inner">
+          <div className="relative bg-background rounded-2xl p-2 border shadow-sm">
             <Textarea
                value={aiPrompt}
                onChange={e => setAiPrompt(e.target.value)}
                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerateRecipe(); }}}
                placeholder="Örn: Evde yumurta ve un var. Tatlı ne yapabilirim?"
-               className="w-full bg-transparent text-white placeholder:text-white/50 text-sm font-medium focus-visible:ring-0 outline-none resize-none h-20 p-3 border-none"
+               className="w-full bg-transparent text-foreground placeholder:text-muted-foreground text-sm font-medium focus-visible:ring-0 outline-none resize-none h-20 p-3 border-none"
             />
             <div className="flex justify-between items-end px-2 pb-1">
-              <Button onClick={simulateVoiceTyping} size="icon" className={cn("rounded-full transition-all active:scale-90", isListening ? 'bg-destructive text-white animate-pulse' : 'bg-white/10 text-white hover:bg-white/20')}>
+              <Button onClick={simulateVoiceTyping} size="icon" variant="ghost" className={cn("rounded-full transition-all active:scale-90 text-muted-foreground", isListening ? 'bg-destructive/10 text-destructive animate-pulse' : 'hover:bg-primary/10 hover:text-primary')}>
                 <Mic className="w-5 h-5" />
               </Button>
-              <Button onClick={handleGenerateRecipe} disabled={!aiPrompt.trim() || isAiGenerating} className="px-6 py-3 h-auto bg-accent text-accent-foreground rounded-full font-black text-sm shadow-lg shadow-accent/30 hover:bg-amber-500 active:scale-95">
+              <Button onClick={handleGenerateRecipe} disabled={!aiPrompt.trim() || isAiGenerating} className="px-5 py-2.5 h-auto bg-primary text-primary-foreground rounded-full font-black text-sm shadow-lg shadow-primary/30 hover:bg-primary/90 active:scale-95">
                 {isAiGenerating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Üretiliyor</> : <><Wand2 className="w-4 h-4 mr-2" /> Tarifi Üret</>}
               </Button>
             </div>
@@ -64,7 +65,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
       <div className="p-5 mt-4 max-w-5xl mx-auto space-y-8">
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-black text-foreground">Kategoriler</h3>
+            <h3 className="text-xl font-black text-foreground">Tarif Kategorileri</h3>
           </div>
           <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2 select-none">
             {categories.map(cat => (
@@ -84,6 +85,16 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
           <h3 className="text-xl font-black text-foreground mb-4 flex items-center gap-2">
             <CookingPot className="w-6 h-6 text-primary" /> Şefin Seçimleri
           </h3>
+           {isAiGenerating && (
+             <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-card rounded-[32px] shadow-sm border p-6 space-y-4 animate-pulse">
+                    <div className="h-64 w-full bg-secondary rounded-2xl"></div>
+                    <div className="h-8 w-3/4 bg-secondary rounded-lg"></div>
+                    <div className="h-4 w-full bg-secondary rounded-lg"></div>
+                    <div className="h-4 w-1/2 bg-secondary rounded-lg"></div>
+                </div>
+             </div>
+          )}
           {filteredRecipes.length === 0 && !isAiGenerating ? (
             <div className="text-center py-10 opacity-60">
               <p className="font-bold text-muted-foreground">Bu kategoriye ait tarif bulunamadı.</p>
