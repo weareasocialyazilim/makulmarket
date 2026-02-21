@@ -125,9 +125,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const clearCart = () => {
-    if (window.confirm('Tüm sepeti silmek istediğinize emin misiniz?')) {
+    if (cart.length > 0 && window.confirm('Tüm sepeti silmek istediğinize emin misiniz?')) {
       setCart([]);
-      toast({ title: 'Sepet Temizlendi', description: 'Sepetinizdeki tüm ürünler kaldırıldı.' });
     }
   };
 
@@ -146,10 +145,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       const newPantry = { ...prev };
       if (newPantry[productId]) {
         delete newPantry[productId];
-        toast({ title: 'Kilerden Kaldırıldı', description: 'Ürün kilerinizden kaldırıldı.' });
       } else {
         newPantry[productId] = { date: 'Bugün (Manuel)' };
-        toast({ title: 'Kilere Eklendi', description: 'Ürün kilerinize başarıyla eklendi.' });
       }
       return newPantry;
     });

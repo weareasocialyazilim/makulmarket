@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Plus, Minus, ShoppingBag, ShoppingCart, Trash2, Activity, Sparkles } from 'lucide-react';
+import { X, Plus, Minus, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2 } from 'lucide-react';
 import { useKiler } from '@/context/KilerContext';
 import { getImageUrl } from '@/lib/placeholder-images';
 import Image from 'next/image';
@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Button } from '@/components/ui/button';
 
 export default function CartSheet() {
-  const { isCartOpen, closeCart, cart, updateCartQuantity, removeFromCart, clearCart, openCompare, getMinPriceData } = useKiler();
+  const { isCartOpen, closeCart, cart, updateCartQuantity, removeFromCart, openCompare, getMinPriceData, clearCart } = useKiler();
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -43,9 +43,6 @@ export default function CartSheet() {
               <SheetTitle className="font-black text-xl leading-none">Sepetim</SheetTitle>
               <SheetDescription className="text-xs font-bold mt-1">{cartTotalItems} ürün eklendi</SheetDescription>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button onClick={clearCart} size="icon" variant="ghost" className="text-destructive hover:bg-destructive/10 rounded-full"><Trash2 className="w-5 h-5"/></Button>
           </div>
         </SheetHeader>
         
@@ -103,7 +100,10 @@ export default function CartSheet() {
 
         {cart.length > 0 && (
           <div className="p-5 bg-card border-t pb-safe shadow-[0_-10px_20px_rgba(0,0,0,0.02)] z-10">
-            <Button onClick={() => { closeCart(); openCompare(); }} className="w-full h-16 text-lg font-black rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-primary/30">Piyasa Fiyatlarını Analiz Et <Sparkles className="w-5 h-5" /></Button>
+            <div className="flex gap-2">
+              <Button onClick={() => { closeCart(); openCompare(); }} className="w-full h-16 text-lg font-black rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-primary/30">Piyasa Fiyatlarını Analiz Et <Sparkles className="w-5 h-5" /></Button>
+              <Button onClick={clearCart} size="icon" variant="outline" className="h-16 w-16 text-destructive rounded-2xl flex-shrink-0 shadow-sm"><Trash2 className="w-6 h-6"/></Button>
+            </div>
           </div>
         )}
       </SheetContent>
