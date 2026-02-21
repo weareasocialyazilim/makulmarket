@@ -1,3 +1,5 @@
+"use client";
+
 import RecipeView from "@/components/app/RecipeView";
 import { STATIC_RECIPES, RECIPE_CATEGORIES } from "@/lib/data";
 
