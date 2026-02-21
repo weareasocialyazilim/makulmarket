@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useKiler } from "@/context/KilerContext";
@@ -12,6 +12,11 @@ export default function BottomNav() {
   const { cart, openCart, isCartOpen, isCompareOpen, priceMatrix } = useKiler();
   const pathname = usePathname();
 
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const { comparisonResults, bestValidTotal } = useCartOptimization(cart, priceMatrix);
@@ -21,12 +26,6 @@ export default function BottomNav() {
     return comparisonResults.find(r => r.canDeliver);
   }, [comparisonResults]);
 
-  const tabs = [
-    { name: 'Market', href: '/', icon: Store },
-    { name: 'Tarifler', href: '/recipes', icon: ChefHat },
-    { name: 'Profil', href: '/profile', icon: User },
-  ];
-  
   const cartSubTotal = useMemo(() => {
     if (!cart || !priceMatrix) return 0;
     
@@ -45,9 +44,15 @@ export default function BottomNav() {
     }, 0);
   }, [cart, priceMatrix, comparisonResults]);
 
+  const tabs = [
+    { name: 'Market', href: '/', icon: Store },
+    { name: 'Tarifler', href: '/recipes', icon: ChefHat },
+    { name: 'Profil', href: '/profile', icon: User },
+  ];
+
   return (
     <>
-      {cartTotalItems > 0 && !isCartOpen && !isCompareOpen && (
+      {isClient && cartTotalItems > 0 && !isCartOpen && !isCompareOpen && (
         <div className="absolute left-0 right-0 z-40 px-5 animate-in slide-in-from-bottom-5 duration-500 pointer-events-none flex justify-center cart-safe-bottom">
           <div className="w-full flex justify-center">
             <button
@@ -81,7 +86,7 @@ export default function BottomNav() {
         <div className="w-full bg-card/80 backdrop-blur-xl border-t pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.05)] pointer-events-auto">
           <div className="max-w-md mx-auto flex justify-around items-center h-16 px-2 select-none">
             {tabs.map((tab) => {
-              const isActive = pathname === tab.href;
+              const isActive = isClient && pathname === tab.href;
               return (
                 <Link
                   key={tab.href}
