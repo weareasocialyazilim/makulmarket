@@ -4,7 +4,6 @@ import './globals.css';
 import { KilerProvider } from "@/context/KilerContext";
 import Header from '@/components/app/Header';
 import BottomNav from '@/components/app/BottomNav';
-import CartSheet from '@/components/app/CartSheet';
 import ProductDetailModal from '@/components/app/ProductDetailModal';
 import RecipeDetailModal from '@/components/app/RecipeDetailModal';
 import ComparisonModal from '@/components/app/ComparisonModal';
@@ -35,7 +34,6 @@ export default function RootLayout({
               {children}
             </main>
             <BottomNav />
-            <CartSheet />
             <ProductDetailModal />
             <RecipeDetailModal />
             <ComparisonModal />
