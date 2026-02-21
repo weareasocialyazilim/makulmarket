@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { usePriceCalculations } from '@/lib/hooks';
+import { useKiler } from '@/context/KilerContext';
 
 interface MarketViewProps {
   products: Product[];
@@ -20,8 +20,8 @@ export default function MarketView({ products, categories }: MarketViewProps) {
   const [activeMarketCategory, setMarketCategory] = useState('all');
   const [marketSearchQuery, setMarketSearchQuery] = useState('');
   const [marketSort, setMarketSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
-
-  const { getMinPriceData } = usePriceCalculations();
+  
+  const { getMinPriceData } = useKiler();
 
   const filteredProducts = useFilteredProducts(products, marketSearchQuery, activeMarketCategory, marketSort, getMinPriceData);
   

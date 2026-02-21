@@ -7,11 +7,9 @@ import Image from 'next/image';
 import { useMemo } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { usePriceCalculations } from '@/lib/hooks';
 
 export default function CartSheet() {
-  const { isCartOpen, closeCart, cart, updateCartQuantity, removeFromCart, clearCart, openCompare, priceMatrix } = useKiler();
-  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+  const { isCartOpen, closeCart, cart, updateCartQuantity, removeFromCart, clearCart, openCompare, getMinPriceData } = useKiler();
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 

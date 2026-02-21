@@ -9,10 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { getSafeProduct } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
-import { usePriceCalculations } from '@/lib/hooks';
 
 export default function ProfileView() {
-  const { user, login, logout, chefScore, orders, pantry, favorites, toggleFavorite, addToCart, setSelectedProduct, priceMatrix } = useKiler();
+  const { user, login, logout, chefScore, orders, pantry, favorites, toggleFavorite, setSelectedProduct, getMinPriceData } = useKiler();
   const router = useRouter();
   const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites'>('main');
 
@@ -139,8 +138,7 @@ const PantryView = ({ onBack }: { onBack: () => void }) => {
 };
 
 const FavoritesView = ({ onBack }: { onBack: () => void }) => {
-    const { favorites, toggleFavorite, addToCart, setSelectedProduct, priceMatrix } = useKiler();
-    const { getMinPriceData } = usePriceCalculations(priceMatrix);
+    const { favorites, toggleFavorite, setSelectedProduct, getMinPriceData } = useKiler();
     const router = useRouter();
 
     return (

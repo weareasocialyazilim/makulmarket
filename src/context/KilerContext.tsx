@@ -3,9 +3,10 @@
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState } from '@/lib/types';
-import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX } from '@/lib/data';
+import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, getSafeProduct } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
+import { usePriceCalculations } from '@/lib/hooks';
 
 interface KilerContextType {
   // Data State
@@ -60,6 +61,9 @@ interface KilerContextType {
   setAiPrompt: (prompt: string) => void;
   simulateVoiceTyping: () => void;
   handleGenerateRecipe: () => void;
+
+  // Price Calculation
+  getMinPriceData: (productId: string) => { price: number; oldPrice: number };
 }
 
 const KilerContext = createContext<KilerContextType | undefined>(undefined);
@@ -93,7 +97,9 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   
   // Checkout State
   const [pendingCheckout, setPendingCheckout] = useState(false);
-  const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], clickedLinks: [], totalPrice: 0, missingItemsList: [] });
+  const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
+
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
 
   const showToast = useCallback((title: string, description: string, variant: 'default' | 'destructive' = 'default') => {
     toast({ title, description, variant });
@@ -223,7 +229,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (cart.length === 0 && (isCompareOpen || transferState.status !== 'idle')) {
       setIsCompareOpen(false);
-      setTransferState({ status: 'idle', markets: [], clickedLinks: [], totalPrice: 0, missingItemsList: [] });
+      setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
     }
   }, [cart.length, isCompareOpen, transferState.status]);
 
@@ -235,7 +241,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     openCart, closeCart, openCompare, closeCompare,
     setSelectedProduct, setSelectedRecipe,
     setPendingCheckout, setTransferState, addOrder,
-    setAiPrompt, simulateVoiceTyping, handleGenerateRecipe
+    setAiPrompt, simulateVoiceTyping, handleGenerateRecipe,
+    getMinPriceData
   };
 
   return <KilerContext.Provider value={value}>{children}</KilerContext.Provider>;

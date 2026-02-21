@@ -3,15 +3,13 @@
 import Image from "next/image";
 import { Plus, Minus, Heart, Package, Percent, Scale } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
-import { usePriceCalculations } from "@/lib/hooks";
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { cart, addToCart, updateCartQuantity, toggleFavorite, favorites, pantry, flashingProducts, setSelectedProduct } = useKiler();
-  const { getMinPriceData } = usePriceCalculations();
+  const { cart, addToCart, updateCartQuantity, toggleFavorite, favorites, pantry, flashingProducts, setSelectedProduct, getMinPriceData } = useKiler();
 
   const { price: minPrice, oldPrice } = getMinPriceData(product.id);
   const cartItem = cart.find(c => c.product.id === product.id);

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2 } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
-import { usePriceCalculations } from "@/lib/hooks";
 import { PRODUCTS, getSafeProduct } from "@/lib/data";
 import { getImageUrl } from '@/lib/placeholder-images';
 import { cn } from "@/lib/utils";
@@ -11,8 +10,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export default function ProductDetailModal() {
-  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user } = useKiler();
-  const { getMinPriceData } = usePriceCalculations();
+  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useKiler();
 
   if (!selectedProduct) return null;
 

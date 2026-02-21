@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight, ChefHat } from 'lucide-react';
 import { useKiler } from '@/context/KilerContext';
 import { getSafeProduct, formatAmount } from '@/lib/data';
-import { usePriceCalculations } from '@/lib/hooks';
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { RecipeIngredient } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -13,7 +12,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 export default function RecipeDetailModal() {
-  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart } = useKiler();
+  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKiler();
   const [servingsCount, setServingsCount] = useState(1);
   const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -80,8 +79,6 @@ export default function RecipeDetailModal() {
     handleCloseRecipe();
     openCart();
   };
-
-  const { getMinPriceData } = usePriceCalculations();
 
   const recipeModalTotal = useMemo(() => {
     if (!selectedRecipe) return 0;
@@ -203,8 +200,7 @@ export default function RecipeDetailModal() {
 }
 
 function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings, swappedId, onSwap }: { ing: RecipeIngredient, isSelected: boolean, onToggle: (id: string) => void, servingsCount: number, baseServings: number, swappedId: string | undefined, onSwap: (id: string, subs: string[], e: React.MouseEvent) => void }) {
-  const { pantry } = useKiler();
-  const { getMinPriceData } = usePriceCalculations();
+  const { pantry, getMinPriceData } = useKiler();
   
   const activeProductId = swappedId || ing.productId;
   const activeProduct = getSafeProduct(activeProductId);
