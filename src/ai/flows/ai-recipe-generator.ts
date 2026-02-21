@@ -86,6 +86,7 @@ Please generate a single, complete recipe based on the user's request, pantry it
     *   'prepTime' and 'cookTime' should be realistic (e.g., '15 dk', '45 dk').
     *   'description' must be a brief, enticing summary (max 200 characters).
 6.  **Steps:** Provide 3 to 8 clear, concise cooking steps (max 300 characters each).
+7.  **ID:** The 'id' must be unique. Generate it by prefixing 'ai-' with the current timestamp (e.g., 'ai-1689345678').
 
 Your response must be ONLY the valid JSON object for the recipe, conforming to the specified Zod schema. Do not include any extra text, markdown, or explanations.
 `
@@ -124,6 +125,11 @@ const generateRecipeFlow = ai.defineFlow(
       throw new Error("AI failed to generate a recipe.");
     }
     
+    // Ensure the ID is unique if the model fails to do so
+    if (!output.id.startsWith('ai-')) {
+      output.id = `ai-${Date.now()}`;
+    }
+
     return output;
   }
 );

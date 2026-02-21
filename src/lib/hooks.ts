@@ -21,7 +21,7 @@ export const usePriceCalculations = () => {
 
 export const useCartOptimization = (cart: CartItem[], priceMatrix: PriceMatrix) => {
   const { comparisonResults, smartSplitOptimization, bestValidTotal } = useMemo(() => {
-    if (cart.length === 0) return { comparisonResults: [], smartSplitOptimization: null, bestValidTotal: 0 };
+    if (!cart || cart.length === 0) return { comparisonResults: [], smartSplitOptimization: null, bestValidTotal: 0 };
 
     const singleResults: ComparisonResult[] = MARKETS.map(market => {
       let productsTotal = 0;
