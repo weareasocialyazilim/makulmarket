@@ -7,9 +7,11 @@ import Image from 'next/image';
 import { useMemo } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { usePriceCalculations } from '@/lib/hooks';
 
 export default function CartSheet() {
-  const { isCartOpen, closeCart, cart, updateCartQuantity, removeFromCart, clearCart, openCompare } = useKiler();
+  const { isCartOpen, closeCart, cart, updateCartQuantity, removeFromCart, clearCart, openCompare, priceMatrix } = useKiler();
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -57,18 +59,21 @@ export default function CartSheet() {
                  <p className="text-primary font-black">{cartNutritionSummary.protein} <span className="text-xs uppercase text-primary/60">g Protein</span></p>
               </div>
               <div className="space-y-3">
-                {cart.map(item => (
-                  <div key={item.product.id} className="flex gap-4 bg-card p-3 rounded-2xl shadow-sm border items-center relative">
-                    <Button onClick={() => removeFromCart(item.product.id)} size="icon" variant="ghost" className="absolute -top-2 -right-2 bg-card text-muted-foreground hover:text-destructive p-1.5 h-6 w-6 rounded-full shadow-md border z-10"><X className="w-3.5 h-3.5" /></Button>
-                    <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><Image src={getImageUrl(item.product.image)} alt={item.product.name} width={64} height={64} className="w-full h-full object-contain mix-blend-multiply" /></div>
-                    <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">₺{item.product.nutrition!.kcal.toFixed(2)}</div></div>
-                    <div className="flex items-center bg-secondary rounded-xl border p-0.5">
-                      <Button onClick={() => updateCartQuantity(item.product.id, -1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg"><Minus className="w-3.5 h-3.5" /></Button>
-                      <span className="font-black text-sm w-6 text-center">{item.quantity}</span>
-                      <Button onClick={() => updateCartQuantity(item.product.id, 1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg"><Plus className="w-3.5 h-3.5" /></Button>
+                {cart.map(item => {
+                  const { price } = getMinPriceData(item.product.id);
+                  return (
+                    <div key={item.product.id} className="flex gap-4 bg-card p-3 rounded-2xl shadow-sm border items-center relative">
+                      <Button onClick={() => removeFromCart(item.product.id)} size="icon" variant="ghost" className="absolute -top-2 -right-2 bg-card text-muted-foreground hover:text-destructive p-1.5 h-6 w-6 rounded-full shadow-md border z-10"><X className="w-3.5 h-3.5" /></Button>
+                      <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><Image src={getImageUrl(item.product.image)} alt={item.product.name} width={64} height={64} className="w-full h-full object-contain mix-blend-multiply" /></div>
+                      <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">₺{price.toFixed(2)}</div></div>
+                      <div className="flex items-center bg-secondary rounded-xl border p-0.5">
+                        <Button onClick={() => updateCartQuantity(item.product.id, -1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg"><Minus className="w-3.5 h-3.5" /></Button>
+                        <span className="font-black text-sm w-6 text-center">{item.quantity}</span>
+                        <Button onClick={() => updateCartQuantity(item.product.id, 1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg"><Plus className="w-3.5 h-3.5" /></Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

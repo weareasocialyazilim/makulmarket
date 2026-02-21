@@ -84,7 +84,42 @@ const generateRecipePrompt = ai.definePrompt({
   name: 'generateRecipePrompt',
   input: { schema: GenerateRecipeInputSchema },
   output: { schema: RecipeSchema },
-  prompt: `You are an expert chef and dietician for the Kiler App. Your task is to generate a personalized recipe based on the user's available ingredients or craving.\n\nHere are the available products you can use in the recipe. You MUST use 'productId', 'name', 'unitType', and 'category' from this list to create valid ingredients for the recipe. Also, use the 'image' field for the recipe image.\nAvailable Products (JSON):\n{{{productsJson}}}\n\nHere are the available recipe categories. You MUST choose one of these categories for the recipe 'category' field. Use only the 'id' field for the category.\nAvailable Recipe Categories (JSON):\n{{{recipeCategoriesJson}}}\n\nThe user has the following items in their pantry (these should ideally be used in the recipe, or the AI should assume the user doesn't need to buy them):\n{{{pantryProductsList}}}\n\nUser's Request/Cravings: {{{userPrompt}}}\n\nBased on the user's request and available products/categories, generate a recipe.\n- Ensure all ingredient 'productId' values exactly match an 'id' from the Available Products. If a direct match isn't available for a conceptual ingredient (e.g., "chicken"), choose the closest product (e.g., "Tavuk Göğsü").\n- Ensure all ingredient 'reqUnit' values exactly match the 'unitType' of the corresponding product.\n- Ensure the recipe 'category' matches one of the 'id' fields from the Available Recipe Categories.\n- For the recipe 'image', use the 'image' URL from one of the key products used in the recipe that matches a product ID in your ingredients list.\n- Make the 'xpReward' between 50 and 200.\n- 'isPremium' should always be false.\n- Keep the 'baseServings' between 2 and 6.\n- Create a realistic 'prepTime' and 'cookTime' (e.g., '20 dk', '45 dk').\n- Provide a brief 'description' (max 200 characters).\n- Generate clear and concise 'steps' (each step max 300 characters, between 3 and 8 steps).\n- For 'difficulty', choose from 'Kolay', 'Orta', 'Zor', 'Pratik'.\n- If the user specifies ingredients they have, try to incorporate them into the recipe.\n- If the user specifies a craving (e.g., "sweet dessert"), try to match that.\n- If no specific products are mentioned in the prompt but the user has `pantryProductIds`, try to use those products.\n- If the user's prompt is vague or no existing products are given, generate a creative "Sürpriz Şef Tabağı" using random but sensible products from the list.\n- All productIds, reqUnits and categories in the output MUST STRICTLY conform to the provided Available Products and Available Recipe Categories lists.\n\nRespond ONLY with the JSON object for the Recipe. Do NOT include any other text or formatting outside the JSON.\n`
+  prompt: `You are an expert chef and dietician for the Kiler App. Your primary goal is to generate creative, delicious, and accurate recipes based on user requests.
+
+Here are the only products available for you to use. You MUST use 'productId', 'name', 'unitType', and 'category' from this list. Do not invent products.
+Available Products (JSON):
+{{{productsJson}}}
+
+Here are the only recipe categories available. You MUST use the 'id' field from this list for the recipe's 'category'.
+Available Recipe Categories (JSON):
+{{{recipeCategoriesJson}}}
+
+The user already has the following items in their pantry (you should prioritize using these):
+{{{pantryProductsList}}}
+
+User's Request: "{{{userPrompt}}}"
+
+Please generate a recipe based on the user's request, pantry items, and the available products. Follow these rules STRICTLY:
+1.  **Recipe Title:** Create a creative and appealing title, max 70 characters. If the user's prompt is vague, create a "Sürpriz Şef Tabağı".
+2.  **Ingredients:**
+    *   The 'productId' for every ingredient MUST be an 'id' from the Available Products JSON.
+    *   The 'reqUnit' for every ingredient MUST EXACTLY match the 'unitType' of the corresponding product.
+    *   Select between 2 and 10 ingredients for the recipe.
+    *   If the user's prompt mentions ingredients (e.g., "domates ve makarna"), find the closest match in the Available Products and use them.
+    *   Prioritize using items from the user's pantry.
+3.  **Category:** The 'category' field must be one of the 'id's from the Available Recipe Categories JSON. Match the recipe type (e.g., 'tatli' for dessert, 'saglikli' for healthy).
+4.  **Image:** For the 'image' field, you MUST use the 'image' URL from one of the main ingredients in your generated recipe.
+5.  **Details:**
+    *   'xpReward' must be an integer between 50 and 200.
+    *   'isPremium' must always be `false`.
+    *   'baseServings' should be between 2 and 6.
+    *   'difficulty' must be one of 'Kolay', 'Orta', 'Zor', 'Pratik'.
+    *   'prepTime' and 'cookTime' should be realistic (e.g., '15 dk', '45 dk').
+    *   'description' must be a brief, enticing summary (max 200 characters).
+6.  **Steps:** Provide 3 to 8 clear, concise cooking steps (max 300 characters each).
+
+Your response must be ONLY the valid JSON object for the recipe, conforming to the specified Zod schema. Do not include any extra text, markdown, or explanations.
+`
 });
 
 const generateRecipeFlow = ai.defineFlow(

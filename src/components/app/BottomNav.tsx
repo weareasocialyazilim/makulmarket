@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { useKiler } from "@/context/KilerContext";
 import { Store, ChefHat, User, ShoppingBag, Sparkles, AlertCircle } from "lucide-react";
-import { useCartOptimization } from "@/lib/hooks";
+import { useCartOptimization, usePriceCalculations } from "@/lib/hooks";
 
 export default function BottomNav() {
   const { cart, openCart, isCartOpen, isCompareOpen, priceMatrix } = useKiler();
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const { bestValidTotal } = useCartOptimization(cart, priceMatrix);
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
   const pathname = usePathname();
 
   const tabs = [
@@ -24,6 +25,13 @@ export default function BottomNav() {
     if (pathname === '/profile') return 'profile';
     return 'market';
   }, [pathname]);
+
+  const cartSubTotal = useMemo(() => {
+    return cart.reduce((sum, item) => {
+      const { price } = getMinPriceData(item.product.id);
+      return sum + (price * item.quantity);
+    }, 0);
+  }, [cart, getMinPriceData]);
 
   return (
     <>
@@ -41,7 +49,7 @@ export default function BottomNav() {
                   {bestValidTotal > 0 ? <><Sparkles className="w-2.5 h-2.5"/> En Uygun Sepet</> : <><AlertCircle className="w-2.5 h-2.5"/> Min. Tutar Gerekli</>}
                 </span>
                 <span className="text-lg font-black text-white leading-none">
-                  ₺{bestValidTotal > 0 ? bestValidTotal.toFixed(2) : (cart.reduce((s, i) => s + i.product.nutrition!.kcal * i.quantity, 0)).toFixed(2)}
+                  ₺{bestValidTotal > 0 ? bestValidTotal.toFixed(2) : cartSubTotal.toFixed(2)}
                 </span>
               </div>
               <div className="text-white font-black text-sm flex items-center gap-2.5">
