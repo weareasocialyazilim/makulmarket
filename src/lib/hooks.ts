@@ -1,11 +1,12 @@
 "use client";
 import { useMemo, useCallback } from 'react';
 import { useKiler } from '@/context/KilerContext';
-import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit, Product, MarketCategory } from './types';
+import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit, Product } from './types';
 import { MARKETS, MARKET_CATEGORIES } from './data';
 
-export const usePriceCalculations = () => {
-  const { priceMatrix } = useKiler();
+export const usePriceCalculations = (passedPriceMatrix?: PriceMatrix) => {
+  const { priceMatrix: contextPriceMatrix } = useKiler();
+  const priceMatrix = passedPriceMatrix || contextPriceMatrix;
   
   const getMinPriceData = useCallback((productId: string) => {
     const marketPrices = priceMatrix[productId] || {};

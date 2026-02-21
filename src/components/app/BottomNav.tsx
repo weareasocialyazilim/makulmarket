@@ -14,7 +14,7 @@ export default function BottomNav() {
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const { comparisonResults, bestValidTotal } = useCartOptimization(cart, priceMatrix);
-  const bestSingleMarket = comparisonResults[0];
+  const bestSingleMarket = useMemo(() => comparisonResults.find(r => r.canDeliver), [comparisonResults]);
 
   const tabs = [
     { name: 'Market', href: '/', icon: Store },

@@ -29,7 +29,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
   
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="bg-gradient-to-br from-primary via-violet-800 to-slate-900 text-white p-6 pt-10 pb-16 rounded-b-[40px] shadow-xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-primary via-green-800 to-slate-900 text-white p-6 pt-10 pb-16 rounded-b-[40px] shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 opacity-10 pointer-events-none"><ChefHat className="w-64 h-64" /></div>
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-2 mb-4">

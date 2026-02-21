@@ -1,21 +1,13 @@
 "use client";
 
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
-import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState, Market, MarketCategory, RecipeCategory } from '@/lib/types';
-import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, STATIC_RECIPES, PRODUCTS, MARKETS } from '@/lib/data';
+import { useRouter, usePathname } from 'next/navigation';
+import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState } from '@/lib/types';
+import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 
-type CurrentTab = 'market' | 'recipes' | 'profile';
-type ProfileView = 'main' | 'orders' | 'pantry' | 'favorites';
-
 interface KilerContextType {
-  // App State
-  currentTab: CurrentTab;
-  profileView: ProfileView;
-  setCurrentTab: (tab: CurrentTab) => void;
-  setProfileView: (view: ProfileView) => void;
-
   // Data State
   cart: CartItem[];
   user: AppUser | null;
@@ -74,10 +66,8 @@ const KilerContext = createContext<KilerContextType | undefined>(undefined);
 
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
-
-  // App State
-  const [currentTab, setCurrentTab] = useState<CurrentTab>('market');
-  const [profileView, setProfileView] = useState<ProfileView>('main');
+  const router = useRouter();
+  const pathname = usePathname();
 
   // Data State
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -172,7 +162,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     showToast('Giriş Başarılı!', 'Sisteme başarıyla giriş yaptınız.');
     if (pendingCheckout && cart.length > 0) {
       setPendingCheckout(false);
-      setCurrentTab('market');
+      if(pathname !== '/') router.push('/');
       setIsCompareOpen(true);
     }
   };
@@ -238,7 +228,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, [cart.length, isCompareOpen, transferState.status]);
 
   const value = {
-    currentTab, profileView, setCurrentTab, setProfileView,
     cart, user, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
     aiPrompt, isListening, isAiGenerating,
