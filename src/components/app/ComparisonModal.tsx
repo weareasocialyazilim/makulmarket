@@ -99,7 +99,6 @@ export default function ComparisonModal() {
               <DialogTitle className="text-xl font-black">Senin Kararın</DialogTitle>
               <p className="text-xs font-bold text-primary mt-1 uppercase flex items-center gap-1"><Sparkles className="w-3.5 h-3.5"/> Tüm senaryolar analiz edildi</p>
             </div>
-            {/* This close button was redundant and has been removed for a cleaner UI */}
           </DialogHeader>
         )}
         {renderContent()}
@@ -116,14 +115,22 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
         <div className="bg-gradient-to-br from-primary to-green-800 rounded-[24px] p-1 shadow-xl shadow-primary/20">
           <div className="bg-card rounded-[22px] p-5 relative overflow-hidden">
             <div className="absolute -right-8 -top-8 opacity-[0.03] pointer-events-none"><SplitSquareHorizontal className="w-48 h-48 text-foreground" /></div>
-            <div className="flex items-start justify-between mb-4 relative z-10">
-              <div>
-                <div className="flex items-center gap-1.5 text-primary font-black text-sm uppercase tracking-wider mb-1"><Sparkles className="w-4 h-4" /> Parçalı Sepet</div>
-                <h3 className="text-2xl font-black text-foreground tracking-tight">Kusursuz Tasarruf</h3>
-              </div>
-              <div className="bg-green-100 text-green-700 font-black text-sm px-3 py-1.5 rounded-xl border border-green-200 shadow-sm">Kâr: ₺{split.savedAmount.toFixed(2)}</div>
+            
+            <div className="flex items-center gap-4 mb-4">
+                <div className="flex -space-x-2">
+                    {split.markets.map((m: Market) => (
+                        <div key={m.id} className={cn('w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-lg shadow-md border-2 border-card', m.color)}>{m.logo}</div>
+                    ))}
+                </div>
+                <div>
+                    <div className="flex items-center gap-1.5 text-primary font-black text-sm uppercase tracking-wider"><Sparkles className="w-4 h-4" /> Parçalı Sepet</div>
+                    <h3 className="text-2xl font-black text-foreground tracking-tight">Kusursuz Tasarruf</h3>
+                </div>
+                <div className="ml-auto bg-green-100 text-green-700 font-black text-sm px-3 py-1.5 rounded-xl border border-green-200 shadow-sm">Kâr: ₺{split.savedAmount.toFixed(2)}</div>
             </div>
-            <p className="text-sm text-secondary-foreground font-medium mb-5 relative z-10 pr-4">Sepeti en ucuz olduğu marketlere böldük. İki kargo ücreti ödemene rağmen <b>tek marketten almaktan daha kârlısın.</b></p>
+
+            <p className="text-sm text-secondary-foreground font-medium mb-5 relative z-10 pr-4">Sepeti en ucuz olduğu marketlere böldük. Birden fazla kargo ücreti ödemenize rağmen <b>tek marketten almaktan daha kârlısınız.</b></p>
+            
             <div className="flex items-center justify-between mt-2 relative z-10">
               <div>
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-0.5">Toplam Ödenecek</p>
@@ -141,7 +148,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
         {results.map((result, index) => {
           const isWinner = index === 0 && (!split || split.savedAmount <= 0);
           return (
-            <div key={result.id} className={cn('bg-card rounded-2xl p-5 border-2 transition-all relative', isWinner ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.01]' : 'border-border shadow-sm')}>
+            <div key={result.id} className={cn('bg-card rounded-2xl p-5 border-2 transition-all relative', isWinner ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.01]' : 'border-border shadow-sm', !result.canDeliver && 'opacity-60')}>
               {isWinner && <div className="absolute -top-3 right-5 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md"><Star className="w-3.5 h-3.5 fill-current"/> En Ucuz Tekil Sepet</div>}
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-start gap-3.5">
@@ -159,8 +166,10 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                   <p className={cn('text-2xl font-black leading-none tracking-tight', isWinner ? 'text-primary' : 'text-foreground')}>₺{Number(result.grandTotal).toFixed(2)}</p>
                 </div>
               </div>
-              {!result.canDeliver ? (
+              {!result.canDeliver && result.missingItems === 0 ? (
                  <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4"/> Min. Tutar: ₺{result.minOrder}</div>
+              ) : !result.canDeliver && result.missingItems > 0 ? (
+                 <div className="w-full py-3 bg-destructive/10 text-destructive text-xs font-bold rounded-xl text-center border border-destructive/20 flex items-center justify-center gap-1"><AlertTriangle className="w-4 h-4"/> Hem eksik ürün var hem min. tutar yetersiz</div>
               ) : (
                 <Button onClick={() => onSelect([result], result.grandTotal, undefined, result.missingItemsList)} className={cn('w-full py-3.5 h-auto rounded-xl font-black text-sm flex items-center justify-center gap-2', isWinner ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'bg-foreground text-background')}>Bunu Seç & İlerle <ArrowRight className="w-4 h-4" /></Button>
               )}
@@ -261,3 +270,4 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => (
 );
 
     
+
