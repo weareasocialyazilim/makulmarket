@@ -6,7 +6,7 @@ import { useKiler } from "@/context/KilerContext";
 import { PRODUCTS, getSafeProduct } from "@/lib/data";
 import { getImageUrl } from '@/lib/placeholder-images';
 import { cn } from "@/lib/utils";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export default function ProductDetailModal() {
@@ -48,20 +48,22 @@ export default function ProductDetailModal() {
           </div>
           
           <div className="p-6">
-            <div className="flex justify-between items-start mb-4">
-              <div>
-                <h3 className="text-2xl font-black text-foreground leading-tight mb-1">{selectedProduct.name}</h3>
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{selectedProduct.category}</p>
+            <DialogHeader className="mb-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <DialogTitle className="text-2xl font-black text-foreground leading-tight text-left mb-1">{selectedProduct.name}</DialogTitle>
+                  <DialogDescription className="text-xs font-bold text-muted-foreground uppercase tracking-widest text-left">{selectedProduct.category}</DialogDescription>
+                </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => toggleFavorite(selectedProduct.id)}
+                  className="w-12 h-12 bg-secondary rounded-full hover:bg-destructive/10 flex-shrink-0"
+                >
+                  <Heart className={cn("w-6 h-6 transition-colors", isFav ? 'text-destructive fill-destructive' : 'text-slate-300')} />
+                </Button>
               </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => toggleFavorite(selectedProduct.id)}
-                className="w-12 h-12 bg-secondary rounded-full hover:bg-destructive/10"
-              >
-                <Heart className={cn("w-6 h-6 transition-colors", isFav ? 'text-destructive fill-destructive' : 'text-slate-300')} />
-              </Button>
-            </div>
+            </DialogHeader>
             
             <p className="text-sm font-medium text-secondary-foreground leading-relaxed mb-6">{selectedProduct.description || 'Bu ürün için henüz detaylı bir açıklama girilmemiştir.'}</p>
             

@@ -8,7 +8,7 @@ import { getSafeProduct, formatAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { RecipeIngredient } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 export default function RecipeDetailModal() {
@@ -127,13 +127,16 @@ export default function RecipeDetailModal() {
             <Button size="icon" variant="ghost" onClick={handleCloseRecipe} className="absolute top-5 right-5 bg-white/20 backdrop-blur-md text-white rounded-full hover:bg-white/40 z-50 active:scale-90"><X className="w-5 h-5" /></Button>
           </div>
           <div className="px-6 relative -mt-8 bg-white rounded-t-[32px] pt-8 z-10">
-            <div className="flex gap-2 mb-3">
-              <span className="bg-primary text-primary-foreground text-xs font-black px-3 py-1.5 rounded-lg uppercase tracking-wide shadow-lg shadow-primary/20">{selectedRecipe.category}</span>
-              <span className="bg-accent text-accent-foreground text-xs font-black px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-lg shadow-accent/20"><Trophy className="w-3.5 h-3.5"/> +{selectedRecipe.xpReward} XP</span>
-            </div>
-            <h3 className="text-3xl font-black text-foreground leading-tight mb-4">{selectedRecipe.title}</h3>
+            <DialogHeader>
+              <div className="flex gap-2 mb-3">
+                <span className="bg-primary text-primary-foreground text-xs font-black px-3 py-1.5 rounded-lg uppercase tracking-wide shadow-lg shadow-primary/20">{selectedRecipe.category}</span>
+                <span className="bg-accent text-accent-foreground text-xs font-black px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-lg shadow-accent/20"><Trophy className="w-3.5 h-3.5"/> +{selectedRecipe.xpReward} XP</span>
+              </div>
+              <DialogTitle className="text-3xl font-black text-foreground leading-tight text-left">{selectedRecipe.title}</DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground font-medium text-left pt-2">{selectedRecipe.description}</DialogDescription>
+            </DialogHeader>
             
-            <div className="flex items-center justify-between py-4 border-y mb-6">
+            <div className="flex items-center justify-between py-4 border-y my-6">
               <div className="text-center px-4 border-r flex-1"><Clock className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase">Hazırlama</p><p className="text-sm font-black text-foreground">{selectedRecipe.prepTime || '-'}</p></div>
               <div className="text-center px-4 border-r flex-1"><CookingPot className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase">Pişirme</p><p className="text-sm font-black text-foreground">{selectedRecipe.cookTime || '-'}</p></div>
               <div className="text-center px-4 flex-1 flex flex-col items-center justify-center">
