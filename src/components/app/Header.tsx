@@ -41,11 +41,11 @@ export default function Header() {
     };
   }, [cart]);
 
+  // This function now ONLY handles navigation. The dropdown's `onSelect` will handle closing.
   const handleProfileNav = () => {
     if (pathname !== '/profile') {
       router.push('/profile');
     }
-    setAddressMenuOpen(false);
   };
 
   const handleShopNow = () => {
@@ -98,7 +98,7 @@ export default function Header() {
                       <>
                         <DropdownMenuSeparator />
                         {addresses.map(address => (
-                          <DropdownMenuItem key={address.id} onSelect={() => { selectAddress(address.id); setAddressMenuOpen(false); }} className={cn(address.id === selectedAddressId && "bg-secondary")}>
+                          <DropdownMenuItem key={address.id} onSelect={() => selectAddress(address.id)} className={cn("cursor-pointer", address.id === selectedAddressId && "bg-secondary")}>
                             <AddressIcon icon={address.icon} className="w-4 h-4 mr-2" />
                             <span>{address.name}</span>
                           </DropdownMenuItem>
@@ -110,21 +110,23 @@ export default function Header() {
                   </div>
                   <DropdownMenuSeparator />
                   <div className="p-2">
-                    <DropdownMenuItem onSelect={handleProfileNav}>
+                    <DropdownMenuItem onSelect={handleProfileNav} className="cursor-pointer">
                       <Settings className="w-4 h-4 mr-2" />
                       <span>Adresleri Yönet</span>
                     </DropdownMenuItem>
                   </div>
                 </>
               ) : (
-                <div className="p-4 text-center">
-                  <Lock className="w-10 h-10 text-primary/30 mx-auto mb-4" />
-                  <p className="text-sm font-bold text-foreground mb-1">Adresleri Yönetin</p>
-                  <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
-                  <Button onClick={handleProfileNav} className="w-full h-9">
-                    Giriş Yap
-                  </Button>
-                </div>
+                <>
+                  <div className="p-4 pb-2 text-center">
+                    <Lock className="w-10 h-10 text-primary/30 mx-auto mb-4" />
+                    <p className="text-sm font-bold text-foreground mb-1">Adresleri Yönetin</p>
+                    <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
+                  </div>
+                  <DropdownMenuItem onSelect={handleProfileNav} className="m-2 mt-0 h-9 justify-center cursor-pointer bg-primary text-primary-foreground font-bold focus:bg-primary/90 focus:text-primary-foreground">
+                      Giriş Yap
+                  </DropdownMenuItem>
+                </>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
