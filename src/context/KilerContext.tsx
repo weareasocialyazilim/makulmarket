@@ -1,13 +1,22 @@
 "use client";
 
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState } from '@/lib/types';
-import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, STATIC_RECIPES } from '@/lib/data';
+import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState, Market, MarketCategory, RecipeCategory } from '@/lib/types';
+import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, STATIC_RECIPES, PRODUCTS, MARKETS } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
+import { generateRecipeAction } from '@/app/recipes/actions';
+
+type CurrentTab = 'market' | 'recipes' | 'profile';
+type ProfileView = 'main' | 'orders' | 'pantry' | 'favorites';
 
 interface KilerContextType {
-  // State
+  // App State
+  currentTab: CurrentTab;
+  profileView: ProfileView;
+  setCurrentTab: (tab: CurrentTab) => void;
+  setProfileView: (view: ProfileView) => void;
+
+  // Data State
   cart: CartItem[];
   user: AppUser | null;
   pantry: Pantry;
@@ -23,6 +32,11 @@ interface KilerContextType {
   isCompareOpen: boolean;
   selectedProduct: Product | null;
   selectedRecipe: Recipe | null;
+  
+  // AI State
+  aiPrompt: string;
+  isListening: boolean;
+  isAiGenerating: boolean;
   
   // Checkout State
   pendingCheckout: boolean;
@@ -49,14 +63,23 @@ interface KilerContextType {
   setPendingCheckout: (pending: boolean) => void;
   setTransferState: React.Dispatch<React.SetStateAction<TransferState>>;
   addOrder: (order: Order) => void;
-  addGeneratedRecipe: (recipe: Recipe) => void;
+  
+  // AI Handlers
+  setAiPrompt: (prompt: string) => void;
+  simulateVoiceTyping: () => void;
+  handleGenerateRecipe: () => void;
 }
 
 const KilerContext = createContext<KilerContextType | undefined>(undefined);
 
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
-  const router = useRouter();
+
+  // App State
+  const [currentTab, setCurrentTab] = useState<CurrentTab>('market');
+  const [profileView, setProfileView] = useState<ProfileView>('main');
+
+  // Data State
   const [cart, setCart] = useState<CartItem[]>([]);
   const [user, setUser] = useState<AppUser | null>(null);
   const [pantry, setPantry] = useState<Pantry>(INITIAL_PANTRY);
@@ -67,11 +90,18 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [flashingProducts, setFlashingProducts] = useState<string[]>([]);
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
 
+  // Modal/Sheet State
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
 
+  // AI State
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [isAiGenerating, setIsAiGenerating] = useState(false);
+  
+  // Checkout State
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], clickedLinks: [], totalPrice: 0, missingItemsList: [] });
 
@@ -142,7 +172,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     showToast('Giriş Başarılı!', 'Sisteme başarıyla giriş yaptınız.');
     if (pendingCheckout && cart.length > 0) {
       setPendingCheckout(false);
-      router.push('/');
+      setCurrentTab('market');
       setIsCompareOpen(true);
     }
   };
@@ -162,10 +192,37 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       return newPantry;
     });
     setChefScore(prev => prev + 50); // XP for completing order
+    setCart([]);
   };
 
   const addGeneratedRecipe = (recipe: Recipe) => {
     setGeneratedRecipes(prev => [recipe, ...prev]);
+  };
+  
+  const handleGenerateRecipe = async () => {
+    if (!aiPrompt.trim() || isAiGenerating) return;
+
+    setIsAiGenerating(true);
+    try {
+      const pantryProductIds = Object.keys(pantry);
+      const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds });
+      addGeneratedRecipe(newRecipe);
+      setSelectedRecipe(newRecipe);
+      setAiPrompt('');
+    } catch (error) {
+      console.error(error);
+      showToast('Tarif Üretilemedi', 'Yapay zeka bir hata ile karşılaştı. Lütfen tekrar deneyin.', 'destructive');
+    } finally {
+      setIsAiGenerating(false);
+    }
+  };
+  
+  const simulateVoiceTyping = () => {
+    setIsListening(true);
+    setTimeout(() => {
+      setAiPrompt("Evde yumurta, un ve süt var. Canım tatlı çekiyor ne yapabilirim?");
+      setIsListening(false);
+    }, 2500);
   };
 
   const openCart = () => setIsCartOpen(true);
@@ -181,12 +238,15 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, [cart.length, isCompareOpen, transferState.status]);
 
   const value = {
+    currentTab, profileView, setCurrentTab, setProfileView,
     cart, user, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
+    aiPrompt, isListening, isAiGenerating,
     addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry, login, logout,
     openCart, closeCart, openCompare, closeCompare,
     setSelectedProduct, setSelectedRecipe,
-    setPendingCheckout, setTransferState, addOrder, addGeneratedRecipe
+    setPendingCheckout, setTransferState, addOrder,
+    setAiPrompt, simulateVoiceTyping, handleGenerateRecipe
   };
 
   return <KilerContext.Provider value={value}>{children}</KilerContext.Provider>;

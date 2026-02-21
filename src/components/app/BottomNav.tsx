@@ -1,31 +1,27 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo } from "react";
 import { useKiler } from "@/context/KilerContext";
 import { Store, ChefHat, User, ShoppingBag, Sparkles, AlertCircle } from "lucide-react";
 import { useCartOptimization, usePriceCalculations } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 
 export default function BottomNav() {
   const { cart, openCart, isCartOpen, isCompareOpen, priceMatrix } = useKiler();
-  const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const { bestValidTotal } = useCartOptimization(cart, priceMatrix);
-  const { getMinPriceData } = usePriceCalculations(priceMatrix);
   const pathname = usePathname();
 
+  const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const { bestValidTotal } = useCartOptimization(cart, priceMatrix);
+  const { getMinPriceData } = usePriceCalculations();
+
   const tabs = [
-    { name: 'Market', id: 'market' as const, icon: Store, href: '/' },
-    { name: 'Tarifler', id: 'recipes' as const, icon: ChefHat, href: '/recipes' },
-    { name: 'Profil', id: 'profile' as const, icon: User, href: '/profile' },
+    { name: 'Market', href: '/', icon: Store },
+    { name: 'Tarifler', href: '/recipes', icon: ChefHat },
+    { name: 'Profil', href: '/profile', icon: User },
   ];
   
-  const currentTab = useMemo(() => {
-    if (pathname === '/recipes') return 'recipes';
-    if (pathname === '/profile') return 'profile';
-    return 'market';
-  }, [pathname]);
-
   const cartSubTotal = useMemo(() => {
     return cart.reduce((sum, item) => {
       const { price } = getMinPriceData(item.product.id);
@@ -65,23 +61,27 @@ export default function BottomNav() {
       )}
 
       <div className="absolute bottom-0 left-0 right-0 z-50 pointer-events-none flex justify-center">
-        <div className="w-full bg-white/90 backdrop-blur-xl border-t border-gray-200/50 pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.06)] pointer-events-auto">
+        <div className="w-full bg-card/90 backdrop-blur-xl border-t pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.06)] pointer-events-auto">
           <div className="max-w-md mx-auto flex justify-around items-center h-16 px-2 select-none">
-            {tabs.map((tab) => (
-              <Link
-                key={tab.id}
-                href={tab.href}
-                className={`flex flex-col items-center justify-center w-full h-full transition-colors active:scale-95 ${
-                  currentTab === tab.id ? 'text-primary' : 'text-gray-400 hover:text-gray-600'
-                }`}
-              >
-                <tab.icon
-                  className={`w-6 h-6 mb-1 transition-transform ${currentTab === tab.id ? 'fill-primary/10 scale-110' : ''}`}
-                  strokeWidth={currentTab === tab.id ? 2.5 : 2}
-                />
-                <span className="text-[10px] font-black tracking-wide">{tab.name}</span>
-              </Link>
-            ))}
+            {tabs.map((tab) => {
+              const isActive = pathname === tab.href;
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={cn(
+                    'flex flex-col items-center justify-center w-full h-full transition-colors active:scale-95',
+                    isActive ? 'text-primary' : 'text-gray-400 hover:text-gray-600'
+                  )}
+                >
+                  <tab.icon
+                    className={cn('w-6 h-6 mb-1 transition-transform', isActive ? 'fill-primary/10 scale-110' : '')}
+                    strokeWidth={isActive ? 2.5 : 2}
+                  />
+                  <span className="text-[10px] font-black tracking-wide">{tab.name}</span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </div>

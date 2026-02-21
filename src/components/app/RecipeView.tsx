@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useMemo, useTransition } from 'react';
+import { useMemo, useState } from 'react';
 import { Bot, Wand2, Mic, Loader2, CookingPot, ChefHat } from 'lucide-react';
 import { useKiler } from '@/context/KilerContext';
-import { generateRecipeAction } from '@/app/recipes/actions';
 import RecipeCard from './RecipeCard';
 import type { Recipe, RecipeCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -16,13 +15,7 @@ interface RecipeViewProps {
 }
 
 export default function RecipeView({ staticRecipes, categories }: RecipeViewProps) {
-  const { generatedRecipes, addGeneratedRecipe, setSelectedRecipe, pantry } = useKiler();
-  const [isPending, startTransition] = useTransition();
-  
-  const [aiPrompt, setAiPrompt] = useState('');
-  const [isListening, setIsListening] = useState(false);
-  const [aiLoadingMessage, setAiLoadingMessage] = useState('Kiler taranıyor...');
-  
+  const { generatedRecipes, aiPrompt, setAiPrompt, isListening, isAiGenerating, simulateVoiceTyping, handleGenerateRecipe } = useKiler();
   const [activeRecipeCategory, setActiveRecipeCategory] = useState('all');
 
   const allDisplayRecipes = useMemo(() => [...generatedRecipes, ...staticRecipes], [generatedRecipes, staticRecipes]);
@@ -34,33 +27,8 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
     });
   }, [activeRecipeCategory, allDisplayRecipes]);
   
-  const handleGenerateRecipe = () => {
-    if (!aiPrompt.trim() || isPending) return;
-
-    startTransition(async () => {
-      try {
-        const pantryProductIds = Object.keys(pantry);
-        const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds });
-        addGeneratedRecipe(newRecipe);
-        setSelectedRecipe(newRecipe);
-        setAiPrompt('');
-      } catch (error) {
-        console.error(error);
-        // show toast with error
-      }
-    });
-  };
-  
-  const simulateVoiceTyping = () => {
-    setIsListening(true);
-    setTimeout(() => {
-      setAiPrompt("Evde yumurta, un ve süt var. Canım tatlı çekiyor ne yapabilirim?");
-      setIsListening(false);
-    }, 2500);
-  };
-  
   return (
-    <>
+    <div className="animate-in fade-in duration-500">
       <div className="bg-gradient-to-br from-primary via-indigo-800 to-slate-900 text-white p-6 pt-10 pb-16 rounded-b-[40px] shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -top-10 opacity-10 pointer-events-none"><ChefHat className="w-64 h-64" /></div>
         <div className="max-w-3xl mx-auto">
@@ -85,8 +53,8 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
               <Button onClick={simulateVoiceTyping} size="icon" className={cn("rounded-full transition-all active:scale-90", isListening ? 'bg-destructive text-white animate-pulse' : 'bg-white/10 text-white hover:bg-white/20')}>
                 <Mic className="w-5 h-5" />
               </Button>
-              <Button onClick={handleGenerateRecipe} disabled={!aiPrompt.trim() || isPending} className="px-6 py-3 h-auto bg-accent text-accent-foreground rounded-full font-black text-sm shadow-lg shadow-accent/30 hover:bg-amber-500 active:scale-95">
-                {isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Üretiliyor</> : <><Wand2 className="w-4 h-4 mr-2" /> Tarifi Üret</>}
+              <Button onClick={handleGenerateRecipe} disabled={!aiPrompt.trim() || isAiGenerating} className="px-6 py-3 h-auto bg-accent text-accent-foreground rounded-full font-black text-sm shadow-lg shadow-accent/30 hover:bg-amber-500 active:scale-95">
+                {isAiGenerating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Üretiliyor</> : <><Wand2 className="w-4 h-4 mr-2" /> Tarifi Üret</>}
               </Button>
             </div>
           </div>
@@ -116,12 +84,12 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
           <h3 className="text-xl font-black text-foreground mb-4 flex items-center gap-2">
             <CookingPot className="w-6 h-6 text-primary" /> Şefin Seçimleri
           </h3>
-          {filteredRecipes.length === 0 && !isPending ? (
+          {filteredRecipes.length === 0 && !isAiGenerating ? (
             <div className="text-center py-10 opacity-60">
               <p className="font-bold text-muted-foreground">Bu kategoriye ait tarif bulunamadı.</p>
             </div>
           ) : (
-            <div className={cn("grid md:grid-cols-2 gap-6", isPending && 'opacity-30 pointer-events-none')}>
+            <div className={cn("grid md:grid-cols-2 gap-6", isAiGenerating && 'opacity-30 pointer-events-none')}>
               {filteredRecipes.map(recipe => (
                 <RecipeCard key={recipe.id} recipe={recipe} />
               ))}
@@ -129,6 +97,6 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

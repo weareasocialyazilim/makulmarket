@@ -111,7 +111,7 @@ Please generate a recipe based on the user's request, pantry items, and the avai
 4.  **Image:** For the 'image' field, you MUST use the 'image' URL from one of the main ingredients in your generated recipe.
 5.  **Details:**
     *   'xpReward' must be an integer between 50 and 200.
-    *   'isPremium' must always be `false`.
+    *   'isPremium' must always be 'false'.
     *   'baseServings' should be between 2 and 6.
     *   'difficulty' must be one of 'Kolay', 'Orta', 'Zor', 'Pratik'.
     *   'prepTime' and 'cookTime' should be realistic (e.g., '15 dk', '45 dk').

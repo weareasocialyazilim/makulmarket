@@ -1,26 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { MapPin, TrendingDown } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
 
 export default function Header() {
   const { user } = useKiler();
-  const router = useRouter();
-
-  const handleLogoClick = () => {
-    router.push('/');
-  };
 
   return (
-    <header className="z-30 bg-white/80 backdrop-blur-xl shadow-sm border-b border-gray-100/50 flex-shrink-0">
+    <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
       <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
-        <div 
-          className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none"
-          onClick={handleLogoClick}
-          aria-label="MarketApp anasayfa"
-        >
+        <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="MarketApp anasayfa">
           <div className={cn(
             "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative",
             "bg-gradient-to-br from-primary to-indigo-800 shadow-primary/30"
@@ -39,8 +30,8 @@ export default function Header() {
               Start-Up Edition
             </span>
           </div>
-        </div>
-        <div className="flex items-center bg-white/50 backdrop-blur-md rounded-full shadow-sm border border-gray-200/60 px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none">
+        </Link>
+        <div className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none">
           <MapPin className="w-4 h-4 text-primary mr-1.5" />
           <span className="text-xs font-bold text-secondary-foreground truncate max-w-[100px]">
             {user ? 'Ev - Kadıköy' : 'Konum Seç'}

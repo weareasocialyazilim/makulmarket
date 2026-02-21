@@ -1,9 +1,12 @@
 "use client";
 import { useMemo, useCallback } from 'react';
-import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit } from './types';
-import { MARKETS, PRODUCTS } from './data';
+import { useKiler } from '@/context/KilerContext';
+import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit, Product } from './types';
+import { MARKETS } from './data';
 
-export const usePriceCalculations = (priceMatrix: PriceMatrix) => {
+export const usePriceCalculations = () => {
+  const { priceMatrix } = useKiler();
+  
   const getMinPriceData = useCallback((productId: string) => {
     const marketPrices = priceMatrix[productId] || {};
     const prices = Object.values(marketPrices).map(m => m.price);
@@ -109,12 +112,15 @@ export const useCartOptimization = (cart: CartItem[], priceMatrix: PriceMatrix) 
   return { comparisonResults, smartSplitOptimization, bestValidTotal };
 };
 
-export const useFilteredProducts = (products: typeof PRODUCTS, searchQuery: string, activeCategory: string, sort: 'default' | 'price_asc' | 'price_desc', getMinPriceData: (id: string) => { price: number; oldPrice: number }) => {
+export const useFilteredProducts = (products: Product[], searchQuery: string, activeCategory: string, sort: 'default' | 'price_asc' | 'price_desc', getMinPriceData: (id: string) => { price: number; oldPrice: number }) => {
   return useMemo(() => {
     let result = products.filter(p => {
       const lowerQuery = searchQuery.toLocaleLowerCase('tr-TR');
       const matchesSearch = p.name.toLocaleLowerCase('tr-TR').includes(lowerQuery) || p.category.toLocaleLowerCase('tr-TR').includes(lowerQuery);
-      const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+      
+      const categoryFromProducts = MARKET_CATEGORIES.find(c => c.name === p.category)
+      const matchesCategory = activeCategory === 'all' || (categoryFromProducts && categoryFromProducts.id === activeCategory);
+
       return matchesSearch && matchesCategory;
     });
 
@@ -126,3 +132,13 @@ export const useFilteredProducts = (products: typeof PRODUCTS, searchQuery: stri
     return result;
   }, [products, searchQuery, activeCategory, sort, getMinPriceData]);
 };
+
+
+const MARKET_CATEGORIES = [
+  { id: 'all', name: 'Tüm Ürünler', icon: '🌟' },
+  { id: 'c1', name: 'Süt & Kahvaltılık', icon: '🥚' },
+  { id: 'c2', name: 'Meyve & Sebze', icon: '🍎' },
+  { id: 'c3', name: 'Temel Gıda', icon: '🧂' },
+  { id: 'c4', name: 'Et & Tavuk', icon: '🥩' },
+  { id: 'c5', name: 'Atıştırmalık', icon: '🍫' },
+];

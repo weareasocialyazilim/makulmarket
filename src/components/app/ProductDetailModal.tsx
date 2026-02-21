@@ -4,15 +4,14 @@ import Image from "next/image";
 import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2 } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
 import { usePriceCalculations } from "@/lib/hooks";
-import { getImageUrl } from "@/lib/placeholder-images";
 import { PRODUCTS, getSafeProduct } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export default function ProductDetailModal() {
-  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, priceMatrix, user } = useKiler();
-  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user } = useKiler();
+  const { getMinPriceData } = usePriceCalculations();
 
   if (!selectedProduct) return null;
 
@@ -28,7 +27,7 @@ export default function ProductDetailModal() {
         <div className="flex-1 overflow-y-auto max-h-[85dvh]">
           <div className="relative h-64 sm:h-80 w-full bg-gray-50 flex items-center justify-center p-6 flex-shrink-0">
             <Image
-              src={getImageUrl(selectedProduct.image)}
+              src={selectedProduct.image}
               alt={selectedProduct.name}
               width={200}
               height={200}
@@ -98,7 +97,7 @@ export default function ProductDetailModal() {
                   {relatedProducts.map(simProd => (
                     <div key={simProd.id} onClick={() => setSelectedProduct(simProd)} className="w-24 flex-shrink-0 cursor-pointer group active:scale-95 transition-transform">
                       <div className="bg-secondary rounded-xl p-2 mb-2 border group-hover:border-primary/20 transition-colors">
-                        <Image src={getImageUrl(simProd.image)} alt={simProd.name} width={80} height={80} className="w-full aspect-square object-contain mix-blend-multiply" />
+                        <Image src={simProd.image} alt={simProd.name} width={80} height={80} className="w-full aspect-square object-contain mix-blend-multiply" />
                       </div>
                       <p className="text-[10px] font-bold text-secondary-foreground line-clamp-2 leading-tight">{simProd.name}</p>
                     </div>

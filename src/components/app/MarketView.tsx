@@ -2,14 +2,14 @@
 
 import { useState, useMemo } from 'react';
 import { Search, X, Filter, Megaphone } from 'lucide-react';
-import { useFilteredProducts, usePriceCalculations } from '@/lib/hooks';
-import { useKiler } from '@/context/KilerContext';
+import { useFilteredProducts } from '@/lib/hooks';
 import ProductCard from './ProductCard';
 import type { Product, MarketCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { usePriceCalculations } from '@/lib/hooks';
 
 interface MarketViewProps {
   products: Product[];
@@ -17,23 +17,22 @@ interface MarketViewProps {
 }
 
 export default function MarketView({ products, categories }: MarketViewProps) {
-  const { priceMatrix } = useKiler();
   const [activeMarketCategory, setActiveMarketCategory] = useState('all');
   const [marketSearchQuery, setMarketSearchQuery] = useState('');
   const [marketSort, setMarketSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
 
-  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+  const { getMinPriceData } = usePriceCalculations();
 
   const filteredProducts = useFilteredProducts(products, marketSearchQuery, activeMarketCategory, marketSort, getMinPriceData);
   
   const activeCategoryName = useMemo(() => {
     if (marketSearchQuery) return "Arama Sonuçları";
-    if (activeMarketCategory === 'all') return "Çok Satanlar";
-    return categories.find(c => c.id === activeMarketCategory)?.name || "Ürünler";
+    const category = categories.find(c => c.id === activeMarketCategory);
+    return category ? category.name : "Tüm Ürünler";
   }, [marketSearchQuery, activeMarketCategory, categories]);
   
   return (
-    <>
+    <div className="animate-in fade-in duration-500 flex flex-col md:flex-row h-full">
       <div className="w-full md:w-64 flex-shrink-0 md:sticky md:top-0 z-20 bg-background pt-2 md:h-full md:max-h-full md:overflow-y-auto border-r border-transparent md:border-gray-200">
         <div className="px-5 mb-4">
           <div className="relative group">
@@ -113,6 +112,6 @@ export default function MarketView({ products, categories }: MarketViewProps) {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

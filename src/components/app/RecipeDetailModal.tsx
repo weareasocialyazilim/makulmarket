@@ -2,9 +2,8 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
-import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight } from 'lucide-react';
+import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight, ChefHat } from 'lucide-react';
 import { useKiler } from '@/context/KilerContext';
-import { getImageUrl } from '@/lib/placeholder-images';
 import { getSafeProduct, formatAmount } from '@/lib/data';
 import { usePriceCalculations } from '@/lib/hooks';
 import type { RecipeIngredient } from '@/lib/types';
@@ -81,8 +80,7 @@ export default function RecipeDetailModal() {
     openCart();
   };
 
-  const { priceMatrix } = useKiler();
-  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+  const { getMinPriceData } = usePriceCalculations();
 
   const recipeModalTotal = useMemo(() => {
     if (!selectedRecipe) return 0;
@@ -126,7 +124,7 @@ export default function RecipeDetailModal() {
       <DialogContent className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex-1 overflow-y-auto max-h-[85dvh]">
           <div className="relative h-64 sm:h-80 w-full flex-shrink-0">
-            <Image src={getImageUrl(selectedRecipe.image)} alt={selectedRecipe.title} fill className="object-cover" />
+            <Image src={selectedRecipe.image} alt={selectedRecipe.title} fill className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-white via-slate-900/20 to-slate-900/40"></div>
             <Button size="icon" variant="ghost" onClick={handleCloseRecipe} className="absolute top-5 right-5 bg-white/20 backdrop-blur-md text-white rounded-full hover:bg-white/40 z-50 active:scale-90"><X className="w-5 h-5" /></Button>
           </div>
@@ -204,8 +202,8 @@ export default function RecipeDetailModal() {
 }
 
 function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings, swappedId, onSwap }: { ing: RecipeIngredient, isSelected: boolean, onToggle: (id: string) => void, servingsCount: number, baseServings: number, swappedId: string | undefined, onSwap: (id: string, subs: string[], e: React.MouseEvent) => void }) {
-  const { pantry, priceMatrix } = useKiler();
-  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+  const { pantry } = useKiler();
+  const { getMinPriceData } = usePriceCalculations();
   
   const activeProductId = swappedId || ing.productId;
   const activeProduct = getSafeProduct(activeProductId);
@@ -222,7 +220,7 @@ function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings
       <div className={cn('w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 transition-colors border-2', isSelected ? 'bg-primary border-primary text-primary-foreground' : 'border-slate-300 bg-card')}>
         {isSelected && <Check className="w-4 h-4 stroke-[3]" />}
       </div>
-      <div className="w-14 h-14 rounded-xl bg-white p-1.5 flex-shrink-0 border"><Image src={getImageUrl(activeProduct.image)} alt={activeProduct.name} width={56} height={56} className="w-full h-full object-contain mix-blend-multiply" /></div>
+      <div className="w-14 h-14 rounded-xl bg-white p-1.5 flex-shrink-0 border"><Image src={activeProduct.image} alt={activeProduct.name} width={56} height={56} className="w-full h-full object-contain mix-blend-multiply" /></div>
       <div className="flex-1">
         <div className="flex items-center gap-2">
           <span className={cn('text-sm font-black leading-tight', isSelected ? 'text-foreground' : 'text-muted-foreground line-through')}>{activeProduct.name}</span>
