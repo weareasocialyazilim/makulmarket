@@ -4,16 +4,32 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useKiler } from '@/context/KilerContext';
 import Image from 'next/image';
-import { Lock, User, Gift, Trophy, History, Package, Heart, LogOut, ChevronRight, ChevronLeft, Trash2 } from 'lucide-react';
+import { Lock, User, Gift, Trophy, History, Package, Heart, LogOut, ChevronRight, ChevronLeft, Trash2, Home, Briefcase, MapPin, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { getSafeProduct } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
+import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import type { UserAddress } from '@/lib/types';
+
+
+const AddressSchema = z.object({
+  name: z.string().min(2, { message: "Adres adı en az 2 karakter olmalıdır." }),
+  fullAddress: z.string().min(10, { message: "Tam adres en az 10 karakter olmalıdır." }),
+  icon: z.enum(['Home', 'Briefcase', 'MapPin'], { required_error: "Lütfen bir ikon seçin." }),
+});
 
 export default function ProfileView() {
-  const { user, login, logout, chefScore, orders, pantry, favorites, toggleFavorite, setSelectedProduct, getMinPriceData } = useKiler();
+  const { user, login, logout, chefScore, orders, pantry, favorites, addresses, selectAddress, addAddress, deleteAddress } = useKiler();
   const router = useRouter();
-  const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites'>('main');
+  const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites' | 'addresses'>('main');
 
   let userLevel = 1, levelTitle = 'Çırak Şef', nextTarget = 200;
   if (chefScore >= 1000) { userLevel = 4; levelTitle = 'Efsanevi Şef'; nextTarget = chefScore; }
@@ -30,6 +46,9 @@ export default function ProfileView() {
   if (profileView === 'favorites' && user) {
     return <FavoritesView onBack={() => setProfileView('main')} />;
   }
+  if (profileView === 'addresses' && user) {
+    return <AddressesView onBack={() => setProfileView('main')} addresses={addresses} onAdd={addAddress} onDelete={deleteAddress} />;
+  }
 
   return (
     <div className="animate-in fade-in slide-in-from-left duration-300 p-6 flex flex-col items-center">
@@ -37,7 +56,7 @@ export default function ProfileView() {
         <div className="w-full max-w-sm flex flex-col items-center">
           <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6 shadow-inner"><Lock className="w-10 h-10 text-primary" /></div>
           <h2 className="text-2xl font-black text-foreground mb-2">Giriş Yapın</h2>
-          <p className="text-muted-foreground text-sm text-center mb-8">Kiler takibi, sipariş geçmişi ve favoriler için giriş yapmalısınız.</p>
+          <p className="text-muted-foreground text-sm text-center mb-8">Kiler, adresler, sipariş geçmişi ve favoriler için giriş yapmalısınız.</p>
           <Button onClick={login} className="w-full py-4 h-auto bg-primary text-primary-foreground rounded-2xl font-black shadow-xl shadow-primary/20 text-lg">Tek Tıkla Giriş Yap</Button>
         </div>
       ) : (
@@ -62,6 +81,7 @@ export default function ProfileView() {
             <ProfileButton icon={History} label="Sipariş Geçmişi" onClick={() => setProfileView('orders')} />
             <ProfileButton icon={Package} label="Akıllı Kilerim" onClick={() => setProfileView('pantry')} />
             <ProfileButton icon={Heart} label="Favorilerim" onClick={() => setProfileView('favorites')} />
+            <ProfileButton icon={MapPin} label="Adreslerim" onClick={() => setProfileView('addresses')} />
           </div>
           
           <Button onClick={logout} variant="ghost" className="mt-8 w-full py-4 h-auto bg-destructive/10 text-destructive rounded-2xl font-black text-sm border border-destructive/20 hover:bg-destructive/20 hover:text-destructive">
@@ -178,4 +198,104 @@ const FavoritesView = ({ onBack }: { onBack: () => void }) => {
             )}
         </div>
     );
+};
+
+const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: () => void, addresses: UserAddress[], onAdd: (address: Omit<UserAddress, 'id'>) => void, onDelete: (id: string) => void }) => {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const { selectAddress, selectedAddressId } = useKiler();
+
+  const form = useForm<z.infer<typeof AddressSchema>>({
+    resolver: zodResolver(AddressSchema),
+    defaultValues: { name: "", fullAddress: "", icon: "Home" },
+  });
+
+  function onSubmit(values: z.infer<typeof AddressSchema>) {
+    onAdd(values);
+    setIsFormOpen(false);
+    form.reset();
+  }
+  
+  return (
+    <div className="animate-in slide-in-from-right duration-300 p-5">
+      <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+              <Button onClick={onBack} size="icon" variant="outline" className="rounded-full h-8 w-8"><ChevronLeft className="w-5 h-5"/></Button>
+              <h2 className="text-xl font-black text-foreground flex items-center gap-2"><MapPin className="w-6 h-6 text-primary"/> Adreslerim</h2>
+          </div>
+          <Button onClick={() => setIsFormOpen(true)} className="rounded-full h-8"><Plus className="w-4 h-4 mr-1"/> Ekle</Button>
+      </div>
+      
+      {addresses.length === 0 ? (
+        <div className="text-center py-16 flex flex-col items-center">
+            <div className="w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center mb-6"><MapPin className="w-10 h-10 text-primary/30"/></div>
+            <h3 className="text-lg font-black text-foreground">Kayıtlı Adresiniz Yok</h3>
+            <p className="text-sm text-muted-foreground font-medium mt-1 mb-6 max-w-[200px]">Teslimat adreslerinizi ekleyerek alışverişi hızlandırın.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {addresses.map(address => (
+            <div key={address.id} onClick={() => selectAddress(address.id)} className={cn("p-4 rounded-2xl border-2 flex items-center gap-4 cursor-pointer transition-colors", selectedAddressId === address.id ? "border-primary bg-primary/5" : "border-border bg-card")}>
+              <div className={cn("w-10 h-10 flex-shrink-0 rounded-lg flex items-center justify-center", selectedAddressId === address.id ? "text-primary": "text-muted-foreground")}><AddressIcon icon={address.icon} className="w-6 h-6" /></div>
+              <div className="flex-1">
+                <p className="font-bold text-foreground">{address.name}</p>
+                <p className="text-xs text-muted-foreground">{address.fullAddress}</p>
+              </div>
+              <Button onClick={(e) => {e.stopPropagation(); onDelete(address.id)}} variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="w-4 h-4"/></Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Yeni Adres Ekle</DialogTitle>
+            <DialogDescription>Teslimat adresinizi girin.</DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField control={form.control} name="name" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Adres Başlığı (Örn: Ev, İş)</FormLabel>
+                  <FormControl><Input placeholder="Ev" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="fullAddress" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tam Adres</FormLabel>
+                  <FormControl><Input placeholder="Caferağa Mah. No:1 D:2, Kadıköy" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="icon" render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>İkon</FormLabel>
+                  <FormControl>
+                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4">
+                      <FormItem><FormControl><RadioGroupItem value="Home" className="hidden"/></FormControl><Label className={cn("p-3 rounded-lg border-2 cursor-pointer", field.value === 'Home' && "border-primary text-primary")}><Home /></Label></FormItem>
+                      <FormItem><FormControl><RadioGroupItem value="Briefcase" className="hidden"/></FormControl><Label className={cn("p-3 rounded-lg border-2 cursor-pointer", field.value === 'Briefcase' && "border-primary text-primary")}><Briefcase /></Label></FormItem>
+                      <FormItem><FormControl><RadioGroupItem value="MapPin" className="hidden"/></FormControl><Label className={cn("p-3 rounded-lg border-2 cursor-pointer", field.value === 'MapPin' && "border-primary text-primary")}><MapPin /></Label></FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
+              <DialogFooter>
+                <Button type="submit">Adresi Kaydet</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+const AddressIcon = ({ icon, className }: { icon: UserAddress['icon'], className: string }) => {
+  switch (icon) {
+    case 'Home': return <Home className={className} />;
+    case 'Briefcase': return <Briefcase className={className} />;
+    default: return <MapPin className={className} />;
+  }
 };

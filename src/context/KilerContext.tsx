@@ -2,11 +2,16 @@
 
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState } from '@/lib/types';
-import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, getSafeProduct, PRODUCTS } from '@/lib/data';
+import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
+import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, PRODUCTS } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
+
+const INITIAL_ADDRESSES: UserAddress[] = [
+  { id: 'addr1', name: 'Ev', fullAddress: 'Caferağa Mah. Moda Cad. No:12 D:3, Kadıköy', icon: 'Home' },
+  { id: 'addr2', name: 'İş', fullAddress: 'Levent Mah. Çarşı Cad. No:5, Beşiktaş', icon: 'Briefcase' },
+];
 
 interface KilerContextType {
   // Data State
@@ -19,6 +24,8 @@ interface KilerContextType {
   priceMatrix: PriceMatrix;
   flashingProducts: string[];
   generatedRecipes: Recipe[];
+  addresses: UserAddress[];
+  selectedAddressId: string | null;
 
   // Modal/Sheet State
   isCartOpen: boolean;
@@ -44,6 +51,9 @@ interface KilerContextType {
   togglePantry: (productId: string) => void;
   login: () => void;
   logout: () => void;
+  addAddress: (address: Omit<UserAddress, 'id'>) => void;
+  deleteAddress: (id: string) => void;
+  selectAddress: (id: string) => void;
   
   openCart: () => void;
   closeCart: () => void;
@@ -83,6 +93,9 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [priceMatrix, setPriceMatrix] = useState<PriceMatrix>(INITIAL_PRICE_MATRIX);
   const [flashingProducts, setFlashingProducts] = useState<string[]>([]);
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
+  const [addresses, setAddresses] = useState<UserAddress[]>(INITIAL_ADDRESSES);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(INITIAL_ADDRESSES[0]?.id || null);
+
 
   // Modal/Sheet State
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -210,6 +223,23 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }, 2500);
   };
 
+  const addAddress = (address: Omit<UserAddress, 'id'>) => {
+    const newAddress: UserAddress = { id: `addr${Date.now()}`, ...address };
+    setAddresses(prev => [...prev, newAddress]);
+    setSelectedAddressId(newAddress.id);
+  };
+
+  const deleteAddress = (id: string) => {
+    setAddresses(prev => prev.filter(addr => addr.id !== id));
+    if (selectedAddressId === id) {
+      setSelectedAddressId(addresses[0]?.id || null);
+    }
+  };
+
+  const selectAddress = (id: string) => {
+    setSelectedAddressId(id);
+  };
+
   const openCart = () => setIsCartOpen(true);
   const closeCart = () => setIsCartOpen(false);
   const openCompare = () => setIsCompareOpen(true);
@@ -224,9 +254,11 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     cart, user, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
+    addresses, selectedAddressId,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
     aiPrompt, isListening, isAiGenerating,
     addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry, login, logout,
+    addAddress, deleteAddress, selectAddress,
     openCart, closeCart, openCompare, closeCompare,
     setSelectedProduct, setSelectedRecipe,
     setPendingCheckout, setTransferState, addOrder,

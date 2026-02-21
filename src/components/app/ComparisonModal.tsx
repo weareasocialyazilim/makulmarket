@@ -2,24 +2,22 @@
 
 import { useKiler } from '@/context/KilerContext';
 import { useCartOptimization } from '@/lib/hooks';
-import { X, Sparkles, SplitSquareHorizontal, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Map, CreditCard } from 'lucide-react';
+import { X, Sparkles, SplitSquareHorizontal, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Home, Briefcase, CreditCard } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { Market, CartItem } from '@/lib/types';
+import type { Market, CartItem, UserAddress } from '@/lib/types';
 
 export default function ComparisonModal() {
-  const { isCompareOpen, closeCompare, cart, priceMatrix, user, login, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder } = useKiler();
+  const { isCompareOpen, closeCompare, cart, priceMatrix, user, login, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useKiler();
   const { comparisonResults, smartSplitOptimization } = useCartOptimization(cart, priceMatrix);
-  const [selectedAddress, setSelectedAddress] = useState('Ev');
+  const [checkoutSelectedAddressId, setCheckoutSelectedAddressId] = useState(selectedAddressId);
 
   const handleStartCheckout = (marketsToTransfer: Market[], checkoutTotal: number, breakdownData?: Record<string, CartItem[]>, missingItemsList: string[] = []) => {
     if (!user) {
       setPendingCheckout(true);
       closeCompare();
-      // This would ideally navigate to the profile tab
-      // For now, we rely on the context change to trigger UI updates.
       return;
     }
 
@@ -78,7 +76,13 @@ export default function ComparisonModal() {
   const renderContent = () => {
     switch (transferState.status) {
       case 'checkout_address':
-        return <CheckoutAddressStep onBack={() => setTransferState(prev => ({ ...prev, status: 'idle' }))} onNext={handleNextCheckoutStep} selectedAddress={selectedAddress} setSelectedAddress={setSelectedAddress} />;
+        return <CheckoutAddressStep 
+          onBack={() => setTransferState(prev => ({ ...prev, status: 'idle' }))} 
+          onNext={handleNextCheckoutStep} 
+          addresses={addresses}
+          selectedAddressId={checkoutSelectedAddressId} 
+          setSelectedAddressId={setCheckoutSelectedAddressId} 
+        />;
       case 'checkout_payment':
         return <CheckoutPaymentStep onBack={() => setTransferState(prev => ({ ...prev, status: 'checkout_address' }))} onNext={handleNextCheckoutStep} state={transferState} priceMatrix={priceMatrix} />;
       case 'transferring':
@@ -180,7 +184,15 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
   </div>
 );
 
-const CheckoutAddressStep = ({ onBack, onNext, selectedAddress, setSelectedAddress }: any) => (
+const AddressIcon = ({ icon, className }: { icon: UserAddress['icon'], className: string }) => {
+  switch (icon) {
+    case 'Home': return <Home className={className} />;
+    case 'Briefcase': return <Briefcase className={className} />;
+    default: return <MapPin className={className} />;
+  }
+};
+
+const CheckoutAddressStep = ({ onBack, onNext, addresses, selectedAddressId, setSelectedAddressId }: any) => (
   <div className="flex flex-col h-full bg-card relative overflow-hidden flex-1 animate-in slide-in-from-right duration-300">
     <div className="p-6 border-b flex items-center justify-between flex-shrink-0">
       <h4 className="text-xl font-black text-foreground">1. Adım: Teslimat</h4>
@@ -196,18 +208,26 @@ const CheckoutAddressStep = ({ onBack, onNext, selectedAddress, setSelectedAddre
       </div>
       <div className="space-y-4 select-none">
         <h3 className="text-sm font-black text-muted-foreground uppercase tracking-widest">Kayıtlı Adresleriniz</h3>
-        <div onClick={() => setSelectedAddress('Ev')} className={cn('border-2 rounded-2xl p-4 flex items-center gap-4 cursor-pointer relative overflow-hidden transition-all active:scale-[0.99]', selectedAddress === 'Ev' ? 'bg-primary/5 border-primary' : 'bg-card border-border hover:border-primary/20')}>
-          {selectedAddress === 'Ev' && <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[9px] font-black px-2 py-1 rounded-bl-lg">SEÇİLİ</div>}
-          <div className="w-12 h-12 bg-card rounded-xl flex items-center justify-center shadow-sm flex-shrink-0 border"><MapPin className={cn('w-6 h-6', selectedAddress === 'Ev' ? 'text-primary' : 'text-slate-400')}/></div>
-          <div className="flex-1"><p className={cn('text-sm font-black', selectedAddress === 'Ev' ? 'text-primary' : 'text-foreground')}>Ev</p><p className={cn('text-xs font-medium mt-0.5 line-clamp-1', selectedAddress === 'Ev' ? 'text-primary/80' : 'text-muted-foreground')}>Caferağa Mah. Moda Cad. No:12 Kadıköy</p></div>
-          {selectedAddress === 'Ev' && <CheckCircle2 className="w-6 h-6 text-primary" />}
-        </div>
-        <div onClick={() => setSelectedAddress('İş')} className={cn('border-2 rounded-2xl p-4 flex items-center gap-4 cursor-pointer relative overflow-hidden transition-all active:scale-[0.99]', selectedAddress === 'İş' ? 'bg-primary/5 border-primary' : 'bg-card border-border hover:border-primary/20')}>
-          {selectedAddress === 'İş' && <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[9px] font-black px-2 py-1 rounded-bl-lg">SEÇİLİ</div>}
-          <div className="w-12 h-12 bg-card rounded-xl flex items-center justify-center shadow-sm flex-shrink-0 border"><Map className={cn('w-6 h-6', selectedAddress === 'İş' ? 'text-primary' : 'text-slate-400')}/></div>
-          <div className="flex-1"><p className={cn('text-sm font-black', selectedAddress === 'İş' ? 'text-primary' : 'text-foreground')}>İş</p><p className={cn('text-xs font-medium mt-0.5 line-clamp-1', selectedAddress === 'İş' ? 'text-primary/80' : 'text-muted-foreground')}>Levent Mah. Çarşı Cad. Beşiktaş</p></div>
-          {selectedAddress === 'İş' && <CheckCircle2 className="w-6 h-6 text-primary" />}
-        </div>
+        {addresses.map((address: UserAddress) => (
+          <div 
+            key={address.id}
+            onClick={() => setSelectedAddressId(address.id)} 
+            className={cn(
+              'border-2 rounded-2xl p-4 flex items-center gap-4 cursor-pointer relative overflow-hidden transition-all active:scale-[0.99]', 
+              selectedAddressId === address.id ? 'bg-primary/5 border-primary' : 'bg-card border-border hover:border-primary/20'
+            )}
+          >
+            {selectedAddressId === address.id && <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[9px] font-black px-2 py-1 rounded-bl-lg">SEÇİLİ</div>}
+            <div className={cn('w-12 h-12 bg-card rounded-xl flex items-center justify-center shadow-sm flex-shrink-0 border', selectedAddressId === address.id ? 'text-primary' : 'text-slate-400')}>
+              <AddressIcon icon={address.icon} className="w-6 h-6" />
+            </div>
+            <div className="flex-1">
+              <p className={cn('text-sm font-black', selectedAddressId === address.id ? 'text-primary' : 'text-foreground')}>{address.name}</p>
+              <p className={cn('text-xs font-medium mt-0.5 line-clamp-1', selectedAddressId === address.id ? 'text-primary/80' : 'text-muted-foreground')}>{address.fullAddress}</p>
+            </div>
+            {selectedAddressId === address.id && <CheckCircle2 className="w-6 h-6 text-primary" />}
+          </div>
+        ))}
       </div>
     </div>
     <div className="p-6 bg-card border-t pb-safe flex-shrink-0"><Button onClick={onNext} className="w-full h-12 text-lg font-black rounded-2xl shadow-xl shadow-primary/20">Sepet Özeti & Onay <ArrowRight className="w-5 h-5 ml-2" /></Button></div>

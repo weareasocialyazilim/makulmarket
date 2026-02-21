@@ -1,18 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus } from "lucide-react";
+import { useRouter, usePathname } from 'next/navigation';
+import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Home, Briefcase } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
 import { useMemo } from "react";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/placeholder-images";
+import type { UserAddress } from "@/lib/types";
+
+const AddressIcon = ({ icon, className }: { icon: UserAddress['icon'], className: string }) => {
+  switch (icon) {
+    case 'Home': return <Home className={className} />;
+    case 'Briefcase': return <Briefcase className={className} />;
+    default: return <MapPin className={className} />;
+  }
+};
 
 export default function Header() {
-  const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart } = useKiler();
+  const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useKiler();
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [addresses, selectedAddressId]);
 
   const cartNutritionSummary = useMemo(() => {
     let protein = 0, carbs = 0, fat = 0, kcal = 0;
@@ -31,6 +46,12 @@ export default function Header() {
         kcal: Math.round(kcal)
     };
   }, [cart]);
+
+  const handleProfileNav = () => {
+    if (pathname !== '/profile') {
+      router.push('/profile');
+    }
+  };
 
   return (
     <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
@@ -56,12 +77,32 @@ export default function Header() {
           </div>
         </Link>
         <div className="flex items-center gap-4">
-          <div className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none">
-            <MapPin className="w-4 h-4 text-primary mr-1.5" />
-            <span className="text-xs font-bold text-secondary-foreground truncate max-w-[100px]">
-              {user ? 'Ev - Kadıköy' : 'Konum Seç'}
-            </span>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none">
+                <MapPin className="w-4 h-4 text-primary mr-1.5" />
+                <span className="text-xs font-bold text-secondary-foreground truncate max-w-[100px]">
+                  {user ? (selectedAddress ? selectedAddress.name : 'Adres Seç') : 'Konum Seç'}
+                </span>
+              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end">
+              <DropdownMenuLabel>Teslimat Adresi</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {user && addresses.map(address => (
+                <DropdownMenuItem key={address.id} onSelect={() => selectAddress(address.id)} className={cn(address.id === selectedAddressId && "bg-secondary")}>
+                  <AddressIcon icon={address.icon} className="w-4 h-4 mr-2" />
+                  <span>{address.name}</span>
+                </DropdownMenuItem>
+              ))}
+              {!user && <DropdownMenuItem disabled>Giriş yapmalısınız</DropdownMenuItem>}
+               <DropdownMenuSeparator />
+               <DropdownMenuItem onSelect={() => { router.push('/profile'); }}>
+                  Adresleri Yönet
+               </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Popover open={isCartOpen} onOpenChange={(open) => !open && closeCart()}>
             <PopoverTrigger asChild>
                <Button onClick={openCart} size="icon" variant="outline" className="relative rounded-full h-11 w-11 border-border/80 shadow-sm">
@@ -105,7 +146,7 @@ export default function Header() {
                         {cart.map(item => {
                         const { price } = getMinPriceData(item.product.id);
                         return (
-                            <div key={item.product.id} className="flex gap-4 bg-card p-3 rounded-2xl shadow-sm border items-center">
+                            <div key={item.product.id} className="flex gap-3 bg-card p-3 rounded-2xl shadow-sm border items-center">
                             <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><Image src={getImageUrl(item.product.image)} alt={item.product.name} width={64} height={64} className="w-full h-full object-contain mix-blend-multiply" /></div>
                             <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">₺{price.toFixed(2)}</div></div>
                             <div className="flex items-center bg-secondary rounded-xl border p-0.5">

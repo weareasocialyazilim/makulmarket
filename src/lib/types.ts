@@ -108,3 +108,10 @@ export type TransferState = {
   totalPrice: number;
   missingItemsList: string[];
 };
+
+export type UserAddress = {
+  id: string;
+  name: string;
+  fullAddress: string;
+  icon: 'Home' | 'Briefcase' | 'MapPin';
+};
