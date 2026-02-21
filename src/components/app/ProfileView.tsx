@@ -19,7 +19,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { UserAddress } from '@/lib/types';
-
+import { AddressIcon } from '@/components/app/AddressIcon';
 
 const AddressSchema = z.object({
   name: z.string().min(2, { message: "Adres adı en az 2 karakter olmalıdır." }),
@@ -291,12 +291,4 @@ const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: () => v
       </Dialog>
     </div>
   );
-};
-
-const AddressIcon = ({ icon, className }: { icon: UserAddress['icon'], className: string }) => {
-  switch (icon) {
-    case 'Home': return <Home className={className} />;
-    case 'Briefcase': return <Briefcase className={className} />;
-    default: return <MapPin className={className} />;
-  }
 };

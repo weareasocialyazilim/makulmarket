@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { Market, CartItem, UserAddress } from '@/lib/types';
+import { AddressIcon } from '@/components/app/AddressIcon';
 
 export default function ComparisonModal() {
   const { isCompareOpen, closeCompare, cart, priceMatrix, user, login, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useKiler();
@@ -183,14 +184,6 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
     </div>
   </div>
 );
-
-const AddressIcon = ({ icon, className }: { icon: UserAddress['icon'], className: string }) => {
-  switch (icon) {
-    case 'Home': return <Home className={className} />;
-    case 'Briefcase': return <Briefcase className={className} />;
-    default: return <MapPin className={className} />;
-  }
-};
 
 const CheckoutAddressStep = ({ onBack, onNext, addresses, selectedAddressId, setSelectedAddressId }: any) => (
   <div className="flex flex-col h-full bg-card relative overflow-hidden flex-1 animate-in slide-in-from-right duration-300">

@@ -12,14 +12,7 @@ import { useMemo } from "react";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/placeholder-images";
 import type { UserAddress } from "@/lib/types";
-
-const AddressIcon = ({ icon, className }: { icon: UserAddress['icon'], className: string }) => {
-  switch (icon) {
-    case 'Home': return <Home className={className} />;
-    case 'Briefcase': return <Briefcase className={className} />;
-    default: return <MapPin className={className} />;
-  }
-};
+import { AddressIcon } from "@/components/app/AddressIcon";
 
 export default function Header() {
   const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useKiler();
