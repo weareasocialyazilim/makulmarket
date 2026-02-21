@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Timer, Users, Trophy, Sparkles } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
 import { getSafeProduct } from "@/lib/data";
+import { getImageUrl } from "@/lib/placeholder-images";
 import type { Recipe } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 
@@ -15,7 +16,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
     <div className="bg-card rounded-[32px] shadow-sm border overflow-hidden hover:shadow-xl hover:shadow-primary/5 transition-all group flex flex-col">
       <div className="relative h-64 w-full overflow-hidden cursor-pointer" onClick={() => setSelectedRecipe(recipe)}>
         <Image 
-          src={recipe.image} 
+          src={getImageUrl(recipe.image)} 
           alt={recipe.title} 
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -56,7 +57,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
               return (
                 <div key={i} className="w-10 h-10 rounded-full bg-white border-2 border-white shadow-sm overflow-hidden p-1">
                   <Image 
-                    src={prod.image} 
+                    src={getImageUrl(prod.image)} 
                     width={40} height={40}
                     alt={prod.name}
                     className="w-full h-full object-contain mix-blend-multiply"

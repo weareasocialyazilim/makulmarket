@@ -1,8 +1,8 @@
 "use client";
 import { useMemo, useCallback } from 'react';
 import { useKiler } from '@/context/KilerContext';
-import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit, Product } from './types';
-import { MARKETS } from './data';
+import type { CartItem, PriceMatrix, Market, ComparisonResult, SmartSplit, Product, MarketCategory } from './types';
+import { MARKETS, MARKET_CATEGORIES } from './data';
 
 export const usePriceCalculations = () => {
   const { priceMatrix } = useKiler();
@@ -118,8 +118,8 @@ export const useFilteredProducts = (products: Product[], searchQuery: string, ac
       const lowerQuery = searchQuery.toLocaleLowerCase('tr-TR');
       const matchesSearch = p.name.toLocaleLowerCase('tr-TR').includes(lowerQuery) || p.category.toLocaleLowerCase('tr-TR').includes(lowerQuery);
       
-      const categoryFromProducts = MARKET_CATEGORIES.find(c => c.name === p.category)
-      const matchesCategory = activeCategory === 'all' || (categoryFromProducts && categoryFromProducts.id === activeCategory);
+      const categoryFromData = MARKET_CATEGORIES.find(c => c.name === p.category);
+      const matchesCategory = activeCategory === 'all' || (categoryFromData && categoryFromData.id === activeCategory);
 
       return matchesSearch && matchesCategory;
     });
@@ -132,13 +132,3 @@ export const useFilteredProducts = (products: Product[], searchQuery: string, ac
     return result;
   }, [products, searchQuery, activeCategory, sort, getMinPriceData]);
 };
-
-
-const MARKET_CATEGORIES = [
-  { id: 'all', name: 'Tüm Ürünler', icon: '🌟' },
-  { id: 'c1', name: 'Süt & Kahvaltılık', icon: '🥚' },
-  { id: 'c2', name: 'Meyve & Sebze', icon: '🍎' },
-  { id: 'c3', name: 'Temel Gıda', icon: '🧂' },
-  { id: 'c4', name: 'Et & Tavuk', icon: '🥩' },
-  { id: 'c5', name: 'Atıştırmalık', icon: '🍫' },
-];

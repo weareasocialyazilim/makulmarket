@@ -17,7 +17,7 @@ interface MarketViewProps {
 }
 
 export default function MarketView({ products, categories }: MarketViewProps) {
-  const [activeMarketCategory, setActiveMarketCategory] = useState('all');
+  const [activeMarketCategory, setMarketCategory] = useState('all');
   const [marketSearchQuery, setMarketSearchQuery] = useState('');
   const [marketSort, setMarketSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
 
@@ -31,9 +31,14 @@ export default function MarketView({ products, categories }: MarketViewProps) {
     return category ? category.name : "Tüm Ürünler";
   }, [marketSearchQuery, activeMarketCategory, categories]);
   
+  const handleCategoryClick = (categoryId: string) => {
+    setMarketCategory(categoryId);
+    setMarketSearchQuery('');
+  };
+  
   return (
     <div className="animate-in fade-in duration-500 flex flex-col md:flex-row h-full">
-      <div className="w-full md:w-64 flex-shrink-0 md:sticky md:top-0 z-20 bg-background pt-2 md:h-full md:max-h-full md:overflow-y-auto border-r border-transparent md:border-gray-200">
+      <div className="w-full md:w-64 flex-shrink-0 md:sticky md:top-0 z-20 bg-background pt-2 md:h-full md:max-h-full md:overflow-y-auto border-r border-transparent md:border-border/60">
         <div className="px-5 mb-4">
           <div className="relative group">
             <Input
@@ -55,7 +60,7 @@ export default function MarketView({ products, categories }: MarketViewProps) {
               {categories.map(cat => (
                 <button
                   key={cat.id}
-                  onClick={() => setActiveMarketCategory(cat.id)}
+                  onClick={() => handleCategoryClick(cat.id)}
                   className={cn(
                     'flex items-center gap-3 flex-shrink-0 md:w-full px-4 py-2.5 rounded-xl transition-all duration-300 font-bold text-sm active:scale-95',
                     activeMarketCategory === cat.id ? 'bg-primary text-primary-foreground shadow-md' : 'bg-card text-card-foreground border hover:border-primary/20 hover:bg-primary/5'

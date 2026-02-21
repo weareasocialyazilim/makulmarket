@@ -14,7 +14,7 @@ export default function Header() {
         <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="MarketApp anasayfa">
           <div className={cn(
             "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative",
-            "bg-gradient-to-br from-primary to-indigo-800 shadow-primary/30"
+            "bg-gradient-to-br from-primary to-violet-800 shadow-primary/30"
           )}>
             <TrendingDown className="w-6 h-6 text-primary-foreground" />
             <div className="absolute -top-1 -right-1 flex h-3 w-3">

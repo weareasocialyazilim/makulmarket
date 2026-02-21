@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Plus, Minus, Heart, Package, Percent, Scale } from "lucide-react";
 import { useKiler } from "@/context/KilerContext";
 import { usePriceCalculations } from "@/lib/hooks";
+import { getImageUrl } from '@/lib/placeholder-images';
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         <Image
-          src={product.image}
+          src={getImageUrl(product.image)}
           alt={product.name}
           width={120}
           height={120}

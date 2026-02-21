@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useKiler } from "@/context/KilerContext";
 import { Store, ChefHat, User, ShoppingBag, Sparkles, AlertCircle } from "lucide-react";
-import { useCartOptimization, usePriceCalculations } from "@/lib/hooks";
+import { useCartOptimization } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 export default function BottomNav() {
@@ -13,8 +13,8 @@ export default function BottomNav() {
   const pathname = usePathname();
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const { bestValidTotal } = useCartOptimization(cart, priceMatrix);
-  const { getMinPriceData } = usePriceCalculations();
+  const { comparisonResults, bestValidTotal } = useCartOptimization(cart, priceMatrix);
+  const bestSingleMarket = comparisonResults[0];
 
   const tabs = [
     { name: 'Market', href: '/', icon: Store },
@@ -23,11 +23,9 @@ export default function BottomNav() {
   ];
   
   const cartSubTotal = useMemo(() => {
-    return cart.reduce((sum, item) => {
-      const { price } = getMinPriceData(item.product.id);
-      return sum + (price * item.quantity);
-    }, 0);
-  }, [cart, getMinPriceData]);
+    if (!bestSingleMarket) return 0;
+    return bestSingleMarket.productsTotal;
+  }, [bestSingleMarket]);
 
   return (
     <>
@@ -36,9 +34,10 @@ export default function BottomNav() {
           <div className="w-full flex justify-center">
             <button
               onClick={openCart}
-              className={`w-full max-w-md h-16 rounded-[24px] flex items-center justify-between p-2 pr-5 shadow-2xl shadow-slate-900/30 active:scale-[0.98] transition-all border pointer-events-auto select-none ${
+              className={cn(
+                'w-full max-w-md h-16 rounded-[24px] flex items-center justify-between p-2 pr-5 shadow-2xl shadow-primary/30 active:scale-[0.98] transition-all border pointer-events-auto select-none',
                 bestValidTotal > 0 ? 'bg-slate-900 border-slate-700/50 hover:bg-slate-800' : 'bg-destructive border-red-600 hover:bg-red-700'
-              }`}
+              )}
             >
               <div className="bg-white/10 h-full px-5 rounded-2xl flex flex-col justify-center items-start border border-white/10">
                 <span className="text-[9px] text-slate-100 uppercase font-black tracking-wider leading-none mb-0.5 flex items-center gap-1">
@@ -61,7 +60,7 @@ export default function BottomNav() {
       )}
 
       <div className="absolute bottom-0 left-0 right-0 z-50 pointer-events-none flex justify-center">
-        <div className="w-full bg-card/90 backdrop-blur-xl border-t pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.06)] pointer-events-auto">
+        <div className="w-full bg-card/80 backdrop-blur-xl border-t pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.08)] pointer-events-auto">
           <div className="max-w-md mx-auto flex justify-around items-center h-16 px-2 select-none">
             {tabs.map((tab) => {
               const isActive = pathname === tab.href;
