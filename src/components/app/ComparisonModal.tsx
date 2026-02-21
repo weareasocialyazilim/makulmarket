@@ -69,7 +69,6 @@ export default function ComparisonModal() {
     });
     
     // Reset states
-    // setCart([]); // This would be done in the context via addOrder
     setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
     closeCompare();
   };
@@ -268,9 +267,3 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => (
     )}
   </div>
 );
-
-    
-
-
-
-
