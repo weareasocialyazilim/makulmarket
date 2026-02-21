@@ -91,7 +91,7 @@ export default function ComparisonModal() {
   };
 
   return (
-    <Dialog open={isCompareOpen} onOpenChange={(open) => !open && closeCompare()}>
+    <Dialog open={isCompareOpen} onOpenChange={(open) => { if (!open) { closeCompare(); setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] }); }}}>
       <DialogContent className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden max-h-[90dvh] flex flex-col">
         {transferState.status === 'idle' && (
           <DialogHeader className="p-6 flex-row items-center justify-between border-b">
@@ -270,6 +270,7 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => (
 );
 
     
+
 
 
 
