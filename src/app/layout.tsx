@@ -25,12 +25,13 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+        <link rel="icon" href="/favicon.ico?favicon.7ed73651.ico" sizes="48x48" type="image/x-icon" />
       </head>
       <body className="font-body bg-background text-foreground selection:bg-primary/20">
         <KilerProvider>
           <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
             <Header />
-            <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2">
+            <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-24">
               {children}
             </main>
             <BottomNav />
