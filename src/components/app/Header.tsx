@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/placeholder-images";
 import type { UserAddress } from "@/lib/types";
@@ -19,6 +19,7 @@ export default function Header() {
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const router = useRouter();
   const pathname = usePathname();
+  const [addressMenuOpen, setAddressMenuOpen] = useState(false);
 
   const selectedAddress = useMemo(() => addresses.find(a => a.id === selectedAddressId), [addresses, selectedAddressId]);
 
@@ -44,6 +45,7 @@ export default function Header() {
     if (pathname !== '/profile') {
       router.push('/profile');
     }
+    setAddressMenuOpen(false);
   };
 
   const handleShopNow = () => {
@@ -77,7 +79,7 @@ export default function Header() {
           </div>
         </Link>
         <div className="flex items-center gap-4">
-          <DropdownMenu>
+          <DropdownMenu open={addressMenuOpen} onOpenChange={setAddressMenuOpen}>
             <DropdownMenuTrigger asChild>
               <div className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none">
                 <MapPin className="w-4 h-4 text-primary mr-1.5" />
@@ -96,7 +98,7 @@ export default function Header() {
                       <>
                         <DropdownMenuSeparator />
                         {addresses.map(address => (
-                          <DropdownMenuItem key={address.id} onSelect={() => selectAddress(address.id)} className={cn(address.id === selectedAddressId && "bg-secondary")}>
+                          <DropdownMenuItem key={address.id} onSelect={() => { selectAddress(address.id); setAddressMenuOpen(false); }} className={cn(address.id === selectedAddressId && "bg-secondary")}>
                             <AddressIcon icon={address.icon} className="w-4 h-4 mr-2" />
                             <span>{address.name}</span>
                           </DropdownMenuItem>
@@ -108,7 +110,7 @@ export default function Header() {
                   </div>
                   <DropdownMenuSeparator />
                   <div className="p-2">
-                    <DropdownMenuItem onSelect={() => handleProfileNav()}>
+                    <DropdownMenuItem onSelect={handleProfileNav}>
                       <Settings className="w-4 h-4 mr-2" />
                       <span>Adresleri Yönet</span>
                     </DropdownMenuItem>
@@ -119,7 +121,7 @@ export default function Header() {
                   <Lock className="w-10 h-10 text-primary/30 mx-auto mb-4" />
                   <p className="text-sm font-bold text-foreground mb-1">Adresleri Yönetin</p>
                   <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
-                  <Button onClick={() => { handleProfileNav() }} className="w-full h-9">
+                  <Button onClick={handleProfileNav} className="w-full h-9">
                     Giriş Yap
                   </Button>
                 </div>
