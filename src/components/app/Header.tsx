@@ -9,7 +9,6 @@ import { Button } from "../ui/button";
 import { useMemo } from "react";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/placeholder-images";
-import { SheetHeader, SheetTitle, SheetDescription } from "../ui/sheet";
 
 export default function Header() {
   const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart } = useKiler();
@@ -72,17 +71,17 @@ export default function Header() {
             </PopoverTrigger>
             <PopoverContent className="w-[calc(100vw-32px)] sm:w-96 p-0 mr-4 mt-2 rounded-3xl" align="end">
               <div className="flex flex-col max-h-[70dvh]">
-                 <SheetHeader className="p-6 flex-row items-center justify-between border-b">
+                 <div className="p-6 flex flex-row items-center justify-between border-b">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
                         <ShoppingCart className="w-5 h-5 text-primary"/>
                         </div>
                         <div>
-                        <SheetTitle className="font-black text-xl leading-none">Sepetim</SheetTitle>
-                        <SheetDescription className="text-xs font-bold mt-1">{cartTotalItems} ürün eklendi</SheetDescription>
+                        <h3 className="font-black text-xl leading-none">Sepetim</h3>
+                        <p className="text-xs font-bold text-muted-foreground mt-1">{cartTotalItems} ürün eklendi</p>
                         </div>
                     </div>
-                </SheetHeader>
+                </div>
                 <div className="flex-1 overflow-y-auto p-5">
                 {cart.length === 0 ? (
                     <div className="text-center py-10 flex flex-col items-center justify-center h-full">
