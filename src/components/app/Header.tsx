@@ -41,12 +41,23 @@ export default function Header() {
     };
   }, [cart]);
 
-  // This function now ONLY handles navigation. The dropdown's `onSelect` will handle closing.
-  const handleProfileNav = () => {
+  // This function is for navigating to the profile page to manage addresses
+  const handleManageAddressNav = () => {
     if (pathname !== '/profile') {
       router.push('/profile');
     }
+    // The onSelect event will close the menu automatically.
   };
+
+  // This function is specifically for the "Giriş Yap" button.
+  // It handles navigation AND explicitly closes the dropdown to prevent flickering.
+  const handleLoginNav = () => {
+    if (pathname !== '/profile') {
+      router.push('/profile');
+    }
+    setAddressMenuOpen(false); // Explicitly close the menu
+  };
+
 
   const handleShopNow = () => {
     closeCart();
@@ -110,7 +121,7 @@ export default function Header() {
                   </div>
                   <DropdownMenuSeparator />
                   <div className="p-2">
-                    <DropdownMenuItem onSelect={handleProfileNav} className="cursor-pointer">
+                    <DropdownMenuItem onSelect={handleManageAddressNav} className="cursor-pointer">
                       <Settings className="w-4 h-4 mr-2" />
                       <span>Adresleri Yönet</span>
                     </DropdownMenuItem>
@@ -123,7 +134,10 @@ export default function Header() {
                     <p className="text-sm font-bold text-foreground mb-1">Adresleri Yönetin</p>
                     <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
                   </div>
-                  <DropdownMenuItem onSelect={handleProfileNav} className="m-2 mt-0 h-9 justify-center cursor-pointer bg-primary text-primary-foreground font-bold focus:bg-primary/90 focus:text-primary-foreground">
+                  <DropdownMenuItem 
+                    onSelect={(e) => e.preventDefault()} 
+                    onClick={handleLoginNav} 
+                    className="m-2 mt-0 h-9 justify-center cursor-pointer bg-primary text-primary-foreground font-bold focus:bg-primary/90 focus:text-primary-foreground">
                       Giriş Yap
                   </DropdownMenuItem>
                 </>
