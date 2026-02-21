@@ -109,25 +109,32 @@ const PantryView = ({ onBack }: { onBack: () => void }) => {
     const { pantry, togglePantry, setSelectedProduct } = useKiler();
     const router = useRouter();
     return (
-        <div className="animate-in slide-in-from-right duration-300 p-5 space-y-4">
-            <div className="flex items-center gap-3 mb-6">
+        <div className="animate-in slide-in-from-right duration-300 p-5">
+            <div className="flex items-center gap-3 mb-2">
                 <Button onClick={onBack} size="icon" variant="outline" className="rounded-full h-8 w-8"><ChevronLeft className="w-5 h-5"/></Button>
                 <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Package className="w-6 h-6 text-primary"/> Akıllı Kilerim</h2>
             </div>
-            <p className="text-xs text-muted-foreground font-medium -mt-2">MarketApp, burada bulunan ürünleri yeni bir tarif yaparken sizden habersiz sepete eklemez.</p>
+             <p className="text-xs text-muted-foreground font-medium pl-11 mb-6">MarketApp, burada bulunan ürünleri tarif oluştururken veya sepete eklerken dikkate alır.</p>
             
             {Object.keys(pantry).length === 0 ? (
-                <div className="text-center py-10 opacity-60"><p className="font-bold text-slate-500 mb-4">Kileriniz tamamen boş.</p><Button onClick={() => router.push('/')} variant="outline">Market'ten Alışveriş Yap</Button></div>
+                 <div className="text-center py-16 flex flex-col items-center">
+                    <div className="w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center mb-6"><Package className="w-10 h-10 text-primary/30"/></div>
+                    <h3 className="text-lg font-black text-foreground">Kileriniz Boş</h3>
+                    <p className="text-sm text-muted-foreground font-medium mt-1 mb-6 max-w-[200px]">Evdeki ürünlerinizi ekleyerek daha akıllı tarifler alın.</p>
+                    <Button onClick={() => router.push('/')} variant="outline">Market'i Keşfet</Button>
+                </div>
             ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
                 {Object.entries(pantry).map(([pId, data]) => {
                     const product = getSafeProduct(pId);
                     return (
-                    <div key={pId} className="bg-card rounded-2xl p-3 border shadow-sm relative group cursor-pointer" onClick={() => setSelectedProduct(product)}>
-                        <Button onClick={(e) => { e.stopPropagation(); togglePantry(pId); }} size="icon" variant="ghost" className="absolute top-1 right-1 h-7 w-7 rounded-full text-destructive hover:bg-destructive/10 z-10"><Trash2 className="w-4 h-4"/></Button>
-                        <div className="w-full aspect-square bg-secondary rounded-xl p-2 mb-2"><Image src={getImageUrl(product.image)} alt={product.name} width={100} height={100} className="w-full h-full object-contain mix-blend-multiply" /></div>
-                        <p className="text-xs font-bold text-foreground leading-tight line-clamp-2 mb-1">{product.name}</p>
-                        <p className="text-[9px] font-bold text-emerald-600 bg-emerald-50 inline-block px-1.5 py-0.5 rounded">{data.date}</p>
+                    <div key={pId} className="relative group bg-card rounded-2xl border p-2 flex flex-col items-center text-center shadow-sm transition-all hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-1 cursor-pointer" onClick={() => setSelectedProduct(product)}>
+                        <Button onClick={(e) => { e.stopPropagation(); togglePantry(pId); }} size="icon" variant="ghost" className="absolute top-1 right-1 h-7 w-7 rounded-full text-destructive/50 group-hover:text-destructive z-10 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-4 h-4"/></Button>
+                        <div className="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center p-2">
+                            <Image src={getImageUrl(product.image)} alt={product.name} width={100} height={100} className="max-h-full w-auto object-contain mix-blend-multiply group-hover:scale-110 transition-transform" />
+                        </div>
+                        <p className="text-xs font-bold text-foreground leading-tight line-clamp-2 h-8 w-full">{product.name}</p>
+                        <p className="text-[9px] font-bold text-emerald-600 bg-emerald-50 inline-block px-1.5 py-0.5 rounded mt-1">{data.date}</p>
                     </div>
                     );
                 })}
@@ -145,18 +152,25 @@ const FavoritesView = ({ onBack }: { onBack: () => void }) => {
         <div className="animate-in slide-in-from-right duration-300 p-5">
             <div className="flex items-center gap-3 mb-6"><Button onClick={onBack} size="icon" variant="outline" className="rounded-full h-8 w-8"><ChevronLeft className="w-5 h-5"/></Button><h2 className="text-xl font-black text-foreground flex items-center gap-2"><Heart className="w-6 h-6 text-destructive fill-destructive"/> Favorilerim</h2></div>
             {favorites.length === 0 ? (
-                <div className="text-center py-10 opacity-60"><p className="font-bold text-slate-500 mb-4">Favoriye eklenmiş ürün yok.</p><Button onClick={() => router.push('/')} variant="outline">Market'i Keşfet</Button></div>
+                <div className="text-center py-16 flex flex-col items-center">
+                    <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mb-6"><Heart className="w-10 h-10 text-destructive/30"/></div>
+                    <h3 className="text-lg font-black text-foreground">Favoriniz Yok</h3>
+                    <p className="text-sm text-muted-foreground font-medium mt-1 mb-6 max-w-[200px]">Ürünleri favorilere ekleyerek kolayca bulun.</p>
+                    <Button onClick={() => router.push('/')} variant="outline">Market'i Keşfet</Button>
+                </div>
             ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
                 {favorites.map(pId => {
                     const product = getSafeProduct(pId);
                     const { price } = getMinPriceData(product.id);
                     return (
-                        <div key={pId} className="bg-card rounded-2xl p-3 border shadow-sm relative cursor-pointer" onClick={() => setSelectedProduct(product)}>
-                            <Button onClick={(e) => { e.stopPropagation(); toggleFavorite(pId); }} size="icon" variant="ghost" className="absolute top-1 right-1 h-7 w-7 rounded-full text-destructive z-10"><Heart className="w-5 h-5 fill-current"/></Button>
-                            <div className="w-full aspect-square bg-secondary rounded-xl p-2 mb-2 flex items-center justify-center"><Image src={getImageUrl(product.image)} alt={product.name} width={100} height={100} className="max-h-full object-contain mix-blend-multiply" /></div>
-                            <p className="text-xs font-bold text-foreground leading-tight line-clamp-2 h-8">{product.name}</p>
-                            <p className="text-primary font-black text-sm mt-1">₺{price.toFixed(2)}</p>
+                        <div key={pId} className="relative group bg-card rounded-2xl border p-2 flex flex-col items-center text-center shadow-sm transition-all hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-1 cursor-pointer" onClick={() => setSelectedProduct(product)}>
+                            <Button onClick={(e) => { e.stopPropagation(); toggleFavorite(pId); }} size="icon" variant="ghost" className="absolute top-1 right-1 h-7 w-7 rounded-full text-destructive/50 group-hover:text-destructive z-10 opacity-70 group-hover:opacity-100 transition-opacity"><Heart className="w-5 h-5 fill-current"/></Button>
+                            <div className="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center p-2">
+                                <Image src={getImageUrl(product.image)} alt={product.name} width={100} height={100} className="max-h-full w-auto object-contain mix-blend-multiply group-hover:scale-110 transition-transform"/>
+                            </div>
+                            <p className="text-xs font-bold text-foreground leading-tight line-clamp-2 h-8 w-full">{product.name}</p>
+                            <p className="text-primary font-black text-base mt-1">₺{price.toFixed(2)}</p>
                         </div>
                     );
                 })}
