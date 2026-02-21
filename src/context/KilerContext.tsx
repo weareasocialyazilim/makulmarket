@@ -100,10 +100,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
 
   const { getMinPriceData } = usePriceCalculations(priceMatrix);
-
-  const showToast = useCallback((title: string, description: string, variant: 'default' | 'destructive' = 'default') => {
-    toast({ title, description, variant });
-  }, [toast]);
   
   const addToCart = (product: Product, quantity = 1) => {
     setCart(prev => {
@@ -113,7 +109,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       }
       return [...prev, { product, quantity }];
     });
-    showToast('Sepete Eklendi', `${product.name} sepetinize eklendi.`);
   };
 
   const updateCartQuantity = (productId: string, delta: number) => {
@@ -127,23 +122,20 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   const removeFromCart = (productId: string) => {
     setCart(prev => prev.filter(item => item.product.id !== productId));
-    showToast('Ürün Kaldırıldı', 'Ürün sepetinizden kaldırıldı.');
   };
 
   const clearCart = () => {
     if (window.confirm('Tüm sepeti silmek istediğinize emin misiniz?')) {
       setCart([]);
-      showToast('Sepet Temizlendi', 'Sepetinizdeki tüm ürünler kaldırıldı.');
+      toast({ title: 'Sepet Temizlendi', description: 'Sepetinizdeki tüm ürünler kaldırıldı.' });
     }
   };
 
   const toggleFavorite = (productId: string) => {
     setFavorites(prev => {
       if (prev.includes(productId)) {
-        showToast('Favorilerden Çıkarıldı', 'Ürün favoriler listenizden kaldırıldı.');
         return prev.filter(id => id !== productId);
       } else {
-        showToast('Favorilere Eklendi', 'Ürün favoriler listenize eklendi.');
         return [...prev, productId];
       }
     });
@@ -154,10 +146,10 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       const newPantry = { ...prev };
       if (newPantry[productId]) {
         delete newPantry[productId];
-        showToast('Kilerden Kaldırıldı', 'Ürün kilerinizden kaldırıldı.');
+        toast({ title: 'Kilerden Kaldırıldı', description: 'Ürün kilerinizden kaldırıldı.' });
       } else {
         newPantry[productId] = { date: 'Bugün (Manuel)' };
-        showToast('Kilere Eklendi', 'Ürün kilerinize başarıyla eklendi.');
+        toast({ title: 'Kilere Eklendi', description: 'Ürün kilerinize başarıyla eklendi.' });
       }
       return newPantry;
     });
@@ -165,7 +157,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   
   const login = () => {
     setUser({ name: 'Berkcan Kaya', email: 'berkcan@startup.com' });
-    showToast('Giriş Başarılı!', 'Sisteme başarıyla giriş yaptınız.');
+    toast({ title: 'Giriş Başarılı!', description: 'Sisteme başarıyla giriş yaptınız.' });
     if (pendingCheckout && cart.length > 0) {
       setPendingCheckout(false);
       if(pathname !== '/') router.push('/');
@@ -175,7 +167,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = () => {
     setUser(null);
-    showToast('Çıkış Yapıldı', 'Görüşmek üzere!');
+    toast({ title: 'Çıkış Yapıldı', description: 'Görüşmek üzere!' });
   };
 
   const addOrder = (order: Order) => {
@@ -207,7 +199,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setAiPrompt('');
     } catch (error) {
       console.error(error);
-      showToast('Tarif Üretilemedi', 'Yapay zeka bir hata ile karşılaştı. Lütfen tekrar deneyin.', 'destructive');
+      toast({ variant: "destructive", title: 'Tarif Üretilemedi', description: 'Yapay zeka bir hata ile karşılaştı. Lütfen tekrar deneyin.' });
     } finally {
       setIsAiGenerating(false);
     }

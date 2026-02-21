@@ -70,7 +70,7 @@ export default function ComparisonModal() {
     
     // Reset states
     // setCart([]); // This would be done in the context via addOrder
-    setTransferState({ status: 'idle', markets: [], clickedLinks: [], totalPrice: 0, missingItemsList: [] });
+    setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
     closeCompare();
   };
   
@@ -99,7 +99,7 @@ export default function ComparisonModal() {
               <DialogTitle className="text-xl font-black">Senin Kararın</DialogTitle>
               <p className="text-xs font-bold text-primary mt-1 uppercase flex items-center gap-1"><Sparkles className="w-3.5 h-3.5"/> Tüm senaryolar analiz edildi</p>
             </div>
-            <Button onClick={closeCompare} size="icon" variant="ghost" className="text-muted-foreground bg-secondary hover:bg-secondary/80 rounded-full h-9 w-9"><X className="w-5 h-5"/></Button>
+            {/* This close button was redundant and has been removed for a cleaner UI */}
           </DialogHeader>
         )}
         {renderContent()}
