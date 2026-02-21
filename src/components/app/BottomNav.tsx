@@ -21,20 +21,12 @@ export default function BottomNav() {
 
   const { comparisonResults, bestValidTotal } = useCartOptimization(cart, priceMatrix);
   
-  const bestSingleMarket = useMemo(() => {
-    if (!comparisonResults || comparisonResults.length === 0) return null;
-    return comparisonResults.find(r => r.canDeliver);
-  }, [comparisonResults]);
-
   const cartSubTotal = useMemo(() => {
     if (!cart || !priceMatrix) return 0;
     
-    // First, try to get the total from the best single market that can deliver everything
     const firstValidMarket = comparisonResults?.find(r => r.canDeliver);
     if(firstValidMarket) return firstValidMarket.productsTotal;
     
-    // If no single market can deliver, calculate a total based on the absolute cheapest price for each item,
-    // even if it's from different markets. This is just for display on the button.
     return cart.reduce((sum, item) => {
         const marketPrices = priceMatrix[item.product.id];
         if (!marketPrices) return sum;
@@ -82,9 +74,9 @@ export default function BottomNav() {
         </div>
       )}
 
-      <div className="absolute bottom-0 left-0 right-0 z-50 pointer-events-none flex justify-center">
-        <div className="w-full bg-card/80 backdrop-blur-xl border-t pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.05)] pointer-events-auto">
-          <div className="max-w-md mx-auto flex justify-around items-center h-16 px-2 select-none">
+      <div className="absolute bottom-0 left-0 right-0 z-50 flex justify-center px-4 pb-safe pointer-events-none">
+        <div className="w-full max-w-md bg-card/70 backdrop-blur-2xl border rounded-full shadow-2xl shadow-primary/10 pointer-events-auto">
+          <div className="flex justify-around items-center h-16 px-2 select-none">
             {tabs.map((tab) => {
               const isActive = isClient && pathname === tab.href;
               return (
@@ -92,15 +84,15 @@ export default function BottomNav() {
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    'relative flex flex-col items-center justify-center w-full h-full transition-colors duration-300 active:scale-95 group',
+                    'relative flex flex-col items-center justify-center w-full h-full transition-colors duration-300 active:scale-95 group rounded-full',
                     isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'
                   )}
                 >
                    {isActive && (
-                    <span className="absolute top-0 h-0.5 w-8 bg-primary rounded-b-full animate-in fade-in zoom-in-50 duration-500" />
+                    <span className="absolute top-1.5 h-0.5 w-8 bg-primary rounded-b-full animate-in fade-in zoom-in-50 duration-500" />
                   )}
                   <tab.icon
-                    className={cn('w-6 h-6 mb-1 transition-transform duration-300', isActive ? 'scale-110' : 'group-hover:scale-105')}
+                    className={cn('w-6 h-6 mb-0.5 transition-transform duration-300', isActive ? 'scale-110' : 'group-hover:scale-105')}
                     strokeWidth={isActive ? 2.5 : 2}
                   />
                   <span className="text-[10px] font-black tracking-wide">{tab.name}</span>
