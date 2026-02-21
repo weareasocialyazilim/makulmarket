@@ -8,11 +8,32 @@ import type { Recipe, RecipeCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface RecipeViewProps {
   staticRecipes: Recipe[];
   categories: RecipeCategory[];
 }
+
+const RecipeCardSkeleton = () => (
+    <div className="bg-card rounded-[32px] shadow-sm border p-6 space-y-4 animate-pulse">
+        <Skeleton className="h-64 w-full rounded-2xl" />
+        <div className="space-y-3">
+            <Skeleton className="h-8 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-1/2" />
+        </div>
+        <div className="flex justify-between items-center pt-5 border-t">
+            <div className="flex -space-x-3">
+                <Skeleton className="w-10 h-10 rounded-full"/>
+                <Skeleton className="w-10 h-10 rounded-full"/>
+                <Skeleton className="w-10 h-10 rounded-full"/>
+            </div>
+            <Skeleton className="h-10 w-28 rounded-xl" />
+        </div>
+    </div>
+);
+
 
 export default function RecipeView({ staticRecipes, categories }: RecipeViewProps) {
   const { generatedRecipes, aiPrompt, setAiPrompt, isListening, isAiGenerating, simulateVoiceTyping, handleGenerateRecipe } = useKiler();
@@ -72,8 +93,8 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
                 key={cat.id}
                 onClick={() => setActiveRecipeCategory(cat.id)}
                 className={cn(
-                  'flex items-center gap-3 flex-shrink-0 px-5 py-3 rounded-xl transition-all duration-300 font-black text-sm active:scale-95 shadow-sm',
-                  activeRecipeCategory === cat.id ? 'bg-primary text-primary-foreground' : 'bg-card text-card-foreground border hover:border-primary/20 hover:bg-primary/5'
+                  'flex items-center gap-3 flex-shrink-0 px-4 py-2.5 rounded-xl transition-all duration-300 font-bold text-sm active:scale-95',
+                  activeRecipeCategory === cat.id ? 'bg-primary text-primary-foreground shadow-md' : 'bg-card text-card-foreground border hover:border-primary/20 hover:bg-primary/5'
                 )}
               >
                 {cat.name}
@@ -86,27 +107,18 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
           <h3 className="text-xl font-black text-foreground mb-4 flex items-center gap-2 px-1">
             <CookingPot className="w-6 h-6 text-primary" /> Şefin Seçimleri
           </h3>
-           {isAiGenerating && (
-             <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-card rounded-[32px] shadow-sm border p-6 space-y-4 animate-pulse">
-                    <div className="h-64 w-full bg-secondary rounded-2xl"></div>
-                    <div className="h-8 w-3/4 bg-secondary rounded-lg"></div>
-                    <div className="h-4 w-full bg-secondary rounded-lg"></div>
-                    <div className="h-4 w-1/2 bg-secondary rounded-lg"></div>
-                </div>
-             </div>
-          )}
-          {filteredRecipes.length === 0 && !isAiGenerating ? (
-            <div className="text-center py-10 opacity-60">
-              <p className="font-bold text-muted-foreground">Bu kategoriye ait tarif bulunamadı.</p>
-            </div>
-          ) : (
-            <div className={cn("grid md:grid-cols-2 gap-6", isAiGenerating && 'opacity-30 pointer-events-none')}>
-              {filteredRecipes.map(recipe => (
-                <RecipeCard key={recipe.id} recipe={recipe} />
-              ))}
-            </div>
-          )}
+          <div className="grid md:grid-cols-2 gap-6">
+            {isAiGenerating && <RecipeCardSkeleton />}
+            {filteredRecipes.length > 0 ? (
+                filteredRecipes.map(recipe => (
+                  <RecipeCard key={recipe.id} recipe={recipe} />
+                ))
+            ) : !isAiGenerating ? (
+              <div className="text-center py-10 opacity-60 md:col-span-2">
+                <p className="font-bold text-muted-foreground">Bu kategoriye ait tarif bulunamadı.</p>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     </div>
