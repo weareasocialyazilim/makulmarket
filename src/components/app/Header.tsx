@@ -46,6 +46,13 @@ export default function Header() {
     }
   };
 
+  const handleShopNow = () => {
+    closeCart();
+    if (pathname !== '/') {
+      router.push('/');
+    }
+  };
+
   return (
     <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
       <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
@@ -146,7 +153,7 @@ export default function Header() {
                     <div className="w-24 h-24 bg-primary/5 rounded-full flex items-center justify-center mb-6"><ShoppingBag className="w-10 h-10 text-primary/20" /></div>
                     <h3 className="text-xl font-black text-foreground mb-2">Sepetiniz Bomboş!</h3>
                     <p className="text-sm text-muted-foreground mb-8 max-w-[250px]">En uygun fiyatlı ürünleri keşfetmek için markete dönün.</p>
-                    <Button onClick={() => { closeCart(); }} className="px-8 py-4 h-auto rounded-2xl font-black text-lg">Alışverişe Başla</Button>
+                    <Button onClick={handleShopNow} className="px-8 py-4 h-auto rounded-2xl font-black text-lg">Alışverişe Başla</Button>
                     </div>
                 ) : (
                     <div className="space-y-4">

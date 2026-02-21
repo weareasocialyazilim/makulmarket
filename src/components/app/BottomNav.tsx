@@ -24,7 +24,7 @@ export default function BottomNav() {
   return (
     <>
       <div className="absolute bottom-0 left-0 right-0 z-50 flex justify-center px-4 pb-safe pointer-events-none">
-        <div className="w-full max-w-md bg-card/70 backdrop-blur-2xl border rounded-full shadow-2xl shadow-primary/10 pointer-events-auto">
+        <nav className="w-full max-w-md bg-card/70 backdrop-blur-2xl border rounded-full shadow-2xl shadow-primary/10 pointer-events-auto">
           <div className="flex justify-around items-center h-16 px-2 select-none">
             {tabs.map((tab) => {
               const isActive = isClient && pathname === tab.href;
@@ -49,7 +49,7 @@ export default function BottomNav() {
               );
             })}
           </div>
-        </div>
+        </nav>
       </div>
     </>
   );

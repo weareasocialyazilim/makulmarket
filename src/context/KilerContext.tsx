@@ -3,7 +3,7 @@
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
-import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, PRODUCTS } from '@/lib/data';
+import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, PRODUCTS, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
@@ -177,6 +177,11 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = () => {
     setUser(null);
+    setCart([]);
+    setFavorites([]);
+    setOrders([]);
+    setGeneratedRecipes([]);
+    // Keep pantry and addresses as they might not be user-specific in this demo
     toast({ title: 'Çıkış Yapıldı', description: 'Görüşmek üzere!' });
   };
 
@@ -201,6 +206,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     if (!aiPrompt.trim() || isAiGenerating) return;
 
     setIsAiGenerating(true);
+    // Move existing recipes to prevent layout shift, and filter to only show static ones initially
+    const recipesToShow = [...STATIC_RECIPES];
     try {
       const pantryProductIds = Object.keys(pantry);
       const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds });
@@ -230,10 +237,13 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const deleteAddress = (id: string) => {
-    setAddresses(prev => prev.filter(addr => addr.id !== id));
-    if (selectedAddressId === id) {
-      setSelectedAddressId(addresses[0]?.id || null);
-    }
+    setAddresses(prev => {
+      const newAddresses = prev.filter(addr => addr.id !== id);
+      if (selectedAddressId === id) {
+        setSelectedAddressId(newAddresses[0]?.id || null);
+      }
+      return newAddresses;
+    });
   };
 
   const selectAddress = (id: string) => {
