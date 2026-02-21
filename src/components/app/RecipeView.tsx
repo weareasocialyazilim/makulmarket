@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Wand2, Mic, Loader2, CookingPot, Sparkles } from 'lucide-react';
-import { useKiler } from '@/context/KilerContext';
+import { useAppContext } from '@/context/KilerContext';
 import RecipeCard from './RecipeCard';
 import type { Recipe, RecipeCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -36,7 +36,7 @@ const RecipeCardSkeleton = () => (
 
 
 export default function RecipeView({ staticRecipes, categories }: RecipeViewProps) {
-  const { generatedRecipes, aiPrompt, setAiPrompt, isListening, isAiGenerating, simulateVoiceTyping, handleGenerateRecipe } = useKiler();
+  const { generatedRecipes, aiPrompt, setAiPrompt, isListening, isAiGenerating, simulateVoiceTyping, handleGenerateRecipe } = useAppContext();
   const [activeRecipeCategory, setActiveRecipeCategory] = useState('all');
 
   const allDisplayRecipes = useMemo(() => [...generatedRecipes, ...staticRecipes], [generatedRecipes, staticRecipes]);

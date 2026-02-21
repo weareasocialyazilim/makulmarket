@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { useKiler } from '@/context/KilerContext';
+import { useAppContext } from '@/context/KilerContext';
 import { ChevronLeft, Trash2, Home, Briefcase, MapPin, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ const AddressSchema = z.object({
 
 export const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: () => void, addresses: UserAddress[], onAdd: (address: Omit<UserAddress, 'id'>) => void, onDelete: (id: string) => void }) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { selectAddress, selectedAddressId } = useKiler();
+  const { selectAddress, selectedAddressId } = useAppContext();
 
   const form = useForm<z.infer<typeof AddressSchema>>({
     resolver: zodResolver(AddressSchema),

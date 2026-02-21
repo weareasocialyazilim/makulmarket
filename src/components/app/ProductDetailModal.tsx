@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2 } from "lucide-react";
-import { useKiler } from "@/context/KilerContext";
+import { useAppContext } from "@/context/KilerContext";
 import { PRODUCTS, getSafeProduct } from "@/lib/data";
 import { getImageUrl } from '@/lib/placeholder-images';
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 
 export default function ProductDetailModal() {
-  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useKiler();
+  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useAppContext();
 
   if (!selectedProduct) return null;
 
@@ -77,7 +77,7 @@ export default function ProductDetailModal() {
                 )}
               >
                 {inPantry ? <CheckCircle2 className="w-5 h-5 mr-2"/> : <PlusCircle className="w-5 h-5 mr-2"/>}
-                {inPantry ? 'Kilerinizde Mevcut' : 'Kilerime Ekle (Evde Var)'}
+                {inPantry ? 'Erzak Dolabında' : 'Erzak Dolabına Ekle (Evde Var)'}
               </Button>
             )}
 

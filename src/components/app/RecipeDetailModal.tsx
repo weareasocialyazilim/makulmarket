@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight, ChefHat } from 'lucide-react';
-import { useKiler } from '@/context/KilerContext';
+import { useAppContext } from '@/context/KilerContext';
 import { getSafeProduct, formatAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { RecipeIngredient } from '@/lib/types';
@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 
 export default function RecipeDetailModal() {
-  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKiler();
+  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useAppContext();
   const [servingsCount, setServingsCount] = useState(1);
   const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -177,8 +177,8 @@ export default function RecipeDetailModal() {
               <div className="bg-emerald-50 border border-emerald-200/50 p-4 rounded-2xl flex gap-3 items-start mb-4">
                 <Box className="w-6 h-6 text-emerald-600 flex-shrink-0" />
                 <div>
-                  <h4 className="text-sm font-black text-emerald-900">Akıllı Kiler & Porsiyon</h4>
-                  <p className="text-xs font-medium text-emerald-700 mt-1 leading-tight">Gramajlar porsiyona göre ayarlandı. Kilerde olanlar sepetten çıkarıldı.</p>
+                  <h4 className="text-sm font-black text-emerald-900">Erzak & Porsiyon</h4>
+                  <p className="text-xs font-medium text-emerald-700 mt-1 leading-tight">Gramajlar porsiyona göre ayarlandı. Erzak dolabındakiler sepetten çıkarıldı.</p>
                 </div>
               </div>
               <div className="space-y-3 select-none">
@@ -203,7 +203,7 @@ export default function RecipeDetailModal() {
 }
 
 function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings, swappedId, onSwap }: { ing: RecipeIngredient, isSelected: boolean, onToggle: (id: string) => void, servingsCount: number, baseServings: number, swappedId: string | undefined, onSwap: (id: string, subs: string[], e: React.MouseEvent) => void }) {
-  const { pantry, getMinPriceData } = useKiler();
+  const { pantry, getMinPriceData } = useAppContext();
   
   const activeProductId = swappedId || ing.productId;
   const activeProduct = getSafeProduct(activeProductId);
@@ -226,7 +226,7 @@ function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings
           <span className={cn('text-sm font-black leading-tight', isSelected ? 'text-foreground' : 'text-muted-foreground line-through')}>{activeProduct.name}</span>
           {ing.substitutes && ing.substitutes.length > 0 && <Button variant="outline" size="sm" onClick={(e) => onSwap(ing.productId, ing.substitutes!, e)} className="h-auto text-xs px-1.5 py-0.5 rounded gap-1 active:scale-95"><Repeat className="w-3 h-3"/> Değiştir</Button>}
         </div>
-        {inPantry ? <div className="text-[10px] font-black text-emerald-600 flex items-center gap-1 mt-1 bg-emerald-100/50 inline-flex px-1.5 py-0.5 rounded"><CheckCircle2 className="w-3 h-3"/> Kilerinde Var</div> : <div className="text-[11px] font-medium text-muted-foreground mt-0.5">Gereken: <span className="font-bold text-foreground">{formattedNeeded}</span></div>}
+        {inPantry ? <div className="text-[10px] font-black text-emerald-600 flex items-center gap-1 mt-1 bg-emerald-100/50 inline-flex px-1.5 py-0.5 rounded"><CheckCircle2 className="w-3 h-3"/> Erzak Dolabında</div> : <div className="text-[11px] font-medium text-muted-foreground mt-0.5">Gereken: <span className="font-bold text-foreground">{formattedNeeded}</span></div>}
       </div>
       <div className="text-right">
         <div className={cn('font-black text-base transition-colors', isSelected ? 'text-primary' : 'text-slate-400')}>₺{(price * packagesToBuy).toFixed(2)}</div>

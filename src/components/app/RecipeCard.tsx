@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { Timer, Users, Trophy, Sparkles } from "lucide-react";
-import { useKiler } from "@/context/KilerContext";
+import { useAppContext } from "@/context/KilerContext";
 import { getSafeProduct } from "@/lib/data";
 import { getImageUrl } from "@/lib/placeholder-images";
 import type { Recipe } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 
 export default function RecipeCard({ recipe }: { recipe: Recipe }) {
-  const { setSelectedRecipe } = useKiler();
+  const { setSelectedRecipe } = useAppContext();
   const isAI = recipe.id.startsWith('ai-');
   
   return (

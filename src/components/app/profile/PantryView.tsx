@@ -1,6 +1,6 @@
 "use client";
 
-import { useKiler } from '@/context/KilerContext';
+import { useAppContext } from '@/context/KilerContext';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, Package, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,20 +9,20 @@ import { getSafeProduct } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
 
 export const PantryView = ({ onBack }: { onBack: () => void }) => {
-    const { pantry, togglePantry, setSelectedProduct } = useKiler();
+    const { pantry, togglePantry, setSelectedProduct } = useAppContext();
     const router = useRouter();
     return (
         <div className="animate-in slide-in-from-right duration-300 p-5">
             <div className="flex items-center gap-3 mb-2">
                 <Button onClick={onBack} size="icon" variant="outline" className="rounded-full h-8 w-8"><ChevronLeft className="w-5 h-5"/></Button>
-                <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Package className="w-6 h-6 text-primary"/> Akıllı Kilerim</h2>
+                <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Package className="w-6 h-6 text-primary"/> Erzak Dolabım</h2>
             </div>
              <p className="text-xs text-muted-foreground font-medium pl-11 mb-6">MarketApp, burada bulunan ürünleri tarif oluştururken veya sepete eklerken dikkate alır.</p>
             
             {Object.keys(pantry).length === 0 ? (
                  <div className="text-center py-16 flex flex-col items-center bg-card rounded-2xl border">
                     <div className="w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center mb-6"><Package className="w-10 h-10 text-primary/30"/></div>
-                    <h3 className="text-lg font-black text-foreground">Kileriniz Boş</h3>
+                    <h3 className="text-lg font-black text-foreground">Erzak Dolabınız Boş</h3>
                     <p className="text-sm text-muted-foreground font-medium mt-1 mb-6 max-w-[200px]">Evdeki ürünlerinizi ekleyerek daha akıllı tarifler alın.</p>
                     <Button onClick={() => router.push('/')} variant="outline">Market'i Keşfet</Button>
                 </div>

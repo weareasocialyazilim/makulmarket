@@ -13,7 +13,7 @@ const INITIAL_ADDRESSES: UserAddress[] = [
   { id: 'addr2', name: 'İş', fullAddress: 'Levent Mah. Çarşı Cad. No:5, Beşiktaş', icon: 'Briefcase' },
 ];
 
-interface KilerContextType {
+interface AppContextType {
   // Data State
   cart: CartItem[];
   user: AppUser | null;
@@ -76,9 +76,9 @@ interface KilerContextType {
   getMinPriceData: (productId: string) => { price: number; oldPrice: number };
 }
 
-const KilerContext = createContext<KilerContextType | undefined>(undefined);
+const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export const KilerProvider = ({ children }: { children: ReactNode }) => {
+export const AppProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -276,13 +276,13 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     getMinPriceData
   };
 
-  return <KilerContext.Provider value={value}>{children}</KilerContext.Provider>;
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
 
-export const useKiler = () => {
-  const context = useContext(KilerContext);
+export const useAppContext = () => {
+  const context = useContext(AppContext);
   if (context === undefined) {
-    throw new Error('useKiler must be used within a KilerProvider');
+    throw new Error('useAppContext must be used within an AppProvider');
   }
   return context;
 };

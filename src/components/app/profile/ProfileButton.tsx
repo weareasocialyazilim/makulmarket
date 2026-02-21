@@ -12,7 +12,7 @@ export const ProfileButton = ({ setProfileView }: { setProfileView: (view: any) 
     return (
         <div className="w-full space-y-3">
             <ButtonDef icon={History} label="Sipariş Geçmişi" view="orders" onClick={setProfileView} />
-            <ButtonDef icon={Package} label="Akıllı Kilerim" view="pantry" onClick={setProfileView} />
+            <ButtonDef icon={Package} label="Erzak Dolabım" view="pantry" onClick={setProfileView} />
             <ButtonDef icon={Heart} label="Favorilerim" view="favorites" onClick={setProfileView} />
             <ButtonDef icon={MapPin} label="Adreslerim" view="addresses" onClick={setProfileView} />
         </div>

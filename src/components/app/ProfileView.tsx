@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useKiler } from '@/context/KilerContext';
+import { useAppContext } from '@/context/AppContext';
 import { Lock, User, Gift, Trophy, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -13,7 +13,7 @@ import { AddressesView } from './profile/AddressesView';
 import { ProfileButton } from './profile/ProfileButton';
 
 export default function ProfileView() {
-  const { user, login, logout, chefScore, orders, pantry, favorites, addresses, addAddress, deleteAddress } = useKiler();
+  const { user, login, logout, chefScore, orders, pantry, favorites, addresses, addAddress, deleteAddress } = useAppContext();
   const router = useRouter();
   const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites' | 'addresses'>('main');
 
@@ -44,7 +44,7 @@ export default function ProfileView() {
         <div className="w-full max-w-sm flex flex-col items-center text-center py-10">
           <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6 shadow-inner"><Lock className="w-10 h-10 text-primary" /></div>
           <h2 className="text-2xl font-black text-foreground mb-2">Giriş Yapın</h2>
-          <p className="text-muted-foreground text-sm mb-8">Kiler, adresler, sipariş geçmişi ve favoriler için giriş yapmalısınız.</p>
+          <p className="text-muted-foreground text-sm mb-8">Profil özelliklerini (sipariş, erzak, favoriler) kullanmak için giriş yapmalısınız.</p>
           <Button onClick={login} className="w-full py-4 h-auto bg-primary text-primary-foreground rounded-2xl font-black shadow-xl shadow-primary/20 text-lg">Tek Tıkla Giriş Yap</Button>
         </div>
       ) : (

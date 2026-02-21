@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, usePathname } from 'next/navigation';
 import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings } from "lucide-react";
-import { useKiler } from "@/context/KilerContext";
+import { useAppContext } from "@/context/KilerContext";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -15,7 +15,7 @@ import type { UserAddress } from "@/lib/types";
 import { AddressIcon } from "@/components/app/AddressIcon";
 
 export default function Header() {
-  const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useKiler();
+  const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useAppContext();
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const router = useRouter();
   const pathname = usePathname();
@@ -47,10 +47,14 @@ export default function Header() {
     }
   };
 
+  const handleProfileNav = () => {
+    router.push('/profile');
+  };
+
   return (
     <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
       <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
-        <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="Kiler App anasayfa">
+        <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="MarketApp anasayfa">
           <div className={cn(
             "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative",
             "bg-gradient-to-br from-primary to-green-800 shadow-primary/30"
@@ -63,7 +67,7 @@ export default function Header() {
           </div>
           <div className="flex flex-col">
             <h1 className="text-xl font-black text-foreground tracking-tighter leading-none">
-              Kiler<span className="text-primary">App</span>
+              Market<span className="text-primary">App</span>
             </h1>
             <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">
               Akıllı Alışveriş
@@ -71,14 +75,14 @@ export default function Header() {
           </div>
         </Link>
         <div className="flex items-center gap-4">
-          <DropdownMenu>
+           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <div className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none">
+              <Button variant="ghost" className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none h-auto">
                 <MapPin className="w-4 h-4 text-primary mr-1.5" />
                 <span className="text-xs font-bold text-secondary-foreground truncate max-w-[100px]">
                   {user ? (selectedAddress ? selectedAddress.name : 'Adres Seç') : 'Konum Seç'}
                 </span>
-              </div>
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-64 p-0" align="end">
               {user ? (
@@ -102,7 +106,7 @@ export default function Header() {
                   </div>
                   <DropdownMenuSeparator />
                   <div className="p-2">
-                    <DropdownMenuItem onSelect={() => router.push('/profile')} className="cursor-pointer">
+                    <DropdownMenuItem onSelect={handleProfileNav} className="cursor-pointer">
                       <Settings className="w-4 h-4 mr-2" />
                       <span>Adresleri Yönet</span>
                     </DropdownMenuItem>
@@ -116,7 +120,7 @@ export default function Header() {
                     <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
                   </div>
                   <DropdownMenuItem 
-                    onSelect={() => router.push('/profile')}
+                    onSelect={handleProfileNav}
                     className="m-2 mt-0 h-9 justify-center cursor-pointer bg-primary text-primary-foreground font-bold focus:bg-primary/90 focus:text-primary-foreground">
                       Giriş Yap
                   </DropdownMenuItem>

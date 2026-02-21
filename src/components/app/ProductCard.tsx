@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { Plus, Minus, Heart, Package, Percent, Scale } from "lucide-react";
-import { useKiler } from "@/context/KilerContext";
+import { useAppContext } from "@/context/KilerContext";
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { cart, addToCart, updateCartQuantity, toggleFavorite, favorites, pantry, flashingProducts, setSelectedProduct, getMinPriceData } = useKiler();
+  const { cart, addToCart, updateCartQuantity, toggleFavorite, favorites, pantry, flashingProducts, setSelectedProduct, getMinPriceData } = useAppContext();
 
   const { price: minPrice, oldPrice } = getMinPriceData(product.id);
   const cartItem = cart.find(c => c.product.id === product.id);
@@ -52,7 +52,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <Heart className={cn("w-4 h-4 transition-colors", isFav ? 'text-destructive fill-destructive' : 'text-slate-300')} />
           </Button>
           {isInPantry && (
-             <div className="p-1.5 bg-emerald-100/90 backdrop-blur-sm rounded-full shadow-sm" title="Kilerinizde Mevcut">
+             <div className="p-1.5 bg-emerald-100/90 backdrop-blur-sm rounded-full shadow-sm" title="Erzak Dolabında">
                <Package className="w-4 h-4 text-emerald-600" />
              </div>
           )}
