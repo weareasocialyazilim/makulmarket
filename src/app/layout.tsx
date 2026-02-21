@@ -31,7 +31,7 @@ export default function RootLayout({
         <KilerProvider>
           <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
             <Header />
-            <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-32">
+            <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-40">
               {children}
             </main>
             <BottomNav />
