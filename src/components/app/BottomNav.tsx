@@ -14,7 +14,6 @@ export default function BottomNav() {
 
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  // The hook now correctly receives its dependencies
   const { comparisonResults, bestValidTotal } = useCartOptimization(cart, priceMatrix);
   
   const bestSingleMarket = useMemo(() => {
@@ -29,17 +28,22 @@ export default function BottomNav() {
   ];
   
   const cartSubTotal = useMemo(() => {
-    if (!bestSingleMarket || !cart) return 0;
-    // Calculate subtotal based on the best single market if it exists, otherwise it might be misleading
-    // For this simple case, let's just use the total of the first valid market if available
+    if (!cart || !priceMatrix) return 0;
+    
+    // First, try to get the total from the best single market that can deliver everything
     const firstValidMarket = comparisonResults?.find(r => r.canDeliver);
     if(firstValidMarket) return firstValidMarket.productsTotal;
-
-    // Fallback if no market can deliver, though the total might not be achievable
-    const firstMarket = comparisonResults?.[0];
-    return firstMarket?.productsTotal || 0;
-
-  }, [bestSingleMarket, cart, comparisonResults]);
+    
+    // If no single market can deliver, calculate a total based on the absolute cheapest price for each item,
+    // even if it's from different markets. This is just for display on the button.
+    return cart.reduce((sum, item) => {
+        const marketPrices = priceMatrix[item.product.id];
+        if (!marketPrices) return sum;
+        const prices = Object.values(marketPrices).map(p => p.price);
+        const minPrice = Math.min(...prices);
+        return sum + (minPrice * item.quantity);
+    }, 0);
+  }, [cart, priceMatrix, comparisonResults]);
 
   return (
     <>
@@ -74,7 +78,7 @@ export default function BottomNav() {
       )}
 
       <div className="absolute bottom-0 left-0 right-0 z-50 pointer-events-none flex justify-center">
-        <div className="w-full bg-card/70 backdrop-blur-2xl border-t pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.05)] pointer-events-auto">
+        <div className="w-full bg-card/80 backdrop-blur-xl border-t pb-safe shadow-[0_-10px_40px_rgb(0,0,0,0.05)] pointer-events-auto">
           <div className="max-w-md mx-auto flex justify-around items-center h-16 px-2 select-none">
             {tabs.map((tab) => {
               const isActive = pathname === tab.href;
