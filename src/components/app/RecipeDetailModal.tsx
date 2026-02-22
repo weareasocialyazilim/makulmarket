@@ -10,6 +10,7 @@ import type { RecipeIngredient } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { NutritionBar } from '@/components/app/NutritionBar';
 
 export default function RecipeDetailModal() {
   const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
@@ -235,13 +236,3 @@ function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings
     </div>
   );
 }
-
-const NutritionBar = ({ label, value, unit, icon: Icon, color, max }: { label: string, value: number, unit: string, icon: React.ElementType, color: string, max: number }) => (
-    <div>
-      <div className="flex justify-between text-xs font-black text-foreground mb-1">
-        <span className="flex items-center gap-1"><Icon className="w-3.5 h-3.5"/> {label}</span>
-        <span>{value}{unit}</span>
-      </div>
-      <div className="w-full bg-secondary rounded-full h-1.5"><div className={cn("h-1.5 rounded-full transition-all duration-300 ease-in-out", color)} style={{ width: `${Math.min(100, (value/max)*100)}%` }}></div></div>
-    </div>
-);
