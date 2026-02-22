@@ -12,8 +12,11 @@ import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
-  description: 'Akıllı alışveriş platformu Makul Market ile market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin.',
+  title: {
+    template: '%s | Makul Market',
+    default: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
+  },
+  description: 'Akıllı alışveriş platformu Makul Market ile market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin. Yapay zeka ile size özel tarifler bulun.',
   icons: {
     icon: '/favicon.ico',
   },
