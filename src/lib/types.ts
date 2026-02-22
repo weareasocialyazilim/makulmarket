@@ -1,3 +1,5 @@
+import type { User } from 'firebase/auth';
+
 export type Market = {
   id: string;
   name: string;
@@ -70,7 +72,7 @@ export type CartItem = {
   quantity: number;
 };
 
-export type AppUser = {
+export type UserProfile = {
   uid: string;
   firstName: string;
   lastName: string;

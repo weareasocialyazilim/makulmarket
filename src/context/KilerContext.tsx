@@ -2,11 +2,22 @@
 
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import type { CartItem, Product, AppUser, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  User
+} from 'firebase/auth';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+
+import type { CartItem, Product, UserProfile, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
 import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, PRODUCTS, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
+import { useAuth, useFirestore, useUser } from '@/firebase';
 
 const INITIAL_ADDRESSES: UserAddress[] = [
   { id: 'addr1', name: 'Ev', fullAddress: 'Caferağa Mah. Moda Cad. No:12 D:3, Kadıköy', icon: 'Home' },
@@ -16,7 +27,10 @@ const INITIAL_ADDRESSES: UserAddress[] = [
 interface KilerContextType {
   // Data State
   cart: CartItem[];
-  user: AppUser | null;
+  user: User | null;
+  userProfile: UserProfile | null;
+  isUserLoading: boolean;
+  authLoading: false | 'email' | 'google';
   pantry: Pantry;
   favorites: string[];
   orders: Order[];
@@ -49,8 +63,12 @@ interface KilerContextType {
   clearCart: () => void;
   toggleFavorite: (productId: string) => void;
   togglePantry: (productId: string) => void;
-  login: () => void;
-  logout: () => void;
+  
+  signUpWithEmail: (email: string, password: string, firstName: string, lastName: string) => void;
+  signInWithEmail: (email: string, password: string) => void;
+  signInWithGoogle: () => void;
+  signOut: () => void;
+
   addAddress: (address: Omit<UserAddress, 'id'>) => void;
   deleteAddress: (id: string) => void;
   selectAddress: (id: string) => void;
@@ -83,9 +101,15 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
 
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user, isUserLoading: isAuthLoading } = useUser();
+
   // Data State
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [user, setUser] = useState<AppUser | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [isProfileLoading, setProfileLoading] = useState<boolean>(true);
+  const [authLoading, setAuthLoading] = useState<false | 'email' | 'google'>(false);
   const [pantry, setPantry] = useState<Pantry>(INITIAL_PANTRY);
   const [favorites, setFavorites] = useState<string[]>(['p1', 'p10']);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -95,7 +119,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
   const [addresses, setAddresses] = useState<UserAddress[]>(INITIAL_ADDRESSES);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(INITIAL_ADDRESSES[0]?.id || null);
-
 
   // Modal/Sheet State
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -113,7 +136,132 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
 
   const { getMinPriceData } = usePriceCalculations(priceMatrix);
+
+  useEffect(() => {
+    if (isAuthLoading) {
+      setProfileLoading(true);
+      return;
+    }
+    if (user && firestore) {
+      setProfileLoading(true);
+      const userDocRef = doc(firestore, 'users', user.uid);
+      getDoc(userDocRef).then(docSnap => {
+        if (docSnap.exists()) {
+          setUserProfile(docSnap.data() as UserProfile);
+        } else {
+          console.warn("User authenticated, but no profile document found.");
+          setUserProfile(null);
+        }
+      }).catch(error => {
+        console.error("Error fetching user profile:", error);
+        toast({ variant: 'destructive', title: 'Profil Yüklenemedi', description: 'Kullanıcı bilgilerinizi alırken bir sorun oluştu.' });
+        setUserProfile(null);
+      }).finally(() => {
+        setProfileLoading(false);
+      });
+    } else {
+      setUserProfile(null);
+      setProfileLoading(false);
+    }
+  }, [user, firestore, isAuthLoading, toast]);
   
+  const signUpWithEmail = async (email: string, password: string, firstName: string, lastName: string) => {
+    if (!auth || !firestore) return;
+    setAuthLoading('email');
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const newUser = userCredential.user;
+      const userProfileData: UserProfile = {
+        uid: newUser.uid,
+        firstName,
+        lastName,
+        email: newUser.email!,
+      };
+      await setDoc(doc(firestore, 'users', newUser.uid), userProfileData);
+      setUserProfile(userProfileData);
+      toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz!' });
+    } catch (error: any) {
+      const errorCode = error.code;
+      let message = 'Bir hata oluştu.';
+      if (errorCode === 'auth/email-already-in-use') {
+        message = 'Bu e-posta adresi zaten kullanımda.';
+      } else if (errorCode === 'auth/weak-password') {
+        message = 'Şifre çok zayıf. Lütfen daha güçlü bir şifre seçin.';
+      }
+      toast({ variant: 'destructive', title: 'Kayıt Başarısız', description: message });
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const signInWithEmail = async (email: string, password: string) => {
+    if (!auth) return;
+    setAuthLoading('email');
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: 'Giriş Başarılı!' });
+      if (pendingCheckout && cart.length > 0) {
+        setPendingCheckout(false);
+        if (pathname !== '/') router.push('/');
+        setIsCompareOpen(true);
+      }
+    } catch (error: any) {
+      const message = 'E-posta veya şifre hatalı. Lütfen tekrar deneyin.';
+      toast({ variant: 'destructive', title: 'Giriş Başarısız', description: message });
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const signInWithGoogle = async () => {
+    if (!auth || !firestore) return;
+    setAuthLoading('google');
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const docSnap = await getDoc(userDocRef);
+
+      if (!docSnap.exists()) {
+        const [firstName, ...lastNameParts] = user.displayName?.split(' ') || ["", ""];
+        const lastName = lastNameParts.join(' ');
+        const userProfileData: UserProfile = {
+          uid: user.uid,
+          firstName: firstName || 'Kullanıcı',
+          lastName: lastName || '',
+          email: user.email!,
+        };
+        await setDoc(userDocRef, userProfileData);
+        setUserProfile(userProfileData);
+      }
+      toast({ title: 'Giriş Başarılı!', description: `Hoş geldiniz, ${user.displayName}!` });
+      if (pendingCheckout && cart.length > 0) {
+        setPendingCheckout(false);
+        if (pathname !== '/') router.push('/');
+        setIsCompareOpen(true);
+      }
+    } catch (error: any) {
+      console.error(error);
+      const message = 'Google ile giriş yaparken bir sorun oluştu.';
+      toast({ variant: 'destructive', title: 'Giriş Başarısız', description: message });
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const signOut = () => {
+    if (!auth) return;
+    firebaseSignOut(auth).then(() => {
+      setCart([]);
+      setFavorites([]);
+      setOrders([]);
+      setGeneratedRecipes([]);
+      toast({ title: 'Çıkış Yapıldı', description: 'Görüşmek üzere!' });
+    });
+  };
+
   const addToCart = (product: Product, quantity = 1) => {
     setCart(prev => {
       const existing = prev.find(item => item.product.id === product.id);
@@ -165,26 +313,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     });
   };
   
-  const login = () => {
-    setUser({ name: 'Berkcan Kaya', email: 'berkcan@startup.com' });
-    toast({ title: 'Giriş Başarılı!', description: 'Sisteme başarıyla giriş yaptınız.' });
-    if (pendingCheckout && cart.length > 0) {
-      setPendingCheckout(false);
-      if(pathname !== '/') router.push('/');
-      setIsCompareOpen(true);
-    }
-  };
-
-  const logout = () => {
-    setUser(null);
-    setCart([]);
-    setFavorites([]);
-    setOrders([]);
-    setGeneratedRecipes([]);
-    // Keep pantry and addresses as they might not be user-specific in this demo
-    toast({ title: 'Çıkış Yapıldı', description: 'Görüşmek üzere!' });
-  };
-
   const addOrder = (order: Order) => {
     setOrders(prev => [order, ...prev]);
     setPantry(prev => {
@@ -262,12 +390,14 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [cart.length, isCompareOpen, transferState.status]);
 
-  const value = {
-    cart, user, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
+  const value: KilerContextType = {
+    cart, user, userProfile, isUserLoading: isAuthLoading || isProfileLoading, authLoading, 
+    pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
     addresses, selectedAddressId,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
     aiPrompt, isListening, isAiGenerating,
-    addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry, login, logout,
+    addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry,
+    signUpWithEmail, signInWithEmail, signInWithGoogle, signOut,
     addAddress, deleteAddress, selectAddress,
     openCart, closeCart, openCompare, closeCompare,
     setSelectedProduct, setSelectedRecipe,

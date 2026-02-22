@@ -65,7 +65,7 @@ export default function ProfileView() {
             </TabsContent>
           </Tabs>
         </div>
-      ) : userProfile ? (
+      ) : user && userProfile ? (
         <div className="w-full max-w-sm flex flex-col items-center">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-accent/10 rounded-full flex items-center justify-center mb-4 shadow-md border-4 border-white relative">
             <User className="w-10 h-10 text-primary" />
