@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2 } from "lucide-react";
-import { useAppContext } from "@/context/KilerContext";
+import { useKilerContext } from "@/context/KilerContext";
 import { PRODUCTS, getSafeProduct } from "@/lib/data";
 import { getImageUrl } from '@/lib/placeholder-images';
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 
 export default function ProductDetailModal() {
-  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useAppContext();
+  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useKilerContext();
 
   if (!selectedProduct) return null;
 
@@ -128,6 +128,6 @@ const NutritionBar = ({ label, value, unit, icon: Icon, color, max }: { label: s
       <span className="flex items-center gap-1"><Icon className="w-3.5 h-3.5"/> {label}</span>
       <span>{value}{unit}</span>
     </div>
-    <div className="w-full bg-secondary rounded-full h-1.5"><div className={cn("h-1.5 rounded-full", color)} style={{ width: `${Math.min(100, (value/max)*100)}%` }}></div></div>
+    <div className="w-full bg-secondary rounded-full h-1.5"><div className={cn("h-1.5 rounded-full transition-all duration-300 ease-in-out", color)} style={{ width: `${Math.min(100, (value/max)*100)}%` }}></div></div>
   </div>
 );

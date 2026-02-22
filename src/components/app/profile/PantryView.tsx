@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppContext } from '@/context/KilerContext';
+import { useKilerContext } from '@/context/KilerContext';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, Package, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { getSafeProduct } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
 
 export const PantryView = ({ onBack }: { onBack: () => void }) => {
-    const { pantry, togglePantry, setSelectedProduct } = useAppContext();
+    const { pantry, togglePantry, setSelectedProduct } = useKilerContext();
     const router = useRouter();
     return (
         <div className="animate-in slide-in-from-right duration-300 p-5">

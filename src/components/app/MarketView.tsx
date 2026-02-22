@@ -8,7 +8,7 @@ import type { Product, MarketCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useAppContext } from '@/context/KilerContext';
+import { useKilerContext } from '@/context/KilerContext';
 
 interface MarketViewProps {
   products: Product[];
@@ -21,7 +21,7 @@ interface MarketViewProps {
 export default function MarketView({ products, categories, searchQuery, activeCategory, onCategoryChange }: MarketViewProps) {
   const [marketSort, setMarketSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
   
-  const { getMinPriceData } = useAppContext();
+  const { getMinPriceData } = useKilerContext();
 
   const filteredProducts = useFilteredProducts(products, searchQuery, activeCategory, marketSort, getMinPriceData, categories);
   

@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppContext } from '@/context/KilerContext';
+import { useKilerContext } from '@/context/KilerContext';
 import { useCartOptimization } from '@/lib/hooks';
 import { X, Sparkles, SplitSquareHorizontal, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Home, Briefcase, CreditCard } from 'lucide-react';
 import { useState } from 'react';
@@ -11,7 +11,7 @@ import type { Market, CartItem, UserAddress } from '@/lib/types';
 import { AddressIcon } from '@/components/app/AddressIcon';
 
 export default function ComparisonModal() {
-  const { isCompareOpen, closeCompare, cart, priceMatrix, user, login, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useAppContext();
+  const { isCompareOpen, closeCompare, cart, priceMatrix, user, login, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useKilerContext();
   const { comparisonResults, smartSplitOptimization } = useCartOptimization(cart, priceMatrix);
   const [checkoutSelectedAddressId, setCheckoutSelectedAddressId] = useState(selectedAddressId);
 

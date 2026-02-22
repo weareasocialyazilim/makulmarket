@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppContext } from '@/context/KilerContext';
+import { useKilerContext } from '@/context/KilerContext';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { getImageUrl } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 
 export const FavoritesView = ({ onBack }: { onBack: () => void }) => {
-    const { favorites, toggleFavorite, setSelectedProduct, getMinPriceData } = useAppContext();
+    const { favorites, toggleFavorite, setSelectedProduct, getMinPriceData } = useKilerContext();
     const router = useRouter();
 
     return (

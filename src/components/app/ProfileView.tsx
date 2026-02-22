@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAppContext } from '@/context/KilerContext';
+import { useKilerContext } from '@/context/KilerContext';
 import { Lock, User, Gift, Trophy, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -13,7 +13,7 @@ import { AddressesView } from './profile/AddressesView';
 import { ProfileButton } from './profile/ProfileButton';
 
 export default function ProfileView() {
-  const { user, login, logout, chefScore, orders, pantry, favorites, addresses, addAddress, deleteAddress } = useAppContext();
+  const { user, login, logout, chefScore, orders, pantry, favorites, addresses, addAddress, deleteAddress } = useKilerContext();
   const router = useRouter();
   const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites' | 'addresses'>('main');
 

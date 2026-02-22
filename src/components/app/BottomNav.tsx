@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Store, ChefHat, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useAppContext } from "@/context/KilerContext";
+import { useKilerContext } from "@/context/KilerContext";
 import { useEffect, useState } from "react";
 
 export default function BottomNav() {

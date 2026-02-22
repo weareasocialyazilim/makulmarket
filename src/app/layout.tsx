@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
-import { AppProvider } from "@/context/KilerContext";
+import { KilerProvider } from "@/context/KilerContext";
 import Header from '@/components/app/Header';
 import BottomNav from '@/components/app/BottomNav';
 import ProductDetailModal from '@/components/app/ProductDetailModal';
@@ -27,7 +27,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico?favicon.7ed73651.ico" sizes="48x48" type="image/x-icon" />
       </head>
       <body className="font-body bg-background text-foreground selection:bg-primary/20">
-        <AppProvider>
+        <KilerProvider>
           <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
             <Header />
             <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-48">
@@ -39,7 +39,7 @@ export default function RootLayout({
             <ComparisonModal />
           </div>
           <Toaster />
-        </AppProvider>
+        </KilerProvider>
       </body>
     </html>
   );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, usePathname } from 'next/navigation';
 import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings } from "lucide-react";
-import { useAppContext } from "@/context/KilerContext";
+import { useKilerContext } from "@/context/KilerContext";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -15,7 +15,7 @@ import type { UserAddress } from "@/lib/types";
 import { AddressIcon } from "@/components/app/AddressIcon";
 
 export default function Header() {
-  const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useAppContext();
+  const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useKilerContext();
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const router = useRouter();
   const pathname = usePathname();

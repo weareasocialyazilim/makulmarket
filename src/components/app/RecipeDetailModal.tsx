@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight, ChefHat } from 'lucide-react';
-import { useAppContext } from '@/context/KilerContext';
+import { useKilerContext } from '@/context/KilerContext';
 import { getSafeProduct, formatAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { RecipeIngredient } from '@/lib/types';
@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 
 export default function RecipeDetailModal() {
-  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useAppContext();
+  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
   const [servingsCount, setServingsCount] = useState(1);
   const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -203,7 +203,7 @@ export default function RecipeDetailModal() {
 }
 
 function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings, swappedId, onSwap }: { ing: RecipeIngredient, isSelected: boolean, onToggle: (id: string) => void, servingsCount: number, baseServings: number, swappedId: string | undefined, onSwap: (id: string, subs: string[], e: React.MouseEvent) => void }) {
-  const { pantry, getMinPriceData } = useAppContext();
+  const { pantry, getMinPriceData } = useKilerContext();
   
   const activeProductId = swappedId || ing.productId;
   const activeProduct = getSafeProduct(activeProductId);
@@ -242,6 +242,6 @@ const NutritionBar = ({ label, value, unit, icon: Icon, color, max }: { label: s
         <span className="flex items-center gap-1"><Icon className="w-3.5 h-3.5"/> {label}</span>
         <span>{value}{unit}</span>
       </div>
-      <div className="w-full bg-secondary rounded-full h-1.5"><div className={cn("h-1.5 rounded-full", color)} style={{ width: `${Math.min(100, (value/max)*100)}%` }}></div></div>
+      <div className="w-full bg-secondary rounded-full h-1.5"><div className={cn("h-1.5 rounded-full transition-all duration-300 ease-in-out", color)} style={{ width: `${Math.min(100, (value/max)*100)}%` }}></div></div>
     </div>
 );
