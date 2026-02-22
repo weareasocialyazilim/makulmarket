@@ -4,6 +4,8 @@ import { useKilerContext } from '@/context/KilerContext';
 import { useCartOptimization } from '@/lib/hooks';
 import { X, Sparkles, SplitSquareHorizontal, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Home, Briefcase, CreditCard } from 'lucide-react';
 import { useState } from 'react';
+import Image from 'next/image';
+import { getImageUrl } from '@/lib/placeholder-images';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -169,31 +171,53 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
   </div>
 );
 
-const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => (
-  <div className="flex flex-col items-center justify-center h-full min-h-[50vh] p-8 text-center bg-card relative overflow-hidden flex-1 pb-safe">
-    <div className="absolute top-0 inset-x-0 h-1 bg-primary/10 overflow-hidden"><div className="h-full bg-primary w-1/2 animate-[ping-pong_1s_ease-in-out_infinite]"></div></div>
-    {state.status === 'transferring' ? (
-      <div className="animate-in zoom-in duration-500 flex flex-col items-center">
-        <div className="relative w-24 h-24 mb-6"><div className="absolute inset-0 border-4 border-primary/10 rounded-full animate-spin border-t-primary"></div><div className="absolute inset-0 flex items-center justify-center"><Network className="w-8 h-8 text-primary animate-pulse"/></div></div>
-        <h3 className="text-2xl font-black text-foreground">Güvenli Bağlantı Kuruluyor</h3><p className="text-muted-foreground font-medium mt-2 max-w-xs">Sepetiniz senkronize ediliyor...</p>
-      </div>
-    ) : (
-      <div className="animate-in slide-in-from-bottom-10 duration-500 w-full max-w-sm">
-        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border-4 border-white"><CheckCircle2 className="w-10 h-10 text-green-500" /></div>
-        <h3 className="text-2xl font-black text-foreground mb-2">Aktarım Hazır!</h3><p className="text-muted-foreground text-sm font-medium mb-8">Ürünleriniz ilgili marketlere yönlendirildi. Aşağıdaki butonlardan devam ederek <b>ödeme ve teslimat işlemlerini tamamlayabilirsiniz.</b></p>
-        <div className="space-y-3 mb-8">
-          {state.markets.map((m: Market, idx: number) => {
-            const isClicked = state.clickedLinks.includes(m.id);
-            return (
-              <Button key={m.id} onClick={() => onLinkClick(m.id, m.url)} variant={isClicked ? 'outline' : 'default'} className={cn('w-full h-auto py-4 rounded-xl font-black flex justify-between px-6 items-center gap-2 shadow-lg', isClicked && 'bg-green-50 text-green-700 border-2 border-green-500 hover:bg-green-100')}>
-                <span className="flex items-center gap-2">{isClicked ? <Check className="w-5 h-5"/> : <ExternalLink className="w-4 h-4" />} {isClicked ? `${m.name} (Yönlendirildi)` : `${state.markets.length > 1 ? `${idx + 1}. Sepet: ` : ''} ${m.name}'e Git & Öde`}</span>
-                <span className={cn('px-2 py-1 rounded text-[10px] uppercase', isClicked ? 'bg-green-200/80' : 'bg-white/20' )}>{isClicked ? 'TAMAMLANDI' : 'BEKLİYOR'}</span>
-              </Button>
-            );
-          })}
+const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => {
+    if (state.status === 'transferring') {
+        return (
+            <div className="flex flex-col items-center justify-center h-full min-h-[50vh] p-8 text-center bg-card relative overflow-hidden flex-1 pb-safe">
+                <div className="absolute top-0 inset-x-0 h-1 bg-primary/10 overflow-hidden"><div className="h-full bg-primary w-1/2 animate-[ping-pong_1s_ease-in-out_infinite]"></div></div>
+                <div className="animate-in zoom-in duration-500 flex flex-col items-center">
+                    <div className="relative w-24 h-24 mb-6"><div className="absolute inset-0 border-4 border-primary/10 rounded-full animate-spin border-t-primary"></div><div className="absolute inset-0 flex items-center justify-center"><Network className="w-8 h-8 text-primary animate-pulse"/></div></div>
+                    <h3 className="text-2xl font-black text-foreground">Güvenli Bağlantı Kuruluyor</h3><p className="text-muted-foreground font-medium mt-2 max-w-xs">Sepetiniz senkronize ediliyor...</p>
+                </div>
+            </div>
+        );
+    }
+
+    // Success state
+    return (
+        <div className="flex-1 flex flex-col bg-card">
+            <div className="p-6 text-center border-b">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner border-4 border-white"><CheckCircle2 className="w-8 h-8 text-green-500" /></div>
+                <h3 className="text-2xl font-black text-foreground mb-1">Yönlendirmeye Hazırsınız!</h3>
+                <p className="text-muted-foreground text-sm font-medium max-w-lg mx-auto">Sepetiniz bölündü. Şimdi market sitelerine gidip aşağıdaki listeleri kullanarak alışverişinizi tamamlayabilirsiniz.</p>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                {state.markets.map((market: Market) => (
+                    <div key={market.id} className="bg-background rounded-2xl border p-4">
+                        <div className="flex justify-between items-center mb-4">
+                            <h4 className="text-base font-black text-foreground">{market.name} Alışveriş Listeniz</h4>
+                            <Button onClick={() => onLinkClick(market.id, market.url)} className={cn('h-auto py-2 px-4 rounded-lg font-bold flex items-center gap-2 shadow-md', state.clickedLinks.includes(market.id) ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-primary text-primary-foreground')}>
+                                {state.clickedLinks.includes(market.id) ? <Check className="w-4 h-4"/> : <ExternalLink className="w-4 h-4" />} {market.name}'e Git
+                            </Button>
+                        </div>
+                        <div className="space-y-2">
+                            {state.breakdown && state.breakdown[market.id]?.map((item: CartItem) => (
+                                <div key={item.product.id} className="flex items-center gap-3 bg-card p-2 rounded-lg border">
+                                    <Image src={getImageUrl(item.product.image)} alt={item.product.name} width={40} height={40} className="w-10 h-10 object-contain mix-blend-multiply bg-white rounded-md p-1 border" />
+                                    <p className="flex-1 text-sm font-bold text-secondary-foreground leading-tight">{item.product.name}</p>
+                                    <div className="text-sm font-black text-primary bg-primary/10 px-3 py-1 rounded-md">x {item.quantity}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <div className="p-6 border-t pb-safe">
+                <Button onClick={onFinish} variant="secondary" className="w-full h-12 text-foreground/80 font-bold rounded-xl">
+                    İşlemleri Bitir ve Ana Ekrana Dön
+                </Button>
+            </div>
         </div>
-        <Button onClick={onFinish} variant="secondary" className="w-full h-12 text-foreground/80 font-bold rounded-xl">İşlemi Bitir & Ana Ekrana Dön</Button>
-      </div>
-    )}
-  </div>
-);
+    );
+};
