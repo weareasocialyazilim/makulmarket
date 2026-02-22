@@ -77,6 +77,7 @@ export type UserProfile = {
   firstName: string;
   lastName: string;
   email: string;
+  phoneNumber: string;
 };
 
 export type Pantry = Record<string, { date: string }>;

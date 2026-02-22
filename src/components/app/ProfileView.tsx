@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useKilerContext } from '@/context/KilerContext';
-import { User, Gift, Trophy, LogOut, Loader2 } from 'lucide-react';
+import { User, Gift, Trophy, LogOut, Loader2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { OrdersView } from './profile/OrdersView';
@@ -73,7 +73,8 @@ export default function ProfileView() {
             <div className="absolute -bottom-2 -right-2 bg-accent text-accent-foreground text-[10px] font-black px-2 py-1 rounded-lg border-2 border-white shadow-sm flex items-center gap-1"><Trophy className="w-3 h-3"/> {levelTitle}</div>
           </div>
           <h2 className="text-2xl font-black tracking-tight text-foreground">{userProfile.firstName} {userProfile.lastName}</h2>
-          <p className="text-muted-foreground font-medium mt-1 mb-6">{userProfile.email}</p>
+          <p className="text-muted-foreground font-medium mt-1">{userProfile.email}</p>
+          {userProfile.phoneNumber && <p className="text-muted-foreground font-medium flex items-center gap-2 mt-1 mb-6"><Phone className="w-3 h-3"/>{userProfile.phoneNumber}</p>}
 
           <div className="w-full bg-gradient-to-br from-amber-100 to-orange-50 border border-amber-200 rounded-2xl p-4 mb-6 shadow-sm relative overflow-hidden">
             <div className="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2 pointer-events-none"><Gift className="w-24 h-24 text-orange-500"/></div>

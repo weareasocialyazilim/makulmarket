@@ -60,7 +60,7 @@ interface KilerContextType {
   toggleFavorite: (productId: string) => void;
   togglePantry: (productId: string) => void;
   
-  signUpWithEmail: (email: string, password: string, firstName: string, lastName: string) => void;
+  signUpWithEmail: (email: string, password: string, firstName: string, lastName: string, phoneNumber: string) => void;
   signInWithEmail: (email: string, password: string) => void;
   signInWithGoogle: () => void;
   signOut: () => void;
@@ -195,7 +195,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [user, firestore, isAuthLoading, toast, areAddressesLoading]);
   
-  const signUpWithEmail = async (email: string, password: string, firstName: string, lastName: string) => {
+  const signUpWithEmail = async (email: string, password: string, firstName: string, lastName: string, phoneNumber: string) => {
     if (!auth || !firestore) return;
     setAuthLoading('email');
     try {
@@ -206,6 +206,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         firstName,
         lastName,
         email: newUser.email!,
+        phoneNumber,
       };
       
       const userDocRef = doc(firestore, 'users', newUser.uid);
@@ -246,8 +247,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       toast({ title: 'Giriş Başarılı!' });
       if (pendingCheckout && cart.length > 0) {
         setPendingCheckout(false);
-        closeCompare(); // Close it first
-        setTimeout(() => setIsCompareOpen(true), 100); // Then open it, allowing state to settle
+        setTimeout(() => setIsCompareOpen(true), 100);
       }
     } catch (error: any) {
       const message = 'E-posta veya şifre hatalı. Lütfen tekrar deneyin.';
@@ -276,6 +276,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
           firstName: firstName || 'Kullanıcı',
           lastName: lastName || '',
           email: user.email!,
+          phoneNumber: user.phoneNumber || '',
         };
         setDoc(userDocRef, userProfileData)
           .then(() => {
@@ -294,8 +295,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       toast({ title: 'Giriş Başarılı!', description: `Hoş geldiniz, ${user.displayName}!` });
       if (pendingCheckout && cart.length > 0) {
         setPendingCheckout(false);
-        closeCompare(); // Close it first
-        setTimeout(() => setIsCompareOpen(true), 100); // Then open it
+        setTimeout(() => setIsCompareOpen(true), 100);
       }
     } catch (error: any) {
       console.error(error);

@@ -11,10 +11,15 @@ import { Loader2,LogIn } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import Link from "next/link"
 
+const phoneRegex = new RegExp(
+  /^([+]?[\s0-9]+)?(\d{3}|[(]\d{3}[)])?[\s-]?\d{3}[\s-]?\d{4}$/
+);
+
 const formSchema = z.object({
   firstName: z.string().min(2, "İsim en az 2 karakter olmalıdır."),
   lastName: z.string().min(2, "Soyisim en az 2 karakter olmalıdır."),
   email: z.string().email("Geçersiz e-posta adresi."),
+  phoneNumber: z.string().regex(phoneRegex, 'Geçersiz telefon numarası formatı.'),
   password: z.string().min(6, "Şifre en az 6 karakter olmalıdır."),
   terms: z.boolean().refine((val) => val === true, {
     message: "Devam etmek için sözleşmeleri kabul etmelisiniz.",
@@ -30,13 +35,14 @@ export function SignUpForm() {
       firstName: "",
       lastName: "",
       email: "",
+      phoneNumber: "",
       password: "",
       terms: false,
     },
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    signUpWithEmail(values.email, values.password, values.firstName, values.lastName)
+    signUpWithEmail(values.email, values.password, values.firstName, values.lastName, values.phoneNumber)
   }
 
   return (
@@ -79,6 +85,19 @@ export function SignUpForm() {
                 <FormLabel>E-posta</FormLabel>
                 <FormControl>
                   <Input placeholder="ahmet@posta.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Telefon Numarası</FormLabel>
+                <FormControl>
+                  <Input placeholder="555 123 4567" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

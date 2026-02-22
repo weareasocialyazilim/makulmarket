@@ -22,13 +22,18 @@
           "type": "string",
           "description": "The primary email address of the user.",
           "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
         }
       },
       "required": [
         "uid",
         "firstName",
         "lastName",
-        "email"
+        "email",
+        "phoneNumber"
       ]
     },
     "UserAddress": {
