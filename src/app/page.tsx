@@ -64,7 +64,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Bire Bir Karşılaştırma</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Ürün bazında tüm marketlerin fiyatını tek ekranda gör, tüketicinin cebine ne kadar kaldığını anında görmesi mümkün.
+                  Ürün bazında tüm marketlerin fiyatını tek ekranda görerek bilinçli karar verin.
                 </p>
               </div>
             </div>
@@ -75,7 +75,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Konuma Göre Filtreleme</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Adres ya da şehir seçeneğiyle o bölgedeki marketlerdeki fiyatlar anında sıralanabiliyor.
+                  Adres ya da şehir seçeneğiyle bölgenizdeki market fiyatlarını anında sıralayın.
                 </p>
               </div>
             </div>
@@ -86,7 +86,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Daima Güncel Veriler</h3>
                 <p className="text-sm text-secondary-foreground">
-                  TÜBİTAK algoritmaları ile gelen ham fiyat verileri temizlenip doğrulanarak güncel olarak sunuluyor.
+                  TÜBİTAK algoritmaları ile işlenen ham fiyat verileri, temizlenip doğrulanarak daima güncel olarak sunulur.
                 </p>
               </div>
             </div>
@@ -97,7 +97,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Adil Birim Fiyat Sıralama</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Platform şimdi ürünleri birim fiyat (kg/litre vb.) bazında da sıralayabiliyor, bu da daha adil karşılaştırma yapmayı mümkün kılıyor.
+                  Ürünleri birim fiyat (kg/litre) bazında sıralayarak daha adil ve net bir karşılaştırma yapın.
                 </p>
               </div>
             </div>
@@ -105,18 +105,16 @@ export default function HomePage() {
         </div>
       </div>
       
-      <div className="px-5">
-        <div className="border-b border-border max-w-5xl mx-auto"></div>
-      </div>
-
       {/* === Market View Section === */}
-      <MarketView 
-        products={PRODUCTS} 
-        categories={MARKET_CATEGORIES}
-        searchQuery={searchQuery}
-        activeCategory={activeCategory}
-        onCategoryChange={setActiveCategory}
-      />
+      <div className="border-t border-border">
+        <MarketView 
+          products={PRODUCTS} 
+          categories={MARKET_CATEGORIES}
+          searchQuery={searchQuery}
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+        />
+      </div>
     </div>
   );
 }
