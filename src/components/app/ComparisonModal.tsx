@@ -189,16 +189,16 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => {
         <div className="flex-1 flex flex-col bg-card">
             <div className="p-6 text-center border-b">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner border-4 border-white"><CheckCircle2 className="w-8 h-8 text-green-500" /></div>
-                <h3 className="text-2xl font-black text-foreground mb-1">Yönlendirmeye Hazırsınız!</h3>
-                <p className="text-muted-foreground text-sm font-medium max-w-lg mx-auto">Sepetiniz bölündü. Şimdi market sitelerine gidip aşağıdaki listeleri kullanarak alışverişinizi tamamlayabilirsiniz.</p>
+                <h3 className="text-2xl font-black text-foreground mb-1">Alışveriş Listeleriniz Hazır!</h3>
+                <p className="text-muted-foreground text-sm font-medium max-w-lg mx-auto">Her market için en ucuz ürünleri listeledik. İlgili marketin sitesine giderek bu listeyi kullanın ve sepetinizi hızla doldurun.</p>
             </div>
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 {state.markets.map((market: Market) => (
                     <div key={market.id} className="bg-background rounded-2xl border p-4">
                         <div className="flex justify-between items-center mb-4">
-                            <h4 className="text-base font-black text-foreground">{market.name} Alışveriş Listeniz</h4>
+                            <h4 className="text-base font-black text-foreground">{market.name} Listeniz</h4>
                             <Button onClick={() => onLinkClick(market.id, market.url)} className={cn('h-auto py-2 px-4 rounded-lg font-bold flex items-center gap-2 shadow-md', state.clickedLinks.includes(market.id) ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-primary text-primary-foreground')}>
-                                {state.clickedLinks.includes(market.id) ? <Check className="w-4 h-4"/> : <ExternalLink className="w-4 h-4" />} {market.name}'e Git
+                                {state.clickedLinks.includes(market.id) ? <Check className="w-4 h-4"/> : <ExternalLink className="w-4 h-4" />} {market.name} Sitesine Git
                             </Button>
                         </div>
                         <div className="space-y-2">
@@ -212,10 +212,25 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => {
                         </div>
                     </div>
                 ))}
+                 {state.missingItemsList && state.missingItemsList.length > 0 && (
+                    <div className="bg-destructive/10 rounded-2xl border border-destructive/20 p-4">
+                        <h4 className="text-base font-black text-destructive-foreground mb-2 flex items-center gap-2">
+                            <AlertTriangle className="w-5 h-5"/> Bazı Ürünler Eklenemedi
+                        </h4>
+                        <p className="text-sm font-medium text-destructive-foreground/80 mb-3">Aşağıdaki ürünler hiçbir markette bulunamadığı için listelere eklenemedi:</p>
+                        <div className="space-y-2">
+                            {state.missingItemsList.map((itemName: string, index: number) => (
+                                <div key={index} className="flex items-center gap-3 bg-card/50 p-2 rounded-lg border border-destructive/20">
+                                    <p className="flex-1 text-sm font-bold text-destructive-foreground/90 leading-tight">{itemName}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
             <div className="p-6 border-t pb-safe">
                 <Button onClick={onFinish} variant="secondary" className="w-full h-12 text-foreground/80 font-bold rounded-xl">
-                    İşlemleri Bitir ve Ana Ekrana Dön
+                    Alışverişi Tamamladım & Kapat
                 </Button>
             </div>
         </div>
