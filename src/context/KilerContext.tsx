@@ -17,7 +17,7 @@ import { INITIAL_PANTRY, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
-import { useAuth, useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
+import { useAuth, useFirestore, useUser, useCollection, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 
 interface KilerContextType {
   // Data State
@@ -155,14 +155,15 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   const { data: addressesData, isLoading: areAddressesLoading } = useCollection<UserAddress>(addressesCollectionRef);
   
+  const addresses = useMemo(() => addressesData || [], [addressesData]);
+
   useEffect(() => {
-    const safeAddresses = addressesData || [];
-    if (!areAddressesLoading && safeAddresses.length > 0 && !safeAddresses.find(a => a.id === selectedAddressId)) {
-      setSelectedAddressId(safeAddresses[0].id);
-    } else if (!areAddressesLoading && safeAddresses.length === 0) {
+    if (!areAddressesLoading && addresses.length > 0 && !addresses.find(a => a.id === selectedAddressId)) {
+      setSelectedAddressId(addresses[0].id);
+    } else if (!areAddressesLoading && addresses.length === 0) {
       setSelectedAddressId(null);
     }
-  }, [addressesData, areAddressesLoading, selectedAddressId]);
+  }, [addresses, areAddressesLoading, selectedAddressId]);
 
 
   useEffect(() => {
@@ -206,9 +207,23 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         lastName,
         email: newUser.email!,
       };
-      await setDoc(doc(firestore, 'users', newUser.uid), userProfileData);
-      setUserProfile(userProfileData);
-      toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz!' });
+      
+      const userDocRef = doc(firestore, 'users', newUser.uid);
+      setDoc(userDocRef, userProfileData)
+        .then(() => {
+          setUserProfile(userProfileData);
+          toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz!' });
+        })
+        .catch(() => {
+          const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'create',
+            requestResourceData: userProfileData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+          toast({ variant: 'destructive', title: 'Profil oluşturulamadı', description: 'Veritabanına profiliniz kaydedilirken bir hata oluştu.' });
+        });
+
     } catch (error: any) {
       const errorCode = error.code;
       let message = 'Bir hata oluştu.';
@@ -231,7 +246,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       toast({ title: 'Giriş Başarılı!' });
       if (pendingCheckout && cart.length > 0) {
         setPendingCheckout(false);
-        setIsCompareOpen(true);
+        closeCompare(); // Close it first
+        setTimeout(() => setIsCompareOpen(true), 100); // Then open it, allowing state to settle
       }
     } catch (error: any) {
       const message = 'E-posta veya şifre hatalı. Lütfen tekrar deneyin.';
@@ -261,13 +277,25 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
           lastName: lastName || '',
           email: user.email!,
         };
-        await setDoc(userDocRef, userProfileData);
-        setUserProfile(userProfileData);
+        setDoc(userDocRef, userProfileData)
+          .then(() => {
+            setUserProfile(userProfileData);
+          })
+          .catch(() => {
+            const permissionError = new FirestorePermissionError({
+              path: userDocRef.path,
+              operation: 'create',
+              requestResourceData: userProfileData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            toast({ variant: 'destructive', title: 'Profil oluşturulamadı', description: 'Google profiliniz kaydedilirken bir hata oluştu.' });
+          });
       }
       toast({ title: 'Giriş Başarılı!', description: `Hoş geldiniz, ${user.displayName}!` });
       if (pendingCheckout && cart.length > 0) {
         setPendingCheckout(false);
-        setIsCompareOpen(true);
+        closeCompare(); // Close it first
+        setTimeout(() => setIsCompareOpen(true), 100); // Then open it
       }
     } catch (error: any) {
       console.error(error);
@@ -388,29 +416,41 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }, 2500);
   };
 
-  const addAddress = async (address: Omit<UserAddress, 'id'>) => {
+  const addAddress = (address: Omit<UserAddress, 'id'>) => {
     if (!addressesCollectionRef) {
       toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklemek için giriş yapmalısınız.' });
       return;
     }
-    try {
-      await addDoc(addressesCollectionRef, address);
-      toast({ title: 'Başarılı', description: 'Adresiniz eklendi.' });
-    } catch(e) {
-      console.error(e);
-      toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklenirken bir sorun oluştu.' });
-    }
+    addDoc(addressesCollectionRef, address)
+      .then(() => {
+        toast({ title: 'Başarılı', description: 'Adresiniz eklendi.' });
+      })
+      .catch(() => {
+        const permissionError = new FirestorePermissionError({
+          path: addressesCollectionRef.path,
+          operation: 'create',
+          requestResourceData: address,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklenirken bir sorun oluştu.' });
+      });
   };
 
-  const deleteAddress = async (id: string) => {
+  const deleteAddress = (id: string) => {
     if (!addressesCollectionRef) return;
-    try {
-      await deleteDoc(doc(addressesCollectionRef, id));
-      toast({ title: 'Başarılı', description: 'Adresiniz silindi.' });
-    } catch(e) {
-      console.error(e);
-      toast({ variant: 'destructive', title: 'Hata', description: 'Adres silinirken bir sorun oluştu.' });
-    }
+    const addressDocRef = doc(addressesCollectionRef, id);
+    deleteDoc(addressDocRef)
+      .then(() => {
+        toast({ title: 'Başarılı', description: 'Adresiniz silindi.' });
+      })
+      .catch(() => {
+        const permissionError = new FirestorePermissionError({
+          path: addressDocRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        toast({ variant: 'destructive', title: 'Hata', description: 'Adres silinirken bir sorun oluştu.' });
+      });
   };
 
   const selectAddress = (id: string) => {
@@ -434,7 +474,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const value: KilerContextType = {
     cart, user, userProfile, isUserLoading: isAppLoading, authLoading, 
     products, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
-    addresses: addressesData || [],
+    addresses,
     selectedAddressId,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
     aiPrompt, isListening, isAiGenerating,
@@ -458,3 +498,5 @@ export const useKilerContext = () => {
   }
   return context;
 };
+
+    
