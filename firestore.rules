@@ -35,5 +35,27 @@ service cloud.firestore {
         allow read, write: if isOwner(userId);
       }
     }
+
+    match /products/{productId} {
+      /**
+       * @description Publicly available product information.
+       * @path /products/{productId}
+       * @allow (read) Anyone can read product data.
+       * @deny (write) Nobody can write to product data from the client.
+       */
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /prices/{productId} {
+      /**
+       * @description Publicly available price information.
+       * @path /prices/{productId}
+       * @allow (read) Anyone can read price data.
+       * @deny (write) Nobody can write to price data from the client.
+       */
+      allow read: if true;
+      allow write: if false;
+    }
   }
 }

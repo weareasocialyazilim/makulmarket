@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { NutritionBar } from '@/components/app/NutritionBar';
 
 export default function RecipeDetailModal() {
-  const { selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
+  const { products, selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
   const [servingsCount, setServingsCount] = useState(1);
   const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -71,7 +71,7 @@ export default function RecipeDetailModal() {
     selectedRecipe.ingredients.forEach(ing => {
       const activeProductId = swappedIngredients[ing.productId] || ing.productId;
       if (recipeSelectedItems.includes(activeProductId)) {
-        const activeProduct = getSafeProduct(activeProductId);
+        const activeProduct = getSafeProduct(products, activeProductId);
         const totalNeeded = ing.reqAmount * multiplier;
         const packagesToBuy = Math.max(1, Math.ceil(totalNeeded / activeProduct.baseAmount));
         addToCart(activeProduct, packagesToBuy);
@@ -87,21 +87,21 @@ export default function RecipeDetailModal() {
     const sum = selectedRecipe.ingredients.reduce((acc, ing) => {
         const activeProductId = swappedIngredients[ing.productId] || ing.productId;
         if (!recipeSelectedItems.includes(activeProductId)) return acc;
-        const activeProduct = getSafeProduct(activeProductId);
+        const activeProduct = getSafeProduct(products, activeProductId);
         const totalNeeded = ing.reqAmount * multiplier;
         const packagesToBuy = Math.max(1, Math.ceil(totalNeeded / activeProduct.baseAmount));
         const { price } = getMinPriceData(activeProductId);
         return acc + (price * packagesToBuy);
     }, 0);
     return Number(sum.toFixed(2));
-  }, [selectedRecipe, recipeSelectedItems, getMinPriceData, servingsCount, swappedIngredients]);
+  }, [selectedRecipe, products, recipeSelectedItems, getMinPriceData, servingsCount, swappedIngredients]);
 
   const recipeMacrosPerServing = useMemo(() => {
     if (!selectedRecipe) return null;
     let totalProtein = 0, totalCarbs = 0;
     selectedRecipe.ingredients.forEach(ing => {
       const activeProductId = swappedIngredients[ing.productId] || ing.productId;
-      const activeProduct = getSafeProduct(activeProductId);
+      const activeProduct = getSafeProduct(products, activeProductId);
       const ratio = ing.reqAmount / activeProduct.baseAmount; 
       if(activeProduct.nutrition) {
         totalProtein += activeProduct.nutrition.protein * ratio;
@@ -113,7 +113,7 @@ export default function RecipeDetailModal() {
       protein: Math.max(0, Math.round(totalProtein / servings) || 0),
       carbs: Math.max(0, Math.round(totalCarbs / servings) || 0)
     };
-  }, [selectedRecipe, swappedIngredients]);
+  }, [selectedRecipe, products, swappedIngredients]);
 
 
   if (!selectedRecipe) return null;
@@ -204,10 +204,10 @@ export default function RecipeDetailModal() {
 }
 
 function IngredientItem({ ing, isSelected, onToggle, servingsCount, baseServings, swappedId, onSwap }: { ing: RecipeIngredient, isSelected: boolean, onToggle: (id: string) => void, servingsCount: number, baseServings: number, swappedId: string | undefined, onSwap: (id: string, subs: string[], e: React.MouseEvent) => void }) {
-  const { pantry, getMinPriceData } = useKilerContext();
+  const { pantry, getMinPriceData, products } = useKilerContext();
   
   const activeProductId = swappedId || ing.productId;
-  const activeProduct = getSafeProduct(activeProductId);
+  const activeProduct = getSafeProduct(products, activeProductId);
   const inPantry = pantry[activeProduct.id];
   
   const multiplier = Math.max(0.1, servingsCount / (baseServings || 1));

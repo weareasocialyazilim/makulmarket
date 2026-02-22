@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2 } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
-import { PRODUCTS, getSafeProduct } from "@/lib/data";
 import { getImageUrl } from '@/lib/placeholder-images';
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -12,7 +11,7 @@ import { NutritionBar } from "@/components/app/NutritionBar";
 import { useRouter } from "next/navigation";
 
 export default function ProductDetailModal() {
-  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useKilerContext();
+  const { products, selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useKilerContext();
   const router = useRouter();
 
   if (!selectedProduct) return null;
@@ -21,7 +20,7 @@ export default function ProductDetailModal() {
   const isFav = favorites.includes(selectedProduct.id);
   const inPantry = pantry[selectedProduct.id] !== undefined;
 
-  const relatedProducts = PRODUCTS.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 3);
+  const relatedProducts = products.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 3);
   
   const handleTogglePantry = () => {
     if (!user) {

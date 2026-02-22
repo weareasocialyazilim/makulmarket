@@ -23,29 +23,12 @@ export const RECIPE_CATEGORIES: RecipeCategory[] = [
   { id: 'saglikli', name: 'Sağlıklı / Fit' },
 ];
 
-export const PRODUCTS: Product[] = [
-  { id: 'p1', name: 'Tam Yağlı Taze Süt', volume: '1 L', baseAmount: 1, unitType: 'L', category: 'Süt & Kahvaltılık', image: 'p1', tag: 'Çok Satan', tagColor: 'text-rose-500 bg-rose-50 border-rose-200', description: 'Doğal tam yağlı inek sütü.', nutrition: { kcal: 610, protein: 33, carbs: 47, fat: 33 } },
-  { id: 'p2', name: 'Gezen Tavuk Yumurtası', volume: '10\'lu', baseAmount: 10, unitType: 'adet', category: 'Süt & Kahvaltılık', image: 'p2', tag: null, tagColor: 'text-blue-500 bg-blue-50 border-blue-200', description: 'Serbest gezen tavuk yumurtası.', nutrition: { kcal: 780, protein: 65, carbs: 5, fat: 55 } },
-  { id: 'p3', name: 'Dilimli Tost Peyniri', volume: '400 g', baseAmount: 0.4, unitType: 'kg', category: 'Süt & Kahvaltılık', image: 'p3', tag: 'İndirim', tagColor: 'text-primary bg-primary/10 border-primary/20', description: 'Mükemmel eriyen dilimli peynir.', nutrition: { kcal: 1200, protein: 92, carbs: 12, fat: 96 } },
-  { id: 'p5', name: 'Geleneksel Tereyağı', volume: '250 g', baseAmount: 0.25, unitType: 'kg', category: 'Süt & Kahvaltılık', image: 'p5', tag: null, tagColor: null, description: 'Saf inek tereyağı.', nutrition: { kcal: 1790, protein: 2, carbs: 1, fat: 200 } },
-  { id: 'p4', name: 'Salkım Domates', volume: '1 kg', baseAmount: 1, unitType: 'kg', category: 'Meyve & Sebze', image: 'p4', tag: null, tagColor: null, description: 'Sulu salkım domatesler.', nutrition: { kcal: 180, protein: 9, carbs: 39, fat: 2 } },
-  { id: 'p8', name: 'Kuru Soğan', volume: '1 kg', baseAmount: 1, unitType: 'kg', category: 'Meyve & Sebze', image: 'p8', tag: null, tagColor: null, description: 'Yemeklik sarı kuru soğan.', nutrition: { kcal: 400, protein: 11, carbs: 90, fat: 1 } },
-  { id: 'p14', name: 'Taze Sarımsak', volume: '250 g', baseAmount: 0.25, unitType: 'kg', category: 'Meyve & Sebze', image: 'p14', tag: null, tagColor: null, description: 'Yemeklerin gizli kahramanı.', nutrition: { kcal: 370, protein: 15, carbs: 82, fat: 1 } },
-  { id: 'p15', name: 'Sarı Patates', volume: '2 kg', baseAmount: 2, unitType: 'kg', category: 'Meyve & Sebze', image: 'p15', tag: null, tagColor: null, description: 'Kızartmalık ve yemeklik.', nutrition: { kcal: 1540, protein: 40, carbs: 350, fat: 2 } },
-  { id: 'p6', name: 'Sızma Zeytinyağı', volume: '1 L', baseAmount: 1, unitType: 'L', category: 'Temel Gıda', image: 'p6', tag: 'Organik', tagColor: 'text-green-600 bg-green-50 border-green-200', description: 'Soğuk sıkım zeytinyağı.', nutrition: { kcal: 8200, protein: 0, carbs: 0, fat: 910 } },
-  { id: 'p11', name: 'Baldo Pirinç', volume: '1 kg', baseAmount: 1, unitType: 'kg', category: 'Temel Gıda', image: 'p11', tag: null, tagColor: null, description: 'Tane tane dökülen pirinç.', nutrition: { kcal: 3500, protein: 70, carbs: 780, fat: 10 } },
-  { id: 'p12', name: 'İtalyan Kesim Makarna', volume: '500 g', baseAmount: 0.5, unitType: 'kg', category: 'Temel Gıda', image: 'p12', tag: null, tagColor: null, description: 'Sert buğdaydan üretilmiş.', nutrition: { kcal: 1800, protein: 60, carbs: 365, fat: 8 } },
-  { id: 'p13', name: 'Domates Salçası', volume: '800 g', baseAmount: 0.8, unitType: 'kg', category: 'Temel Gıda', image: 'p13', tag: null, tagColor: null, description: 'Yoğun domates salçası.', nutrition: { kcal: 650, protein: 35, carbs: 120, fat: 4 } },
-  { id: 'p16', name: 'İnce Öğütülmüş Tuz', volume: '750 g', baseAmount: 0.75, unitType: 'kg', category: 'Temel Gıda', image: 'p16', tag: null, tagColor: null, description: 'İyotlu ince sofra tuzu.', nutrition: { kcal: 0, protein: 0, carbs: 0, fat: 0 } },
-  { id: 'p19', name: 'Buğday Unu', volume: '2 kg', baseAmount: 2, unitType: 'kg', category: 'Temel Gıda', image: 'p19', tag: null, tagColor: null, description: 'Tatlı ve tuzlu hamur işleri için ideal.', nutrition: { kcal: 7200, protein: 200, carbs: 1460, fat: 20 } },
-  { id: 'p20', name: 'Toz Şeker', volume: '1 kg', baseAmount: 1, unitType: 'kg', category: 'Temel Gıda', image: 'p20', tag: null, tagColor: null, description: 'İnce taneli beyaz toz şeker.', nutrition: { kcal: 4000, protein: 0, carbs: 1000, fat: 0 } },
-  { id: 'p9', name: 'Dana Kıyma', volume: '500 g', baseAmount: 0.5, unitType: 'kg', category: 'Et & Tavuk', image: 'p9', tag: null, tagColor: null, description: 'Orta yağlı dana kıyma.', nutrition: { kcal: 1250, protein: 95, carbs: 0, fat: 90 } },
-  { id: 'p10', name: 'Tavuk Göğsü', volume: '500 g', baseAmount: 0.5, unitType: 'kg', category: 'Et & Tavuk', image: 'p10', tag: null, tagColor: 'text-emerald-600 bg-emerald-50 border-emerald-200', description: 'Yağsız protein kaynağı.', nutrition: { kcal: 550, protein: 115, carbs: 0, fat: 8 } },
-  { id: 'p18', name: 'Tavuk Kıyma', volume: '500 g', baseAmount: 0.5, unitType: 'kg', category: 'Et & Tavuk', image: 'p18', tag: 'Alternatif', tagColor: 'text-cyan-600 bg-cyan-50 border-cyan-200', description: 'Dana kıymaya sağlıklı alternatif.', nutrition: { kcal: 700, protein: 100, carbs: 0, fat: 30 } },
-  { id: 'p7', name: 'Sütlü Çikolata', volume: '60 g', baseAmount: 0.06, unitType: 'kg', category: 'Atıştırmalık', image: 'p7', tag: null, tagColor: null, description: 'Yoğun sütlü premium çikolata.', nutrition: { kcal: 320, protein: 4, carbs: 36, fat: 18 } },
-];
+const FALLBACK_PRODUCT: Product = { id: 'p_fallback', name: 'Ürün Bulunamadı', volume: '', baseAmount: 1, unitType: 'adet', category: '', image: 'p1', tag: null, tagColor: null, description: '', nutrition: null };
 
-export const getSafeProduct = (id: string): Product => PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+export const getSafeProduct = (products: Product[], id: string): Product => {
+  if (!products || products.length === 0) return FALLBACK_PRODUCT;
+  return products.find(p => p.id === id) || products[0] || FALLBACK_PRODUCT;
+};
 
 export const STATIC_RECIPES: Recipe[] = [
   {
@@ -95,28 +78,6 @@ export const INITIAL_PANTRY: Pantry = {
   'p6': { date: 'Geçen Ay (Manuel)' },
   'p16': { date: 'Geçen Ay (Manuel)' },
   'p19': { date: 'Geçen Ay (Manuel)' }
-};
-
-export const INITIAL_PRICE_MATRIX: PriceMatrix = {
-  'p1': { 'm1': { price: 32.50 }, 'm2': { price: 29.90, oldPrice: 35.00 }, 'm3': { price: 28.50 } },
-  'p2': { 'm1': { price: 65.00 }, 'm2': { price: 69.90 }, 'm3': { price: 62.00, oldPrice: 75.00 } },
-  'p3': { 'm1': { price: 145.00, oldPrice: 160.00 }, 'm2': { price: 135.00 }, 'm3': { price: 139.90 } },
-  'p4': { 'm1': { price: 45.90 }, 'm2': { price: 42.50 }, 'm3': { price: 46.00 } }, 
-  'p5': { 'm1': { price: 85.00 }, 'm2': { price: 79.90 }, 'm3': { price: 75.00 } }, 
-  'p6': { 'm1': { price: 320.00 }, 'm2': { price: 295.00, oldPrice: 340.00 }, 'm3': { price: 310.00 } }, 
-  'p7': { 'm1': { price: 22.00 }, 'm2': { price: 19.50 }, 'm3': { price: 18.90 } }, 
-  'p8': { 'm1': { price: 18.00 }, 'm2': { price: 15.50 }, 'm3': { price: 14.90 } }, 
-  'p9': { 'm1': { price: 350.00 }, 'm2': { price: 345.00 }, 'm3': { price: 330.00 } }, 
-  'p10': { 'm1': { price: 120.00 }, 'm2': { price: 115.00, oldPrice: 130.00 }, 'm3': { price: 109.90 } }, 
-  'p11': { 'm1': { price: 85.00 }, 'm2': { price: 79.90 }, 'm3': { price: 75.00 } }, 
-  'p12': { 'm1': { price: 24.50 }, 'm2': { price: 22.90 }, 'm3': { price: 21.00 } }, 
-  'p13': { 'm1': { price: 75.00 }, 'm2': { price: 69.90, oldPrice: 85.00 }, 'm3': { price: 65.00 } }, 
-  'p14': { 'm1': { price: 45.00 }, 'm2': { price: 42.00 }, 'm3': { price: 39.90 } }, 
-  'p15': { 'm1': { price: 60.00 }, 'm2': { price: 55.00 }, 'm3': { price: 49.90 } }, 
-  'p16': { 'm1': { price: 15.00 }, 'm2': { price: 12.50 }, 'm3': { price: 11.90 } }, 
-  'p18': { 'm1': { price: 180.00 }, 'm2': { price: 175.00 }, 'm3': { price: 169.90 } }, 
-  'p19': { 'm1': { price: 45.00 }, 'm2': { price: 42.50 }, 'm3': { price: 39.90 } }, 
-  'p20': { 'm1': { price: 35.00 }, 'm2': { price: 32.50 }, 'm3': { price: 29.90 } }, 
 };
 
 export const formatAmount = (amount: number, unit: string) => {

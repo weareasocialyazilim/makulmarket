@@ -9,7 +9,7 @@ import type { Recipe } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 
 export default function RecipeCard({ recipe }: { recipe: Recipe }) {
-  const { setSelectedRecipe } = useKilerContext();
+  const { setSelectedRecipe, products } = useKilerContext();
   const isAI = recipe.id.startsWith('ai-');
   
   return (
@@ -53,7 +53,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
         <div className="mt-auto pt-5 border-t flex items-center justify-between">
           <div className="flex -space-x-3">
             {recipe.ingredients.slice(0,3).map((ing, i) => {
-              const prod = getSafeProduct(ing.productId);
+              const prod = getSafeProduct(products, ing.productId);
               return (
                 <div key={i} className="w-10 h-10 rounded-full bg-white border-2 border-white shadow-sm overflow-hidden p-1">
                   <Image 

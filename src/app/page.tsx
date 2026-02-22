@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import { Search, Sparkles, GitCompare, MapPin, DatabaseZap, Scale } from 'lucide-react';
 import MarketView from "@/components/app/MarketView";
-import { PRODUCTS, MARKET_CATEGORIES } from "@/lib/data";
+import { MARKET_CATEGORIES } from "@/lib/data";
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useKilerContext } from '@/context/KilerContext';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+  const { products, isUserLoading } = useKilerContext();
 
   return (
     <div className="animate-in fade-in duration-500">
@@ -86,7 +89,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Güvenilir ve Anlık Veri</h3>
                 <p className="text-sm text-secondary-foreground">
-                  TÜBİTAK destekli algoritmalarla anlık olarak işlenen milyonlarca fiyat verisi, size en doğru bilgiyi sunmak için sürekli doğrulanır.
+                  Algoritmalarla anlık olarak işlenen milyonlarca fiyat verisi, size en doğru bilgiyi sunmak için sürekli doğrulanır.
                 </p>
               </div>
             </div>
@@ -107,13 +110,21 @@ export default function HomePage() {
       
       {/* === Market View Section === */}
       <div className="border-t border-border">
-        <MarketView 
-          products={PRODUCTS} 
-          categories={MARKET_CATEGORIES}
-          searchQuery={searchQuery}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-        />
+        {isUserLoading ? (
+            <div className="p-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-3xl" />)}
+              </div>
+            </div>
+        ) : (
+          <MarketView 
+            products={products} 
+            categories={MARKET_CATEGORIES}
+            searchQuery={searchQuery}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+          />
+        )}
       </div>
     </div>
   );

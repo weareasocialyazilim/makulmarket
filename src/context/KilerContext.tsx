@@ -1,7 +1,7 @@
 "use client";
 
-import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   GoogleAuthProvider,
   signInWithPopup,
@@ -13,7 +13,7 @@ import {
 import { doc, setDoc, getDoc, collection, addDoc, deleteDoc } from 'firebase/firestore';
 
 import type { CartItem, Product, UserProfile, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
-import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, PRODUCTS, STATIC_RECIPES } from '@/lib/data';
+import { INITIAL_PANTRY, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
@@ -26,6 +26,7 @@ interface KilerContextType {
   userProfile: UserProfile | null;
   isUserLoading: boolean;
   authLoading: false | 'email' | 'google';
+  products: Product[];
   pantry: Pantry;
   favorites: string[];
   orders: Order[];
@@ -94,7 +95,6 @@ const KilerContext = createContext<KilerContextType | undefined>(undefined);
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
-  const pathname = usePathname();
 
   const auth = useAuth();
   const firestore = useFirestore();
@@ -109,7 +109,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [favorites, setFavorites] = useState<string[]>(['p1', 'p10']);
   const [orders, setOrders] = useState<Order[]>([]);
   const [chefScore, setChefScore] = useState(150);
-  const [priceMatrix, setPriceMatrix] = useState<PriceMatrix>(INITIAL_PRICE_MATRIX);
   const [flashingProducts, setFlashingProducts] = useState<string[]>([]);
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
   
@@ -129,10 +128,26 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   // Checkout State
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
-
-  const { getMinPriceData } = usePriceCalculations(priceMatrix);
   
   // --- Firestore Data Hooks ---
+  const productsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
+  const pricesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'prices') : null, [firestore]);
+
+  const { data: productsData, isLoading: isProductsLoading } = useCollection<Product>(productsCollectionRef);
+  const { data: pricesData, isLoading: isPricesLoading } = useCollection<any>(pricesCollectionRef); // Using 'any' because the shape is a map
+
+  const products = useMemo(() => productsData || [], [productsData]);
+
+  const priceMatrix: PriceMatrix = useMemo(() => {
+    if (!pricesData) return {};
+    return pricesData.reduce((acc, priceDoc) => {
+        acc[priceDoc.id] = priceDoc as Omit<typeof priceDoc, 'id'>;
+        return acc;
+    }, {} as PriceMatrix);
+  }, [pricesData]);
+  
+  const { getMinPriceData } = usePriceCalculations(priceMatrix);
+
   const addressesCollectionRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return collection(firestore, 'users', user.uid, 'addresses');
@@ -140,7 +155,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   const { data: addressesData, isLoading: areAddressesLoading } = useCollection<UserAddress>(addressesCollectionRef);
   
-  // Effect to select the first address by default when addresses load or change
   useEffect(() => {
     const safeAddresses = addressesData || [];
     if (!areAddressesLoading && safeAddresses.length > 0 && !safeAddresses.find(a => a.id === selectedAddressId)) {
@@ -351,7 +365,10 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     setIsAiGenerating(true);
     try {
       const pantryProductIds = Object.keys(pantry);
-      const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds });
+      const productsForAI = products.map(({nutrition, ...rest}) => rest);
+      const productsJson = JSON.stringify(productsForAI);
+
+      const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds, productsJson });
       addGeneratedRecipe(newRecipe);
       setSelectedRecipe(newRecipe);
       setAiPrompt('');
@@ -411,10 +428,12 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
     }
   }, [cart.length, isCompareOpen, transferState.status]);
+  
+  const isAppLoading = isAuthLoading || isProfileLoading || areAddressesLoading || isProductsLoading || isPricesLoading;
 
   const value: KilerContextType = {
-    cart, user, userProfile, isUserLoading: isAuthLoading || isProfileLoading || areAddressesLoading, authLoading, 
-    pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
+    cart, user, userProfile, isUserLoading: isAppLoading, authLoading, 
+    products, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
     addresses: addressesData || [],
     selectedAddressId,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,

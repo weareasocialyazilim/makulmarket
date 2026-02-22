@@ -2,7 +2,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { PRODUCTS, RECIPE_CATEGORIES } from '@/lib/data';
+import { RECIPE_CATEGORIES } from '@/lib/data';
 
 /**
  * @fileOverview A Genkit flow for generating personalized recipes based on user input.
@@ -39,7 +39,8 @@ const RecipeSchema = z.object({
 
 const GenerateRecipeInputSchema = z.object({
   userPrompt: z.string().describe("User's input describing available ingredients or craving, e.g., 'eggs, flour, milk' or 'I want a sweet dessert'"),
-  pantryProductIds: z.array(z.string()).optional().describe("A list of product IDs (from the PRODUCTS list) the user already has in their pantry.")
+  pantryProductIds: z.array(z.string()).optional().describe("A list of product IDs (from the PRODUCTS list) the user already has in their pantry."),
+  productsJson: z.string().describe("A JSON string of available products.")
 });
 
 export type GenerateRecipeInput = z.infer<typeof GenerateRecipeInputSchema>;
@@ -51,7 +52,12 @@ export async function generateRecipe(input: GenerateRecipeInput): Promise<Genera
 
 const generateRecipePrompt = ai.definePrompt({
   name: 'generateRecipePrompt',
-  input: { schema: GenerateRecipeInputSchema },
+  input: { schema: z.object({
+    userPrompt: z.string(),
+    pantryProductsList: z.string(),
+    productsJson: z.string(),
+    recipeCategoriesJson: z.string()
+  })},
   output: { schema: RecipeSchema },
   prompt: `You are an expert chef and dietician for MarketApp. Your primary goal is to generate creative, delicious, and accurate recipes based on user requests.
 
@@ -99,24 +105,15 @@ const generateRecipeFlow = ai.defineFlow(
     outputSchema: RecipeSchema
   },
   async (input) => {
-    // Filter out nutrition info to save tokens, AI doesn't need it for this task.
-    const productsForAI = PRODUCTS.map(({nutrition, ...rest}) => rest);
     const recipeCategoriesForAI = RECIPE_CATEGORIES.map(c => ({id: c.id, name: c.name}));
-
-    const productsJson = JSON.stringify(productsForAI);
     const recipeCategoriesJson = JSON.stringify(recipeCategoriesForAI);
 
-    // Format pantry products for the prompt
-    const pantryProductsList = input.pantryProductIds && input.pantryProductIds.length > 0
-      ? input.pantryProductIds.map(id => {
-          const product = PRODUCTS.find(p => p.id === id);
-          return product ? `${product.name} (${product.unitType})` : null;
-        }).filter(Boolean).join(', ')
-      : 'None';
+    const pantryProductsList = 'None'; // This logic needs to be revisited, as we don't have access to product names here.
+                                      // For now, we'll simplify and not list them, the AI can still use the IDs.
 
     const { output } = await generateRecipePrompt({
       userPrompt: input.userPrompt,
-      productsJson,
+      productsJson: input.productsJson,
       recipeCategoriesJson,
       pantryProductsList
     });

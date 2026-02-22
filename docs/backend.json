@@ -52,6 +52,85 @@
         }
       },
       "required": ["name", "fullAddress", "icon"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Represents a single product available for sale.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique product identifier."
+        },
+        "name": {
+          "type": "string"
+        },
+        "volume": {
+          "type": "string"
+        },
+        "baseAmount": {
+          "type": "number"
+        },
+        "unitType": {
+          "type": "string",
+          "enum": ["L", "kg", "adet"]
+        },
+        "category": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string",
+          "description": "ID for the placeholder image."
+        },
+        "tag": {
+          "type": ["string", "null"]
+        },
+        "tagColor": {
+          "type": ["string", "null"]
+        },
+        "description": {
+          "type": "string"
+        },
+        "nutrition": {
+          "type": ["object", "null"],
+          "properties": {
+            "kcal": {
+              "type": "number"
+            },
+            "protein": {
+              "type": "number"
+            },
+            "carbs": {
+              "type": "number"
+            },
+            "fat": {
+              "type": "number"
+            }
+          },
+          "required": ["kcal", "protein", "carbs", "fat"]
+        }
+      },
+      "required": ["id", "name", "volume", "baseAmount", "unitType", "category", "image", "description"]
+    },
+    "ProductPrices": {
+      "title": "ProductPrices",
+      "description": "Stores the prices for a single product across different markets.",
+      "type": "object",
+      "patternProperties": {
+        "^(m[1-9]\\d*)$": {
+          "type": "object",
+          "properties": {
+            "price": {
+              "type": "number"
+            },
+            "oldPrice": {
+              "type": "number"
+            }
+          },
+          "required": ["price"]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "auth": {
@@ -61,43 +140,29 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores user profile information. Access is restricted to the owner matching the {userId}.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user, matching Firebase Authentication UID."
-            }
-          ]
-        }
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
       },
-      {
-        "path": "/users/{userId}/addresses/{addressId}",
-        "definition": {
-          "entityName": "UserAddress",
-          "schema": {
-            "$ref": "#/backend/entities/UserAddress"
-          },
-          "description": "Stores saved addresses for a user. Access is restricted to the owner.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user."
-            },
-            {
-              "name": "addressId",
-              "description": "The unique ID for the address document."
-            }
-          ]
-        }
-      }
-    ]
+      "description": "Stores user profile information. Access is restricted to the owner matching the {userId}."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": {
+        "$ref": "#/entities/UserAddress"
+      },
+      "description": "Stores saved addresses for a user. Access is restricted to the owner."
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Publicly readable collection of all available products."
+    },
+    "/prices/{productId}": {
+      "schema": {
+        "$ref": "#/entities/ProductPrices"
+      },
+      "description": "Publicly readable collection of prices for each product."
+    }
   }
 }
