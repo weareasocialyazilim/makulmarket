@@ -9,6 +9,7 @@ import RecipeDetailModal from '@/components/app/RecipeDetailModal';
 import ComparisonModal from '@/components/app/ComparisonModal';
 import { ptSans } from './fonts';
 import { cn } from '@/lib/utils';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
@@ -26,19 +27,21 @@ export default function RootLayout({
   return (
     <html lang="tr" className={ptSans.variable}>
       <body className="font-body bg-background text-foreground selection:bg-primary/20">
-        <KilerProvider>
-          <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
-            <Header />
-            <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-48">
-              {children}
-            </main>
-            <BottomNav />
-            <ProductDetailModal />
-            <RecipeDetailModal />
-            <ComparisonModal />
-          </div>
-          <Toaster />
-        </KilerProvider>
+        <FirebaseClientProvider>
+          <KilerProvider>
+            <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
+              <Header />
+              <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-48">
+                {children}
+              </main>
+              <BottomNav />
+              <ProductDetailModal />
+              <RecipeDetailModal />
+              <ComparisonModal />
+            </div>
+            <Toaster />
+          </KilerProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );

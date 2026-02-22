@@ -11,15 +11,18 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { Market, CartItem, UserAddress } from '@/lib/types';
 import { AddressIcon } from '@/components/app/AddressIcon';
+import { useRouter } from 'next/navigation';
 
 export default function ComparisonModal() {
-  const { isCompareOpen, closeCompare, cart, priceMatrix, user, login, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useKilerContext();
+  const { isCompareOpen, closeCompare, cart, priceMatrix, user, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useKilerContext();
   const { comparisonResults, smartSplitOptimization } = useCartOptimization(cart, priceMatrix);
+  const router = useRouter();
   
   const handleStartTransfer = (marketsToTransfer: Market[], checkoutTotal: number, breakdownData?: Record<string, CartItem[]>, missingItemsList: string[] = []) => {
     if (!user) {
       setPendingCheckout(true);
       closeCompare();
+      router.push('/profile');
       return;
     }
 
@@ -109,7 +112,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
             <div className="flex items-center gap-4 mb-4">
                 <div className="flex -space-x-2">
                     {split.markets.map((m: Market) => (
-                        <div key={m.id} className={cn('w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-lg shadow-md border-2 border-card', m.color)}>{m.logo}</div>
+                        <div key={m.id} style={{backgroundColor: m.color}} className={cn('w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-lg shadow-md border-2 border-card')}>{m.logo}</div>
                     ))}
                 </div>
                 <div>
@@ -142,9 +145,9 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
               {isWinner && <div className="absolute -top-3 right-5 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md"><Star className="w-3.5 h-3.5 fill-current"/> En Ucuz Tekil Sepet</div>}
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-start gap-3.5">
-                  <div className={cn('w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-inner mt-1', result.color)}>{result.logo}</div>
+                  <div style={{backgroundColor: result.color}} className={cn('w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-inner mt-1')}>{result.logo}</div>
                   <div>
-                    <h3 className={cn('font-black text-lg leading-tight', result.textColor)}>{result.name}</h3>
+                    <h3 style={{color: result.textColor}} className={cn('font-black text-lg leading-tight')}>{result.name}</h3>
                     <div className="mt-1.5 flex flex-col items-start gap-1.5">
                       <span className="text-[10px] font-bold text-secondary-foreground bg-secondary px-2 py-0.5 rounded border">Kargo: ₺{result.deliveryFee.toFixed(2)}</span>
                       {result.missingItems > 0 && <div className="text-[10px] font-bold text-destructive-foreground bg-destructive/80 p-2 rounded-lg border border-destructive/20 mt-1 max-w-[180px]"><div className="flex items-center gap-1 font-black uppercase mb-1"><AlertTriangle className="w-3 h-3" /> Bu Market'te Yok:</div>{result.missingItemsList.join(', ')}</div>}

@@ -71,7 +71,9 @@ export type CartItem = {
 };
 
 export type AppUser = {
-  name: string;
+  uid: string;
+  firstName: string;
+  lastName: string;
   email: string;
 };
 

@@ -9,9 +9,11 @@ import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { NutritionBar } from "@/components/app/NutritionBar";
+import { useRouter } from "next/navigation";
 
 export default function ProductDetailModal() {
   const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useKilerContext();
+  const router = useRouter();
 
   if (!selectedProduct) return null;
 
@@ -20,6 +22,15 @@ export default function ProductDetailModal() {
   const inPantry = pantry[selectedProduct.id] !== undefined;
 
   const relatedProducts = PRODUCTS.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 3);
+  
+  const handleTogglePantry = () => {
+    if (!user) {
+      setSelectedProduct(null);
+      router.push('/profile');
+      return;
+    }
+    togglePantry(selectedProduct.id);
+  }
 
   return (
     <Dialog open={!!selectedProduct} onOpenChange={(isOpen) => !isOpen && setSelectedProduct(null)}>
@@ -68,19 +79,17 @@ export default function ProductDetailModal() {
             
             <p className="text-sm font-medium text-secondary-foreground leading-relaxed mb-6">{selectedProduct.description || 'Bu ürün için henüz detaylı bir açıklama girilmemiştir.'}</p>
             
-            {user && (
-              <Button
-                onClick={() => togglePantry(selectedProduct.id)}
-                variant={inPantry ? 'outline' : 'default'}
-                className={cn(
-                  'w-full py-3 mb-6 h-auto rounded-xl font-bold text-sm border-2 transition-all active:scale-95 select-none',
-                  inPantry ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-secondary border-border text-secondary-foreground hover:border-primary'
-                )}
-              >
-                {inPantry ? <CheckCircle2 className="w-5 h-5 mr-2"/> : <PlusCircle className="w-5 h-5 mr-2"/>}
-                {inPantry ? 'Erzak Dolabında' : 'Erzak Dolabına Ekle (Evde Var)'}
-              </Button>
-            )}
+            <Button
+              onClick={handleTogglePantry}
+              variant={inPantry ? 'outline' : 'default'}
+              className={cn(
+                'w-full py-3 mb-6 h-auto rounded-xl font-bold text-sm border-2 transition-all active:scale-95 select-none',
+                inPantry ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-secondary border-border text-secondary-foreground hover:border-primary'
+              )}
+            >
+              {inPantry ? <CheckCircle2 className="w-5 h-5 mr-2"/> : <PlusCircle className="w-5 h-5 mr-2"/>}
+              {inPantry ? 'Erzak Dolabında' : 'Erzak Dolabına Ekle (Evde Var)'}
+            </Button>
 
             {selectedProduct.nutrition && (
               <div className="mb-6">

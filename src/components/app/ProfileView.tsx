@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useKilerContext } from '@/context/KilerContext';
-import { Lock, User, Gift, Trophy, LogOut } from 'lucide-react';
+import { User, Gift, Trophy, LogOut, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { OrdersView } from './profile/OrdersView';
@@ -11,10 +10,12 @@ import { PantryView } from './profile/PantryView';
 import { FavoritesView } from './profile/FavoritesView';
 import { AddressesView } from './profile/AddressesView';
 import { ProfileButton } from './profile/ProfileButton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { SignUpForm } from '../auth/SignUpForm';
+import { LoginForm } from '../auth/LoginForm';
 
 export default function ProfileView() {
-  const { user, login, logout, chefScore, orders, pantry, favorites, addresses, addAddress, deleteAddress } = useKilerContext();
-  const router = useRouter();
+  const { user, userProfile, isUserLoading, signOut, chefScore, orders, addresses, addAddress, deleteAddress } = useKilerContext();
   const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites' | 'addresses'>('main');
 
   let userLevel = 1, levelTitle = 'Çırak Şef', nextTarget = 200;
@@ -23,10 +24,19 @@ export default function ProfileView() {
   else if (chefScore >= 200) { userLevel = 2; levelTitle = 'Usta Şef'; nextTarget = 500; }
   const progressPercent = chefScore >= nextTarget ? 100 : (chefScore / nextTarget) * 100;
   
-  if (user) {
+  if (isUserLoading) {
+    return (
+      <div className="p-6 flex flex-col items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-12 h-12 text-primary animate-spin" />
+        <p className="mt-4 text-muted-foreground font-medium">Yükleniyor...</p>
+      </div>
+    )
+  }
+
+  if (user && userProfile) {
     switch (profileView) {
       case 'orders':
-        return <OrdersView onBack={() => setProfileView('main')} orders={orders} onShopClick={() => { router.push('/'); setProfileView('main'); }} />;
+        return <OrdersView onBack={() => setProfileView('main')} orders={orders} onShopClick={() => setProfileView('main')} />;
       case 'pantry':
         return <PantryView onBack={() => setProfileView('main')} />;
       case 'favorites':
@@ -42,19 +52,27 @@ export default function ProfileView() {
     <div className="p-6 flex flex-col items-center">
       {!user ? (
         <div className="w-full max-w-sm flex flex-col items-center text-center py-10">
-          <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6 shadow-inner"><Lock className="w-10 h-10 text-primary" /></div>
-          <h2 className="text-2xl font-black text-foreground mb-2">Giriş Yapın</h2>
-          <p className="text-muted-foreground text-sm mb-8">Profil özelliklerini (sipariş, erzak, favoriler) kullanmak için giriş yapmalısınız.</p>
-          <Button onClick={login} className="w-full py-4 h-auto bg-primary text-primary-foreground rounded-2xl font-black shadow-xl shadow-primary/20 text-lg">Tek Tıkla Giriş Yap</Button>
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">Giriş Yap</TabsTrigger>
+              <TabsTrigger value="signup">Hesap Oluştur</TabsTrigger>
+            </TabsList>
+            <TabsContent value="login">
+              <LoginForm />
+            </TabsContent>
+            <TabsContent value="signup">
+              <SignUpForm />
+            </TabsContent>
+          </Tabs>
         </div>
-      ) : (
+      ) : userProfile ? (
         <div className="w-full max-w-sm flex flex-col items-center">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-accent/10 rounded-full flex items-center justify-center mb-4 shadow-md border-4 border-white relative">
             <User className="w-10 h-10 text-primary" />
             <div className="absolute -bottom-2 -right-2 bg-accent text-accent-foreground text-[10px] font-black px-2 py-1 rounded-lg border-2 border-white shadow-sm flex items-center gap-1"><Trophy className="w-3 h-3"/> {levelTitle}</div>
           </div>
-          <h2 className="text-2xl font-black tracking-tight text-foreground">{user.name}</h2>
-          <p className="text-muted-foreground font-medium mt-1 mb-6">{user.email}</p>
+          <h2 className="text-2xl font-black tracking-tight text-foreground">{userProfile.firstName} {userProfile.lastName}</h2>
+          <p className="text-muted-foreground font-medium mt-1 mb-6">{userProfile.email}</p>
 
           <div className="w-full bg-gradient-to-br from-amber-100 to-orange-50 border border-amber-200 rounded-2xl p-4 mb-6 shadow-sm relative overflow-hidden">
             <div className="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2 pointer-events-none"><Gift className="w-24 h-24 text-orange-500"/></div>
@@ -67,10 +85,15 @@ export default function ProfileView() {
           
           <ProfileButton setProfileView={setProfileView} />
           
-          <Button onClick={logout} variant="ghost" className="mt-8 w-full py-4 h-auto bg-destructive/10 text-destructive rounded-2xl font-black text-sm border border-destructive/20 hover:bg-destructive/20 hover:text-destructive">
+          <Button onClick={signOut} variant="ghost" className="mt-8 w-full py-4 h-auto bg-destructive/10 text-destructive rounded-2xl font-black text-sm border border-destructive/20 hover:bg-destructive/20 hover:text-destructive">
             <LogOut className="w-4 h-4 mr-2"/> Çıkış Yap
           </Button>
         </div>
+      ) : (
+         <div className="p-6 flex flex-col items-center justify-center min-h-[50vh]">
+            <Loader2 className="w-12 h-12 text-primary animate-spin" />
+            <p className="mt-4 text-muted-foreground font-medium">Profiliniz oluşturuluyor...</p>
+          </div>
       )}
     </div>
   );

@@ -8,14 +8,13 @@ import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/placeholder-images";
-import type { UserAddress } from "@/lib/types";
 import { AddressIcon } from "@/components/app/AddressIcon";
 
 export default function Header() {
-  const { user, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useKilerContext();
+  const { user, userProfile, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useKilerContext();
   const cartTotalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const router = useRouter();
   const pathname = usePathname();
@@ -119,10 +118,11 @@ export default function Header() {
                     <p className="text-sm font-bold text-foreground mb-1">Adresleri Yönetin</p>
                     <p className="text-xs text-muted-foreground mb-4">Adreslerinizi görmek ve teslimat seçimi yapmak için lütfen giriş yapın.</p>
                   </div>
+                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onSelect={handleProfileNav}
-                    className="m-2 mt-0 h-9 justify-center cursor-pointer bg-primary text-primary-foreground font-bold focus:bg-primary/90 focus:text-primary-foreground">
-                      Giriş Yap
+                    className="m-2 h-9 justify-center cursor-pointer bg-primary text-primary-foreground font-bold focus:bg-primary/90 focus:text-primary-foreground">
+                      Giriş Yap & Kayıt Ol
                   </DropdownMenuItem>
                 </>
               )}
