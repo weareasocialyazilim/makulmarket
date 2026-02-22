@@ -217,7 +217,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       toast({ title: 'Giriş Başarılı!' });
       if (pendingCheckout && cart.length > 0) {
         setPendingCheckout(false);
-        if (pathname !== '/') router.push('/');
         setIsCompareOpen(true);
       }
     } catch (error: any) {
@@ -254,7 +253,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       toast({ title: 'Giriş Başarılı!', description: `Hoş geldiniz, ${user.displayName}!` });
       if (pendingCheckout && cart.length > 0) {
         setPendingCheckout(false);
-        if (pathname !== '/') router.push('/');
         setIsCompareOpen(true);
       }
     } catch (error: any) {
