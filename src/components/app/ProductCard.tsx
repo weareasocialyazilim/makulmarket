@@ -68,7 +68,7 @@ export default function ProductCard({ product }: { product: Product }) {
         
         <div className="absolute -bottom-4 right-2 z-20">
           {cartItem ? (
-            <div className="flex items-center bg-primary rounded-xl shadow-lg shadow-primary/30 text-primary-foreground p-0.5 transform scale-105 transition-transform select-none" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center bg-primary rounded-xl shadow-lg shadow-primary/30 text-primary-foreground p-0.5 transform transition-transform select-none animate-in zoom-in duration-300" onClick={e => e.stopPropagation()}>
               <Button size="icon" variant="ghost" onClick={() => updateCartQuantity(product.id, -1)} className="w-8 h-8 rounded-lg text-primary-foreground hover:bg-primary/80 active:scale-90"><Minus className="w-4 h-4" /></Button>
               <span className="text-xs font-black w-6 text-center">{cartItem.quantity}</span>
               <Button size="icon" variant="ghost" onClick={() => updateCartQuantity(product.id, 1)} className="w-8 h-8 rounded-lg text-primary-foreground hover:bg-primary/80 active:scale-90"><Plus className="w-4 h-4" /></Button>

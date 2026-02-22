@@ -34,9 +34,9 @@ export default function MarketView({ products, categories, searchQuery, activeCa
   return (
     <div className="flex flex-col md:flex-row h-full">
       <div className="w-full md:w-64 flex-shrink-0 md:sticky md:top-0 z-20 bg-background pt-2 md:h-full md:max-h-full md:overflow-y-auto md:border-r border-border/60">
-        <div className="px-5 md:px-5 mt-4 mb-2">
-          <h3 className="text-xs font-black text-secondary-foreground uppercase tracking-widest mb-3 hidden md:block px-4 md:px-0">Kategoriler</h3>
-          <div className="flex overflow-x-auto px-4 md:px-0 gap-2 md:flex-col no-scrollbar pb-2 select-none">
+        <div className="px-5 mt-4 mb-2">
+          <h3 className="text-xs font-black text-secondary-foreground uppercase tracking-widest mb-3 hidden md:block">Kategoriler</h3>
+          <div className="flex overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0 gap-2 md:flex-col no-scrollbar pb-2 select-none">
             {categories.map(cat => (
               <button
                 key={cat.id}
