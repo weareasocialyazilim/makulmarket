@@ -22,11 +22,11 @@ export default function HomePage() {
           <div className="flex items-center justify-center gap-3 mb-4">
             <Sparkles className="w-8 h-8 text-primary animate-pulse" />
             <h1 className="text-4xl sm:text-5xl font-black text-foreground tracking-tighter">
-              Akıllı Alışveriş Başlasın
+              Akıllı Alışverişe Başla
             </h1>
           </div>
           <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-md mx-auto">
-            Market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin.
+            Market fiyatlarını karşılaştır, en ucuz sepeti anında oluştur ve kâr et.
           </p>
 
           <div className="relative max-w-lg mx-auto">
@@ -53,10 +53,10 @@ export default function HomePage() {
         <div className="max-w-5xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-black text-foreground tracking-tight">
-              Platformun Üstünlükleri
+              Neden Makul Market?
             </h2>
             <p className="mt-2 text-lg text-muted-foreground max-w-2xl mx-auto">
-              Veri altyapımız ve benzersiz özelliklerimizle alışverişte devrim yaratıyoruz.
+              Veri altyapımız ve benzersiz özelliklerimizle alışveriş deneyimini yeniden tanımlıyoruz.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -67,7 +67,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Şeffaf Fiyat Karşılaştırması</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Her ürün için tüm market fiyatlarını tek ekranda görün, en akıllı kararı anında verin.
+                  Her ürün için tüm market fiyatlarını tek ekranda gör, en akıllı kararı anında ver.
                 </p>
               </div>
             </div>
@@ -76,9 +76,9 @@ export default function HomePage() {
                 <MapPin className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-foreground mb-1">Size Özel Fiyatlar</h3>
+                <h3 className="text-lg font-black text-foreground mb-1">Konuma Özel Fiyatlar</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Konumunuza en yakın marketlerdeki güncel fiyatları keşfedin, size özel fırsatları yakalayın.
+                  Sana en yakın marketlerdeki güncel fiyatları keşfet, size özel fırsatları yakala.
                 </p>
               </div>
             </div>
@@ -89,7 +89,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Güvenilir ve Anlık Veri</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Algoritmalarla anlık olarak işlenen milyonlarca fiyat verisi, size en doğru bilgiyi sunmak için sürekli doğrulanır.
+                  Milyonlarca fiyat verisi, algoritmalarla anlık işlenir ve sana en doğru bilgiyi sunmak için sürekli doğrulanır.
                 </p>
               </div>
             </div>
@@ -100,7 +100,7 @@ export default function HomePage() {
               <div>
                 <h3 className="text-lg font-black text-foreground mb-1">Gerçek Maliyet Hesabı</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Farklı gramajlar sizi yanıltmasın. Ürünleri kilogram veya litre gibi birim fiyatlarına göre sıralayarak en adil karşılaştırmayı yapın.
+                  Farklı gramajlar seni yanıltmasın. Ürünleri birim fiyatlarına (KG/LT) göre sıralayarak en adil karşılaştırmayı yap.
                 </p>
               </div>
             </div>

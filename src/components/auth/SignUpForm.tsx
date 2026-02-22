@@ -8,12 +8,17 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input"
 import { useKilerContext } from "@/context/KilerContext"
 import { Loader2,LogIn } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
+import Link from "next/link"
 
 const formSchema = z.object({
   firstName: z.string().min(2, "İsim en az 2 karakter olmalıdır."),
   lastName: z.string().min(2, "Soyisim en az 2 karakter olmalıdır."),
   email: z.string().email("Geçersiz e-posta adresi."),
   password: z.string().min(6, "Şifre en az 6 karakter olmalıdır."),
+  terms: z.boolean().refine((val) => val === true, {
+    message: "Devam etmek için sözleşmeleri kabul etmelisiniz.",
+  }),
 })
 
 export function SignUpForm() {
@@ -26,6 +31,7 @@ export function SignUpForm() {
       lastName: "",
       email: "",
       password: "",
+      terms: false,
     },
   })
 
@@ -91,7 +97,27 @@ export function SignUpForm() {
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full font-bold" disabled={authLoading}>
+           <FormField
+            control={form.control}
+            name="terms"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md p-4 border bg-background">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel className="text-xs font-normal">
+                    <Link href="/uyelik-sozlesmesi" target="_blank" className="underline hover:text-primary">Üyelik Sözleşmesini</Link> ve <Link href="/gizlilik-politikasi" target="_blank" className="underline hover:text-primary">Gizlilik Politikasını</Link> okudum, kabul ediyorum.
+                  </FormLabel>
+                  <FormMessage />
+                </div>
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="w-full font-bold" disabled={!!authLoading}>
              {authLoading === 'email' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <LogIn className="w-4 h-4 mr-2" />}
             Hesap Oluştur
           </Button>
@@ -107,7 +133,7 @@ export function SignUpForm() {
             </span>
         </div>
       </div>
-       <Button variant="outline" className="w-full font-bold" onClick={signInWithGoogle} disabled={authLoading}>
+       <Button variant="outline" className="w-full font-bold" onClick={signInWithGoogle} disabled={!!authLoading}>
           {authLoading === 'google' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : 
             <svg className="w-4 h-4 mr-2" viewBox="0 0 48 48">
               <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"></path>

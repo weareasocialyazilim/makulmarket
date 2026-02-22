@@ -13,6 +13,7 @@ import { ProfileButton } from './profile/ProfileButton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SignUpForm } from '../auth/SignUpForm';
 import { LoginForm } from '../auth/LoginForm';
+import Link from 'next/link';
 
 export default function ProfileView() {
   const { user, userProfile, isUserLoading, signOut, chefScore, orders, addresses, addAddress, deleteAddress } = useKilerContext();
@@ -88,6 +89,12 @@ export default function ProfileView() {
           <Button onClick={signOut} variant="ghost" className="mt-8 w-full py-4 h-auto bg-destructive/10 text-destructive rounded-2xl font-black text-sm border border-destructive/20 hover:bg-destructive/20 hover:text-destructive">
             <LogOut className="w-4 h-4 mr-2"/> Çıkış Yap
           </Button>
+
+          <div className="w-full mt-8 pt-6 border-t">
+              <p className="text-center text-xs text-muted-foreground">
+                  <Link href="/gizlilik-politikasi" className="underline hover:text-primary">Gizlilik Politikası</Link> • <Link href="/uyelik-sozlesmesi" className="underline hover:text-primary">Üyelik Sözleşmesi</Link> • <Link href="/cerez-politikasi" className="underline hover:text-primary">Çerez Politikası</Link>
+              </p>
+          </div>
         </div>
       ) : (
          <div className="p-6 flex flex-col items-center justify-center min-h-[50vh]">
