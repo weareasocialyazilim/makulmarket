@@ -11,8 +11,8 @@ import { ptSans } from './fonts';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'CepSepet - Fiyatları Kıyasla, Kâr Et',
-  description: 'Akıllı alışveriş platformu CepSepet ile market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin.',
+  title: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
+  description: 'Akıllı alışveriş platformu Makul Market ile market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin.',
   icons: {
     icon: '/favicon.ico',
   },
