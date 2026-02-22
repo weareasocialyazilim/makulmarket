@@ -18,7 +18,7 @@ const RecipeIngredientSchema = z.object({
   reqAmount: z.number().describe("The required amount of the ingredient for the recipe (e.g., 0.5 for 0.5 kg). Ensure this value is positive and reasonable for the unit type."),
   reqUnit: z.string().describe("The unit for the required amount (e.g., 'kg', 'L', 'adet'). Must exactly match the 'unitType' of the corresponding product from the PRODUCTS list."),
   note: z.string().max(50).describe("Additional notes about the ingredient, e.g., 'chopped', 'diced', 'room temperature'. Max 50 characters."),
-  substitutes: z.array(z.string()).optional().describe("Optional list of product IDs that can substitute this ingredient. These must be valid product IDs from the PRODUCTS list.")
+  substitutes: z.array(z.string()).optional().describe("Optional list of product IDs that can substitute this ingredient. This is a crucial feature for user flexibility. These must be valid product IDs from the PRODUCTS list.")
 });
 
 const RecipeSchema = z.object({
@@ -82,17 +82,18 @@ Please generate a single, complete recipe based on the user's request, pantry it
     *   Select between 2 and 10 ingredients for the recipe.
     *   If the user's prompt mentions ingredients (e.g., "domates ve makarna"), find the closest match in the Available Products and use them.
     *   Prioritize using items from the user's pantry.
-3.  **Category:** The 'category' field must be one of the 'id's from the Available Recipe Categories JSON. Match the recipe type (e.g., 'tatli' for dessert, 'saglikli' for healthy).
-4.  **Image:** For the 'image' field, you MUST use the 'id' from one of the main ingredient products in your generated recipe.
-5.  **Details:**
+3.  **Substitutes (CRUCIAL):** Where appropriate, provide a list of one or two valid 'productId's for the 'substitutes' field. This provides essential flexibility for the user. For example, butter can be a substitute for olive oil, or ground chicken for ground beef. This is very important.
+4.  **Category:** The 'category' field must be one of the 'id's from the Available Recipe Categories JSON. Match the recipe type (e.g., 'tatli' for dessert, 'saglikli' for healthy).
+5.  **Image:** For the 'image' field, you MUST use the 'id' from one of the main ingredient products in your generated recipe.
+6.  **Details:**
     *   'xpReward' must be an integer between 50 and 200.
     *   'isPremium' must always be 'false'.
     *   'baseServings' should be between 2 and 6.
     *   'difficulty' must be one of 'Kolay', 'Orta', 'Zor', 'Pratik'.
     *   'prepTime' and 'cookTime' should be realistic (e.g., '15 dk', '45 dk').
     *   'description' must be a brief, enticing summary (max 200 characters).
-6.  **Steps:** Provide 3 to 8 clear, concise cooking steps (max 300 characters each).
-7.  **ID:** The 'id' must be unique. Generate it by prefixing 'ai-' with the current timestamp (e.g., 'ai-1689345678').
+7.  **Steps:** Provide 3 to 8 clear, concise cooking steps (max 300 characters each).
+8.  **ID:** The 'id' must be unique. Generate it by prefixing 'ai-' with the current timestamp (e.g., 'ai-1689345678').
 
 Your response must be ONLY the valid JSON object for the recipe, conforming to the specified Zod schema. Do not include any extra text, markdown, or explanations.
 `
