@@ -18,18 +18,18 @@ service cloud.firestore {
       /**
        * @description Manages user profile documents.
        * @path /users/{userId}
-       * @allow (read, update, delete) A user can manage their own profile.
+       * @allow (get, update, delete) A user can manage their own profile.
        * @allow (create) A new user can create their own profile document.
        * @deny (list) Disallows listing all users for privacy.
        */
-      allow read, update, delete: if isOwner(userId);
+      allow get, update, delete: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.uid == userId;
       allow list: if false;
 
       /**
        * @description Manages user address sub-collection.
        * @path /users/{userId}/addresses/{addressId}
-       * @allow (read, list, create, update, delete) A user can manage their own addresses.
+       * @allow (read, write) A user can manage their own addresses.
        */
       match /addresses/{addressId} {
         allow read, write: if isOwner(userId);

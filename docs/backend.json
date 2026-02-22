@@ -149,13 +149,13 @@
       "schema": {
         "$ref": "#/entities/UserProfile"
       },
-      "description": "Stores user profile information. Access is restricted to the owner matching the {userId}."
+      "description": "Stores private user profile information. Access is strictly restricted. Only the authenticated user matching the {userId} can read or write their own data. Listing all users is disabled for all clients."
     },
     "/users/{userId}/addresses/{addressId}": {
       "schema": {
         "$ref": "#/entities/UserAddress"
       },
-      "description": "Stores saved addresses for a user. Access is restricted to the owner."
+      "description": "Stores private saved addresses for a user. Access is strictly restricted to the user who owns this sub-collection."
     },
     "/products/{productId}": {
       "schema": {
