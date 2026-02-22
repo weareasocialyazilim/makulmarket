@@ -57,7 +57,7 @@ export default function MarketView({ products, categories, searchQuery, activeCa
         {!searchQuery && activeCategory === 'all' && (
           <div className="mb-6 bg-gradient-to-r from-amber-400 to-orange-500 rounded-3xl p-5 shadow-lg shadow-orange-500/20 text-white flex items-center justify-between overflow-hidden relative select-none cursor-pointer hover:scale-[1.01] transition-transform">
              <div className="absolute right-0 top-0 opacity-20 transform translate-x-4 -translate-y-4">
-               <Megaphone className="w-32 h-32" />
+               <Megaphone className="w-32 h-32 text-white/50 animate-pulse" />
              </div>
              <div className="relative z-10">
                <span className="bg-white/20 px-2 py-1 rounded-[10px] text-[10px] font-black uppercase tracking-widest mb-2 inline-block shadow-sm">Haftanın Fırsatı</span>
