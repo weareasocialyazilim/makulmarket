@@ -33,7 +33,8 @@ const FALLBACK_PRODUCT: Product = { id: 'p_fallback', name: 'Ürün Bulunamadı'
 
 export const getSafeProduct = (products: Product[], id: string): Product => {
   if (!products || products.length === 0) return FALLBACK_PRODUCT;
-  return products.find(p => p.id === id) || products[0] || FALLBACK_PRODUCT;
+  const found = products.find(p => p.id === id);
+  return found || FALLBACK_PRODUCT;
 };
 
 export const STATIC_RECIPES: Recipe[] = [

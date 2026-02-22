@@ -30,7 +30,7 @@ export const FavoritesView = ({ onBack }: { onBack: () => void }) => {
                 <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
                 {favorites.map(pId => {
                     const product = getSafeProduct(products, pId);
-                    if (!product) return null;
+                    if (product.id === 'p_fallback') return null; // Do not render fallback product
                     const { price } = getMinPriceData(product.id);
                     return (
                         <div key={pId} className="relative group bg-card rounded-2xl border p-2 flex flex-col items-center text-center shadow-sm transition-all hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-1" >

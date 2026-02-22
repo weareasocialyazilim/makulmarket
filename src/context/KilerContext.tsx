@@ -140,6 +140,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const isPricesLoading = false;
   
   /* --- Firestore Data Hooks (Simülasyon için devre dışı bırakıldı) ---
+  // Gelecekte canlı veriye geçmek için bu bölümü aktif edin ve üstteki "Canlı Veri Simülasyonu" bölümünü silin.
   const productsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
   const pricesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'prices') : null, [firestore]);
 
@@ -509,5 +510,3 @@ export const useKilerContext = () => {
   }
   return context;
 };
-
-    
