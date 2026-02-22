@@ -154,7 +154,7 @@ export default function RecipeDetailModal() {
                   <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive"/> Diyetisyen Analizi <span className="text-muted-foreground normal-case tracking-normal">(1 Porsiyon İçin)</span></h4>
                   <div className="space-y-3">
                     <NutritionBar label="Protein" value={recipeMacrosPerServing.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
-                    <NutritionBar label="Karbonhidrat" value={recipeMacrosPerserving.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
+                    <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
                   </div>
               </div>
             )}
