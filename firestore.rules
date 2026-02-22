@@ -1,0 +1,282 @@
+/**
+ * @file firestore.rules
+ * @description Security rules for the Kiler App Firestore database.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a dual-security model. It establishes a strict user-ownership
+ * model for all personal data, while simultaneously providing public, read-only access
+ * to shared application content like recipes, products, and markets.
+ *
+ * Data Structure:
+ * The data is organized into two main categories:
+ * 1. Private User Data: All data specific to a user (profiles, addresses, orders, pantry)
+ *    is nested under the `/users/{userId}` path. This hierarchical structure is the
+ *    cornerstone of our security model.
+ * 2. Public Catalog Data: Top-level collections such as `/markets`, `/products`, and `/recipes`
+ *    store shared content that is accessible to all users for browsing.
+ *
+ * Key Security Decisions:
+ * - User Data Isolation: Access to any path under `/users/{userId}` is strictly limited
+ *   to the authenticated user whose UID matches the `{userId}` in the path. This prevents
+ *   users from accessing each other's private information.
+ * - Public Read, Admin Write: All top-level catalog collections (`markets`, `products`, etc.)
+ *   are publicly readable by anyone (including unauthenticated users) to allow for
+ *   app browsing before sign-in. All write operations on these collections are disabled
+ *   by default, awaiting implementation of an admin-only role (e.g., via custom claims).
+ * - No User Listing: It is not possible to list documents in the root `/users` collection,
+ *   protecting user privacy.
+ * - Path-Based Security: We rely on the document path (`/users/{userId}/...`) as the primary
+ *   mechanism for authorization, which is highly performant as it avoids extra database reads (`get()`)
+ *   in rules for most user-data operations.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if a document exists and if the user is the owner.
+     * Used for safe update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the `id` field within a new user profile document matches
+     * the document's ID and the authenticated user's UID. Enforces consistency.
+     */
+    function isCreatingOwnProfile(userId) {
+      return isOwner(userId) && request.resource.data.id == userId;
+    }
+
+    /**
+     * Validates that the `userId` field within a new user-owned document
+     * (e.g., Address, Order) matches the {userId} from the path.
+     */
+    function isCreatingOwnedDoc(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Enforces immutability of the `id` field on a user profile during updates.
+     */
+    function isProfileIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Enforces immutability of the `userId` field on user-owned documents
+     * (e.g., Address, Order) during updates.
+     */
+    function isUserIdImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // -------------------------------------------------------------------------
+    // User Data Collections
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents.
+     * @path /users/{userId}
+     * @allow (create) A new user creating their own profile document.
+     * @deny (create) An authenticated user trying to create a profile for another UID.
+     * @principle A user can create their own profile, and only they can read or modify it.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // Disallow listing of all users for privacy.
+      allow create: if isCreatingOwnProfile(userId);
+      allow update: if isExistingOwner(userId) && isProfileIdImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Manages a user's saved addresses.
+       * @path /users/{userId}/addresses/{addressId}
+       * @allow (get) The user with UID matching {userId} reading their own address.
+       * @deny (list) User 'A' trying to list the addresses of user 'B'.
+       * @principle Restricts access to a user's own data tree.
+       */
+      match /addresses/{addressId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnedDoc(userId);
+        allow update: if isExistingOwner(userId) && isUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Manages items in a user's personal pantry.
+       * @path /users/{userId}/pantry_items/{pantryItemId}
+       * @allow (create) The user with UID matching {userId} adding an item to their pantry.
+       * @deny (get) An unauthenticated user trying to read a pantry item.
+       * @principle Restricts access to a user's own data tree.
+       */
+      match /pantry_items/{pantryItemId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnedDoc(userId);
+        allow update: if isExistingOwner(userId) && isUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Manages a user's order history.
+       * @path /users/{userId}/orders/{orderId}
+       * @allow (list) The user with UID matching {userId} listing their own past orders.
+       * @deny (update) User 'A' trying to modify an order belonging to user 'B'.
+       * @principle Restricts access to a user's own data tree.
+       */
+      match /orders/{orderId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isCreatingOwnedDoc(userId);
+        allow update: if isExistingOwner(userId) && isUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Manages individual items within a specific order.
+         * @path /users/{userId}/orders/{orderId}/order_items/{orderItemId}
+         * @allow (get) The user with UID matching {userId} reading an item from their own order.
+         * @deny (create) Any user trying to add an item to an existing order of another user.
+         * @principle Access is inherited from the parent user-owned document.
+         */
+        match /order_items/{orderItemId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.orderId == orderId;
+          allow update: if isExistingOwner(userId) && request.resource.data.orderId == resource.data.orderId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Public Read-Only Collections
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Stores information about grocery markets. Publicly readable by all.
+     * @path /markets/{marketId}
+     * @allow (get) Any user, authenticated or not, reading market data.
+     * @deny (create) Any client attempting to create a new market document.
+     * @principle Data is public for browsing, but writes are restricted to a backend process or admin.
+     */
+    match /markets/{marketId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only access (e.g., request.auth.token.admin == true)
+      allow update: if false; // TODO: Implement admin-only access
+      allow delete: if false; // TODO: Implement admin-only access
+    }
+
+    /**
+     * @description Stores categories for market products. Publicly readable by all.
+     * @path /market_categories/{categoryId}
+     * @allow (list) Any user, authenticated or not, listing all market categories.
+     * @deny (update) Any client attempting to update a category.
+     * @principle Data is public for browsing, but writes are restricted to a backend process or admin.
+     */
+    match /market_categories/{categoryId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only access
+      allow update: if false; // TODO: Implement admin-only access
+      allow delete: if false; // TODO: Implement admin-only access
+    }
+
+    /**
+     * @description Stores details about grocery products. Publicly readable by all.
+     * @path /products/{productId}
+     * @allow (get) Any user, authenticated or not, viewing product details.
+     * @deny (delete) Any client attempting to delete a product.
+     * @principle Data is public for browsing, but writes are restricted to a backend process or admin.
+     */
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only access
+      allow update: if false; // TODO: Implement admin-only access
+      allow delete: if false; // TODO: Implement admin-only access
+    }
+
+    /**
+     * @description Stores categories for recipes. Publicly readable by all.
+     * @path /recipe_categories/{categoryId}
+     * @allow (list) Any user, authenticated or not, listing all recipe categories.
+     * @deny (create) Any client attempting to create a new category.
+     * @principle Data is public for browsing, but writes are restricted to a backend process or admin.
+     */
+    match /recipe_categories/{categoryId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only access
+      allow update: if false; // TODO: Implement admin-only access
+      allow delete: if false; // TODO: Implement admin-only access
+    }
+
+    /**
+     * @description Stores cooking recipes. Publicly readable by all.
+     * @path /recipes/{recipeId}
+     * @allow (get) Any user, authenticated or not, reading a recipe.
+     * @deny (update) Any client attempting to modify a recipe.
+     * @principle Data is public for browsing, but writes are restricted to a backend process or admin.
+     */
+    match /recipes/{recipeId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only access
+      allow update: if false; // TODO: Implement admin-only access
+      allow delete: if false; // TODO: Implement admin-only access
+
+      /**
+       * @description Stores ingredients for a recipe. Publicly readable by all.
+       * @path /recipes/{recipeId}/ingredients/{ingredientId}
+       * @allow (list) Any user listing the ingredients for a public recipe.
+       * @deny (create) Any client attempting to add an ingredient to a recipe.
+       * @principle Access is inherited from the public parent document.
+       */
+      match /ingredients/{ingredientId} {
+        allow get: if true;
+        allow list: if true;
+        allow create: if false; // TODO: Implement admin-only access
+        allow update: if false; // TODO: Implement admin-only access
+        allow delete: if false; // TODO: Implement admin-only access
+      }
+    }
+
+    /**
+     * @description Stores product prices for different markets. Publicly readable by all.
+     * @path /market_product_prices/{priceId}
+     * @allow (list) Any user, authenticated or not, listing prices.
+     * @deny (update) Any client attempting to change a price record.
+     * @principle Data is public for browsing, but writes are restricted to a backend process or admin.
+     */
+    match /market_product_prices/{priceId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Implement admin-only access
+      allow update: if false; // TODO: Implement admin-only access
+      allow delete: if false; // TODO: Implement admin-only access
+    }
+  }
+}
