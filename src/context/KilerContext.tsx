@@ -18,6 +18,8 @@ import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
 import { useAuth, useFirestore, useUser, useCollection, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { STATIC_PRODUCTS, STATIC_PRICE_MATRIX } from '@/lib/static-data';
+
 
 interface KilerContextType {
   // Data State
@@ -129,12 +131,20 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
   
-  // --- Firestore Data Hooks ---
+  // --- Canlı Veri Simülasyonu ---
+  // Bu bölüm, gerçek bir backend (örn. Scrapling) kurulana kadar canlı veri akışını taklit eder.
+  // Gerçek veri motorunuzu kurduğunuzda, bu bölümü silip aşağıdaki "Firestore Data Hooks" bölümünü tekrar aktif hale getirin.
+  const products = useMemo(() => STATIC_PRODUCTS, []);
+  const priceMatrix: PriceMatrix = useMemo(() => STATIC_PRICE_MATRIX, []);
+  const isProductsLoading = false;
+  const isPricesLoading = false;
+  
+  /* --- Firestore Data Hooks (Simülasyon için devre dışı bırakıldı) ---
   const productsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
   const pricesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'prices') : null, [firestore]);
 
   const { data: productsData, isLoading: isProductsLoading } = useCollection<Product>(productsCollectionRef);
-  const { data: pricesData, isLoading: isPricesLoading } = useCollection<any>(pricesCollectionRef); // Using 'any' because the shape is a map
+  const { data: pricesData, isLoading: isPricesLoading } = useCollection<any>(pricesCollectionRef);
 
   const products = useMemo(() => productsData || [], [productsData]);
 
@@ -145,6 +155,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         return acc;
     }, {} as PriceMatrix);
   }, [pricesData]);
+  */
   
   const { getMinPriceData } = usePriceCalculations(priceMatrix);
 
