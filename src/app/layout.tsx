@@ -7,10 +7,15 @@ import BottomNav from '@/components/app/BottomNav';
 import ProductDetailModal from '@/components/app/ProductDetailModal';
 import RecipeDetailModal from '@/components/app/RecipeDetailModal';
 import ComparisonModal from '@/components/app/ComparisonModal';
+import { ptSans } from './fonts';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'CepSepet - Fiyatları Kıyasla, Kâr Et',
   description: 'Akıllı alışveriş platformu CepSepet ile market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin.',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({
@@ -19,13 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-        <link rel="icon" href="/favicon.ico?favicon.7ed73651.ico" sizes="48x48" type="image/x-icon" />
-      </head>
+    <html lang="tr" className={ptSans.variable}>
       <body className="font-body bg-background text-foreground selection:bg-primary/20">
         <KilerProvider>
           <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
