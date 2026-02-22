@@ -92,7 +92,7 @@ export default function ProfileView() {
       ) : (
          <div className="p-6 flex flex-col items-center justify-center min-h-[50vh]">
             <Loader2 className="w-12 h-12 text-primary animate-spin" />
-            <p className="mt-4 text-muted-foreground font-medium">Profiliniz oluşturuluyor...</p>
+            <p className="mt-4 text-muted-foreground font-medium">Profiliniz yükleniyor...</p>
           </div>
       )}
     </div>

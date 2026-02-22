@@ -30,6 +30,28 @@
         "lastName",
         "email"
       ]
+    },
+    "UserAddress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAddress",
+      "type": "object",
+      "description": "Represents a saved address for a user.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A short name for the address (e.g., 'Ev', 'İş')."
+        },
+        "fullAddress": {
+          "type": "string",
+          "description": "The complete address string."
+        },
+        "icon": {
+          "type": "string",
+          "enum": ["Home", "Briefcase", "MapPin"],
+          "description": "An icon identifier for the address type."
+        }
+      },
+      "required": ["name", "fullAddress", "icon"]
     }
   },
   "auth": {
@@ -52,6 +74,26 @@
             {
               "name": "userId",
               "description": "The unique ID of the user, matching Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/addresses/{addressId}",
+        "definition": {
+          "entityName": "UserAddress",
+          "schema": {
+            "$ref": "#/backend/entities/UserAddress"
+          },
+          "description": "Stores saved addresses for a user. Access is restricted to the owner.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user."
+            },
+            {
+              "name": "addressId",
+              "description": "The unique ID for the address document."
             }
           ]
         }

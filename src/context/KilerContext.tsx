@@ -10,19 +10,14 @@ import {
   signOut as firebaseSignOut,
   User
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, addDoc, deleteDoc } from 'firebase/firestore';
 
 import type { CartItem, Product, UserProfile, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
 import { INITIAL_PANTRY, INITIAL_PRICE_MATRIX, PRODUCTS, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
-import { useAuth, useFirestore, useUser } from '@/firebase';
-
-const INITIAL_ADDRESSES: UserAddress[] = [
-  { id: 'addr1', name: 'Ev', fullAddress: 'Caferağa Mah. Moda Cad. No:12 D:3, Kadıköy', icon: 'Home' },
-  { id: 'addr2', name: 'İş', fullAddress: 'Levent Mah. Çarşı Cad. No:5, Beşiktaş', icon: 'Briefcase' },
-];
+import { useAuth, useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
 
 interface KilerContextType {
   // Data State
@@ -117,8 +112,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [priceMatrix, setPriceMatrix] = useState<PriceMatrix>(INITIAL_PRICE_MATRIX);
   const [flashingProducts, setFlashingProducts] = useState<string[]>([]);
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
-  const [addresses, setAddresses] = useState<UserAddress[]>(INITIAL_ADDRESSES);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(INITIAL_ADDRESSES[0]?.id || null);
+  
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
 
   // Modal/Sheet State
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -136,9 +131,29 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
 
   const { getMinPriceData } = usePriceCalculations(priceMatrix);
+  
+  // --- Firestore Data Hooks ---
+  const addressesCollectionRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'addresses');
+  }, [firestore, user]);
+
+  const { data: addressesData, isLoading: areAddressesLoading } = useCollection<UserAddress>(addressesCollectionRef);
+  
+  // Effect to select the first address by default when addresses load or change
+  useEffect(() => {
+    const safeAddresses = addressesData || [];
+    if (!areAddressesLoading && safeAddresses.length > 0 && !safeAddresses.find(a => a.id === selectedAddressId)) {
+      setSelectedAddressId(safeAddresses[0].id);
+    } else if (!areAddressesLoading && safeAddresses.length === 0) {
+      setSelectedAddressId(null);
+    }
+  }, [addressesData, areAddressesLoading, selectedAddressId]);
+
 
   useEffect(() => {
-    if (isAuthLoading) {
+    const isLoading = isAuthLoading || areAddressesLoading;
+    if (isLoading) {
       setProfileLoading(true);
       return;
     }
@@ -163,7 +178,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setUserProfile(null);
       setProfileLoading(false);
     }
-  }, [user, firestore, isAuthLoading, toast]);
+  }, [user, firestore, isAuthLoading, toast, areAddressesLoading]);
   
   const signUpWithEmail = async (email: string, password: string, firstName: string, lastName: string) => {
     if (!auth || !firestore) return;
@@ -258,6 +273,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setFavorites([]);
       setOrders([]);
       setGeneratedRecipes([]);
+      setUserProfile(null);
+      setSelectedAddressId(null);
       toast({ title: 'Çıkış Yapıldı', description: 'Görüşmek üzere!' });
     });
   };
@@ -334,8 +351,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     if (!aiPrompt.trim() || isAiGenerating) return;
 
     setIsAiGenerating(true);
-    // Move existing recipes to prevent layout shift, and filter to only show static ones initially
-    const recipesToShow = [...STATIC_RECIPES];
     try {
       const pantryProductIds = Object.keys(pantry);
       const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds });
@@ -358,20 +373,29 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }, 2500);
   };
 
-  const addAddress = (address: Omit<UserAddress, 'id'>) => {
-    const newAddress: UserAddress = { id: `addr${Date.now()}`, ...address };
-    setAddresses(prev => [...prev, newAddress]);
-    setSelectedAddressId(newAddress.id);
+  const addAddress = async (address: Omit<UserAddress, 'id'>) => {
+    if (!addressesCollectionRef) {
+      toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklemek için giriş yapmalısınız.' });
+      return;
+    }
+    try {
+      await addDoc(addressesCollectionRef, address);
+      toast({ title: 'Başarılı', description: 'Adresiniz eklendi.' });
+    } catch(e) {
+      console.error(e);
+      toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklenirken bir sorun oluştu.' });
+    }
   };
 
-  const deleteAddress = (id: string) => {
-    setAddresses(prev => {
-      const newAddresses = prev.filter(addr => addr.id !== id);
-      if (selectedAddressId === id) {
-        setSelectedAddressId(newAddresses[0]?.id || null);
-      }
-      return newAddresses;
-    });
+  const deleteAddress = async (id: string) => {
+    if (!addressesCollectionRef) return;
+    try {
+      await deleteDoc(doc(addressesCollectionRef, id));
+      toast({ title: 'Başarılı', description: 'Adresiniz silindi.' });
+    } catch(e) {
+      console.error(e);
+      toast({ variant: 'destructive', title: 'Hata', description: 'Adres silinirken bir sorun oluştu.' });
+    }
   };
 
   const selectAddress = (id: string) => {
@@ -391,9 +415,10 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, [cart.length, isCompareOpen, transferState.status]);
 
   const value: KilerContextType = {
-    cart, user, userProfile, isUserLoading: isAuthLoading || isProfileLoading, authLoading, 
+    cart, user, userProfile, isUserLoading: isAuthLoading || isProfileLoading || areAddressesLoading, authLoading, 
     pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
-    addresses, selectedAddressId,
+    addresses: addressesData || [],
+    selectedAddressId,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
     aiPrompt, isListening, isAiGenerating,
     addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry,
