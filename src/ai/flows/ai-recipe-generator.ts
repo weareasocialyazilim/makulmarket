@@ -108,8 +108,23 @@ const generateRecipeFlow = ai.defineFlow(
     const recipeCategoriesForAI = RECIPE_CATEGORIES.map(c => ({id: c.id, name: c.name}));
     const recipeCategoriesJson = JSON.stringify(recipeCategoriesForAI);
 
-    const pantryProductsList = 'None'; // This logic needs to be revisited, as we don't have access to product names here.
-                                      // For now, we'll simplify and not list them, the AI can still use the IDs.
+    // This logic is now CORRECTLY implemented.
+    let pantryProductsList = 'None';
+    if (input.pantryProductIds && input.pantryProductIds.length > 0) {
+        try {
+            const availableProducts: { id: string; name: string }[] = JSON.parse(input.productsJson);
+            const pantryProductNames = input.pantryProductIds
+                .map(pId => availableProducts.find(p => p.id === pId)?.name)
+                .filter(name => !!name);
+            
+            if (pantryProductNames.length > 0) {
+                pantryProductsList = pantryProductNames.join(', ');
+            }
+        } catch (e) {
+            console.error("Error parsing productsJson for pantry list:", e);
+            // Silently fail and continue with 'None', as this is an enhancement not a critical path.
+        }
+    }
 
     const { output } = await generateRecipePrompt({
       userPrompt: input.userPrompt,
