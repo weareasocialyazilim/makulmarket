@@ -17,7 +17,7 @@ export const PantryView = ({ onBack }: { onBack: () => void }) => {
                 <Button onClick={onBack} size="icon" variant="outline" className="rounded-full h-8 w-8"><ChevronLeft className="w-5 h-5"/></Button>
                 <h2 className="text-xl font-black text-foreground flex items-center gap-2"><Package className="w-6 h-6 text-primary"/> Erzak Dolabım</h2>
             </div>
-             <p className="text-xs text-muted-foreground font-medium pl-11 mb-6">MarketApp, burada bulunan ürünleri tarif oluştururken veya sepete eklerken dikkate alır.</p>
+             <p className="text-xs text-muted-foreground font-medium pl-11 mb-6">CepSepet, burada bulunan ürünleri tarif oluştururken veya sepete eklerken dikkate alır.</p>
             
             {Object.keys(pantry).length === 0 ? (
                  <div className="text-center py-16 flex flex-col items-center bg-card rounded-2xl border">

@@ -9,8 +9,8 @@ import RecipeDetailModal from '@/components/app/RecipeDetailModal';
 import ComparisonModal from '@/components/app/ComparisonModal';
 
 export const metadata: Metadata = {
-  title: 'MarketApp',
-  description: 'AI-Powered Smart Grocery Shopping',
+  title: 'CepSepet - Fiyatları Kıyasla, Kâr Et',
+  description: 'Akıllı alışveriş platformu CepSepet ile market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin.',
 };
 
 export default function RootLayout({

@@ -101,7 +101,7 @@ export type SmartSplit = {
 };
 
 export type TransferState = {
-  status: 'idle' | 'checkout_address' | 'checkout_payment' | 'transferring' | 'success';
+  status: 'idle' | 'transferring' | 'success';
   markets: Market[];
   breakdown?: Record<string, CartItem[]>;
   clickedLinks: string[];
