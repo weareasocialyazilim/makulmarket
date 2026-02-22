@@ -1,9 +1,15 @@
 import type { Market, MarketCategory, RecipeCategory, Product, Recipe, PriceMatrix, Pantry } from './types';
 
 export const MARKETS: Market[] = [
-  { id: 'm1', name: 'Getir', color: 'bg-primary', textColor: 'text-primary', deliveryFee: 29.90, minOrder: 150, logo: 'G', url: 'https://getir.com' },
-  { id: 'm2', name: 'Migros', color: 'bg-orange-500', textColor: 'text-orange-600', deliveryFee: 19.90, minOrder: 200, logo: 'M', url: 'https://www.migros.com.tr' },
-  { id: 'm3', name: 'Şok', color: 'bg-blue-600', textColor: 'text-blue-700', deliveryFee: 14.90, minOrder: 100, logo: 'Ş', url: 'https://www.sokmarket.com.tr' },
+  { id: 'm1', name: 'Getir', color: 'bg-purple-600', textColor: 'text-purple-700', deliveryFee: 29.90, minOrder: 150, logo: 'G', url: 'https://getir.com' },
+  { id: 'm2', name: 'Migros', color: 'bg-orange-500', textColor: 'text-orange-600', deliveryFee: 39.90, minOrder: 250, logo: 'M', url: 'https://www.migros.com.tr' },
+  { id: 'm3', name: 'Şok', color: 'bg-red-600', textColor: 'text-red-700', deliveryFee: 14.90, minOrder: 150, logo: 'Ş', url: 'https://www.sokmarket.com.tr' },
+  { id: 'm4', name: 'A101', color: 'bg-blue-800', textColor: 'text-blue-900', deliveryFee: 19.90, minOrder: 200, logo: 'A', url: 'https://www.a101.com.tr' },
+  { id: 'm5', name: 'CarrefourSA', color: 'bg-red-700', textColor: 'text-red-800', deliveryFee: 34.90, minOrder: 300, logo: 'C', url: 'https://www.carrefoursa.com' },
+  { id: 'm6', name: 'Bizim Toptan', color: 'bg-blue-500', textColor: 'text-blue-600', deliveryFee: 49.90, minOrder: 500, logo: 'B', url: 'https://www.bizimtoptan.com.tr' },
+  { id: 'm7', name: 'Anpa Gross', color: 'bg-green-600', textColor: 'text-green-700', deliveryFee: 24.90, minOrder: 200, logo: 'An', url: 'https://www.anpagross.com' },
+  { id: 'm8', name: 'File', color: 'bg-gray-700', textColor: 'text-gray-800', deliveryFee: 29.90, minOrder: 250, logo: 'F', url: 'https://www.file.com.tr' },
+  { id: 'm9', name: 'Kim Market', color: 'bg-yellow-500', textColor: 'text-yellow-600', deliveryFee: 22.90, minOrder: 180, logo: 'K', url: 'https://www.kimmarket.com' },
 ];
 
 export const MARKET_CATEGORIES: MarketCategory[] = [
