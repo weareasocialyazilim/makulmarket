@@ -62,9 +62,9 @@ export default function HomePage() {
                 <GitCompare className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-foreground mb-1">Bire Bir Karşılaştırma</h3>
+                <h3 className="text-lg font-black text-foreground mb-1">Şeffaf Fiyat Karşılaştırması</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Ürün bazında tüm marketlerin fiyatını tek ekranda görerek bilinçli karar verin.
+                  Her ürün için tüm market fiyatlarını tek ekranda görün, en akıllı kararı anında verin.
                 </p>
               </div>
             </div>
@@ -73,9 +73,9 @@ export default function HomePage() {
                 <MapPin className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-foreground mb-1">Konuma Göre Filtreleme</h3>
+                <h3 className="text-lg font-black text-foreground mb-1">Size Özel Fiyatlar</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Adres ya da şehir seçeneğiyle bölgenizdeki market fiyatlarını anında sıralayın.
+                  Konumunuza en yakın marketlerdeki güncel fiyatları keşfedin, size özel fırsatları yakalayın.
                 </p>
               </div>
             </div>
@@ -84,9 +84,9 @@ export default function HomePage() {
                 <DatabaseZap className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-foreground mb-1">Daima Güncel Veriler</h3>
+                <h3 className="text-lg font-black text-foreground mb-1">Güvenilir ve Anlık Veri</h3>
                 <p className="text-sm text-secondary-foreground">
-                  TÜBİTAK algoritmaları ile işlenen ham fiyat verileri, temizlenip doğrulanarak daima güncel olarak sunulur.
+                  TÜBİTAK destekli algoritmalarla anlık olarak işlenen milyonlarca fiyat verisi, size en doğru bilgiyi sunmak için sürekli doğrulanır.
                 </p>
               </div>
             </div>
@@ -95,9 +95,9 @@ export default function HomePage() {
                 <Scale className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-foreground mb-1">Adil Birim Fiyat Sıralama</h3>
+                <h3 className="text-lg font-black text-foreground mb-1">Gerçek Maliyet Hesabı</h3>
                 <p className="text-sm text-secondary-foreground">
-                  Ürünleri birim fiyat (kg/litre) bazında sıralayarak daha adil ve net bir karşılaştırma yapın.
+                  Farklı gramajlar sizi yanıltmasın. Ürünleri kilogram veya litre gibi birim fiyatlarına göre sıralayarak en adil karşılaştırmayı yapın.
                 </p>
               </div>
             </div>
