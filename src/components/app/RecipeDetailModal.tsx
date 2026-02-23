@@ -236,7 +236,7 @@ export default function RecipeDetailModal() {
         </div>
         <div className="p-5 bg-card border-t pb-safe flex-shrink-0 z-10 flex items-center justify-between gap-4">
           <div>
-            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Eklenecek Tutar</span>
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Eklenecek Tutar (TL)</span>
             <span className="text-3xl font-black text-primary leading-none">{formatTRY(recipeModalTotal)}</span>
           </div>
           <Button onClick={addSmartRecipeToCart} disabled={recipeSelectedItems.length === 0} className="h-14 px-6 text-base font-black rounded-2xl shadow-xl shadow-primary/30 flex-1">
@@ -281,7 +281,12 @@ function IngredientItem({
         {inPantry ? <div className="text-[10px] font-black text-emerald-600 flex items-center gap-1 mt-1 bg-emerald-100/50 inline-flex px-1.5 py-0.5 rounded"><CheckCircle2 className="w-3 h-3" /> Erzak Dolabında</div> : <div className="text-[11px] font-medium text-muted-foreground mt-0.5">Gereken: <span className="font-bold text-foreground">{formattedNeeded}</span></div>}
       </div>
       <div className="text-right">
-        <div className={cn('font-black text-base transition-colors', isSelected ? 'text-primary' : 'text-slate-400')}>{formatTRY(price * packagesToBuy)}</div>
+        <div className={cn('font-black text-base transition-colors', isSelected ? 'text-primary' : 'text-slate-400')}>
+          Toplam: {formatTRY(price * packagesToBuy)}
+        </div>
+        <div className="text-[10px] font-bold text-muted-foreground mt-0.5 text-right">
+          Birim: {formatTRY(price)} / paket
+        </div>
         <div className="text-[10px] font-bold text-muted-foreground uppercase mt-0.5 text-center bg-secondary rounded px-1">Alınacak: {packagesToBuy} Paket</div>
       </div>
     </div>
