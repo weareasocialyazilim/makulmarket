@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { getSafeProduct } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
-import { cn } from '@/lib/utils';
+import { formatTRY } from '@/lib/utils';
 
 export const FavoritesView = ({ onBack }: { onBack: () => void }) => {
     const { products, favorites, toggleFavorite, setSelectedProduct, getMinPriceData } = useKilerContext();
@@ -42,7 +42,7 @@ export const FavoritesView = ({ onBack }: { onBack: () => void }) => {
                                   <Image src={getImageUrl(product.image)} alt={product.name} width={100} height={100} className="max-h-full w-auto object-contain mix-blend-multiply group-hover:scale-110 transition-transform"/>
                               </div>
                               <p className="text-xs font-bold text-foreground leading-tight line-clamp-2 mt-2 h-8 w-full">{product.name}</p>
-                              <p className="text-primary font-black text-base mt-1">₺{price.toFixed(2)}</p>
+                              <p className="text-primary font-black text-base mt-1">{formatTRY(price)}</p>
                             </div>
                         </div>
                     );

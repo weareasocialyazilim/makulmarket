@@ -128,6 +128,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [areAddressesLoading, setAddressesLoading] = useState(false);
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [livePriceMatrix, setLivePriceMatrix] = useState<PriceMatrix>({});
+  const [discoveryPriceMatrix, setDiscoveryPriceMatrix] = useState<PriceMatrix>({});
   const [isLiveSearching, setIsLiveSearching] = useState(false);
 
   // Modal/Sheet State
@@ -183,6 +184,14 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   // Initial search to populate homepage on first load
   useEffect(() => {
+    const loadStaticDiscovery = () => {
+      const fallbackProducts = STATIC_PRODUCTS.slice(0, 40);
+      setLiveProducts(fallbackProducts);
+      setLivePriceMatrix(STATIC_PRICE_MATRIX);
+      setDiscoveryProducts(fallbackProducts);
+      setDiscoveryPriceMatrix(STATIC_PRICE_MATRIX);
+    };
+
     const initDiscovery = async () => {
       const newLivePriceMatrix: PriceMatrix = {};
       try {
@@ -224,13 +233,13 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
           setLivePriceMatrix(newLivePriceMatrix);
           setLiveProducts(productsFromDb);
           setDiscoveryProducts(productsFromDb);
+          setDiscoveryPriceMatrix(newLivePriceMatrix);
         } else {
-          // Fallback to a live search for common items if cache is empty
-          performLiveSearch('Süt');
+          loadStaticDiscovery();
         }
       } catch (err) {
         console.error("Discovery fetch error (Supabase):", err);
-        performLiveSearch('Süt');
+        loadStaticDiscovery();
       }
     };
     initDiscovery();
@@ -652,8 +661,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const clearLiveSearch = () => {
-    setLiveProducts([]);
-    setLivePriceMatrix({});
+    setLiveProducts(discoveryProducts);
+    setLivePriceMatrix(discoveryPriceMatrix);
   };
 
   const simulateVoiceTyping = () => {

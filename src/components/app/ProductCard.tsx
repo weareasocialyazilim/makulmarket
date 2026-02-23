@@ -5,7 +5,7 @@ import { Plus, Minus, Heart, Package, Percent, Scale } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { Product } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatTRY } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -13,7 +13,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
   const { price: minPrice, oldPrice } = getMinPriceData(product.id);
   const cartItem = cart.find(c => c.product.id === product.id);
-  const unitPrice = minPrice > 0 ? (minPrice / product.baseAmount).toFixed(2) : 0;
+  const unitPrice = minPrice > 0 ? minPrice / product.baseAmount : 0;
   const discountPercent = oldPrice > 0 && oldPrice > minPrice ? Math.round(((oldPrice - minPrice) / oldPrice) * 100) : 0;
   const isFlashing = flashingProducts.includes(product.id);
   const isFav = favorites.includes(product.id);
@@ -87,8 +87,8 @@ export default function ProductCard({ product }: { product: Product }) {
 
       <div className="px-1.5 flex-1 flex flex-col mt-2">
         <div className="flex items-baseline gap-1.5 mb-1.5">
-          <span className="font-black text-lg tracking-tight transition-colors duration-500 text-primary">₺{minPrice.toFixed(2)}</span>
-          {oldPrice > 0 && <span className="text-[11px] font-bold text-gray-400 line-through">₺{oldPrice.toFixed(2)}</span>}
+          <span className="font-black text-lg tracking-tight transition-colors duration-500 text-primary">{formatTRY(minPrice)}</span>
+          {oldPrice > 0 && <span className="text-[11px] font-bold text-gray-400 line-through">{formatTRY(oldPrice)}</span>}
         </div>
         <div className="text-xs font-bold text-foreground leading-tight line-clamp-2 mb-2 group-hover:text-primary transition-colors">{product.name}</div>
         
@@ -96,7 +96,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <span className="text-[10px] font-black text-secondary-foreground bg-secondary px-1.5 py-0.5 rounded-md">{product.volume}</span>
           {minPrice > 0 && (
             <span className="text-[9px] font-bold text-muted-foreground flex items-center gap-0.5">
-              <Scale className="w-3 h-3" /> ₺{unitPrice}/{product.unitType}
+              <Scale className="w-3 h-3" /> {formatTRY(unitPrice)}/{product.unitType}
             </span>
           )}
         </div>

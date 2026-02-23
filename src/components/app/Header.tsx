@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from 'next/navigation';
 import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
-import { cn } from "@/lib/utils";
+import { cn, formatTRY } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
@@ -174,7 +174,7 @@ export default function Header() {
                         return (
                             <div key={item.product.id} className="flex gap-3 bg-card p-3 rounded-2xl shadow-sm border items-center">
                             <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><Image src={getImageUrl(item.product.image)} alt={item.product.name} width={64} height={64} className="w-full h-full object-contain mix-blend-multiply" /></div>
-                            <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">₺{price.toFixed(2)}</div></div>
+                            <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">{formatTRY(price)}</div></div>
                             <div className="flex items-center bg-secondary rounded-xl border p-0.5">
                                 <Button onClick={() => updateCartQuantity(item.product.id, -1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg disabled:opacity-50" disabled={item.quantity <= 1}>
                                 <Minus className="w-4 h-4" />

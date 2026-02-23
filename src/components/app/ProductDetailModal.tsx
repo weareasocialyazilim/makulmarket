@@ -4,7 +4,7 @@ import Image from "next/image";
 import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2, Repeat } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { getImageUrl } from '@/lib/placeholder-images';
-import { cn } from "@/lib/utils";
+import { cn, formatTRY } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { NutritionBar } from "@/components/app/NutritionBar";
@@ -113,7 +113,7 @@ export default function ProductDetailModal() {
                         <div className="bg-secondary rounded-xl p-2 mb-2 border group-hover:border-primary/20 transition-colors relative">
                           <Image src={getImageUrl(simProd.image)} alt={simProd.name} width={80} height={80} className="w-full aspect-square object-contain mix-blend-multiply" />
                           <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-sm">
-                            ₺{simPrice.toFixed(1)}
+                            {formatTRY(simPrice)}
                           </div>
                         </div>
                         <p className="text-[10px] font-bold text-secondary-foreground line-clamp-2 leading-tight">{simProd.name}</p>
@@ -128,7 +128,7 @@ export default function ProductDetailModal() {
         <div className="p-5 bg-card border-t pb-safe flex-shrink-0 z-10 flex items-center justify-between gap-4">
           <div>
             <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">En Uygun Fiyat</p>
-            <p className="text-3xl font-black text-primary leading-none">₺{price.toFixed(2)}</p>
+            <p className="text-3xl font-black text-primary leading-none">{formatTRY(price)}</p>
           </div>
           <Button onClick={() => { addToCart(selectedProduct); setSelectedProduct(null); }} className="h-14 px-8 text-base font-black rounded-2xl shadow-xl shadow-primary/30 flex-1">
             <Plus className="w-5 h-5 mr-2" /> Sepete Ekle

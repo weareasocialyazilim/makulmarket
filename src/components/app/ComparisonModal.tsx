@@ -8,7 +8,7 @@ import Image from 'next/image';
 import { getImageUrl } from '@/lib/placeholder-images';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, formatTRY } from '@/lib/utils';
 import type { Market, CartItem, UserAddress, Product } from '@/lib/types';
 import { AddressIcon } from '@/components/app/AddressIcon';
 import { useRouter } from 'next/navigation';
@@ -119,7 +119,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                 <div className="flex items-center gap-1.5 text-primary font-black text-sm uppercase tracking-wider"><Sparkles className="w-4 h-4" /> Parçalı Sepet</div>
                 <h3 className="text-2xl font-black text-foreground tracking-tight">Kusursuz Tasarruf</h3>
               </div>
-              <div className="ml-auto bg-green-100 text-green-700 font-black text-sm px-3 py-1.5 rounded-xl border border-green-200 shadow-sm">Kâr: ₺{split.savedAmount.toFixed(2)}</div>
+              <div className="ml-auto bg-green-100 text-green-700 font-black text-sm px-3 py-1.5 rounded-xl border border-green-200 shadow-sm">Kâr: {formatTRY(split.savedAmount)}</div>
             </div>
 
             <p className="text-sm text-secondary-foreground font-medium mb-5 relative z-10 pr-4">Sepeti en ucuz olduğu marketlere böldük. Birden fazla kargo ücreti ödemenize rağmen <b>tek marketten almaktan daha kârlısınız.</b></p>
@@ -127,7 +127,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
             <div className="flex items-center justify-between mt-2 relative z-10">
               <div>
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-0.5">Toplam Ödenecek</p>
-                <p className="text-3xl font-black text-primary leading-none">₺{Number(split.grandTotal).toFixed(2)}</p>
+                <p className="text-3xl font-black text-primary leading-none">{formatTRY(Number(split.grandTotal))}</p>
               </div>
               <Button onClick={() => onSelect(split.markets, split.grandTotal, split.breakdown)} className="px-6 py-4 h-auto font-black rounded-xl shadow-lg shadow-primary/30 flex items-center gap-2">Marketlere Aktar <ArrowRight className="w-5 h-5" /></Button>
             </div>
@@ -149,7 +149,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                   <div>
                     <h3 style={{ color: result.textColor }} className={cn('font-black text-lg leading-tight')}>{result.name}</h3>
                     <div className="mt-1.5 flex flex-col items-start gap-1.5">
-                      <span className="text-[10px] font-bold text-secondary-foreground bg-secondary px-2 py-0.5 rounded border">Kargo: ₺{result.deliveryFee.toFixed(2)}</span>
+                      <span className="text-[10px] font-bold text-secondary-foreground bg-secondary px-2 py-0.5 rounded border">Kargo: {formatTRY(result.deliveryFee)}</span>
                       {result.missingItems > 0 && (
                         <div className="text-[10px] font-bold text-destructive-foreground bg-destructive/80 p-2 rounded-lg border border-destructive/20 mt-1 max-w-[180px]">
                           <div className="flex items-center gap-1 font-black uppercase mb-1"><AlertTriangle className="w-3 h-3" /> Bu Market'te Yok:</div>
@@ -163,11 +163,11 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                 </div>
                 <div className="text-right mt-1">
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-0.5">Toplam</p>
-                  <p className={cn('text-2xl font-black leading-none tracking-tight', isWinner ? 'text-primary' : 'text-foreground')}>₺{Number(result.grandTotal).toFixed(2)}</p>
+                  <p className={cn('text-2xl font-black leading-none tracking-tight', isWinner ? 'text-primary' : 'text-foreground')}>{formatTRY(Number(result.grandTotal))}</p>
                 </div>
               </div>
               {!result.canDeliver && result.missingItems === 0 ? (
-                <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4" /> Min. Tutar: ₺{result.minOrder}</div>
+                <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4" /> Min. Tutar: {formatTRY(Number(result.minOrder))}</div>
               ) : !result.canDeliver && result.missingItems > 0 ? (
                 <div className="w-full py-3 bg-destructive/10 text-destructive text-xs font-bold rounded-xl text-center border border-destructive/20 flex items-center justify-center gap-1"><AlertTriangle className="w-4 h-4" /> Hem eksik ürün var hem min. tutar yetersiz</div>
               ) : (
@@ -268,7 +268,7 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix, findA
                                 <Image src={getImageUrl(alt.image)} alt={alt.name} width={24} height={24} className="w-6 h-6 object-contain" />
                                 <div className="flex-1 min-w-0">
                                   <p className="text-[10px] font-bold text-foreground truncate">{alt.name}</p>
-                                  <p className="text-[9px] font-black text-primary">₺{price.toFixed(2)}</p>
+                                  <p className="text-[9px] font-black text-primary">{formatTRY(price)}</p>
                                 </div>
                                 <ArrowRight className="w-3 h-3 text-muted-foreground mr-1" />
                               </button>

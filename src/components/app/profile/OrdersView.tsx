@@ -4,6 +4,7 @@ import { History, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/placeholder-images';
+import { formatTRY } from '@/lib/utils';
 
 export const OrdersView = ({ onBack, orders, onShopClick }: { onBack: () => void, orders: any[], onShopClick: () => void }) => (
   <div className="animate-in slide-in-from-right duration-300 p-5 space-y-4">
@@ -27,7 +28,7 @@ export const OrdersView = ({ onBack, orders, onShopClick }: { onBack: () => void
               <p className="text-sm font-black text-foreground">{order.id}</p>
             </div>
             <div className="text-right">
-              <p className="text-lg font-black text-primary">₺{Number(order.total).toFixed(2)}</p>
+              <p className="text-lg font-black text-primary">{formatTRY(Number(order.total))}</p>
               <p className="text-[10px] font-bold text-muted-foreground">{order.markets.join(' & ')}</p>
             </div>
           </div>
