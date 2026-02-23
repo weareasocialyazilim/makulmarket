@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, usePathname } from 'next/navigation';
-import { MapPin, TrendingDown, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings } from "lucide-react";
+import { MapPin, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings, Basket, Leaf } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { cn, formatTRY } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -75,14 +75,11 @@ export default function Header() {
         <div className="flex items-center gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="Makul Market anasayfa">
             <div className={cn(
-              "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative",
-              "bg-gradient-to-br from-primary to-green-800 shadow-primary/30"
+              "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden",
+              "bg-gradient-to-br from-emerald-100 to-emerald-300 shadow-emerald-200/70 border border-emerald-200"
             )}>
-              <TrendingDown className="w-6 h-6 text-primary-foreground" />
-              <div className="absolute -top-1 -right-1 flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-background"></span>
-              </div>
+              <Basket className="w-5 h-5 text-emerald-900" strokeWidth={2.4} />
+              <Leaf className="w-3 h-3 text-emerald-700 absolute -right-0.5 -top-0.5 bg-emerald-50 rounded-full p-0.5 border border-emerald-200" strokeWidth={2.5} />
             </div>
             <div className="flex flex-col">
               <h1 className="text-xl font-black text-foreground tracking-tighter leading-none">
