@@ -112,10 +112,10 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isProfileLoading, setProfileLoading] = useState<boolean>(true);
   const [authLoading, setAuthLoading] = useState<false | 'email' | 'google'>(false);
-  const [pantry, setPantry] = useState<Pantry>(INITIAL_PANTRY);
-  const [favorites, setFavorites] = useState<string[]>(['p1', 'p10']);
+  const [pantry, setPantry] = useState<Pantry>({});
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [chefScore, setChefScore] = useState(150);
+  const [chefScore, setChefScore] = useState(0);
   const [flashingProducts, setFlashingProducts] = useState<string[]>([]);
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
 
@@ -139,15 +139,20 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
 
-  // --- Canlı Veri Simülasyonu ---
-  // Bu bölüm, gerçek bir backend (örn. Scrapling) kurulana kadar canlı veri akışını taklit eder.
-  // Gerçek veri motorunuzu kurduğunuzda, bu bölümü silip aşağıdaki "Firestore Data Hooks" bölümünü tekrar aktif hale getirin.
-  const products = useMemo(() => [...STATIC_PRODUCTS, ...liveProducts], [liveProducts]);
+  // --- Live Data Integration ---
+  const products = useMemo(() => liveProducts, [liveProducts]);
   const priceMatrix: PriceMatrix = useMemo(() => {
-    return { ...STATIC_PRICE_MATRIX, ...livePriceMatrix };
+    return livePriceMatrix;
   }, [livePriceMatrix]);
-  const isProductsLoading = false;
+  const isProductsLoading = false; // Set to isLiveSearching if preferred
   const isPricesLoading = false;
+
+  // Initial search to populate homepage on first load
+  useEffect(() => {
+    if (liveProducts.length === 0 && !isLiveSearching) {
+      performLiveSearch('Süt'); // Default featured search
+    }
+  }, []);
 
   /* --- Firestore Data Hooks (Simülasyon için devre dışı bırakıldı) ---
   // Gelecekte canlı veriye geçmek için bu bölümü aktif edin ve üstteki "Canlı Veri Simülasyonu" bölümünü silin.

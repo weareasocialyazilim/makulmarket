@@ -236,11 +236,7 @@ export const STATIC_RECIPES: Recipe[] = [
   },
 ];
 
-export const INITIAL_PANTRY: Pantry = {
-  'p6': { date: 'Geçen Ay (Manuel)' },
-  'p16': { date: 'Geçen Ay (Manuel)' },
-  'p19': { date: 'Geçen Ay (Manuel)' }
-};
+export const INITIAL_PANTRY: Pantry = {};
 
 export const formatAmount = (amount: number, unit: string) => {
   if (unit === 'adet') {
