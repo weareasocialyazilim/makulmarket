@@ -22,13 +22,13 @@ export const useCartOptimization = (cart: CartItem[], priceMatrix: PriceMatrix) 
 
     const singleResults: ComparisonResult[] = MARKETS.map(market => {
       let productsTotal = 0;
-      let missingItemsList: string[] = [];
+      let missingItemsList: Product[] = [];
       cart.forEach(cartItem => {
         const marketData = priceMatrix[cartItem.product.id]?.[market.id];
         if (marketData) {
           productsTotal += marketData.price * cartItem.quantity;
         } else {
-          missingItemsList.push(cartItem.product.name);
+          missingItemsList.push(cartItem.product);
         }
       });
       const grandTotal = Number((productsTotal + market.deliveryFee).toFixed(2));

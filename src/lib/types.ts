@@ -94,7 +94,7 @@ export type ComparisonResult = Market & {
   productsTotal: number;
   grandTotal: number;
   missingItems: number;
-  missingItemsList: string[];
+  missingItemsList: Product[];
   canDeliver: boolean;
 };
 
@@ -111,7 +111,7 @@ export type TransferState = {
   breakdown?: Record<string, CartItem[]>;
   clickedLinks: string[];
   totalPrice: number;
-  missingItemsList: string[];
+  missingItemsList: Product[];
 };
 
 export type UserAddress = {

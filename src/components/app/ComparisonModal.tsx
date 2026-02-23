@@ -2,23 +2,23 @@
 
 import { useKilerContext } from '@/context/KilerContext';
 import { useCartOptimization } from '@/lib/hooks';
-import { X, Sparkles, SplitSquareHorizontal, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Home, Briefcase, CreditCard } from 'lucide-react';
+import { X, Sparkles, SplitSquareHorizontal, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Home, Briefcase, CreditCard, Repeat } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/placeholder-images';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { Market, CartItem, UserAddress } from '@/lib/types';
+import type { Market, CartItem, UserAddress, Product } from '@/lib/types';
 import { AddressIcon } from '@/components/app/AddressIcon';
 import { useRouter } from 'next/navigation';
 
 export default function ComparisonModal() {
-  const { isCompareOpen, closeCompare, cart, priceMatrix, user, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useKilerContext();
+  const { isCompareOpen, closeCompare, cart, priceMatrix, user, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId, findAlternatives, getMinPriceData, setSelectedProduct } = useKilerContext();
   const { comparisonResults, smartSplitOptimization } = useCartOptimization(cart, priceMatrix);
   const router = useRouter();
 
-  const handleStartTransfer = (marketsToTransfer: Market[], checkoutTotal: number, breakdownData?: Record<string, CartItem[]>, missingItemsList: string[] = []) => {
+  const handleStartTransfer = (marketsToTransfer: Market[], checkoutTotal: number, breakdownData?: Record<string, CartItem[]>, missingItemsList: Product[] = []) => {
     if (!user) {
       setPendingCheckout(true);
       closeCompare();
@@ -150,7 +150,14 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                     <h3 style={{ color: result.textColor }} className={cn('font-black text-lg leading-tight')}>{result.name}</h3>
                     <div className="mt-1.5 flex flex-col items-start gap-1.5">
                       <span className="text-[10px] font-bold text-secondary-foreground bg-secondary px-2 py-0.5 rounded border">Kargo: ₺{result.deliveryFee.toFixed(2)}</span>
-                      {result.missingItems > 0 && <div className="text-[10px] font-bold text-destructive-foreground bg-destructive/80 p-2 rounded-lg border border-destructive/20 mt-1 max-w-[180px]"><div className="flex items-center gap-1 font-black uppercase mb-1"><AlertTriangle className="w-3 h-3" /> Bu Market'te Yok:</div>{result.missingItemsList.join(', ')}</div>}
+                      {result.missingItems > 0 && (
+                        <div className="text-[10px] font-bold text-destructive-foreground bg-destructive/80 p-2 rounded-lg border border-destructive/20 mt-1 max-w-[180px]">
+                          <div className="flex items-center gap-1 font-black uppercase mb-1"><AlertTriangle className="w-3 h-3" /> Bu Market'te Yok:</div>
+                          <div className="line-clamp-2">
+                            {result.missingItemsList.map((p: Product) => p.name).join(', ')}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -232,11 +239,47 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix }: any
             </h4>
             <p className="text-sm font-medium text-destructive-foreground/80 mb-3">Aşağıdaki ürünler hiçbir markette bulunamadığı için listelere eklenemedi:</p>
             <div className="space-y-2">
-              {state.missingItemsList.map((itemName: string, index: number) => (
-                <div key={index} className="flex items-center gap-3 bg-card/50 p-2 rounded-lg border border-destructive/20">
-                  <p className="flex-1 text-sm font-bold text-destructive-foreground/90 leading-tight">{itemName}</p>
-                </div>
-              ))}
+              {state.missingItemsList.map((missingProduct: Product, index: number) => {
+                const alternatives = findAlternatives(missingProduct);
+                return (
+                  <div key={index} className="bg-card/50 rounded-xl border border-destructive/20 p-3">
+                    <div className="flex items-center gap-3 mb-3">
+                      <Image src={getImageUrl(missingProduct.image)} alt={missingProduct.name} width={32} height={32} className="w-8 h-8 object-contain mix-blend-multiply opacity-60" />
+                      <p className="flex-1 text-sm font-bold text-destructive-foreground/90 leading-tight">{missingProduct.name}</p>
+                    </div>
+
+                    {alternatives.length > 0 && (
+                      <div className="pl-4 border-l-2 border-primary/20">
+                        <p className="text-[10px] font-black text-primary uppercase tracking-wider mb-2 flex items-center gap-1">
+                          <Repeat className="w-3 h-3" /> Makul Muadiller
+                        </p>
+                        <div className="flex flex-col gap-2">
+                          {alternatives.slice(0, 2).map((alt) => {
+                            const { price } = getMinPriceData(alt.id);
+                            return (
+                              <button
+                                key={alt.id}
+                                onClick={() => {
+                                  setSelectedProduct(alt); // Close compare and show detail is an option, or just add to cart.
+                                  // Actually, maybe we just show them so user can click to detail
+                                }}
+                                className="flex items-center gap-2 bg-white/50 p-1.5 rounded-lg border hover:border-primary/50 transition-all text-left"
+                              >
+                                <Image src={getImageUrl(alt.image)} alt={alt.name} width={24} height={24} className="w-6 h-6 object-contain" />
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-[10px] font-bold text-foreground truncate">{alt.name}</p>
+                                  <p className="text-[9px] font-black text-primary">₺{price.toFixed(2)}</p>
+                                </div>
+                                <ArrowRight className="w-3 h-3 text-muted-foreground mr-1" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

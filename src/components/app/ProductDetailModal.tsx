@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2 } from "lucide-react";
+import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2, Repeat } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { getImageUrl } from '@/lib/placeholder-images';
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { NutritionBar } from "@/components/app/NutritionBar";
 import { useRouter } from "next/navigation";
 
 export default function ProductDetailModal() {
-  const { products, selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData } = useKilerContext();
+  const { products, selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData, findAlternatives } = useKilerContext();
   const router = useRouter();
 
   if (!selectedProduct) return null;
@@ -21,7 +21,7 @@ export default function ProductDetailModal() {
   const inPantry = pantry[selectedProduct.id] !== undefined;
 
   const relatedProducts = products.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 3);
-  
+
   const handleTogglePantry = () => {
     if (!user) {
       setSelectedProduct(null);
@@ -57,7 +57,7 @@ export default function ProductDetailModal() {
               </div>
             )}
           </div>
-          
+
           <div className="p-6">
             <DialogHeader className="mb-4">
               <div className="flex justify-between items-start">
@@ -75,9 +75,9 @@ export default function ProductDetailModal() {
                 </Button>
               </div>
             </DialogHeader>
-            
+
             <p className="text-sm font-medium text-secondary-foreground leading-relaxed mb-6">{selectedProduct.description || 'Bu ürün için henüz detaylı bir açıklama girilmemiştir.'}</p>
-            
+
             <Button
               onClick={handleTogglePantry}
               variant={inPantry ? 'outline' : 'default'}
@@ -86,13 +86,13 @@ export default function ProductDetailModal() {
                 inPantry ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-secondary border-border text-secondary-foreground hover:border-primary'
               )}
             >
-              {inPantry ? <CheckCircle2 className="w-5 h-5 mr-2"/> : <PlusCircle className="w-5 h-5 mr-2"/>}
+              {inPantry ? <CheckCircle2 className="w-5 h-5 mr-2" /> : <PlusCircle className="w-5 h-5 mr-2" />}
               {inPantry ? 'Erzak Dolabında' : 'Erzak Dolabına Ekle (Evde Var)'}
             </Button>
 
             {selectedProduct.nutrition && (
               <div className="mb-6">
-                <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive"/> Besin Değerleri <span className="text-muted-foreground normal-case tracking-normal">(1 Paket İçin)</span></h4>
+                <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> Besin Değerleri <span className="text-muted-foreground normal-case tracking-normal">(1 Paket İçin)</span></h4>
                 <div className="space-y-3">
                   <NutritionBar label="Protein" value={selectedProduct.nutrition.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
                   <NutritionBar label="Karbonhidrat" value={selectedProduct.nutrition.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
@@ -100,18 +100,26 @@ export default function ProductDetailModal() {
               </div>
             )}
 
-            {relatedProducts.length > 0 && (
+            {findAlternatives(selectedProduct).length > 0 && (
               <div className="mb-6">
-                <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3">Bunlar da İlgini Çekebilir</h4>
+                <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-2">
+                  <Repeat className="w-3.5 h-3.5 text-primary" /> Muadil / Benzer Ürünler
+                </h4>
                 <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2 select-none">
-                  {relatedProducts.map(simProd => (
-                    <div key={simProd.id} onClick={() => setSelectedProduct(simProd)} className="w-24 flex-shrink-0 cursor-pointer group active:scale-95 transition-transform">
-                      <div className="bg-secondary rounded-xl p-2 mb-2 border group-hover:border-primary/20 transition-colors">
-                        <Image src={getImageUrl(simProd.image)} alt={simProd.name} width={80} height={80} className="w-full aspect-square object-contain mix-blend-multiply" />
+                  {findAlternatives(selectedProduct).map(simProd => {
+                    const { price: simPrice } = getMinPriceData(simProd.id);
+                    return (
+                      <div key={simProd.id} onClick={() => setSelectedProduct(simProd)} className="w-28 flex-shrink-0 cursor-pointer group active:scale-95 transition-transform">
+                        <div className="bg-secondary rounded-xl p-2 mb-2 border group-hover:border-primary/20 transition-colors relative">
+                          <Image src={getImageUrl(simProd.image)} alt={simProd.name} width={80} height={80} className="w-full aspect-square object-contain mix-blend-multiply" />
+                          <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-sm">
+                            ₺{simPrice.toFixed(1)}
+                          </div>
+                        </div>
+                        <p className="text-[10px] font-bold text-secondary-foreground line-clamp-2 leading-tight">{simProd.name}</p>
                       </div>
-                      <p className="text-[10px] font-bold text-secondary-foreground line-clamp-2 leading-tight">{simProd.name}</p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

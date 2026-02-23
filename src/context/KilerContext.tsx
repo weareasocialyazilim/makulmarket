@@ -95,6 +95,7 @@ interface KilerContextType {
 
   // Price Calculation
   getMinPriceData: (productId: string) => { price: number; oldPrice: number };
+  findAlternatives: (product: Product) => Product[];
 }
 
 const KilerContext = createContext<KilerContextType | undefined>(undefined);
@@ -146,6 +147,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const priceMatrix: PriceMatrix = useMemo(() => {
     return livePriceMatrix;
   }, [livePriceMatrix]);
+
   const isProductsLoading = false; // Set to isLiveSearching if preferred
   const isPricesLoading = false;
 
@@ -251,6 +253,31 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   */
 
   const { getMinPriceData } = usePriceCalculations(priceMatrix);
+
+  const findAlternatives = useCallback((product: Product): Product[] => {
+    if (!product) return [];
+
+    const tokens = product.name.toLowerCase().split(' ').filter(t => t.length > 2);
+
+    return products
+      .filter(p => {
+        if (p.id === product.id) return false;
+        const sameCategory = p.category === product.category;
+        const nameMatch = tokens.some(token => p.name.toLowerCase().includes(token));
+        return sameCategory || nameMatch;
+      })
+      .map(p => ({
+        p,
+        score: (p.category === product.category ? 2 : 0) +
+          tokens.filter(token => p.name.toLowerCase().includes(token)).length
+      }))
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return getMinPriceData(a.p.id).price - getMinPriceData(b.p.id).price;
+      })
+      .map(item => item.p)
+      .slice(0, 6);
+  }, [products, getMinPriceData]);
 
   const addressesCollectionRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -664,7 +691,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     setSelectedProduct, setSelectedRecipe,
     setPendingCheckout, setTransferState, addOrder,
     setAiPrompt, simulateVoiceTyping, handleGenerateRecipe, performLiveSearch, clearLiveSearch,
-    getMinPriceData
+    getMinPriceData,
+    findAlternatives,
   };
 
   return <KilerContext.Provider value={value}>{children}</KilerContext.Provider>;

@@ -21,6 +21,21 @@ export default function UyelikSozlesmesiPage() {
         <p>
           Lütfen platformumuzu kullanmadan önce bu üyelik sözleşmesini dikkatlice okuyunuz. Platforma üye olarak ve hizmetleri kullanarak, aşağıda belirtilen şartları kabul etmiş sayılırsınız.
         </p>
+        <section className="mb-8">
+          <h2 className="text-xl font-black text-foreground mb-4">3. Hizmet Kapsamı ve "MAKUL" Felsefemiz</h2>
+          <p className="text-muted-foreground leading-relaxed mb-4">
+            Makul Market, bir satış platformu değil, akıllı bir <strong>alışveriş asistanıdır</strong>. Temel amacımız, kullanıcının (yani senin) market alışverişlerinde en avantajlı, en kârlı ve en <strong>MAKUL</strong> seçeneğe ulaşmanı sağlamaktır.
+          </p>
+          <div className="bg-primary/5 border border-primary/10 rounded-2xl p-6 mb-4">
+            <h3 className="font-black text-primary mb-2 italic">Önemli Şeffaflık Notu:</h3>
+            <ul className="list-disc list-inside space-y-2 text-sm text-secondary-foreground font-medium">
+              <li>Platformda gösterilen fiyatlar marketlerin web sitelerinden anlık veya periyodik olarak çekilmektedir.</li>
+              <li>Marketlerdeki anlık fiyat değişimleri, kampanya bitişleri veya stok durumları nedeniyle Makul Market üzerindeki veriler ile market kasasındaki veriler arasında farklar oluşabilir.</li>
+              <li>Sitemiz üzerinden yapılan market yönlendirmelerinde, sepet transferi sonrası fiyat kontrolü yapma sorumluluğu kullanıcıya aittir.</li>
+              <li>Makul Market, hiçbir marketin resmi temsilcisi olmayıp, tamamen bağımsız bir karşılaştırma servisidir.</li>
+            </ul>
+          </div>
+        </section>
 
         <h2 className="text-xl font-bold border-b pb-2 mb-4 mt-8">LÜTFEN DİKKAT: Bu Bir Şablondur</h2>
         <p className="font-bold text-destructive">

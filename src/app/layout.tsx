@@ -10,6 +10,7 @@ import ComparisonModal from '@/components/app/ComparisonModal';
 import { ptSans } from './fonts';
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase';
+import { WelcomeDisclaimer } from '@/components/app/WelcomeDisclaimer';
 
 export const metadata: Metadata = {
   title: {
@@ -46,6 +47,7 @@ export default function RootLayout({
               <ProductDetailModal />
               <RecipeDetailModal />
               <ComparisonModal />
+              <WelcomeDisclaimer />
             </div>
             <Toaster />
           </KilerProvider>
