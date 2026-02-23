@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { Search, Sparkles, GitCompare, MapPin, DatabaseZap, Scale, ChevronDown, ChevronUp, EyeOff, RotateCcw } from 'lucide-react';
+import { Search, Sparkles, GitCompare, MapPin, DatabaseZap, Scale, ChevronDown, ChevronUp, EyeOff } from 'lucide-react';
 import MarketView from "@/components/app/MarketView";
 import { MARKET_CATEGORIES } from "@/lib/data";
 import { Input } from '@/components/ui/input';
@@ -47,13 +47,6 @@ export default function HomePage() {
     setIsIntroExpanded(false);
   };
 
-  const restoreIntro = () => {
-    try {
-      localStorage.removeItem(INTRO_HIDDEN_KEY);
-    } catch {}
-    setIsIntroHidden(false);
-  };
-
   const shouldShowIntroControls = !searchQuery && isIntroReady;
   const shouldShowIntroDetails = shouldShowIntroControls && !isIntroHidden && isIntroExpanded;
 
@@ -96,52 +89,40 @@ export default function HomePage() {
         </div>
       </div>
 
-      {shouldShowIntroControls && (
+      {shouldShowIntroControls && !isIntroHidden && (
         <div className="max-w-5xl mx-auto px-6 mt-5">
-          {!isIntroHidden ? (
-            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50/70 p-4 sm:p-5 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <span className="inline-flex items-center rounded-full bg-white/80 border border-emerald-200 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700">
-                    Kısa Tanıtım
-                  </span>
-                  <p className="mt-2 text-sm font-semibold text-secondary-foreground">
-                    İstersen detayları aç, istersen direkt ürünlere geç.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-9 text-xs font-black"
-                    onClick={() => setIsIntroExpanded(prev => !prev)}
-                  >
-                    {isIntroExpanded ? <ChevronUp className="w-4 h-4 mr-1" /> : <ChevronDown className="w-4 h-4 mr-1" />}
-                    {isIntroExpanded ? 'Tanıtımı Kapat' : 'Tanıtımı Aç'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-9 text-xs font-black text-muted-foreground hover:text-foreground"
-                    onClick={hideIntroPermanently}
-                  >
-                    <EyeOff className="w-4 h-4 mr-1" />
-                    Bir Daha Gösterme
-                  </Button>
-                </div>
+          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50/70 p-4 sm:p-5 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center rounded-full bg-white/80 border border-emerald-200 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                  Kısa Tanıtım
+                </span>
+                <p className="mt-2 text-sm font-semibold text-secondary-foreground">
+                  İstersen detayları aç, istersen direkt ürünlere geç.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-9 text-xs font-black"
+                  onClick={() => setIsIntroExpanded(prev => !prev)}
+                >
+                  {isIntroExpanded ? <ChevronUp className="w-4 h-4 mr-1" /> : <ChevronDown className="w-4 h-4 mr-1" />}
+                  {isIntroExpanded ? 'Tanıtımı Kapat' : 'Tanıtımı Aç'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-9 text-xs font-black text-muted-foreground hover:text-foreground"
+                  onClick={hideIntroPermanently}
+                >
+                  <EyeOff className="w-4 h-4 mr-1" />
+                  Bir Daha Gösterme
+                </Button>
               </div>
             </div>
-          ) : (
-            <div className="rounded-xl border border-dashed bg-card p-3 flex items-center justify-between gap-3">
-              <p className="text-xs sm:text-sm text-muted-foreground font-semibold">
-                Tanıtım alanı gizlendi. İstediğin zaman tekrar açabilirsin.
-              </p>
-              <Button type="button" variant="outline" className="h-8 text-xs font-black" onClick={restoreIntro}>
-                <RotateCcw className="w-3.5 h-3.5 mr-1" />
-                Tanıtımı Göster
-              </Button>
-            </div>
-          )}
+          </div>
         </div>
       )}
 

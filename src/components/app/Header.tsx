@@ -72,26 +72,45 @@ export default function Header() {
   return (
     <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
       <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
-        <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="Makul Market anasayfa">
-          <div className={cn(
-            "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative",
-            "bg-gradient-to-br from-primary to-green-800 shadow-primary/30"
-          )}>
-            <TrendingDown className="w-6 h-6 text-primary-foreground" />
-            <div className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-background"></span>
+        <div className="flex items-center gap-4 min-w-0">
+          <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="Makul Market anasayfa">
+            <div className={cn(
+              "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative",
+              "bg-gradient-to-br from-primary to-green-800 shadow-primary/30"
+            )}>
+              <TrendingDown className="w-6 h-6 text-primary-foreground" />
+              <div className="absolute -top-1 -right-1 flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-background"></span>
+              </div>
             </div>
-          </div>
-          <div className="flex flex-col">
-            <h1 className="text-xl font-black text-foreground tracking-tighter leading-none">
-              <span className="text-primary">Makul</span> Market
-            </h1>
-            <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">
-              Fiyatları Kıyasla, Kâr Et
-            </span>
-          </div>
-        </Link>
+            <div className="flex flex-col">
+              <h1 className="text-xl font-black text-foreground tracking-tighter leading-none">
+                <span className="text-primary">Makul</span> Market
+              </h1>
+              <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">
+                Fiyatları Kıyasla, Kâr Et
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden md:flex items-center rounded-xl bg-secondary/60 p-1 gap-1">
+            {topTabs.map((tab) => (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-[11px] font-black tracking-wide transition-all",
+                  isTabActive(tab.href)
+                    ? "bg-card text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-card/70"
+                )}
+              >
+                {tab.name}
+              </Link>
+            ))}
+          </nav>
+        </div>
         <div className="flex items-center gap-4">
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -223,26 +242,6 @@ export default function Header() {
               </div>
             </PopoverContent>
           </Popover>
-        </div>
-      </div>
-      <div className="border-t border-border/80 px-4 py-2.5">
-        <div className="mx-auto max-w-5xl">
-          <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary/60 p-1">
-            {topTabs.map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={cn(
-                  "rounded-lg px-3 py-2 text-center text-xs font-black tracking-wide transition-all",
-                  isTabActive(tab.href)
-                    ? "bg-card text-primary shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-card/70"
-                )}
-              >
-                {tab.name}
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </header>
