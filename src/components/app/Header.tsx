@@ -50,6 +50,25 @@ export default function Header() {
     router.push('/profil');
   };
 
+  const topTabs = [
+    { name: 'Market', href: '/' },
+    { name: 'Tarifler', href: '/tarifler' },
+    { name: 'Profil', href: '/profil' },
+  ];
+
+  const isTabActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    if (href === '/tarifler') return pathname.startsWith('/tarifler') || pathname.startsWith('/recipes');
+    if (href === '/profil') {
+      return pathname.startsWith('/profil')
+        || pathname.startsWith('/profile')
+        || pathname.startsWith('/gizlilik-politikasi')
+        || pathname.startsWith('/uyelik-sozlesmesi')
+        || pathname.startsWith('/cerez-politikasi');
+    }
+    return false;
+  };
+
   return (
     <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
       <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
@@ -204,6 +223,26 @@ export default function Header() {
               </div>
             </PopoverContent>
           </Popover>
+        </div>
+      </div>
+      <div className="border-t border-border/80 px-4 py-2.5">
+        <div className="mx-auto max-w-5xl">
+          <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary/60 p-1">
+            {topTabs.map((tab) => (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-center text-xs font-black tracking-wide transition-all",
+                  isTabActive(tab.href)
+                    ? "bg-card text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-card/70"
+                )}
+              >
+                {tab.name}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </header>
