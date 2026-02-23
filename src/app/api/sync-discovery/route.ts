@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { initializeApp, getApps, initializeApp as initializeClientApp } from 'firebase/app';
+import { getApps, initializeApp as initializeClientApp } from 'firebase/app';
 import { getFirestore, collection, doc, setDoc, query, where, getDocs, deleteDoc } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 
