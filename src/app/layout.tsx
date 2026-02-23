@@ -35,8 +35,8 @@ export default function RootLayout({
             <Header />
             <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-48">
               {children}
-              <footer className="px-6 py-8 border-t bg-muted/5 mt-12 text-center">
-                <p className="text-[10px] font-medium text-muted-foreground/60 leading-relaxed max-w-2xl mx-auto italic">
+              <footer className="px-6 py-8 border-t bg-muted/10 mt-12 text-center">
+                <p className="text-sm sm:text-[15px] font-semibold text-muted-foreground leading-relaxed max-w-2xl mx-auto">
                   Bilgilendirme: Makul Market bağımsız bir fiyat analiz platformudur. Market fiyatları anlık değişebilir. Satın alma öncesi fiyatları ilgili marketin kendi platformunda teyit etmenizi öneririz.
                 </p>
               </footer>

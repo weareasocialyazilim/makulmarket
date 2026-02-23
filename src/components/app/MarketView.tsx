@@ -86,9 +86,9 @@ export default function MarketView({ products, categories, searchQuery, activeCa
           </div>
         </div>
 
-        <div className="mb-5 rounded-xl border border-border/70 bg-muted/30 px-3.5 py-2.5 flex items-center gap-2.5">
-          <Info className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <p className="text-[11px] font-medium text-muted-foreground leading-snug">
+        <div className="mb-5 rounded-xl border border-border/70 bg-muted/40 px-4 py-3 flex items-center gap-2.5">
+          <Info className="w-4.5 h-4.5 text-foreground/70 flex-shrink-0" />
+          <p className="text-[13px] font-semibold text-foreground/80 leading-snug">
             Fiyatlar marketlerde anlık değişebilir. Nihai fiyat satın alma sırasında market sitesinde kesinleşir.
           </p>
         </div>
