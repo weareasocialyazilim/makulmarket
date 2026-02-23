@@ -1,16 +1,5 @@
-import type { Metadata } from 'next';
-import RecipeView from "@/components/app/RecipeView";
-import { STATIC_RECIPES, RECIPE_CATEGORIES } from "@/lib/data";
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Yapay Zeka Tarifler',
-  description: 'Elinizdeki malzemelerle veya canınızın istediği bir yemeğe göre yapay zeka şefimizden size özel tarifler alın.',
-};
-
-export default function RecipesPage() {
-  return (
-    <div className="animate-in fade-in duration-500">
-      <RecipeView staticRecipes={STATIC_RECIPES} categories={RECIPE_CATEGORIES} />
-    </div>
-  );
+export default function LegacyRecipesPage() {
+  redirect('/tarifler');
 }

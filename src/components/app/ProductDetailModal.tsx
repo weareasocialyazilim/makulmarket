@@ -25,7 +25,7 @@ export default function ProductDetailModal() {
   const handleTogglePantry = () => {
     if (!hasPlatformAccess) {
       setSelectedProduct(null);
-      router.push('/profile');
+      router.push('/profil');
       return;
     }
     togglePantry(selectedProduct.id);

@@ -74,6 +74,10 @@ TÜRKÇE KALİTE KURALLARI:
 - Açıklama 1 cümle, net ve iştah açıcı olsun.
 - Adımlar emir kipinde, net ve uygulanabilir olsun.
 - Adımlarda gerçekçi süre/sıra mantığı kur.
+- Ölçü birimlerini Türkçe yaz (adet, gram, kilogram, mililitre, litre).
+- "title", "description", "steps" alanlarında yabancı dil kullanma.
+- Markaya, reklama, emojiye veya gereksiz süslü ifadeye yer verme.
+- Kullanıcı isteği belirsizse Türkiye'de yaygın ev mutfağına uygun, maliyet/uygulanabilirlik dengeli bir tarif üret.
 
 VERİ KURALLARI:
 - "category" sadece verilen kategorilerden biri olmalı.

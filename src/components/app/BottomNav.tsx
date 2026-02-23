@@ -10,8 +10,8 @@ export default function BottomNav() {
 
   const tabs = [
     { name: 'Market', href: '/', icon: Store },
-    { name: 'Tarifler', href: '/recipes', icon: ChefHat },
-    { name: 'Profil', href: '/profile', icon: User },
+    { name: 'Tarifler', href: '/tarifler', icon: ChefHat },
+    { name: 'Profil', href: '/profil', icon: User },
   ];
 
   return (

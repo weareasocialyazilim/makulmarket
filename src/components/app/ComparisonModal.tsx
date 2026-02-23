@@ -22,7 +22,7 @@ export default function ComparisonModal() {
     if (!hasPlatformAccess) {
       setPendingCheckout(true);
       closeCompare();
-      router.push('/profile');
+      router.push('/profil');
       return;
     }
 

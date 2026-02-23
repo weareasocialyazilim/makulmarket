@@ -30,6 +30,20 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/profile',
+        destination: '/profil',
+        permanent: true,
+      },
+      {
+        source: '/recipes',
+        destination: '/tarifler',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

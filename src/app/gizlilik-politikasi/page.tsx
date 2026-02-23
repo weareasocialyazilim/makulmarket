@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 export default function GizlilikPolitikasiPage() {
   return (
     <div className="p-6 animate-in fade-in duration-500 max-w-4xl mx-auto">
-      <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground mb-6">
+      <Link href="/profil" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground mb-6">
         <ChevronLeft className="w-4 h-4" />
-        Profile Dön
+        Profil'e Dön
       </Link>
       <h1 className="text-3xl font-black text-foreground mb-4">Gizlilik Politikası</h1>
       <div className="prose prose-lg prose-p:text-muted-foreground prose-h2:text-foreground prose-h3:text-foreground prose-strong:text-foreground prose-ul:text-muted-foreground max-w-none bg-card border rounded-2xl p-8">

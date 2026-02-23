@@ -47,7 +47,7 @@ export default function Header() {
   };
 
   const handleProfileNav = () => {
-    router.push('/profile');
+    router.push('/profil');
   };
 
   return (
