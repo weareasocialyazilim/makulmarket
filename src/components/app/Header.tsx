@@ -78,7 +78,7 @@ export default function Header() {
               "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden",
               "bg-gradient-to-br from-primary to-emerald-700 shadow-primary/30 border border-primary/20"
             )}>
-              <ShoppingBasket className="w-5 h-5 text-primary-foreground" strokeWidth={2.4} />
+              <ShoppingBasket className="w-5 h-5 text-white" strokeWidth={2.4} />
             </div>
             <div className="flex flex-col">
               <h1 className="text-xl font-black text-foreground tracking-tighter leading-none">
@@ -167,7 +167,7 @@ export default function Header() {
             <PopoverTrigger asChild>
                <Button onClick={openCart} size="icon" variant="outline" className="relative rounded-full h-11 w-11 border-border/80 shadow-sm">
                 <ShoppingBag className="w-5 h-5 text-foreground/80"/>
-                {cartTotalItems > 0 && <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-background font-black animate-in zoom-in duration-300">{cartTotalItems}</span>}
+                {cartTotalItems > 0 && <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-background font-black animate-in zoom-in duration-300">{cartTotalItems}</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[calc(100vw-32px)] sm:w-96 p-0 mr-4 mt-2 rounded-3xl" align="end">

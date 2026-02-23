@@ -151,7 +151,7 @@ export default function RecipeDetailModal() {
               className="object-cover"
               onError={() => setModalImageSrc('https://placehold.co/1200x800/e5e7eb/6b7280?text=Makul+Market')}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-slate-900/20 to-slate-900/40"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-slate-900/20 to-slate-900/40"></div>
 
             <div className="absolute top-5 right-5 flex gap-2 z-50">
               <Button
@@ -168,7 +168,7 @@ export default function RecipeDetailModal() {
               <Button size="icon" variant="ghost" onClick={handleCloseRecipe} className="w-10 h-10 bg-white/20 backdrop-blur-md text-white rounded-full hover:bg-white/40 active:scale-90"><X className="w-5 h-5" /></Button>
             </div>
           </div>
-          <div className="px-6 relative -mt-8 bg-white rounded-t-[32px] pt-8 z-10">
+          <div className="px-6 relative -mt-8 bg-card rounded-t-[32px] pt-8 z-10">
             <DialogHeader>
               <div className="flex gap-2 mb-3">
                 <span className="bg-primary text-primary-foreground text-xs font-black px-3 py-1.5 rounded-lg uppercase tracking-wide shadow-lg shadow-primary/20">{selectedRecipe.category}</span>
