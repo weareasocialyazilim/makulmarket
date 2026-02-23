@@ -65,7 +65,7 @@ export type Recipe = {
   steps: string[];
 };
 
-export type PriceMatrix = Record<string, Record<string, { price: number; oldPrice?: number }>>;
+export type PriceMatrix = Record<string, Record<string, { price: number; oldPrice?: number; url?: string }>>;
 
 export type CartItem = {
   product: Product;

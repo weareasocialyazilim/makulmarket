@@ -17,7 +17,7 @@ export default function ComparisonModal() {
   const { isCompareOpen, closeCompare, cart, priceMatrix, user, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId } = useKilerContext();
   const { comparisonResults, smartSplitOptimization } = useCartOptimization(cart, priceMatrix);
   const router = useRouter();
-  
+
   const handleStartTransfer = (marketsToTransfer: Market[], checkoutTotal: number, breakdownData?: Record<string, CartItem[]>, missingItemsList: string[] = []) => {
     if (!user) {
       setPendingCheckout(true);
@@ -36,20 +36,20 @@ export default function ComparisonModal() {
       calculatedCheckoutTotal = validItems.reduce((sum, item) => sum + priceMatrix[item.product.id][targetMarketId].price * item.quantity, 0) + marketsToTransfer[0].deliveryFee;
     }
 
-    setTransferState({ 
-      status: 'transferring', 
-      markets: marketsToTransfer, 
-      breakdown: finalBreakdown, 
-      clickedLinks: [], 
+    setTransferState({
+      status: 'transferring',
+      markets: marketsToTransfer,
+      breakdown: finalBreakdown,
+      clickedLinks: [],
       totalPrice: Number(calculatedCheckoutTotal.toFixed(2)),
-      missingItemsList: missingItemsList 
+      missingItemsList: missingItemsList
     });
     // Simulate transfer process
-    setTimeout(() => setTransferState(prev => ({ ...prev, status: 'success' })), 2500); 
+    setTimeout(() => setTransferState(prev => ({ ...prev, status: 'success' })), 2500);
   };
 
 
-  const handleExternalLink = (mId: string, url: string) => { 
+  const handleExternalLink = (mId: string, url: string) => {
     window.open(url, '_blank', 'noopener,noreferrer');
     setTransferState(prev => ({ ...prev, clickedLinks: [...new Set([...prev.clickedLinks, mId])] }));
   };
@@ -57,7 +57,7 @@ export default function ComparisonModal() {
   const finishAllTransfers = () => {
     const orderedItems: CartItem[] = [];
     Object.values(transferState.breakdown || {}).forEach(items => orderedItems.push(...items));
-    
+
     addOrder({
       id: `ORD-${Math.floor(100000 + Math.random() * 900000)}`,
       date: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }),
@@ -65,32 +65,32 @@ export default function ComparisonModal() {
       total: transferState.totalPrice,
       markets: transferState.markets.map(m => m.name)
     });
-    
+
     // Reset states
     setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
     closeCompare();
   };
-  
+
   if (!isCompareOpen) return null;
 
   const renderContent = () => {
     switch (transferState.status) {
       case 'transferring':
       case 'success':
-        return <CheckoutTransferStep state={transferState} onLinkClick={handleExternalLink} onFinish={finishAllTransfers} />;
+        return <CheckoutTransferStep state={transferState} onLinkClick={handleExternalLink} onFinish={finishAllTransfers} priceMatrix={priceMatrix} />;
       default:
         return <ComparisonStep results={comparisonResults} split={smartSplitOptimization} onSelect={handleStartTransfer} />;
     }
   };
 
   return (
-    <Dialog open={isCompareOpen} onOpenChange={(open) => { if (!open) { closeCompare(); setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] }); }}}>
+    <Dialog open={isCompareOpen} onOpenChange={(open) => { if (!open) { closeCompare(); setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] }); } }}>
       <DialogContent className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden max-h-[90dvh] flex flex-col">
         {transferState.status === 'idle' && (
           <DialogHeader className="p-6 flex-row items-center justify-between border-b">
             <div>
               <DialogTitle className="text-xl font-black">Senin Kararın</DialogTitle>
-              <p className="text-xs font-bold text-primary mt-1 uppercase flex items-center gap-1"><Sparkles className="w-3.5 h-3.5"/> Tüm senaryolar analiz edildi</p>
+              <p className="text-xs font-bold text-primary mt-1 uppercase flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> Tüm senaryolar analiz edildi</p>
             </div>
           </DialogHeader>
         )}
@@ -108,22 +108,22 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
         <div className="bg-gradient-to-br from-primary to-green-800 rounded-[24px] p-1 shadow-xl shadow-primary/20">
           <div className="bg-card rounded-[22px] p-5 relative overflow-hidden">
             <div className="absolute -right-8 -top-8 opacity-[0.03] pointer-events-none"><SplitSquareHorizontal className="w-48 h-48 text-foreground" /></div>
-            
+
             <div className="flex items-center gap-4 mb-4">
-                <div className="flex -space-x-2">
-                    {split.markets.map((m: Market) => (
-                        <div key={m.id} style={{backgroundColor: m.color}} className={cn('w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-lg shadow-md border-2 border-card')}>{m.logo}</div>
-                    ))}
-                </div>
-                <div>
-                    <div className="flex items-center gap-1.5 text-primary font-black text-sm uppercase tracking-wider"><Sparkles className="w-4 h-4" /> Parçalı Sepet</div>
-                    <h3 className="text-2xl font-black text-foreground tracking-tight">Kusursuz Tasarruf</h3>
-                </div>
-                <div className="ml-auto bg-green-100 text-green-700 font-black text-sm px-3 py-1.5 rounded-xl border border-green-200 shadow-sm">Kâr: ₺{split.savedAmount.toFixed(2)}</div>
+              <div className="flex -space-x-2">
+                {split.markets.map((m: Market) => (
+                  <div key={m.id} style={{ backgroundColor: m.color }} className={cn('w-10 h-10 rounded-full flex items-center justify-center text-white font-black text-lg shadow-md border-2 border-card')}>{m.logo}</div>
+                ))}
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 text-primary font-black text-sm uppercase tracking-wider"><Sparkles className="w-4 h-4" /> Parçalı Sepet</div>
+                <h3 className="text-2xl font-black text-foreground tracking-tight">Kusursuz Tasarruf</h3>
+              </div>
+              <div className="ml-auto bg-green-100 text-green-700 font-black text-sm px-3 py-1.5 rounded-xl border border-green-200 shadow-sm">Kâr: ₺{split.savedAmount.toFixed(2)}</div>
             </div>
 
             <p className="text-sm text-secondary-foreground font-medium mb-5 relative z-10 pr-4">Sepeti en ucuz olduğu marketlere böldük. Birden fazla kargo ücreti ödemenize rağmen <b>tek marketten almaktan daha kârlısınız.</b></p>
-            
+
             <div className="flex items-center justify-between mt-2 relative z-10">
               <div>
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-0.5">Toplam Ödenecek</p>
@@ -142,12 +142,12 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
           const isWinner = index === 0 && (!split || split.savedAmount <= 0);
           return (
             <div key={result.id} className={cn('bg-card rounded-2xl p-5 border-2 transition-all relative', isWinner ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.01]' : 'border-border shadow-sm')}>
-              {isWinner && <div className="absolute -top-3 right-5 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md"><Star className="w-3.5 h-3.5 fill-current"/> En Ucuz Tekil Sepet</div>}
+              {isWinner && <div className="absolute -top-3 right-5 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md"><Star className="w-3.5 h-3.5 fill-current" /> En Ucuz Tekil Sepet</div>}
               <div className="flex justify-between items-start mb-4">
                 <div className="flex items-start gap-3.5">
-                  <div style={{backgroundColor: result.color}} className={cn('w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-inner mt-1')}>{result.logo}</div>
+                  <div style={{ backgroundColor: result.color }} className={cn('w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-inner mt-1')}>{result.logo}</div>
                   <div>
-                    <h3 style={{color: result.textColor}} className={cn('font-black text-lg leading-tight')}>{result.name}</h3>
+                    <h3 style={{ color: result.textColor }} className={cn('font-black text-lg leading-tight')}>{result.name}</h3>
                     <div className="mt-1.5 flex flex-col items-start gap-1.5">
                       <span className="text-[10px] font-bold text-secondary-foreground bg-secondary px-2 py-0.5 rounded border">Kargo: ₺{result.deliveryFee.toFixed(2)}</span>
                       {result.missingItems > 0 && <div className="text-[10px] font-bold text-destructive-foreground bg-destructive/80 p-2 rounded-lg border border-destructive/20 mt-1 max-w-[180px]"><div className="flex items-center gap-1 font-black uppercase mb-1"><AlertTriangle className="w-3 h-3" /> Bu Market'te Yok:</div>{result.missingItemsList.join(', ')}</div>}
@@ -160,9 +160,9 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                 </div>
               </div>
               {!result.canDeliver && result.missingItems === 0 ? (
-                 <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4"/> Min. Tutar: ₺{result.minOrder}</div>
+                <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4" /> Min. Tutar: ₺{result.minOrder}</div>
               ) : !result.canDeliver && result.missingItems > 0 ? (
-                 <div className="w-full py-3 bg-destructive/10 text-destructive text-xs font-bold rounded-xl text-center border border-destructive/20 flex items-center justify-center gap-1"><AlertTriangle className="w-4 h-4"/> Hem eksik ürün var hem min. tutar yetersiz</div>
+                <div className="w-full py-3 bg-destructive/10 text-destructive text-xs font-bold rounded-xl text-center border border-destructive/20 flex items-center justify-center gap-1"><AlertTriangle className="w-4 h-4" /> Hem eksik ürün var hem min. tutar yetersiz</div>
               ) : (
                 <Button onClick={() => onSelect([result], result.grandTotal, undefined, result.missingItemsList)} className={cn('w-full py-3.5 h-auto rounded-xl font-black text-sm flex items-center justify-center gap-2', isWinner ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'bg-foreground text-background')}>Market'e Aktar <ArrowRight className="w-4 h-4" /></Button>
               )}
@@ -174,68 +174,78 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
   </div>
 );
 
-const CheckoutTransferStep = ({ state, onLinkClick, onFinish }: any) => {
-    if (state.status === 'transferring') {
-        return (
-            <div className="flex flex-col items-center justify-center h-full min-h-[50vh] p-8 text-center bg-card relative overflow-hidden flex-1 pb-safe">
-                <div className="absolute top-0 inset-x-0 h-1 bg-primary/10 overflow-hidden"><div className="h-full bg-primary w-1/2 animate-[ping-pong_1s_ease-in-out_infinite]"></div></div>
-                <div className="animate-in zoom-in duration-500 flex flex-col items-center">
-                    <div className="relative w-24 h-24 mb-6"><div className="absolute inset-0 border-4 border-primary/10 rounded-full animate-spin border-t-primary"></div><div className="absolute inset-0 flex items-center justify-center"><Network className="w-8 h-8 text-primary animate-pulse"/></div></div>
-                    <h3 className="text-2xl font-black text-foreground">Güvenli Bağlantı Kuruluyor</h3><p className="text-muted-foreground font-medium mt-2 max-w-xs">Sepetiniz senkronize ediliyor...</p>
-                </div>
-            </div>
-        );
-    }
-
-    // Success state
+const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix }: any) => {
+  if (state.status === 'transferring') {
     return (
-        <div className="flex-1 flex flex-col bg-card">
-            <div className="p-6 text-center border-b">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner border-4 border-white"><CheckCircle2 className="w-8 h-8 text-green-500" /></div>
-                <h3 className="text-2xl font-black text-foreground mb-1">Alışveriş Listeleriniz Hazır!</h3>
-                <p className="text-muted-foreground text-sm font-medium max-w-lg mx-auto">Her market için en ucuz ürünleri listeledik. İlgili marketin sitesine giderek bu listeyi kullanın ve sepetinizi hızla doldurun.</p>
-            </div>
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                {state.markets.map((market: Market) => (
-                    <div key={market.id} className="bg-background rounded-2xl border p-4">
-                        <div className="flex justify-between items-center mb-4">
-                            <h4 className="text-base font-black text-foreground">{market.name} Listeniz</h4>
-                            <Button onClick={() => onLinkClick(market.id, market.url)} className={cn('h-auto py-2 px-4 rounded-lg font-bold flex items-center gap-2 shadow-md', state.clickedLinks.includes(market.id) ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-primary text-primary-foreground')}>
-                                {state.clickedLinks.includes(market.id) ? <Check className="w-4 h-4"/> : <ExternalLink className="w-4 h-4" />} {market.name} Sitesine Git
-                            </Button>
-                        </div>
-                        <div className="space-y-2">
-                            {state.breakdown && state.breakdown[market.id]?.map((item: CartItem) => (
-                                <div key={item.product.id} className="flex items-center gap-3 bg-card p-2 rounded-lg border">
-                                    <Image src={getImageUrl(item.product.image)} alt={item.product.name} width={40} height={40} className="w-10 h-10 object-contain mix-blend-multiply bg-white rounded-md p-1 border" />
-                                    <p className="flex-1 text-sm font-bold text-secondary-foreground leading-tight">{item.product.name}</p>
-                                    <div className="text-sm font-black text-primary bg-primary/10 px-3 py-1 rounded-md">x {item.quantity}</div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-                 {state.missingItemsList && state.missingItemsList.length > 0 && (
-                    <div className="bg-destructive/10 rounded-2xl border border-destructive/20 p-4">
-                        <h4 className="text-base font-black text-destructive-foreground mb-2 flex items-center gap-2">
-                            <AlertTriangle className="w-5 h-5"/> Bazı Ürünler Eklenemedi
-                        </h4>
-                        <p className="text-sm font-medium text-destructive-foreground/80 mb-3">Aşağıdaki ürünler hiçbir markette bulunamadığı için listelere eklenemedi:</p>
-                        <div className="space-y-2">
-                            {state.missingItemsList.map((itemName: string, index: number) => (
-                                <div key={index} className="flex items-center gap-3 bg-card/50 p-2 rounded-lg border border-destructive/20">
-                                    <p className="flex-1 text-sm font-bold text-destructive-foreground/90 leading-tight">{itemName}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </div>
-            <div className="p-6 border-t pb-safe">
-                <Button onClick={onFinish} variant="secondary" className="w-full h-12 text-foreground/80 font-bold rounded-xl">
-                    Alışverişi Tamamladım & Kapat
-                </Button>
-            </div>
+      <div className="flex flex-col items-center justify-center h-full min-h-[50vh] p-8 text-center bg-card relative overflow-hidden flex-1 pb-safe">
+        <div className="absolute top-0 inset-x-0 h-1 bg-primary/10 overflow-hidden"><div className="h-full bg-primary w-1/2 animate-[ping-pong_1s_ease-in-out_infinite]"></div></div>
+        <div className="animate-in zoom-in duration-500 flex flex-col items-center">
+          <div className="relative w-24 h-24 mb-6"><div className="absolute inset-0 border-4 border-primary/10 rounded-full animate-spin border-t-primary"></div><div className="absolute inset-0 flex items-center justify-center"><Network className="w-8 h-8 text-primary animate-pulse" /></div></div>
+          <h3 className="text-2xl font-black text-foreground">Güvenli Bağlantı Kuruluyor</h3><p className="text-muted-foreground font-medium mt-2 max-w-xs">Sepetiniz senkronize ediliyor...</p>
         </div>
+      </div>
     );
+  }
+
+  // Success state
+  return (
+    <div className="flex-1 flex flex-col bg-card">
+      <div className="p-6 text-center border-b">
+        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner border-4 border-white"><CheckCircle2 className="w-8 h-8 text-green-500" /></div>
+        <h3 className="text-2xl font-black text-foreground mb-1">Alışveriş Listeleriniz Hazır!</h3>
+        <p className="text-muted-foreground text-sm font-medium max-w-lg mx-auto">Her market için en ucuz ürünleri listeledik. Ürünlerin üzerine tıklayarak doğrudan market sayfasında açabilirsiniz.</p>
+      </div>
+      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {state.markets.map((market: Market) => (
+          <div key={market.id} className="bg-background rounded-2xl border p-4">
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="text-base font-black text-foreground">{market.name} Listeniz</h4>
+              <Button onClick={() => onLinkClick(market.id, market.url)} variant="outline" size="sm" className="h-auto py-1.5 px-3 rounded-lg font-bold flex items-center gap-1.5 text-xs">
+                <ExternalLink className="w-3.5 h-3.5" /> Siteye Git
+              </Button>
+            </div>
+            <div className="space-y-2">
+              {state.breakdown && state.breakdown[market.id]?.map((item: CartItem) => {
+                const productUrl = priceMatrix[item.product.id]?.[market.id]?.url || market.url;
+                return (
+                  <button
+                    key={item.product.id}
+                    onClick={() => onLinkClick(market.id, productUrl)}
+                    className="w-full flex items-center gap-3 bg-card p-2 rounded-lg border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
+                  >
+                    <Image src={getImageUrl(item.product.image)} alt={item.product.name} width={40} height={40} className="w-10 h-10 object-contain mix-blend-multiply bg-white rounded-md p-1 border" />
+                    <div className="flex-1 overflow-hidden">
+                      <p className="text-sm font-bold text-secondary-foreground leading-tight truncate group-hover:text-primary transition-colors">{item.product.name}</p>
+                      <p className="text-[10px] font-medium text-muted-foreground mt-0.5">Tıklayıp sepete ekle</p>
+                    </div>
+                    <div className="text-sm font-black text-primary bg-primary/10 px-3 py-1 rounded-md">x {item.quantity}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {state.missingItemsList && state.missingItemsList.length > 0 && (
+          <div className="bg-destructive/10 rounded-2xl border border-destructive/20 p-4">
+            <h4 className="text-base font-black text-destructive-foreground mb-2 flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5" /> Bazı Ürünler Eklenemedi
+            </h4>
+            <p className="text-sm font-medium text-destructive-foreground/80 mb-3">Aşağıdaki ürünler hiçbir markette bulunamadığı için listelere eklenemedi:</p>
+            <div className="space-y-2">
+              {state.missingItemsList.map((itemName: string, index: number) => (
+                <div key={index} className="flex items-center gap-3 bg-card/50 p-2 rounded-lg border border-destructive/20">
+                  <p className="flex-1 text-sm font-bold text-destructive-foreground/90 leading-tight">{itemName}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="p-6 border-t pb-safe">
+        <Button onClick={onFinish} variant="secondary" className="w-full h-12 text-foreground/80 font-bold rounded-xl">
+          Alışverişi Tamamladım & Kapat
+        </Button>
+      </div>
+    </div>
+  );
 };

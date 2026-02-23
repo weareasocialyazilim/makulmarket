@@ -25,6 +25,7 @@ interface ScraperResult {
     volume?: string;
     unitPrice?: string;
     imageUrl?: string;
+    url?: string;
 }
 
 // Tüm verilerin birleştirileceği standart arayüz
@@ -37,6 +38,7 @@ export interface UnifiedProductResult {
     volume?: string;
     unitPrice?: string;
     imageUrl?: string;
+    url?: string;
     source: 'marketfiyati' | 'scraper';
 }
 
@@ -89,6 +91,7 @@ export async function GET(request: Request) {
                             price: depot.price,
                             unitPrice: depot.unitPrice,
                             imageUrl: item.imageUrl,
+                            url: `https://www.google.com/search?q=${encodeURIComponent(depot.marketAdi + ' ' + item.title)}`, // Fallback deep search
                             source: 'marketfiyati'
                         });
                     }
@@ -108,6 +111,7 @@ export async function GET(request: Request) {
                     volume: item.volume,
                     unitPrice: item.unitPrice,
                     imageUrl: item.imageUrl,
+                    url: item.url,
                     source: 'scraper'
                 });
             });

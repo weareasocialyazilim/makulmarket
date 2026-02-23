@@ -10,7 +10,7 @@ import {
   signOut as firebaseSignOut,
   User
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, collection, addDoc, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, collection, addDoc, deleteDoc, getDocs, query, limit, orderBy } from 'firebase/firestore';
 
 import type { CartItem, Product, UserProfile, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
 import { INITIAL_PANTRY, STATIC_RECIPES } from '@/lib/data';
@@ -138,6 +138,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   // Checkout State
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
+  const [discoveryProducts, setDiscoveryProducts] = useState<Product[]>([]);
+  const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
 
   // --- Live Data Integration ---
   const products = useMemo(() => liveProducts, [liveProducts]);
@@ -149,10 +151,68 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   // Initial search to populate homepage on first load
   useEffect(() => {
-    if (liveProducts.length === 0 && !isLiveSearching) {
-      performLiveSearch('Süt'); // Default featured search
-    }
-  }, []);
+    const initDiscovery = async () => {
+      if (!firestore) return;
+
+      const newLivePriceMatrix: PriceMatrix = {};
+      try {
+        const discoveryColl = collection(firestore, 'discovery_products');
+        const q = query(discoveryColl, limit(40));
+        const snapshot = await getDocs(q);
+
+        if (!snapshot.empty) {
+          const productsFromDb: Product[] = [];
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            productsFromDb.push({
+              id: doc.id,
+              name: data.brand ? `${data.brand} ${data.title}` : data.title,
+              volume: data.volume || "",
+              baseAmount: 1,
+              unitType: (data.volume?.toLowerCase().includes('kg') || data.volume?.toLowerCase().includes(' l')) ? 'kg' : 'adet',
+              category: 'Popüler Ürünler',
+              image: data.imageUrl || 'p1',
+              tag: 'Güncel Fiyat',
+              tagColor: 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm',
+              description: `${data.market} market verisidir. Son güncelleme: ${data.syncedAt ? new Date(data.syncedAt).toLocaleDateString('tr-TR') : 'Bugün'}`,
+              nutrition: null
+            });
+
+            // Populate price matrix for discovery item
+            const mId = data.market.toLowerCase().startsWith('getir') ? 'm1' :
+              data.market.toLowerCase().startsWith('migros') ? 'm2' :
+                data.market.toLowerCase().startsWith('şok') ? 'm3' :
+                  data.market.toLowerCase().startsWith('a101') ? 'm4' :
+                    data.market.toLowerCase().startsWith('carrefour') ? 'm5' : data.market;
+
+            newLivePriceMatrix[doc.id] = {
+              [mId]: { price: data.price, url: data.url }
+            };
+          });
+          setLivePriceMatrix(newLivePriceMatrix);
+          setLiveProducts(productsFromDb);
+          setDiscoveryProducts(productsFromDb);
+        } else {
+          // Fallback to a live search for common items if cache is empty
+          performLiveSearch('Süt');
+        }
+      } catch (err) {
+        console.error("Discovery fetch error:", err);
+        performLiveSearch('Süt');
+      }
+    };
+    initDiscovery();
+  }, [firestore]);
+
+  const verifyCartPrices = async () => {
+    // This will perform a quick re-scrape of items in cart
+    toast({
+      title: "Fiyat Kontrolü",
+      description: "Sepetinizdeki ürünlerin güncelliği kontrol ediliyor...",
+    });
+    // Implementation logic to be added later
+    return true;
+  };
 
   /* --- Firestore Data Hooks (Simülasyon için devre dışı bırakıldı) ---
   // Gelecekte canlı veriye geçmek için bu bölümü aktif edin ve üstteki "Canlı Veri Simülasyonu" bölümünü silin.
@@ -490,7 +550,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
             'getir': 'm1', 'migros': 'm2', 'şok': 'm3', 'a101': 'm4', 'carrefour': 'm5'
           };
           const mId = marketMap[item.market.toLowerCase()] || item.market;
-          newLivePriceMatrix[liveId][mId] = { price: item.price };
+          newLivePriceMatrix[liveId][mId] = { price: item.price, url: item.url };
         });
       });
 

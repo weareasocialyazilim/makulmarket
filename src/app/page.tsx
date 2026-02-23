@@ -48,7 +48,7 @@ export default function HomePage() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleSearch();
               }}
-              className="w-full text-base rounded-full py-4 pl-12 pr-32 sm:pr-28 h-16 border-2 focus-visible:ring-primary/20 focus-visible:ring-4"
+              className="w-full text-base rounded-full py-4 pl-12 pr-32 sm:pr-28 h-16 border-2 focus-visible:ring-primary/20 focus-visible:ring-4 bg-white/50 backdrop-blur-sm"
             />
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Button
@@ -61,6 +61,16 @@ export default function HomePage() {
           </div>
         </div>
       </div>
+
+      {!searchQuery && (
+        <div className="max-w-5xl mx-auto px-6 mt-12 mb-4 animate-in fade-in slide-in-from-bottom-2 duration-700">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="bg-primary/10 text-primary text-[10px] font-black uppercase px-2 py-1 rounded-md tracking-wider">Keşfet</span>
+            <h2 className="text-2xl font-black text-foreground tracking-tight">Senin İçin Seçtiklerimiz</h2>
+          </div>
+          <p className="text-sm text-muted-foreground font-medium italic">En popüler ürünlerde bugün en ucuz marketleri bulduk.</p>
+        </div>
+      )}
 
       {/* === Platform Features Section === */}
       <div className="py-16 bg-background">
