@@ -1,0 +1,120 @@
+import { NextResponse } from 'next/server';
+
+// marketfiyati.org.tr'den gelecek raw data'nın tipi
+interface MarketFiyatiResponse {
+    numberOfFound: number;
+    content: Array<{
+        id: string;
+        title: string;
+        brand: string;
+        imageUrl: string;
+        productDepotInfoList: Array<{
+            marketAdi: string;
+            price: number;
+            unitPrice: string;
+        }>;
+    }>;
+}
+
+// Scraper Service'ten gelecek (Python) yapı
+interface ScraperResult {
+    id: string;
+    title: string;
+    market: string;
+    price: number;
+    unitPrice?: string;
+    imageUrl?: string;
+}
+
+// Tüm verilerin birleştirileceği standart arayüz
+export interface UnifiedProductResult {
+    id: string;
+    title: string;
+    brand?: string;
+    market: string;
+    price: number;
+    unitPrice?: string;
+    imageUrl?: string;
+    source: 'marketfiyati' | 'scraper';
+}
+
+const ALLOWED_MARKETS = ['a101', 'carrefour', 'migros'];
+
+export async function GET(request: Request) {
+    const { searchParams } = new URL(request.url);
+    const q = searchParams.get('q');
+
+    if (!q || q.length < 2) {
+        return NextResponse.json({ error: 'Geçersiz arama terimi' }, { status: 400 });
+    }
+
+    try {
+        // 1. ADIM: marketfiyati.org.tr (A101, Migros, Carrefour)
+        const marketFiyatiPromise = fetch('https://api.marketfiyati.org.tr/api/v2/search', {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                'user-agent': 'MakulMarketApp/1.0',
+            },
+            body: JSON.stringify({ keywords: q }),
+            // Next.js caching mekanizmasını bypass etmek için
+            cache: 'no-store'
+        }).then(res => res.ok ? res.json() as Promise<MarketFiyatiResponse> : null).catch(() => null);
+
+        // 2. ADIM: Python Scraper Servisi (Getir, Şok) - Port 8000'de çalışır
+        // Kendi sunucumuz olduğu için timeout vb. eklenebilir
+        const scraperPromise = fetch(`http://127.0.0.1:8000/api/search?q=${encodeURIComponent(q)}`, {
+            cache: 'no-store'
+        }).then(res => res.ok ? res.json() as Promise<ScraperResult[]> : []).catch(() => []);
+
+        // İki kaynağı aynı anda (paralel) bekle
+        const [mfData, scraperData] = await Promise.all([marketFiyatiPromise, scraperPromise]);
+
+        const unifiedResults: UnifiedProductResult[] = [];
+
+        // marketfiyati.org.tr verilerini ayrıştır (BİM ve Tarım Kredi dışlanacak)
+        if (mfData && mfData.content) {
+            mfData.content.forEach(item => {
+                item.productDepotInfoList.forEach(depot => {
+                    // Sadece izin verilen 3 market
+                    if (ALLOWED_MARKETS.includes(depot.marketAdi.toLowerCase())) {
+                        unifiedResults.push({
+                            id: `${depot.marketAdi}-${item.id}`,
+                            title: item.title,
+                            brand: item.brand,
+                            market: depot.marketAdi.charAt(0).toUpperCase() + depot.marketAdi.slice(1), // Baş harfi büyüt
+                            price: depot.price,
+                            unitPrice: depot.unitPrice,
+                            imageUrl: item.imageUrl,
+                            source: 'marketfiyati'
+                        });
+                    }
+                });
+            });
+        }
+
+        // Scraper (Getir, Şok) verilerini ayrıştır
+        if (scraperData && scraperData.length > 0) {
+            scraperData.forEach(item => {
+                unifiedResults.push({
+                    id: item.id,
+                    title: item.title,
+                    market: item.market,
+                    price: item.price,
+                    unitPrice: item.unitPrice,
+                    imageUrl: item.imageUrl,
+                    source: 'scraper'
+                });
+            });
+        }
+
+        // İsme veya fiyata göre sıralanarak dönülebilir
+        unifiedResults.sort((a, b) => a.price - b.price);
+
+        return NextResponse.json({ results: unifiedResults });
+
+    } catch (error) {
+        console.error('Unified API Error:', error);
+        return NextResponse.json({ error: 'Veriler getirilirken bir hata oluştu' }, { status: 500 });
+    }
+}

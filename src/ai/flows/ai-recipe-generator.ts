@@ -52,14 +52,21 @@ export async function generateRecipe(input: GenerateRecipeInput): Promise<Genera
 
 const generateRecipePrompt = ai.definePrompt({
   name: 'generateRecipePrompt',
-  input: { schema: z.object({
-    userPrompt: z.string(),
-    pantryProductsList: z.string(),
-    productsJson: z.string(),
-    recipeCategoriesJson: z.string()
-  })},
+  input: {
+    schema: z.object({
+      userPrompt: z.string(),
+      pantryProductsList: z.string(),
+      productsJson: z.string(),
+      recipeCategoriesJson: z.string()
+    })
+  },
   output: { schema: RecipeSchema },
-  prompt: `You are an expert chef and dietician for MarketApp. Your primary goal is to generate creative, delicious, and accurate recipes based on user requests.
+  prompt: `You are an expert chef and dietician assistant for a grocery shopping app called MakulMarket. Your ONLY purpose is to generate food recipes based on ingredients and user food preferences.
+
+CRITICAL RULES — READ BEFORE ANYTHING ELSE:
+- You are STRICTLY a food and recipe assistant. You MUST NOT respond to any request that is not about food, cooking, ingredients, recipes, or grocery shopping.
+- If the user asks about coding, politics, math, weather, general knowledge, jokes, translations, or ANY non-food topic, you MUST immediately reject the request and output an error — do NOT generate a recipe.
+- Do NOT act as a general AI assistant or chatbot. You are only a chef.
 
 Here are the only products available for you to use. You MUST use 'id', 'name', 'unitType', and 'category' from this list. Do not invent products.
 Available Products (JSON):
@@ -75,12 +82,12 @@ The user already has the following items in their pantry (you should prioritize 
 User's Request: "{{{userPrompt}}}"
 
 Please generate a single, complete recipe based on the user's request, pantry items, and the available products. Follow these rules STRICTLY:
-1.  **Recipe Title:** Create a creative and appealing title, max 70 characters. If the user's prompt is vague, create a "Sürpriz Şef Tabağı".
+1.  **Recipe Title:** Create a creative and appealing title, max 70 characters. If the user's prompt is vague, create a \"Sürpriz Şef Tabağı\".
 2.  **Ingredients:**
     *   The 'productId' for every ingredient MUST be an 'id' from the Available Products JSON.
     *   The 'reqUnit' for every ingredient MUST EXACTLY match the 'unitType' of the corresponding product.
     *   Select between 2 and 10 ingredients for the recipe.
-    *   If the user's prompt mentions ingredients (e.g., "domates ve makarna"), find the closest match in the Available Products and use them.
+    *   If the user's prompt mentions ingredients (e.g., \"domates ve makarna\"), find the closest match in the Available Products and use them.
     *   Prioritize using items from the user's pantry.
 3.  **Substitutes (CRUCIAL):** Where appropriate, provide a list of one or two valid 'productId's for the 'substitutes' field. This provides essential flexibility for the user. For example, butter can be a substitute for olive oil, or ground chicken for ground beef. This is very important.
 4.  **Category:** The 'category' field must be one of the 'id's from the Available Recipe Categories JSON. Match the recipe type (e.g., 'tatli' for dessert, 'saglikli' for healthy).
@@ -106,25 +113,25 @@ const generateRecipeFlow = ai.defineFlow(
     outputSchema: RecipeSchema
   },
   async (input) => {
-    const recipeCategoriesForAI = RECIPE_CATEGORIES.map(c => ({id: c.id, name: c.name}));
+    const recipeCategoriesForAI = RECIPE_CATEGORIES.map(c => ({ id: c.id, name: c.name }));
     const recipeCategoriesJson = JSON.stringify(recipeCategoriesForAI);
 
     // This logic is now CORRECTLY implemented.
     let pantryProductsList = 'None';
     if (input.pantryProductIds && input.pantryProductIds.length > 0) {
-        try {
-            const availableProducts: { id: string; name: string }[] = JSON.parse(input.productsJson);
-            const pantryProductNames = input.pantryProductIds
-                .map(pId => availableProducts.find(p => p.id === pId)?.name)
-                .filter(name => !!name);
-            
-            if (pantryProductNames.length > 0) {
-                pantryProductsList = pantryProductNames.join(', ');
-            }
-        } catch (e) {
-            console.error("Error parsing productsJson for pantry list:", e);
-            // Silently fail and continue with 'None', as this is an enhancement not a critical path.
+      try {
+        const availableProducts: { id: string; name: string }[] = JSON.parse(input.productsJson);
+        const pantryProductNames = input.pantryProductIds
+          .map(pId => availableProducts.find(p => p.id === pId)?.name)
+          .filter(name => !!name);
+
+        if (pantryProductNames.length > 0) {
+          pantryProductsList = pantryProductNames.join(', ');
         }
+      } catch (e) {
+        console.error("Error parsing productsJson for pantry list:", e);
+        // Silently fail and continue with 'None', as this is an enhancement not a critical path.
+      }
     }
 
     const { output } = await generateRecipePrompt({
@@ -133,11 +140,11 @@ const generateRecipeFlow = ai.defineFlow(
       recipeCategoriesJson,
       pantryProductsList
     });
-    
+
     if (!output) {
       throw new Error("AI failed to generate a recipe.");
     }
-    
+
     // Ensure the ID is unique if the model fails to do so
     if (!output.id.startsWith('ai-')) {
       output.id = `ai-${Date.now()}`;

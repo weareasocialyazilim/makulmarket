@@ -38,18 +38,21 @@ interface KilerContextType {
   generatedRecipes: Recipe[];
   addresses: UserAddress[];
   selectedAddressId: string | null;
+  liveProducts: Product[];
+  livePriceMatrix: PriceMatrix;
+  isLiveSearching: boolean;
 
   // Modal/Sheet State
   isCartOpen: boolean;
   isCompareOpen: boolean;
   selectedProduct: Product | null;
   selectedRecipe: Recipe | null;
-  
+
   // AI State
   aiPrompt: string;
   isListening: boolean;
   isAiGenerating: boolean;
-  
+
   // Checkout State
   pendingCheckout: boolean;
   transferState: TransferState;
@@ -61,7 +64,7 @@ interface KilerContextType {
   clearCart: () => void;
   toggleFavorite: (productId: string) => void;
   togglePantry: (productId: string) => void;
-  
+
   signUpWithEmail: (email: string, password: string, firstName: string, lastName: string, phoneNumber: string) => void;
   signInWithEmail: (email: string, password: string) => void;
   signInWithGoogle: () => void;
@@ -70,23 +73,25 @@ interface KilerContextType {
   addAddress: (address: Omit<UserAddress, 'id'>) => void;
   deleteAddress: (id: string) => void;
   selectAddress: (id: string) => void;
-  
+
   openCart: () => void;
   closeCart: () => void;
   openCompare: () => void;
   closeCompare: () => void;
-  
+
   setSelectedProduct: (product: Product | null) => void;
   setSelectedRecipe: (recipe: Recipe | null) => void;
-  
+
   setPendingCheckout: (pending: boolean) => void;
   setTransferState: React.Dispatch<React.SetStateAction<TransferState>>;
   addOrder: (order: Order) => void;
-  
+
   // AI Handlers
   setAiPrompt: (prompt: string) => void;
   simulateVoiceTyping: () => void;
   handleGenerateRecipe: () => void;
+  performLiveSearch: (query: string) => Promise<void>;
+  clearLiveSearch: () => void;
 
   // Price Calculation
   getMinPriceData: (productId: string) => { price: number; oldPrice: number };
@@ -113,8 +118,11 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [chefScore, setChefScore] = useState(150);
   const [flashingProducts, setFlashingProducts] = useState<string[]>([]);
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
-  
+
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+  const [livePriceMatrix, setLivePriceMatrix] = useState<PriceMatrix>({});
+  const [isLiveSearching, setIsLiveSearching] = useState(false);
 
   // Modal/Sheet State
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -126,19 +134,21 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [aiPrompt, setAiPrompt] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [isAiGenerating, setIsAiGenerating] = useState(false);
-  
+
   // Checkout State
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
-  
+
   // --- Canlı Veri Simülasyonu ---
   // Bu bölüm, gerçek bir backend (örn. Scrapling) kurulana kadar canlı veri akışını taklit eder.
   // Gerçek veri motorunuzu kurduğunuzda, bu bölümü silip aşağıdaki "Firestore Data Hooks" bölümünü tekrar aktif hale getirin.
-  const products = useMemo(() => STATIC_PRODUCTS, []);
-  const priceMatrix: PriceMatrix = useMemo(() => STATIC_PRICE_MATRIX, []);
+  const products = useMemo(() => [...STATIC_PRODUCTS, ...liveProducts], [liveProducts]);
+  const priceMatrix: PriceMatrix = useMemo(() => {
+    return { ...STATIC_PRICE_MATRIX, ...livePriceMatrix };
+  }, [livePriceMatrix]);
   const isProductsLoading = false;
   const isPricesLoading = false;
-  
+
   /* --- Firestore Data Hooks (Simülasyon için devre dışı bırakıldı) ---
   // Gelecekte canlı veriye geçmek için bu bölümü aktif edin ve üstteki "Canlı Veri Simülasyonu" bölümünü silin.
   const productsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'products') : null, [firestore]);
@@ -157,7 +167,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }, {} as PriceMatrix);
   }, [pricesData]);
   */
-  
+
   const { getMinPriceData } = usePriceCalculations(priceMatrix);
 
   const addressesCollectionRef = useMemoFirebase(() => {
@@ -166,7 +176,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, [firestore, user]);
 
   const { data: addressesData, isLoading: areAddressesLoading } = useCollection<UserAddress>(addressesCollectionRef);
-  
+
   const addresses = useMemo(() => addressesData || [], [addressesData]);
 
   useEffect(() => {
@@ -206,7 +216,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setProfileLoading(false);
     }
   }, [user, firestore, isAuthLoading, toast, areAddressesLoading]);
-  
+
   const signUpWithEmail = async (email: string, password: string, firstName: string, lastName: string, phoneNumber: string) => {
     if (!auth || !firestore) return;
     setAuthLoading('email');
@@ -220,7 +230,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         email: newUser.email!,
         phoneNumber,
       };
-      
+
       const userDocRef = doc(firestore, 'users', newUser.uid);
       setDoc(userDocRef, userProfileData)
         .then(() => {
@@ -276,7 +286,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-      
+
       const userDocRef = doc(firestore, 'users', user.uid);
       const docSnap = await getDoc(userDocRef);
 
@@ -381,7 +391,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       return newPantry;
     });
   };
-  
+
   const addOrder = (order: Order) => {
     setOrders(prev => [order, ...prev]);
     setPantry(prev => {
@@ -398,14 +408,14 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const addGeneratedRecipe = (recipe: Recipe) => {
     setGeneratedRecipes(prev => [recipe, ...prev]);
   };
-  
+
   const handleGenerateRecipe = async () => {
     if (!aiPrompt.trim() || isAiGenerating) return;
 
     setIsAiGenerating(true);
     try {
       const pantryProductIds = Object.keys(pantry);
-      const productsForAI = products.map(({nutrition, ...rest}) => rest);
+      const productsForAI = products.map(({ nutrition, ...rest }) => rest);
       const productsJson = JSON.stringify(productsForAI);
 
       const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds, productsJson });
@@ -414,12 +424,82 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setAiPrompt('');
     } catch (error) {
       console.error(error);
-      toast({ variant: "destructive", title: 'Tarif Üretilemedi', description: 'Yapay zeka bir hata ile karşılaştı. Lütfen tekrar deneyin.' });
+      const description = error instanceof Error
+        ? error.message
+        : 'Yapay zeka bir hata ile karşılaştı. Lütfen tekrar deneyin.';
+      toast({ variant: "destructive", title: 'Tarif Üretilemedi', description });
     } finally {
       setIsAiGenerating(false);
     }
   };
-  
+
+  const performLiveSearch = async (query: string) => {
+    if (!query.trim() || query.length < 2) return;
+    setIsLiveSearching(true);
+    try {
+      const response = await fetch(`/api/market-search?q=${encodeURIComponent(query)}`);
+      if (!response.ok) throw new Error('Arama yapılamadı');
+
+      const data = await response.json();
+      const results = data.results || [];
+
+      // Map unified results to our Product and PriceMatrix format
+      const newLiveProducts: Product[] = [];
+      const newLivePriceMatrix: PriceMatrix = {};
+
+      // We group results by Title to create "Unified Live Products"
+      // In a real production app, we would use a more robust fuzzy matching for grouping.
+      const groupedByTitle: Record<string, any[]> = {};
+      results.forEach((item: any) => {
+        const titleKey = item.title.toLowerCase().trim();
+        if (!groupedByTitle[titleKey]) groupedByTitle[titleKey] = [];
+        groupedByTitle[titleKey].push(item);
+      });
+
+      Object.entries(groupedByTitle).forEach(([title, items], idx) => {
+        const firstItem = items[0];
+        const liveId = `live-${idx}-${Date.now()}`;
+
+        newLiveProducts.push({
+          id: liveId,
+          name: firstItem.title,
+          volume: "", // API doesn't always provide this separately
+          baseAmount: 1,
+          unitType: 'adet',
+          category: 'Arama Sonuçları',
+          image: firstItem.imageUrl || 'p1',
+          tag: 'Canlı Fiyat',
+          tagColor: 'bg-emerald-100 text-emerald-800',
+          description: `${firstItem.market} ve diğer marketlerden anlık veri.`,
+          nutrition: null
+        });
+
+        newLivePriceMatrix[liveId] = {};
+        items.forEach(item => {
+          // Map market names to our internal IDs (m1-m5)
+          const marketMap: Record<string, string> = {
+            'getir': 'm1', 'migros': 'm2', 'şok': 'm3', 'a101': 'm4', 'carrefour': 'm5'
+          };
+          const mId = marketMap[item.market.toLowerCase()] || item.market;
+          newLivePriceMatrix[liveId][mId] = { price: item.price };
+        });
+      });
+
+      setLiveProducts(newLiveProducts);
+      setLivePriceMatrix(newLivePriceMatrix);
+    } catch (error) {
+      console.error('Live search error:', error);
+      toast({ variant: 'destructive', title: 'Arama Hatası', description: 'Canlı fiyatlar alınırken bir sorun oluştu.' });
+    } finally {
+      setIsLiveSearching(false);
+    }
+  };
+
+  const clearLiveSearch = () => {
+    setLiveProducts([]);
+    setLivePriceMatrix({});
+  };
+
   const simulateVoiceTyping = () => {
     setIsListening(true);
     setTimeout(() => {
@@ -480,23 +560,24 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
     }
   }, [cart.length, isCompareOpen, transferState.status]);
-  
+
   const isAppLoading = isAuthLoading || isProfileLoading || areAddressesLoading || isProductsLoading || isPricesLoading;
 
   const value: KilerContextType = {
-    cart, user, userProfile, isUserLoading: isAppLoading, authLoading, 
+    cart, user, userProfile, isUserLoading: isAppLoading, authLoading,
     products, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
     addresses,
     selectedAddressId,
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
     aiPrompt, isListening, isAiGenerating,
+    liveProducts, livePriceMatrix, isLiveSearching,
     addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry,
     signUpWithEmail, signInWithEmail, signInWithGoogle, signOut,
     addAddress, deleteAddress, selectAddress,
     openCart, closeCart, openCompare, closeCompare,
     setSelectedProduct, setSelectedRecipe,
     setPendingCheckout, setTransferState, addOrder,
-    setAiPrompt, simulateVoiceTyping, handleGenerateRecipe,
+    setAiPrompt, simulateVoiceTyping, handleGenerateRecipe, performLiveSearch, clearLiveSearch,
     getMinPriceData
   };
 

@@ -112,18 +112,23 @@ export const useCartOptimization = (cart: CartItem[], priceMatrix: PriceMatrix) 
 
     return { comparisonResults: singleResults, smartSplitOptimization: bestSplit, bestValidTotal: finalBestTotal };
   }, [cart, priceMatrix]);
-  
+
   return { comparisonResults, smartSplitOptimization, bestValidTotal };
 };
 
 export const useFilteredProducts = (products: Product[], searchQuery: string, activeCategory: string, sort: 'default' | 'price_asc' | 'price_desc', getMinPriceData: (id: string) => { price: number; oldPrice: number }, categories: MarketCategory[]) => {
   return useMemo(() => {
     let result = products.filter(p => {
-      const lowerQuery = searchQuery.toLocaleLowerCase('tr-TR');
-      const matchesSearch = p.name.toLocaleLowerCase('tr-TR').includes(lowerQuery) || p.category.toLocaleLowerCase('tr-TR').includes(lowerQuery);
-      
+      const lowerQuery = searchQuery.toLocaleLowerCase('tr-TR').trim();
+      const isSearching = lowerQuery.length > 0;
+
+      const matchesSearch = !isSearching ||
+        p.name.toLocaleLowerCase('tr-TR').includes(lowerQuery) ||
+        p.category.toLocaleLowerCase('tr-TR').includes(lowerQuery);
+
       const categoryFromData = categories.find(c => c.name === p.category);
-      const matchesCategory = activeCategory === 'all' || (categoryFromData && categoryFromData.id === activeCategory);
+      // If searching, we show anything that matches search. If not, we filter by category.
+      const matchesCategory = isSearching || activeCategory === 'all' || (categoryFromData && categoryFromData.id === activeCategory);
 
       return matchesSearch && matchesCategory;
     });

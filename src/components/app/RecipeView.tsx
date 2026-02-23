@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Wand2, Mic, Loader2, CookingPot, Sparkles } from 'lucide-react';
+import { Wand2, Mic, Loader2, CookingPot, Sparkles, Star, Calendar } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
 import RecipeCard from './RecipeCard';
+import { getDailyRecipes } from '@/lib/data';
 import type { Recipe, RecipeCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,22 +17,22 @@ interface RecipeViewProps {
 }
 
 const RecipeCardSkeleton = () => (
-    <div className="bg-card rounded-[32px] shadow-sm border p-6 space-y-4 animate-pulse">
-        <Skeleton className="h-64 w-full rounded-2xl" />
-        <div className="space-y-3">
-            <Skeleton className="h-8 w-3/4" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-1/2" />
-        </div>
-        <div className="flex justify-between items-center pt-5 border-t">
-            <div className="flex -space-x-3">
-                <Skeleton className="w-10 h-10 rounded-full"/>
-                <Skeleton className="w-10 h-10 rounded-full"/>
-                <Skeleton className="w-10 h-10 rounded-full"/>
-            </div>
-            <Skeleton className="h-10 w-28 rounded-xl" />
-        </div>
+  <div className="bg-card rounded-[32px] shadow-sm border p-6 space-y-4 animate-pulse">
+    <Skeleton className="h-64 w-full rounded-2xl" />
+    <div className="space-y-3">
+      <Skeleton className="h-8 w-3/4" />
+      <Skeleton className="h-4 w-full" />
+      <Skeleton className="h-4 w-1/2" />
     </div>
+    <div className="flex justify-between items-center pt-5 border-t">
+      <div className="flex -space-x-3">
+        <Skeleton className="w-10 h-10 rounded-full" />
+        <Skeleton className="w-10 h-10 rounded-full" />
+        <Skeleton className="w-10 h-10 rounded-full" />
+      </div>
+      <Skeleton className="h-10 w-28 rounded-xl" />
+    </div>
+  </div>
 );
 
 
@@ -39,17 +40,26 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
   const { generatedRecipes, aiPrompt, setAiPrompt, isListening, isAiGenerating, simulateVoiceTyping, handleGenerateRecipe } = useKilerContext();
   const [activeRecipeCategory, setActiveRecipeCategory] = useState('all');
 
-  const allDisplayRecipes = useMemo(() => [...generatedRecipes, ...staticRecipes], [generatedRecipes, staticRecipes]);
+  // Günlük tarifleri belirle (03:00 TR rotasyonu için getDailyRecipes kullanılır)
+  const dailyRecipes = useMemo(() => getDailyRecipes(staticRecipes), [staticRecipes]);
 
-  const filteredRecipes = useMemo(() => {
-    return allDisplayRecipes.filter(r => {
-      const matchesCategory = activeRecipeCategory === 'all' || r.category === activeRecipeCategory;
-      return matchesCategory;
-    });
-  }, [activeRecipeCategory, allDisplayRecipes]);
-  
+  // Statik (günlük) tarifler — kategori filtresi uygulanır
+  const filteredStaticRecipes = useMemo(() => {
+    return dailyRecipes.filter(r =>
+      activeRecipeCategory === 'all' || r.category === activeRecipeCategory
+    );
+  }, [activeRecipeCategory, dailyRecipes]);
+
+  // AI üretilen tarifler — sadece kendi bölümünde gösterilir, ayrı tutulur
+  const filteredGeneratedRecipes = useMemo(() => {
+    return generatedRecipes.filter(r =>
+      activeRecipeCategory === 'all' || r.category === activeRecipeCategory
+    );
+  }, [activeRecipeCategory, generatedRecipes]);
+
   return (
     <div>
+      {/* ─── Üst Banner & AI Giriş Alanı ─────────────────────────────── */}
       <div className="bg-card p-6 rounded-b-[40px] shadow-sm relative overflow-hidden">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-2 mb-3">
@@ -60,33 +70,34 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
           </div>
           <h2 className="text-3xl font-black mb-2 leading-tight text-foreground">Ne Yemek İstersiniz?</h2>
           <p className="text-muted-foreground text-sm font-medium mb-6 max-w-md">
-            Malzemelerinizi yazın veya söyleyin. Size özel tarif ve pazar sepeti oluşturayım.
+            Elinizdeki malzemeleri veya canınızın istediği yemeği yazın. Size özel tarif üretelim.
           </p>
 
           <div className="relative bg-background rounded-2xl p-2 border shadow-sm">
             <Textarea
-               value={aiPrompt}
-               onChange={e => setAiPrompt(e.target.value)}
-               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerateRecipe(); }}}
-               placeholder="Örn: Evde yumurta ve un var. Tatlı ne yapabilirim?"
-               className="w-full bg-transparent text-foreground placeholder:text-muted-foreground text-sm font-medium focus-visible:ring-0 outline-none resize-none h-20 p-3 border-none"
-               disabled={isAiGenerating}
+              value={aiPrompt}
+              onChange={e => setAiPrompt(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerateRecipe(); } }}
+              placeholder="Örn: Evde yumurta ve un var. Tatlı ne yapabilirim?"
+              className="w-full bg-transparent text-foreground placeholder:text-muted-foreground text-sm font-medium focus-visible:ring-0 outline-none resize-none h-20 p-3 border-none"
+              disabled={isAiGenerating}
             />
             <div className="flex justify-between items-end px-2 pb-1">
               <Button onClick={simulateVoiceTyping} size="icon" variant="ghost" className={cn("rounded-full transition-all active:scale-90 text-muted-foreground", isListening ? 'bg-destructive/10 text-destructive animate-pulse' : 'hover:bg-primary/10 hover:text-primary')} disabled={isAiGenerating}>
                 <Mic className="w-5 h-5" />
               </Button>
               <Button onClick={handleGenerateRecipe} disabled={!aiPrompt.trim() || isAiGenerating} className="px-5 py-2.5 h-auto bg-primary text-primary-foreground rounded-full font-black text-sm shadow-lg shadow-primary/30 hover:bg-primary/90 active:scale-95">
-                {isAiGenerating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Üretiliyor</> : <><Wand2 className="w-4 h-4 mr-2" /> Tarifi Üret</>}
+                {isAiGenerating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Üretiliyor</> : <><Wand2 className="w-4 h-4 mr-2" />Tarifi Üret</>}
               </Button>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="p-5 mt-4 max-w-5xl mx-auto space-y-8">
+      <div className="p-5 mt-4 max-w-5xl mx-auto space-y-10">
+
+        {/* ─── Kategori Filtresi ─────────────────────────────────────── */}
         <div>
-          <h3 className="text-xl font-black text-foreground mb-4 px-1">Tarif Kategorileri</h3>
           <div className="flex overflow-x-auto gap-3 no-scrollbar pb-2 select-none">
             {categories.map(cat => (
               <button
@@ -102,24 +113,54 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
             ))}
           </div>
         </div>
-        
+
+        {/* ─── AI Üretilen Tarif (varsa) ─────────────────────────────── */}
+        {(isAiGenerating || filteredGeneratedRecipes.length > 0) && (
+          <div>
+            <h3 className="text-xl font-black text-foreground mb-1 flex items-center gap-2 px-1">
+              <Star className="w-5 h-5 text-primary fill-primary" />
+              Senin Tarifin
+            </h3>
+            <p className="text-xs text-muted-foreground font-medium mb-4 px-1">
+              Yapay zeka şefinizin size özel ürettiği tarif
+            </p>
+            <div className="grid md:grid-cols-2 gap-6">
+              {isAiGenerating && <RecipeCardSkeleton />}
+              {filteredGeneratedRecipes.map(recipe => (
+                <RecipeCard key={recipe.id} recipe={recipe} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ─── Günün Tarifleri (Statik) ──────────────────────────────── */}
         <div>
-          <h3 className="text-xl font-black text-foreground mb-4 flex items-center gap-2 px-1">
-            <CookingPot className="w-6 h-6 text-primary" /> Şefin Seçimleri
-          </h3>
+          <div className="flex items-center justify-between mb-1 px-1">
+            <h3 className="text-xl font-black text-foreground flex items-center gap-2">
+              <CookingPot className="w-6 h-6 text-primary" />
+              Günün Tarifleri
+            </h3>
+            <div className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase bg-secondary/50 px-2 py-1 rounded-lg">
+              <Calendar className="w-3 h-3" />
+              03:00'da Yenilenir
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground font-medium mb-4 px-1">
+            Herkes için seçilmiş, her kategoriden öneriler
+          </p>
           <div className="grid md:grid-cols-2 gap-6">
-            {isAiGenerating && <RecipeCardSkeleton />}
-            {filteredRecipes.length > 0 ? (
-                filteredRecipes.map(recipe => (
-                  <RecipeCard key={recipe.id} recipe={recipe} />
-                ))
-            ) : !isAiGenerating ? (
+            {filteredStaticRecipes.length > 0 ? (
+              filteredStaticRecipes.map(recipe => (
+                <RecipeCard key={recipe.id} recipe={recipe} />
+              ))
+            ) : (
               <div className="text-center py-10 opacity-60 md:col-span-2">
                 <p className="font-bold text-muted-foreground">Bu kategoriye ait tarif bulunamadı.</p>
               </div>
-            ) : null}
+            )}
           </div>
         </div>
+
       </div>
     </div>
   );

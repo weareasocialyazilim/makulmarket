@@ -12,7 +12,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
-  const { products, isUserLoading } = useKilerContext();
+  const { products, isUserLoading, performLiveSearch, clearLiveSearch, isLiveSearching } = useKilerContext();
+
+  const handleSearch = () => {
+    if (searchQuery.trim().length >= 2) {
+      performLiveSearch(searchQuery);
+    } else if (searchQuery.trim().length === 0) {
+      clearLiveSearch();
+    }
+  };
 
   return (
     <div className="animate-in fade-in duration-500">
@@ -28,21 +36,27 @@ export default function HomePage() {
           <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-md mx-auto">
             Market fiyatlarını karşılaştır, en ucuz sepeti anında oluştur ve kâr et.
           </p>
-
           <div className="relative max-w-lg mx-auto">
             <Input
               type="text"
               placeholder="Hangi ürünü arıyorsunuz? (Örn: Süt, Domates...)"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (e.target.value.length === 0) clearLiveSearch();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSearch();
+              }}
               className="w-full text-base rounded-full py-4 pl-12 pr-32 sm:pr-28 h-16 border-2 focus-visible:ring-primary/20 focus-visible:ring-4"
             />
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <Button 
+            <Button
               className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full h-12 px-6 font-bold shadow-lg shadow-primary/20"
-              onClick={() => { /* Future: could auto-scroll to results */ }}
+              disabled={isLiveSearching}
+              onClick={handleSearch}
             >
-              Ara
+              {isLiveSearching ? "Aranıyor..." : "Ara"}
             </Button>
           </div>
         </div>
@@ -107,18 +121,18 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-      
+
       {/* === Market View Section === */}
       <div className="border-t border-border">
         {isUserLoading ? (
-            <div className="p-5">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-3xl" />)}
-              </div>
+          <div className="p-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-3xl" />)}
             </div>
+          </div>
         ) : (
-          <MarketView 
-            products={products} 
+          <MarketView
+            products={products}
             categories={MARKET_CATEGORIES}
             searchQuery={searchQuery}
             activeCategory={activeCategory}
