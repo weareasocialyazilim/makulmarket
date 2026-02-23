@@ -12,6 +12,7 @@ export const PLACEHOLDER_IMAGES: ImagePlaceholder[] = data.placeholderImages;
 const imageMap = new Map(PLACEHOLDER_IMAGES.map(img => [img.id, img.imageUrl]));
 
 export const getImageUrl = (idOrUrl: string): string => {
-  if (idOrUrl.startsWith('http')) return idOrUrl;
-  return imageMap.get(idOrUrl) || 'https://picsum.photos/seed/placeholder/200/200';
+  const safeInput = (idOrUrl || '').trim();
+  if (safeInput.startsWith('http')) return safeInput;
+  return imageMap.get(safeInput) || 'https://placehold.co/600x400/e5e7eb/6b7280?text=Makul+Market';
 };

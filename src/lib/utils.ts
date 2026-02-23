@@ -5,14 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-const tryCurrencyFormatter = new Intl.NumberFormat("tr-TR", {
-  style: "currency",
-  currency: "TRY",
+const tryNumberFormatter = new Intl.NumberFormat("tr-TR", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
 export function formatTRY(value: number): string {
-  if (!Number.isFinite(value)) return tryCurrencyFormatter.format(0);
-  return tryCurrencyFormatter.format(value);
+  if (!Number.isFinite(value)) return `${tryNumberFormatter.format(0)} TL`;
+  return `${tryNumberFormatter.format(value)} TL`;
 }

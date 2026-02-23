@@ -20,9 +20,11 @@ export default function RecipeDetailModal() {
   const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [swappedIngredients, setSwappedIngredients] = useState<Record<string, string>>({});
+  const [modalImageSrc, setModalImageSrc] = useState('');
 
   useEffect(() => {
     if (selectedRecipe) {
+      setModalImageSrc(getImageUrl(selectedRecipe.image));
       setServingsCount(selectedRecipe.baseServings);
       const initialSelected: string[] = [];
       selectedRecipe.ingredients.forEach(ing => {
@@ -142,7 +144,13 @@ export default function RecipeDetailModal() {
       <DialogContent hideClose className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex-1 overflow-y-auto max-h-[85dvh]">
           <div className="relative h-64 sm:h-80 w-full flex-shrink-0">
-            <Image src={getImageUrl(selectedRecipe.image)} alt={selectedRecipe.title} fill className="object-cover" />
+            <Image
+              src={modalImageSrc || getImageUrl(selectedRecipe.image)}
+              alt={selectedRecipe.title}
+              fill
+              className="object-cover"
+              onError={() => setModalImageSrc('https://placehold.co/1200x800/e5e7eb/6b7280?text=Makul+Market')}
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-white via-slate-900/20 to-slate-900/40"></div>
 
             <div className="absolute top-5 right-5 flex gap-2 z-50">
