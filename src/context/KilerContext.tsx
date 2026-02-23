@@ -19,6 +19,8 @@ interface KilerContextType {
   user: User | null;
   userProfile: UserProfile | null;
   isUserLoading: boolean;
+  pendingVerificationEmail: string | null;
+  hasPlatformAccess: boolean;
   authLoading: false | 'email' | 'google';
   products: Product[];
   pantry: Pantry;
@@ -95,17 +97,33 @@ const KilerContext = createContext<KilerContextType | undefined>(undefined);
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
+  const pendingVerificationStorageKey = 'makul_pending_verification_email';
 
   const [user, setUser] = useState<User | null>(null);
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const pending = localStorage.getItem(pendingVerificationStorageKey);
+    if (pending) setPendingVerificationEmail(pending);
+  }, []);
 
   // Initialize Auth state from Supabase
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
+      if (session?.user) {
+        if (typeof window !== 'undefined') localStorage.removeItem(pendingVerificationStorageKey);
+        setPendingVerificationEmail(null);
+      }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      if (session?.user) {
+        if (typeof window !== 'undefined') localStorage.removeItem(pendingVerificationStorageKey);
+        setPendingVerificationEmail(null);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -425,7 +443,12 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
             toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz! Lütfen e-postanızı doğrulayın.' });
           }
         } else {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(pendingVerificationStorageKey, email);
+          }
+          setPendingVerificationEmail(email);
           toast({ title: 'Hesap Oluşturuldu!', description: 'Doğrulama e-postasını açıp hesabınızı onaylayın.' });
+          router.push('/');
         }
       }
 
@@ -497,6 +520,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
     if (!error) {
+      if (typeof window !== 'undefined') localStorage.removeItem(pendingVerificationStorageKey);
+      setPendingVerificationEmail(null);
       setCart([]);
       setFavorites([]);
       setOrders([]);
@@ -735,9 +760,10 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, [cart.length, isCompareOpen, transferState.status]);
 
   const isAppLoading = areAddressesLoading || isProfileLoading || isLiveSearching;
+  const hasPlatformAccess = !!user || !!pendingVerificationEmail;
 
   const value: KilerContextType = {
-    cart, user, userProfile, isUserLoading: isAppLoading, authLoading,
+    cart, user, userProfile, isUserLoading: isAppLoading, pendingVerificationEmail, hasPlatformAccess, authLoading,
     products, pantry, favorites, orders, chefScore, priceMatrix, flashingProducts, generatedRecipes,
     addresses,
     selectedAddressId,

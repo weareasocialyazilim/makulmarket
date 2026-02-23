@@ -11,7 +11,7 @@ import { NutritionBar } from "@/components/app/NutritionBar";
 import { useRouter } from "next/navigation";
 
 export default function ProductDetailModal() {
-  const { products, selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, user, getMinPriceData, findAlternatives } = useKilerContext();
+  const { products, selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, hasPlatformAccess, getMinPriceData, findAlternatives } = useKilerContext();
   const router = useRouter();
 
   if (!selectedProduct) return null;
@@ -23,7 +23,7 @@ export default function ProductDetailModal() {
   const relatedProducts = products.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 3);
 
   const handleTogglePantry = () => {
-    if (!user) {
+    if (!hasPlatformAccess) {
       setSelectedProduct(null);
       router.push('/profile');
       return;

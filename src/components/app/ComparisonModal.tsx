@@ -14,12 +14,12 @@ import { AddressIcon } from '@/components/app/AddressIcon';
 import { useRouter } from 'next/navigation';
 
 export default function ComparisonModal() {
-  const { isCompareOpen, closeCompare, cart, priceMatrix, user, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId, findAlternatives, getMinPriceData, setSelectedProduct } = useKilerContext();
+  const { isCompareOpen, closeCompare, cart, priceMatrix, user, hasPlatformAccess, pendingCheckout, setPendingCheckout, transferState, setTransferState, addOrder, addresses, selectedAddressId, findAlternatives, getMinPriceData, setSelectedProduct } = useKilerContext();
   const { comparisonResults, smartSplitOptimization } = useCartOptimization(cart, priceMatrix);
   const router = useRouter();
 
   const handleStartTransfer = (marketsToTransfer: Market[], checkoutTotal: number, breakdownData?: Record<string, CartItem[]>, missingItemsList: Product[] = []) => {
-    if (!user) {
+    if (!hasPlatformAccess) {
       setPendingCheckout(true);
       closeCompare();
       router.push('/profile');

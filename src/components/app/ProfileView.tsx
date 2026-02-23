@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useKilerContext } from '@/context/KilerContext';
-import { User, Gift, Trophy, LogOut, Loader2, Phone } from 'lucide-react';
+import { MailCheck, User, Gift, Trophy, LogOut, Loader2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { OrdersView } from './profile/OrdersView';
@@ -16,7 +16,7 @@ import { LoginForm } from '../auth/LoginForm';
 import Link from 'next/link';
 
 export default function ProfileView() {
-  const { user, userProfile, isUserLoading, signOut, chefScore, orders, addresses, addAddress, deleteAddress } = useKilerContext();
+  const { user, userProfile, isUserLoading, pendingVerificationEmail, signOut, chefScore, orders, addresses, addAddress, deleteAddress } = useKilerContext();
   const [profileView, setProfileView] = useState<'main' | 'orders' | 'pantry' | 'favorites' | 'addresses'>('main');
 
   let userLevel = 1, levelTitle = 'Çırak Şef', nextTarget = 200;
@@ -51,7 +51,7 @@ export default function ProfileView() {
 
   return (
     <div className="p-6 flex flex-col items-center">
-      {!user ? (
+      {!user && !pendingVerificationEmail ? (
         <div className="w-full max-w-sm flex flex-col items-center text-center py-10">
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
@@ -65,6 +65,21 @@ export default function ProfileView() {
               <SignUpForm />
             </TabsContent>
           </Tabs>
+        </div>
+      ) : !user && pendingVerificationEmail ? (
+        <div className="w-full max-w-sm flex flex-col items-center text-center py-10">
+          <div className="w-full rounded-2xl border border-blue-200 bg-blue-50 p-5">
+            <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-blue-100 flex items-center justify-center">
+              <MailCheck className="w-7 h-7 text-blue-700" />
+            </div>
+            <h3 className="text-lg font-black text-blue-900">Hesabınız Onay Bekliyor</h3>
+            <p className="text-sm text-blue-900/80 font-medium mt-2">
+              Doğrulama e-postası <b>{pendingVerificationEmail}</b> adresine gönderildi.
+            </p>
+            <p className="text-xs text-blue-800/80 mt-2">
+              Onay tamamlanana kadar platformu kullanabilirsiniz.
+            </p>
+          </div>
         </div>
       ) : user && userProfile ? (
         <div className="w-full max-w-sm flex flex-col items-center">
