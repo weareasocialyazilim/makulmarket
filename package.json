@@ -63,7 +63,7 @@
     "tailwindcss": "^3.4.1",
     "typescript": "^5.9.3"
   },
-  "description": "This is a NextJS starter in Firebase Studio.",
+  "description": "Makul Market: Türkiye'nin akıllı market fiyat karşılaştırma ve sepet optimizasyon platformu. Şok, Migros, A101 ve Carrefour verileriyle en ucuz sepeti bulun.",
   "main": "index.js",
   "directories": {
     "doc": "docs"
