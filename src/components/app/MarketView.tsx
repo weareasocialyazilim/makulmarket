@@ -20,11 +20,11 @@ interface MarketViewProps {
 
 export default function MarketView({ products, categories, searchQuery, activeCategory, onCategoryChange }: MarketViewProps) {
   const [marketSort, setMarketSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
-  
+
   const { getMinPriceData } = useKilerContext();
 
   const filteredProducts = useFilteredProducts(products, searchQuery, activeCategory, marketSort, getMinPriceData, categories);
-  
+
   const activeCategoryName = useMemo(() => {
     if (searchQuery) return `Arama Sonuçları: "${searchQuery}"`;
     const category = categories.find(c => c.id === activeCategory);
@@ -56,32 +56,45 @@ export default function MarketView({ products, categories, searchQuery, activeCa
       <div className="flex-1 p-5">
         {!searchQuery && activeCategory === 'all' && (
           <div className="mb-6 bg-gradient-to-r from-amber-400 to-orange-500 rounded-3xl p-5 shadow-lg shadow-orange-500/20 text-white flex items-center justify-between overflow-hidden relative select-none cursor-pointer hover:scale-[1.01] transition-transform">
-             <div className="absolute right-0 top-0 opacity-20 transform translate-x-4 -translate-y-4">
-               <Megaphone className="w-32 h-32 text-white/50 animate-pulse" />
-             </div>
-             <div className="relative z-10">
-               <span className="bg-white/20 px-2 py-1 rounded-[10px] text-[10px] font-black uppercase tracking-widest mb-2 inline-block shadow-sm">Haftanın Fırsatı</span>
-               <h2 className="text-2xl font-black leading-tight mb-1">Temel Gıdada<br/>Dev İndirimler</h2>
-               <p className="text-sm font-medium text-amber-50">Marketleri kıyasla, en ucuzunu sepetine at.</p>
-             </div>
+            <div className="absolute right-0 top-0 opacity-20 transform translate-x-4 -translate-y-4">
+              <Megaphone className="w-32 h-32 text-white/50 animate-pulse" />
+            </div>
+            <div className="relative z-10">
+              <span className="bg-white/20 px-2 py-1 rounded-[10px] text-[10px] font-black uppercase tracking-widest mb-2 inline-block shadow-sm">Haftanın Fırsatı</span>
+              <h2 className="text-2xl font-black leading-tight mb-1">Temel Gıdada<br />Dev İndirimler</h2>
+              <p className="text-sm font-medium text-amber-50">Marketleri kıyasla, en ucuzunu sepetine at.</p>
+            </div>
           </div>
         )}
 
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-black text-foreground tracking-tight">{activeCategoryName}</h2>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="text-xs font-black text-primary bg-primary/10 px-3 py-2 h-auto rounded-lg flex items-center gap-1.5 uppercase tracking-wide hover:bg-primary/20 hover:text-primary">
-                <Filter className="w-3.5 h-3.5" />
-                {marketSort === 'default' ? 'Önerilen Sıralama' : marketSort === 'price_asc' ? 'En Düşük Fiyat' : 'En Yüksek Fiyat'}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setMarketSort('default')} className={cn(marketSort === 'default' && 'font-bold bg-secondary')}>Önerilen</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setMarketSort('price_asc')} className={cn(marketSort === 'price_asc' && 'font-bold bg-secondary')}>En Düşük Fiyat</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setMarketSort('price_desc')} className={cn(marketSort === 'price_desc' && 'font-bold bg-secondary')}>En Yüksek Fiyat</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <h2 className="text-2xl font-black text-foreground tracking-tight">{activeCategoryName}</h2>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-black uppercase text-muted-foreground mr-1">Sırala:</span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-9 px-4 rounded-xl font-bold border-gray-200">
+                  {marketSort === 'price_asc' ? 'En Düşük Fiyat' : marketSort === 'price_desc' ? 'En Yüksek Fiyat' : 'Önerilen'}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="rounded-xl font-bold">
+                <DropdownMenuItem onClick={() => setMarketSort('default')}>Önerilen</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setMarketSort('price_asc')}>En Düşük Fiyat</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setMarketSort('price_desc')}>En Yüksek Fiyat</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+
+        <div className="mb-6 bg-amber-50/50 border border-amber-200/50 rounded-2xl p-3 flex items-start gap-3">
+          <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+            <span className="text-amber-600 text-lg">⚖️</span>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold text-amber-900 leading-snug">
+              Fiyatlar marketlerde anlık olarak değişebilir. Makul Market bir asistan olarak en güncel veriyi sunmaya çalışır ancak nihai fiyat marketin kendi sitesinde belirlenir.
+            </p>
+          </div>
         </div>
 
         {filteredProducts.length === 0 ? (

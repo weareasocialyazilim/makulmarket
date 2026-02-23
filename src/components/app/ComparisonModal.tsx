@@ -240,6 +240,16 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix }: any
             </div>
           </div>
         )}
+
+        <div className="bg-muted/50 rounded-2xl border p-4">
+          <div className="flex items-center gap-2 mb-2 text-muted-foreground">
+            <Info className="w-4 h-4" />
+            <h4 className="text-xs font-black uppercase tracking-wider">Sorumluluk Beyanı</h4>
+          </div>
+          <p className="text-[11px] font-medium text-muted-foreground leading-relaxed">
+            Makul Market bir alışveriş asistanıdır. Market sitelerine yönlendirilen ürünlerdeki fiyat, stok ve kampanya değişimlerinden platformumuz sorumlu tutulamaz. Amacımız size en avantajlı yolu göstermektir.
+          </p>
+        </div>
       </div>
       <div className="p-6 border-t pb-safe">
         <Button onClick={onFinish} variant="secondary" className="w-full h-12 text-foreground/80 font-bold rounded-xl">

@@ -204,6 +204,23 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     initDiscovery();
   }, [firestore]);
 
+  // One-time legal / welcome disclaimer
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hasSeen = localStorage.getItem('makul_disclaimer_v1');
+      if (!hasSeen) {
+        setTimeout(() => {
+          toast({
+            title: "Hoş Geldiniz! 🛒",
+            description: "Makul Market bir alışveriş asistanıdır. Fiyatlar marketlerde anlık değişebilir; amacımız size her zaman en makul yolu sunmaktır.",
+            duration: 8000,
+          });
+          localStorage.setItem('makul_disclaimer_v1', 'true');
+        }, 1500);
+      }
+    }
+  }, []);
+
   const verifyCartPrices = async () => {
     // This will perform a quick re-scrape of items in cart
     toast({
