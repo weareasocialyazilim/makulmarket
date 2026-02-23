@@ -90,9 +90,9 @@ export default function HomePage() {
       </div>
 
       {shouldShowIntroControls && !isIntroHidden && (
-        <div className="max-w-5xl mx-auto px-6 mt-5">
+        <div className="max-w-5xl mx-auto px-6 mt-5 mb-4">
           <div className="rounded-2xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50/70 p-4 sm:p-5 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div>
                 <span className="inline-flex items-center rounded-full bg-white/80 border border-emerald-200 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700">
                   Kısa Tanıtım
@@ -101,11 +101,11 @@ export default function HomePage() {
                   İstersen detayları aç, istersen direkt ürünlere geç.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 sm:justify-end sm:shrink-0">
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-9 text-xs font-black"
+                  className="h-9 text-xs font-black w-full sm:w-auto"
                   onClick={() => setIsIntroExpanded(prev => !prev)}
                 >
                   {isIntroExpanded ? <ChevronUp className="w-4 h-4 mr-1" /> : <ChevronDown className="w-4 h-4 mr-1" />}
@@ -114,7 +114,7 @@ export default function HomePage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="h-9 text-xs font-black text-muted-foreground hover:text-foreground"
+                  className="h-9 text-xs font-black text-muted-foreground hover:text-foreground w-full sm:w-auto"
                   onClick={hideIntroPermanently}
                 >
                   <EyeOff className="w-4 h-4 mr-1" />
