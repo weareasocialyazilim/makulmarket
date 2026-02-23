@@ -394,6 +394,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         email,
         password,
         options: {
+          emailRedirectTo: window.location.origin,
           data: {
             first_name: firstName,
             last_name: lastName,
@@ -429,7 +430,11 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       }
 
     } catch (error: any) {
-      toast({ variant: 'destructive', title: 'Kayıt Başarısız', description: error.message || 'Bir hata oluştu.' });
+      const errorMessage =
+        error?.message === 'Failed to fetch'
+          ? 'Sunucuya bağlanılamadı. İnternet bağlantınızı, reklam engelleyiciyi ve Supabase URL ayarlarını kontrol edin.'
+          : (error?.message || 'Bir hata oluştu.');
+      toast({ variant: 'destructive', title: 'Kayıt Başarısız', description: errorMessage });
     } finally {
       setAuthLoading(false);
     }
