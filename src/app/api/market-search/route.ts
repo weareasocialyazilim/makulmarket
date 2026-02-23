@@ -65,9 +65,9 @@ export async function GET(request: Request) {
             cache: 'no-store'
         }).then(res => res.ok ? res.json() as Promise<MarketFiyatiResponse> : null).catch(() => null);
 
-        // 2. ADIM: Python Scraper Servisi (Getir, Şok) - Port 8000'de çalışır
-        // Kendi sunucumuz olduğu için timeout vb. eklenebilir
-        const scraperPromise = fetch(`http://127.0.0.1:8000/api/search?q=${encodeURIComponent(q)}`, {
+        // 2. ADIM: Python Scraper Servisi (Getir, Şok) - Dışarıdan veya Lokalden erişim
+        const scraperBaseUrl = process.env.SCRAPER_SERVICE_URL || 'http://127.0.0.1:8000';
+        const scraperPromise = fetch(`${scraperBaseUrl}/api/search?q=${encodeURIComponent(q)}`, {
             cache: 'no-store'
         }).then(res => res.ok ? res.json() as Promise<ScraperResult[]> : []).catch(() => []);
 

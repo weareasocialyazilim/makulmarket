@@ -19,7 +19,12 @@ interface UnifiedProductResult {
 const DISCOVERY_KEYWORDS = ['Süt', 'Ekmek', 'Yumurta', 'Peynir', 'Patates', 'Domates', 'Sıvı Yağ', 'Şeker', 'Çay', 'Makarna'];
 
 export async function POST(request: Request) {
-    // Basic auth check or key check could be added here
+    // Basic security check
+    const { searchParams } = new URL(request.url);
+    const secret = searchParams.get('secret');
+    if (secret !== process.env.API_SECRET && process.env.NODE_ENV === 'production') {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
     try {
         const app = getApps().length === 0 ? initializeClientApp(firebaseConfig) : getApps()[0];
@@ -29,11 +34,14 @@ export async function POST(request: Request) {
         console.log('Starting Daily Discovery Sync...');
         const allDiscoveryProducts: UnifiedProductResult[] = [];
 
+        // Use environment variable for internal API calls in production
+        const apiBaseUrl = process.env.API_BASE_URL || 'http://127.0.0.1:9002';
+
         // For each keyword, fetch top 3 results
         for (const q of DISCOVERY_KEYWORDS) {
             try {
-                // Call internal market-search logic (fetch from localhost to reuse the logic)
-                const res = await fetch(`http://127.0.0.1:9002/api/market-search?q=${encodeURIComponent(q)}`, {
+                // Call internal market-search logic
+                const res = await fetch(`${apiBaseUrl}/api/market-search?q=${encodeURIComponent(q)}`, {
                     cache: 'no-store'
                 });
                 if (res.ok) {
