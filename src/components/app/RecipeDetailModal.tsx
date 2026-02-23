@@ -244,7 +244,7 @@ export default function RecipeDetailModal() {
         </div>
         <div className="p-5 bg-card border-t pb-safe flex-shrink-0 z-10 flex items-center justify-between gap-4">
           <div>
-            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Eklenecek Tutar (TL)</span>
+            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Eklenecek Tutar</span>
             <span className="text-3xl font-black text-primary leading-none">{formatTRY(recipeModalTotal)}</span>
           </div>
           <Button onClick={addSmartRecipeToCart} disabled={recipeSelectedItems.length === 0} className="h-14 px-6 text-base font-black rounded-2xl shadow-xl shadow-primary/30 flex-1">
