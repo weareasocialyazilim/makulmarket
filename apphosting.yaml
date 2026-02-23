@@ -5,3 +5,20 @@ runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
   maxInstances: 1
+
+env:
+  # Canlı Uygulama Adresi
+  - variable: API_BASE_URL
+    value: https://makulmarket--studio-868189083-fd15d.us-east4.hosted.app
+  
+  # Python Scraper Servisi (Canlıdaki Adresi Buraya Tanımlanmalı)
+  - variable: SCRAPER_SERVICE_URL
+    value: https://scraper.makulmarket.com
+  
+  # API Güvenlik Anahtarı (Secret Manager üzerinden yönetilmesi en güvenlisidir)
+  - variable: API_SECRET
+    availability:
+      - BUILD
+      - RUNTIME
+    secret: MAKUL_API_SECRET_KEY
+
