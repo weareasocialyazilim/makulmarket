@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Timer, Users, Trophy, Sparkles, Heart } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { getSafeProduct } from "@/lib/data";
-import { useRecipeLikes } from "@/firebase/firestore/use-recipe-likes";
+import { useSupabaseRecipeLikes } from "@/hooks/useSupabaseRecipeLikes";
 import { getImageUrl } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
 import type { Recipe } from "@/lib/types";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 
 export default function RecipeCard({ recipe }: { recipe: Recipe }) {
   const { setSelectedRecipe, products } = useKilerContext();
-  const { likes, isLiked, isLoading: isLikeLoading, toggleLike } = useRecipeLikes(recipe.id);
+  const { likes, isLiked, isLoading: isLikeLoading, toggleLike } = useSupabaseRecipeLikes(recipe.id);
   const isAI = recipe.id.startsWith('ai-');
 
   return (

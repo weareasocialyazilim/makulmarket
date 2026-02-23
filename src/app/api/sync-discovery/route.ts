@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getApps, initializeApp as initializeClientApp } from 'firebase/app';
-import { getFirestore, collection, doc, setDoc, query, where, getDocs, deleteDoc } from 'firebase/firestore';
-import { firebaseConfig } from '@/firebase/config';
+import { supabase } from '@/lib/supabase';
 
 // Reusing the interface from market-search
 interface UnifiedProductResult {
@@ -27,11 +25,7 @@ export async function POST(request: Request) {
     }
 
     try {
-        const app = getApps().length === 0 ? initializeClientApp(firebaseConfig) : getApps()[0];
-        const db = getFirestore(app);
-        const discoveryColl = collection(db, 'discovery_products');
-
-        console.log('Starting Daily Discovery Sync...');
+        console.log('Starting Daily Discovery Sync (Supabase)...');
         const allDiscoveryProducts: UnifiedProductResult[] = [];
 
         // Use environment variable for internal API calls in production
@@ -57,15 +51,29 @@ export async function POST(request: Request) {
         }
 
         if (allDiscoveryProducts.length > 0) {
-            // Clear old discovery products (optional or overwrite)
-            // For simplicity, we'll overwrite by ID or add new ones with a timestamp
             const syncTime = new Date().toISOString();
 
-            for (const product of allDiscoveryProducts) {
-                await setDoc(doc(discoveryColl, product.id), {
-                    ...product,
-                    syncedAt: syncTime
-                });
+            // Transform data for Supabase (naming conventions)
+            const supabaseData = allDiscoveryProducts.map(p => ({
+                id: p.id,
+                title: p.title,
+                brand: p.brand,
+                market: p.market,
+                price: p.price,
+                volume: p.volume,
+                unit_price: p.unitPrice,
+                image_url: p.imageUrl,
+                source: p.source,
+                synced_at: syncTime
+            }));
+
+            // Upsert into Supabase
+            const { error: upsertError } = await supabase
+                .from('discovery_products')
+                .upsert(supabaseData, { onConflict: 'id' });
+
+            if (upsertError) {
+                throw upsertError;
             }
 
             return NextResponse.json({
@@ -78,7 +86,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: false, message: 'No products found to sync' });
 
     } catch (error) {
-        console.error('Sync Discovery Error:', error);
+        console.error('Sync Discovery Error (Supabase):', error);
         return NextResponse.json({ error: 'Sync failed' }, { status: 500 });
     }
 }

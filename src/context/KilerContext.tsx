@@ -2,22 +2,14 @@
 
 import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  GoogleAuthProvider,
-  signInWithPopup,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
-  User
-} from 'firebase/auth';
-import { doc, setDoc, getDoc, collection, addDoc, deleteDoc, getDocs, query, limit, orderBy } from 'firebase/firestore';
+import { User } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 
 import type { CartItem, Product, UserProfile, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
 import { INITIAL_PANTRY, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
-import { useAuth, useFirestore, useUser, useCollection, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { STATIC_PRODUCTS, STATIC_PRICE_MATRIX } from '@/lib/static-data';
 
 
@@ -104,9 +96,20 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
 
-  const auth = useAuth();
-  const firestore = useFirestore();
-  const { user, isUserLoading: isAuthLoading } = useUser();
+  const [user, setUser] = useState<User | null>(null);
+
+  // Initialize Auth state from Supabase
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Data State
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -121,6 +124,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [generatedRecipes, setGeneratedRecipes] = useState<Recipe[]>([]);
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [addresses, setAddresses] = useState<UserAddress[]>([]);
+  const [areAddressesLoading, setAddressesLoading] = useState(false);
   const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [livePriceMatrix, setLivePriceMatrix] = useState<PriceMatrix>({});
   const [isLiveSearching, setIsLiveSearching] = useState(false);
@@ -154,41 +159,41 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   // Initial search to populate homepage on first load
   useEffect(() => {
     const initDiscovery = async () => {
-      if (!firestore) return;
-
       const newLivePriceMatrix: PriceMatrix = {};
       try {
-        const discoveryColl = collection(firestore, 'discovery_products');
-        const q = query(discoveryColl, limit(40));
-        const snapshot = await getDocs(q);
+        const { data: discoveryData, error } = await supabase
+          .from('discovery_products')
+          .select('*')
+          .limit(40);
 
-        if (!snapshot.empty) {
+        if (error) throw error;
+
+        if (discoveryData && discoveryData.length > 0) {
           const productsFromDb: Product[] = [];
-          snapshot.forEach(doc => {
-            const data = doc.data();
+          discoveryData.forEach(item => {
             productsFromDb.push({
-              id: doc.id,
-              name: data.brand ? `${data.brand} ${data.title}` : data.title,
-              volume: data.volume || "",
+              id: item.id,
+              name: item.brand ? `${item.brand} ${item.title}` : item.title,
+              volume: item.volume || "",
               baseAmount: 1,
-              unitType: (data.volume?.toLowerCase().includes('kg') || data.volume?.toLowerCase().includes(' l')) ? 'kg' : 'adet',
+              unitType: (item.volume?.toLowerCase().includes('kg') || item.volume?.toLowerCase().includes(' l')) ? 'kg' : 'adet',
               category: 'Popüler Ürünler',
-              image: data.imageUrl || 'p1',
+              image: item.image_url || 'p1',
               tag: 'Güncel Fiyat',
               tagColor: 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm',
-              description: `${data.market} market verisidir. Son güncelleme: ${data.syncedAt ? new Date(data.syncedAt).toLocaleDateString('tr-TR') : 'Bugün'}`,
+              description: `${item.market} market verisidir. Son güncelleme: ${item.synced_at ? new Date(item.synced_at).toLocaleDateString('tr-TR') : 'Bugün'}`,
               nutrition: null
             });
 
             // Populate price matrix for discovery item
-            const mId = data.market.toLowerCase().startsWith('getir') ? 'm1' :
-              data.market.toLowerCase().startsWith('migros') ? 'm2' :
-                data.market.toLowerCase().startsWith('şok') ? 'm3' :
-                  data.market.toLowerCase().startsWith('a101') ? 'm4' :
-                    data.market.toLowerCase().startsWith('carrefour') ? 'm5' : data.market;
+            const mId = item.market.toLowerCase().startsWith('getir') ? 'm1' :
+              item.market.toLowerCase().startsWith('migros') ? 'm2' :
+                item.market.toLowerCase().startsWith('şok') ? 'm3' :
+                  item.market.toLowerCase().startsWith('a101') ? 'm4' :
+                    item.market.toLowerCase().startsWith('carrefour') ? 'm5' : item.market;
 
-            newLivePriceMatrix[doc.id] = {
-              [mId]: { price: data.price, url: data.url }
+            newLivePriceMatrix[item.id] = {
+              [mId]: { price: item.price, url: item.url }
             };
           });
           setLivePriceMatrix(newLivePriceMatrix);
@@ -199,12 +204,12 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
           performLiveSearch('Süt');
         }
       } catch (err) {
-        console.error("Discovery fetch error:", err);
+        console.error("Discovery fetch error (Supabase):", err);
         performLiveSearch('Süt');
       }
     };
     initDiscovery();
-  }, [firestore]);
+  }, []);
 
   // One-time legal / welcome disclaimer
   useEffect(() => {
@@ -279,14 +284,32 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       .slice(0, 6);
   }, [products, getMinPriceData]);
 
-  const addressesCollectionRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'addresses');
-  }, [firestore, user]);
 
-  const { data: addressesData, isLoading: areAddressesLoading } = useCollection<UserAddress>(addressesCollectionRef);
 
-  const addresses = useMemo(() => addressesData || [], [addressesData]);
+  const fetchAddresses = useCallback(async () => {
+    if (!user) {
+      setAddresses([]);
+      return;
+    }
+    setAddressesLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('addresses')
+        .select('*')
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+      setAddresses(data as UserAddress[]);
+    } catch (error) {
+      console.error("Error fetching addresses (Supabase):", error);
+    } finally {
+      setAddressesLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchAddresses();
+  }, [fetchAddresses]);
 
   useEffect(() => {
     if (!areAddressesLoading && addresses.length > 0 && !addresses.find(a => a.id === selectedAddressId)) {
@@ -298,148 +321,121 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
 
   useEffect(() => {
-    const isLoading = isAuthLoading || areAddressesLoading;
-    if (isLoading) {
-      setProfileLoading(true);
-      return;
-    }
-    if (user && firestore) {
-      setProfileLoading(true);
-      const userDocRef = doc(firestore, 'users', user.uid);
-      getDoc(userDocRef).then(docSnap => {
-        if (docSnap.exists()) {
-          setUserProfile(docSnap.data() as UserProfile);
-        } else {
-          console.warn("User authenticated, but no profile document found.");
+    const fetchProfile = async () => {
+      if (user) {
+        setProfileLoading(true);
+        try {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single();
+
+          if (error) throw error;
+          setUserProfile(data as UserProfile);
+        } catch (error) {
+          console.error("Error fetching user profile (Supabase):", error);
           setUserProfile(null);
+        } finally {
+          setProfileLoading(false);
         }
-      }).catch(error => {
-        console.error("Error fetching user profile:", error);
-        toast({ variant: 'destructive', title: 'Profil Yüklenemedi', description: 'Kullanıcı bilgilerinizi alırken bir sorun oluştu.' });
+      } else {
         setUserProfile(null);
-      }).finally(() => {
         setProfileLoading(false);
-      });
-    } else {
-      setUserProfile(null);
-      setProfileLoading(false);
-    }
-  }, [user, firestore, isAuthLoading, toast, areAddressesLoading]);
+      }
+    };
+    fetchProfile();
+  }, [user]);
 
   const signUpWithEmail = async (email: string, password: string, firstName: string, lastName: string, phoneNumber: string) => {
-    if (!auth || !firestore) return;
     setAuthLoading('email');
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const newUser = userCredential.user;
-      const userProfileData: UserProfile = {
-        uid: newUser.uid,
-        firstName,
-        lastName,
-        email: newUser.email!,
-        phoneNumber,
-      };
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            first_name: firstName,
+            last_name: lastName,
+            phone_number: phoneNumber,
+          }
+        }
+      });
 
-      const userDocRef = doc(firestore, 'users', newUser.uid);
-      setDoc(userDocRef, userProfileData)
-        .then(() => {
-          setUserProfile(userProfileData);
-          toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz!' });
-        })
-        .catch(() => {
-          const permissionError = new FirestorePermissionError({
-            path: userDocRef.path,
-            operation: 'create',
-            requestResourceData: userProfileData,
+      if (error) throw error;
+
+      if (data.user) {
+        // Create profile in profiles table
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .insert({
+            id: data.user.id,
+            first_name: firstName,
+            last_name: lastName,
+            email: email,
+            phone_number: phoneNumber,
           });
-          errorEmitter.emit('permission-error', permissionError);
+
+        if (profileError) {
+          console.error("Profile creation error:", profileError);
           toast({ variant: 'destructive', title: 'Profil oluşturulamadı', description: 'Veritabanına profiliniz kaydedilirken bir hata oluştu.' });
-        });
+        } else {
+          toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz! Lütfen e-postanızı doğrulayın.' });
+        }
+      }
 
     } catch (error: any) {
-      const errorCode = error.code;
-      let message = 'Bir hata oluştu.';
-      if (errorCode === 'auth/email-already-in-use') {
-        message = 'Bu e-posta adresi zaten kullanımda.';
-      } else if (errorCode === 'auth/weak-password') {
-        message = 'Şifre çok zayıf. Lütfen daha güçlü bir şifre seçin.';
-      }
-      toast({ variant: 'destructive', title: 'Kayıt Başarısız', description: message });
+      toast({ variant: 'destructive', title: 'Kayıt Başarısız', description: error.message || 'Bir hata oluştu.' });
     } finally {
       setAuthLoading(false);
     }
   };
 
   const signInWithEmail = async (email: string, password: string) => {
-    if (!auth) return;
     setAuthLoading('email');
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) throw error;
+
       toast({ title: 'Giriş Başarılı!' });
       if (pendingCheckout && cart.length > 0) {
         setPendingCheckout(false);
         setTimeout(() => setIsCompareOpen(true), 100);
       }
     } catch (error: any) {
-      const message = 'E-posta veya şifre hatalı. Lütfen tekrar deneyin.';
-      toast({ variant: 'destructive', title: 'Giriş Başarısız', description: message });
+      toast({ variant: 'destructive', title: 'Giriş Başarısız', description: error.message || 'E-posta veya şifre hatalı.' });
     } finally {
       setAuthLoading(false);
     }
   };
 
   const signInWithGoogle = async () => {
-    if (!auth || !firestore) return;
     setAuthLoading('google');
-    const provider = new GoogleAuthProvider();
     try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+      if (error) throw error;
 
-      const userDocRef = doc(firestore, 'users', user.uid);
-      const docSnap = await getDoc(userDocRef);
-
-      if (!docSnap.exists()) {
-        const [firstName, ...lastNameParts] = user.displayName?.split(' ') || ["", ""];
-        const lastName = lastNameParts.join(' ');
-        const userProfileData: UserProfile = {
-          uid: user.uid,
-          firstName: firstName || 'Kullanıcı',
-          lastName: lastName || '',
-          email: user.email!,
-          phoneNumber: user.phoneNumber || '',
-        };
-        setDoc(userDocRef, userProfileData)
-          .then(() => {
-            setUserProfile(userProfileData);
-          })
-          .catch(() => {
-            const permissionError = new FirestorePermissionError({
-              path: userDocRef.path,
-              operation: 'create',
-              requestResourceData: userProfileData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            toast({ variant: 'destructive', title: 'Profil oluşturulamadı', description: 'Google profiliniz kaydedilirken bir hata oluştu.' });
-          });
-      }
-      toast({ title: 'Giriş Başarılı!', description: `Hoş geldiniz, ${user.displayName}!` });
-      if (pendingCheckout && cart.length > 0) {
-        setPendingCheckout(false);
-        setTimeout(() => setIsCompareOpen(true), 100);
-      }
+      // Note: Profile creation for OAuth is usually handled via Database Triggers in Supabase 
+      // or check on the first login/profile fetch.
     } catch (error: any) {
       console.error(error);
-      const message = 'Google ile giriş yaparken bir sorun oluştu.';
-      toast({ variant: 'destructive', title: 'Giriş Başarısız', description: message });
+      toast({ variant: 'destructive', title: 'Giriş Başarısız', description: 'Google ile giriş yaparken bir sorun oluştu.' });
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const signOut = () => {
-    if (!auth) return;
-    firebaseSignOut(auth).then(() => {
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (!error) {
       setCart([]);
       setFavorites([]);
       setOrders([]);
@@ -447,7 +443,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       setUserProfile(null);
       setSelectedAddressId(null);
       toast({ title: 'Çıkış Yapıldı', description: 'Görüşmek üzere!' });
-    });
+    }
   };
 
   const addToCart = (product: Product, quantity = 1) => {
@@ -621,41 +617,44 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }, 2500);
   };
 
-  const addAddress = (address: Omit<UserAddress, 'id'>) => {
-    if (!addressesCollectionRef) {
+  const addAddress = async (address: Omit<UserAddress, 'id'>) => {
+    if (!user) {
       toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklemek için giriş yapmalısınız.' });
       return;
     }
-    addDoc(addressesCollectionRef, address)
-      .then(() => {
-        toast({ title: 'Başarılı', description: 'Adresiniz eklendi.' });
-      })
-      .catch(() => {
-        const permissionError = new FirestorePermissionError({
-          path: addressesCollectionRef.path,
-          operation: 'create',
-          requestResourceData: address,
+    try {
+      const { error } = await supabase
+        .from('addresses')
+        .insert({
+          user_id: user.id,
+          name: address.name,
+          full_address: address.full_address,
+          icon: address.icon,
         });
-        errorEmitter.emit('permission-error', permissionError);
-        toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklenirken bir sorun oluştu.' });
-      });
+
+      if (error) throw error;
+      toast({ title: 'Başarılı', description: 'Adresiniz eklendi.' });
+      fetchAddresses();
+    } catch (error) {
+      console.error("Error adding address:", error);
+      toast({ variant: 'destructive', title: 'Hata', description: 'Adres eklenirken bir sorun oluştu.' });
+    }
   };
 
-  const deleteAddress = (id: string) => {
-    if (!addressesCollectionRef) return;
-    const addressDocRef = doc(addressesCollectionRef, id);
-    deleteDoc(addressDocRef)
-      .then(() => {
-        toast({ title: 'Başarılı', description: 'Adresiniz silindi.' });
-      })
-      .catch(() => {
-        const permissionError = new FirestorePermissionError({
-          path: addressDocRef.path,
-          operation: 'delete',
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        toast({ variant: 'destructive', title: 'Hata', description: 'Adres silinirken bir sorun oluştu.' });
-      });
+  const deleteAddress = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('addresses')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+      toast({ title: 'Başarılı', description: 'Adresiniz silindi.' });
+      fetchAddresses();
+    } catch (error) {
+      console.error("Error deleting address:", error);
+      toast({ variant: 'destructive', title: 'Hata', description: 'Adres silinirken bir sorun oluştu.' });
+    }
   };
 
   const selectAddress = (id: string) => {
@@ -674,7 +673,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [cart.length, isCompareOpen, transferState.status]);
 
-  const isAppLoading = isAuthLoading || isProfileLoading || areAddressesLoading || isProductsLoading || isPricesLoading;
+  const isAppLoading = areAddressesLoading || isProfileLoading || isLiveSearching;
 
   const value: KilerContextType = {
     cart, user, userProfile, isUserLoading: isAppLoading, authLoading,

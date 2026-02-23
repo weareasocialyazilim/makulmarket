@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight, ChefHat, Heart } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
-import { useRecipeLikes } from '@/firebase/firestore/use-recipe-likes';
+import { useSupabaseRecipeLikes } from '@/hooks/useSupabaseRecipeLikes';
 import { getSafeProduct, formatAmount, getScaledAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
 import type { RecipeIngredient } from '@/lib/types';
@@ -15,7 +15,7 @@ import { NutritionBar } from '@/components/app/NutritionBar';
 
 export default function RecipeDetailModal() {
   const { products, selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
-  const { likes, isLiked, toggleLike } = useRecipeLikes(selectedRecipe?.id || '');
+  const { likes, isLiked, toggleLike } = useSupabaseRecipeLikes(selectedRecipe?.id || '');
   const [servingsCount, setServingsCount] = useState(1);
   const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);

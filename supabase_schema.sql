@@ -1,0 +1,96 @@
+-- SUPABASE SCHEMA FOR MAKUL MARKET
+-- Run this in the Supabase SQL Editor
+
+-- 1. Profiles Table (Extends Auth Users)
+CREATE TABLE profiles (
+  id UUID REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,
+  first_name TEXT,
+  last_name TEXT,
+  email TEXT UNIQUE,
+  phone_number TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 2. Addresses Table
+CREATE TABLE addresses (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  name TEXT NOT NULL, -- e.g. 'Ev', 'Is'
+  full_address TEXT NOT NULL,
+  icon TEXT DEFAULT 'MapPin', -- Home, Briefcase, MapPin
+  is_default BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 3. Discovery Products (Cache for daily prices)
+CREATE TABLE discovery_products (
+  id TEXT PRIMARY KEY, -- We'll use the same IDs from our unified search
+  title TEXT NOT NULL,
+  brand TEXT,
+  market TEXT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  volume TEXT,
+  unit_price TEXT,
+  image_url TEXT,
+  source TEXT, -- 'marketfiyati' or 'scraper'
+  synced_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 4. Product Price History (Optional but good for analytics)
+CREATE TABLE price_history (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  product_id TEXT NOT NULL,
+  market_id TEXT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  checked_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ENABLE ROW LEVEL SECURITY (RLS)
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE addresses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE discovery_products ENABLE ROW LEVEL SECURITY; -- Publicly readable
+ALTER TABLE price_history ENABLE ROW LEVEL SECURITY;
+
+-- POLICIES
+
+-- Profiles: Users can only view/edit their own profile
+CREATE POLICY "Users can view own profile" ON profiles FOR SELECT USING (auth.uid() = id);
+CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
+
+-- Addresses: Users can only view/edit their own addresses
+CREATE POLICY "Users can view own addresses" ON addresses FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own addresses" ON addresses FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update own addresses" ON addresses FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete own addresses" ON addresses FOR DELETE USING (auth.uid() = user_id);
+
+-- Discovery Products: Everyone can read
+CREATE POLICY "Public discovery access" ON discovery_products FOR SELECT USING (true);
+
+-- Trigger for updated_at in profiles
+CREATE OR REPLACE FUNCTION handle_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER set_updated_at
+BEFORE UPDATE ON profiles
+FOR EACH ROW
+EXECUTE FUNCTION handle_updated_at();
+
+-- 5. Recipe Likes
+CREATE TABLE recipe_likes (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  recipe_id TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, recipe_id)
+);
+
+ALTER TABLE recipe_likes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public likes read" ON recipe_likes FOR SELECT USING (true);
+CREATE POLICY "Users can like recipes" ON recipe_likes FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can unlike recipes" ON recipe_likes FOR DELETE USING (auth.uid() = user_id);

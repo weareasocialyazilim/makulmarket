@@ -24,7 +24,7 @@ export default function ProfileView() {
   else if (chefScore >= 500) { userLevel = 3; levelTitle = 'Master Şef'; nextTarget = 1000; }
   else if (chefScore >= 200) { userLevel = 2; levelTitle = 'Usta Şef'; nextTarget = 500; }
   const progressPercent = chefScore >= nextTarget ? 100 : (chefScore / nextTarget) * 100;
-  
+
   if (isUserLoading) {
     return (
       <div className="p-6 flex flex-col items-center justify-center min-h-[50vh]">
@@ -45,7 +45,7 @@ export default function ProfileView() {
       case 'addresses':
         return <AddressesView onBack={() => setProfileView('main')} addresses={addresses} onAdd={addAddress} onDelete={deleteAddress} />;
       default:
-        // fall through to main view
+      // fall through to main view
     }
   }
 
@@ -70,38 +70,38 @@ export default function ProfileView() {
         <div className="w-full max-w-sm flex flex-col items-center">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-accent/10 rounded-full flex items-center justify-center mb-4 shadow-md border-4 border-white relative">
             <User className="w-10 h-10 text-primary" />
-            <div className="absolute -bottom-2 -right-2 bg-accent text-accent-foreground text-[10px] font-black px-2 py-1 rounded-lg border-2 border-white shadow-sm flex items-center gap-1"><Trophy className="w-3 h-3"/> {levelTitle}</div>
+            <div className="absolute -bottom-2 -right-2 bg-accent text-accent-foreground text-[10px] font-black px-2 py-1 rounded-lg border-2 border-white shadow-sm flex items-center gap-1"><Trophy className="w-3 h-3" /> {levelTitle}</div>
           </div>
-          <h2 className="text-2xl font-black tracking-tight text-foreground">{userProfile.firstName} {userProfile.lastName}</h2>
+          <h2 className="text-2xl font-black tracking-tight text-foreground">{userProfile.first_name} {userProfile.last_name}</h2>
           <p className="text-muted-foreground font-medium mt-1">{userProfile.email}</p>
-          {userProfile.phoneNumber && <p className="text-muted-foreground font-medium flex items-center gap-2 mt-1 mb-6"><Phone className="w-3 h-3"/>{userProfile.phoneNumber}</p>}
+          {userProfile.phone_number && <p className="text-muted-foreground font-medium flex items-center gap-2 mt-1 mb-6"><Phone className="w-3 h-3" />{userProfile.phone_number}</p>}
 
           <div className="w-full bg-gradient-to-br from-amber-100 to-orange-50 border border-amber-200 rounded-2xl p-4 mb-6 shadow-sm relative overflow-hidden">
-            <div className="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2 pointer-events-none"><Gift className="w-24 h-24 text-orange-500"/></div>
+            <div className="absolute right-0 top-0 opacity-10 transform translate-x-2 -translate-y-2 pointer-events-none"><Gift className="w-24 h-24 text-orange-500" /></div>
             <div className="relative z-10">
-              <h4 className="text-sm font-black text-orange-900 flex items-center gap-1.5 mb-2"><Gift className="w-4 h-4"/> Ödüllerim</h4>
+              <h4 className="text-sm font-black text-orange-900 flex items-center gap-1.5 mb-2"><Gift className="w-4 h-4" /> Ödüllerim</h4>
               <Progress value={progressPercent} className="h-2 mb-3" />
               <p className="text-[10px] font-bold text-orange-800">Sonraki seviye için {Math.max(0, nextTarget - chefScore)} XP daha toplayın!</p>
             </div>
           </div>
-          
+
           <ProfileButton setProfileView={setProfileView} />
-          
+
           <Button onClick={signOut} variant="ghost" className="mt-8 w-full py-4 h-auto bg-destructive/10 text-destructive rounded-2xl font-black text-sm border border-destructive/20 hover:bg-destructive/20 hover:text-destructive">
-            <LogOut className="w-4 h-4 mr-2"/> Çıkış Yap
+            <LogOut className="w-4 h-4 mr-2" /> Çıkış Yap
           </Button>
 
           <div className="w-full mt-8 pt-6 border-t">
-              <p className="text-center text-xs text-muted-foreground">
-                  <Link href="/gizlilik-politikasi" className="underline hover:text-primary">Gizlilik Politikası</Link> • <Link href="/uyelik-sozlesmesi" className="underline hover:text-primary">Üyelik Sözleşmesi</Link> • <Link href="/cerez-politikasi" className="underline hover:text-primary">Çerez Politikası</Link>
-              </p>
+            <p className="text-center text-xs text-muted-foreground">
+              <Link href="/gizlilik-politikasi" className="underline hover:text-primary">Gizlilik Politikası</Link> • <Link href="/uyelik-sozlesmesi" className="underline hover:text-primary">Üyelik Sözleşmesi</Link> • <Link href="/cerez-politikasi" className="underline hover:text-primary">Çerez Politikası</Link>
+            </p>
           </div>
         </div>
       ) : (
-         <div className="p-6 flex flex-col items-center justify-center min-h-[50vh]">
-            <Loader2 className="w-12 h-12 text-primary animate-spin" />
-            <p className="mt-4 text-muted-foreground font-medium">Profiliniz yükleniyor...</p>
-          </div>
+        <div className="p-6 flex flex-col items-center justify-center min-h-[50vh]">
+          <Loader2 className="w-12 h-12 text-primary animate-spin" />
+          <p className="mt-4 text-muted-foreground font-medium">Profiliniz yükleniyor...</p>
+        </div>
       )}
     </div>
   );

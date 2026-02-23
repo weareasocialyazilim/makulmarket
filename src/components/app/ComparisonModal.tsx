@@ -77,7 +77,7 @@ export default function ComparisonModal() {
     switch (transferState.status) {
       case 'transferring':
       case 'success':
-        return <CheckoutTransferStep state={transferState} onLinkClick={handleExternalLink} onFinish={finishAllTransfers} priceMatrix={priceMatrix} />;
+        return <CheckoutTransferStep state={transferState} onLinkClick={handleExternalLink} onFinish={finishAllTransfers} priceMatrix={priceMatrix} findAlternatives={findAlternatives} getMinPriceData={getMinPriceData} setSelectedProduct={setSelectedProduct} />;
       default:
         return <ComparisonStep results={comparisonResults} split={smartSplitOptimization} onSelect={handleStartTransfer} />;
     }
@@ -181,7 +181,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
   </div>
 );
 
-const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix }: any) => {
+const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix, findAlternatives, getMinPriceData, setSelectedProduct }: any) => {
   if (state.status === 'transferring') {
     return (
       <div className="flex flex-col items-center justify-center h-full min-h-[50vh] p-8 text-center bg-card relative overflow-hidden flex-1 pb-safe">
@@ -254,7 +254,7 @@ const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix }: any
                           <Repeat className="w-3 h-3" /> Makul Muadiller
                         </p>
                         <div className="flex flex-col gap-2">
-                          {alternatives.slice(0, 2).map((alt) => {
+                          {alternatives.slice(0, 2).map((alt: Product) => {
                             const { price } = getMinPriceData(alt.id);
                             return (
                               <button

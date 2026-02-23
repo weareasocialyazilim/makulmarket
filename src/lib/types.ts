@@ -1,4 +1,4 @@
-import type { User } from 'firebase/auth';
+import type { User } from '@supabase/supabase-js';
 
 export type Market = {
   id: string;
@@ -73,11 +73,11 @@ export type CartItem = {
 };
 
 export type UserProfile = {
-  uid: string;
-  firstName: string;
-  lastName: string;
+  id: string;
+  first_name: string;
+  last_name: string;
   email: string;
-  phoneNumber: string;
+  phone_number: string;
 };
 
 export type Pantry = Record<string, { date: string }>;
@@ -117,6 +117,6 @@ export type TransferState = {
 export type UserAddress = {
   id: string;
   name: string;
-  fullAddress: string;
+  full_address: string;
   icon: 'Home' | 'Briefcase' | 'MapPin';
 };

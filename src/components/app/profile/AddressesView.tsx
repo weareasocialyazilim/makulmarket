@@ -18,7 +18,7 @@ import { AddressIcon } from '@/components/app/AddressIcon';
 
 const AddressSchema = z.object({
   name: z.string().min(2, { message: "Adres adı en az 2 karakter olmalıdır." }),
-  fullAddress: z.string().min(10, { message: "Tam adres en az 10 karakter olmalıdır." }),
+  full_address: z.string().min(10, { message: "Tam adres en az 10 karakter olmalıdır." }),
   icon: z.enum(['Home', 'Briefcase', 'MapPin'] as const),
 });
 
@@ -28,7 +28,7 @@ export const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: 
 
   const form = useForm<z.infer<typeof AddressSchema>>({
     resolver: zodResolver(AddressSchema),
-    defaultValues: { name: "", fullAddress: "", icon: "Home" },
+    defaultValues: { name: "", full_address: "", icon: "Home" },
   });
 
   function onSubmit(values: z.infer<typeof AddressSchema>) {
@@ -60,7 +60,7 @@ export const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: 
               <div className={cn("w-10 h-10 flex-shrink-0 rounded-lg flex items-center justify-center", selectedAddressId === address.id ? "text-primary" : "text-muted-foreground")}><AddressIcon icon={address.icon} className="w-6 h-6" /></div>
               <div className="flex-1">
                 <p className="font-bold text-foreground">{address.name}</p>
-                <p className="text-xs text-muted-foreground line-clamp-1">{address.fullAddress}</p>
+                <p className="text-xs text-muted-foreground line-clamp-1">{address.full_address}</p>
               </div>
               <Button onClick={(e) => { e.stopPropagation(); onDelete(address.id) }} variant="ghost" size="icon" className="h-8 w-8 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
             </div>
@@ -83,7 +83,7 @@ export const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: 
                   <FormMessage />
                 </FormItem>
               )} />
-              <FormField control={form.control} name="fullAddress" render={({ field }) => (
+              <FormField control={form.control} name="full_address" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Tam Adres</FormLabel>
                   <FormControl><Input placeholder="Caferağa Mah. No:1 D:2, Kadıköy" {...field} /></FormControl>
