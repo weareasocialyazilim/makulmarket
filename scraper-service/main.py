@@ -22,6 +22,8 @@ class ProductResult(BaseModel):
     title: str
     market: str
     price: float
+    brand: Optional[str] = None
+    volume: Optional[str] = None
     unitPrice: Optional[str] = None
     imageUrl: Optional[str] = None
     url: Optional[str] = None
@@ -90,16 +92,34 @@ def scrape_sok(query: str) -> List[ProductResult]:
                 else:
                     price_val = 0.0
                 
-                # Extract image
+                # Improved volume extraction (e.g., 500 g, 1 L, 2.5 kg)
+                volume_match = re.search(r'(\d+[.,]?\d*\s*(?:g|gr|gram|ml|l|lt|kg|adet))\b', title, re.IGNORECASE)
+                volume = volume_match.group(1) if volume_match else ""
+                
+                # Simple brand extraction (usually the first word if it's all caps or followed by the product name)
+                # For now, we'll keep it simple or leave it to the title
+                brand = ""
+                if " " in title:
+                    potential_brand = title.split(" ")[0]
+                    if potential_brand.isupper() or len(potential_brand) > 2:
+                        brand = potential_brand
+
+                # Extract image - ensure full URL
                 img_tag = card.find("img")
                 img_url = img_tag.get("src") if img_tag else None
+                if img_url and img_url.startswith("//"):
+                    img_url = "https:" + img_url
                 
                 results.append(ProductResult(
                     id=f"sok-{idx}",
                     title=title,
                     market="Şok",
                     price=price_val,
-                    imageUrl=img_url
+                    brand=brand,
+                    volume=volume,
+                    imageUrl=img_url,
+                    unitPrice=None,
+                    url=url
                 ))
                 idx += 1
                 

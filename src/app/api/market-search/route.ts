@@ -16,12 +16,13 @@ interface MarketFiyatiResponse {
     }>;
 }
 
-// Scraper Service'ten gelecek (Python) yapı
 interface ScraperResult {
     id: string;
     title: string;
     market: string;
     price: number;
+    brand?: string;
+    volume?: string;
     unitPrice?: string;
     imageUrl?: string;
 }
@@ -33,6 +34,7 @@ export interface UnifiedProductResult {
     brand?: string;
     market: string;
     price: number;
+    volume?: string;
     unitPrice?: string;
     imageUrl?: string;
     source: 'marketfiyati' | 'scraper';
@@ -82,7 +84,8 @@ export async function GET(request: Request) {
                             id: `${depot.marketAdi}-${item.id}`,
                             title: item.title,
                             brand: item.brand,
-                            market: depot.marketAdi.charAt(0).toUpperCase() + depot.marketAdi.slice(1), // Baş harfi büyüt
+                            volume: depot.unitPrice?.split('/')[1]?.trim() || "", // e.g. "Kg" or "Adet"
+                            market: depot.marketAdi.charAt(0).toUpperCase() + depot.marketAdi.slice(1),
                             price: depot.price,
                             unitPrice: depot.unitPrice,
                             imageUrl: item.imageUrl,
@@ -99,8 +102,10 @@ export async function GET(request: Request) {
                 unifiedResults.push({
                     id: item.id,
                     title: item.title,
+                    brand: item.brand,
                     market: item.market,
                     price: item.price,
+                    volume: item.volume,
                     unitPrice: item.unitPrice,
                     imageUrl: item.imageUrl,
                     source: 'scraper'

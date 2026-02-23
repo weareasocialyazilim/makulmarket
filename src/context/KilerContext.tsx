@@ -460,17 +460,21 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         const firstItem = items[0];
         const liveId = `live-${idx}-${Date.now()}`;
 
+        // Construct a richer name and description
+        const displayName = firstItem.brand ? `${firstItem.brand} ${firstItem.title}` : firstItem.title;
+        const marketsFound = items.map(it => it.market).join(', ');
+
         newLiveProducts.push({
           id: liveId,
-          name: firstItem.title,
-          volume: "", // API doesn't always provide this separately
+          name: displayName,
+          volume: firstItem.volume || "",
           baseAmount: 1,
-          unitType: 'adet',
+          unitType: (firstItem.volume?.toLowerCase().includes('kg') || firstItem.volume?.toLowerCase().includes(' l')) ? 'kg' : 'adet',
           category: 'Arama Sonuçları',
           image: firstItem.imageUrl || 'p1',
           tag: 'Canlı Fiyat',
           tagColor: 'bg-emerald-100 text-emerald-800',
-          description: `${firstItem.market} ve diğer marketlerden anlık veri.`,
+          description: `${firstItem.brand ? firstItem.brand + ' markalı bu ürün ' : ''}${marketsFound} marketlerinde bulundu. Anlık fiyat verisidir.`,
           nutrition: null
         });
 
