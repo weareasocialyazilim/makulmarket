@@ -16,8 +16,8 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
   const isAI = recipe.id.startsWith('ai-');
 
   return (
-    <div className="bg-card rounded-[32px] shadow-sm border overflow-hidden hover:shadow-xl hover:shadow-primary/5 transition-all group flex flex-col">
-      <div className="relative h-64 w-full overflow-hidden cursor-pointer" onClick={() => setSelectedRecipe(recipe)}>
+    <div className="bg-card rounded-[26px] shadow-sm border overflow-hidden hover:shadow-lg hover:shadow-primary/5 transition-all group flex flex-col">
+      <div className="relative h-52 w-full overflow-hidden cursor-pointer" onClick={() => setSelectedRecipe(recipe)}>
         <Image
           src={getImageUrl(recipe.image)}
           alt={recipe.title}
@@ -58,21 +58,21 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
         </div>
       </div>
 
-      <div className="p-6 flex flex-col flex-1">
+      <div className="p-4 sm:p-5 flex flex-col flex-1">
         <h4
-          className="text-2xl font-black text-foreground leading-tight mb-2 group-hover:text-primary transition-colors cursor-pointer"
+          className="text-xl sm:text-[22px] font-black text-foreground leading-tight mb-1.5 group-hover:text-primary transition-colors cursor-pointer"
           onClick={() => setSelectedRecipe(recipe)}
         >
           {recipe.title}
         </h4>
-        <p className="text-sm text-muted-foreground font-medium mb-6 line-clamp-2">{recipe.description}</p>
+        <p className="text-[13px] text-muted-foreground font-medium mb-4 line-clamp-2">{recipe.description}</p>
 
-        <div className="mt-auto pt-5 border-t flex items-center justify-between">
+        <div className="mt-auto pt-4 border-t flex items-center justify-between">
           <div className="flex -space-x-3">
             {recipe.ingredients.slice(0, 3).map((ing, i) => {
               const prod = getSafeProduct(products, ing.productId);
               return (
-                <div key={i} className="w-10 h-10 rounded-full bg-white border-2 border-white shadow-sm overflow-hidden p-1">
+                <div key={i} className="w-9 h-9 rounded-full bg-white border-2 border-white shadow-sm overflow-hidden p-1">
                   <Image
                     src={getImageUrl(prod.image)}
                     width={40} height={40}
@@ -83,13 +83,13 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
               )
             })}
             {recipe.ingredients.length > 3 && (
-              <div className="w-10 h-10 rounded-full bg-secondary border-2 border-white flex items-center justify-center text-xs font-black text-secondary-foreground">
+              <div className="w-9 h-9 rounded-full bg-secondary border-2 border-white flex items-center justify-center text-[11px] font-black text-secondary-foreground">
                 +{recipe.ingredients.length - 3}
               </div>
             )}
           </div>
 
-          <Button onClick={() => setSelectedRecipe(recipe)} className="px-5 py-3 h-auto text-sm font-black rounded-xl shadow-md">
+          <Button onClick={() => setSelectedRecipe(recipe)} className="px-4 py-2.5 h-auto text-xs sm:text-sm font-black rounded-xl shadow-md">
             Tarifi İncele
           </Button>
         </div>

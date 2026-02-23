@@ -139,7 +139,7 @@ export default function RecipeDetailModal() {
 
   return (
     <Dialog open={!!selectedRecipe} onOpenChange={(isOpen) => !isOpen && handleCloseRecipe()}>
-      <DialogContent className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden" onClick={e => e.stopPropagation()}>
+      <DialogContent hideClose className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex-1 overflow-y-auto max-h-[85dvh]">
           <div className="relative h-64 sm:h-80 w-full flex-shrink-0">
             <Image src={getImageUrl(selectedRecipe.image)} alt={selectedRecipe.title} fill className="object-cover" />
