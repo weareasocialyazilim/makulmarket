@@ -4,21 +4,39 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Sparkles, ShieldCheck, Repeat, ArrowRight, Zap } from "lucide-react";
+import { getClientIdentityKey } from "@/lib/client-identity";
 
 export function WelcomeDisclaimer() {
     const [isOpen, setIsOpen] = useState(false);
+    const [storageKey, setStorageKey] = useState("makul_welcome_disclaimer_v2");
 
     useEffect(() => {
-        const hasSeen = localStorage.getItem("makul_welcome_disclaimer_v2");
-        if (!hasSeen) {
-            const timer = setTimeout(() => setIsOpen(true), 1500);
-            return () => clearTimeout(timer);
-        }
+        let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | null = null;
+
+        const run = async () => {
+            const identity = await getClientIdentityKey();
+            if (cancelled) return;
+
+            const key = `makul_welcome_disclaimer_v2::${identity}`;
+            setStorageKey(key);
+            const hasSeen = localStorage.getItem(key);
+            if (!hasSeen) {
+                timer = setTimeout(() => setIsOpen(true), 1500);
+            }
+        };
+
+        run();
+
+        return () => {
+            cancelled = true;
+            if (timer) clearTimeout(timer);
+        };
     }, []);
 
     const handleClose = () => {
         setIsOpen(false);
-        localStorage.setItem("makul_welcome_disclaimer_v2", "true");
+        localStorage.setItem(storageKey, "true");
     };
 
     return (

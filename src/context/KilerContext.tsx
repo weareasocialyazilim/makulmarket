@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
 import { STATIC_PRODUCTS, STATIC_PRICE_MATRIX } from '@/lib/static-data';
+import { getClientIdentityKey } from '@/lib/client-identity';
 
 
 interface KilerContextType {
@@ -265,20 +266,36 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   // One-time legal / welcome disclaimer
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const hasSeen = localStorage.getItem('makul_disclaimer_v1');
+    if (typeof window === 'undefined') return;
+
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const run = async () => {
+      const identity = await getClientIdentityKey();
+      if (cancelled) return;
+
+      const key = `makul_disclaimer_v1::${identity}`;
+      const hasSeen = localStorage.getItem(key);
       if (!hasSeen) {
-        setTimeout(() => {
+        timer = setTimeout(() => {
           toast({
             title: "Hoş Geldiniz! 🛒",
             description: "Makul Market bir alışveriş asistanıdır. Fiyatlar marketlerde anlık değişebilir; amacımız size her zaman en makul yolu sunmaktır.",
             duration: 8000,
           });
-          localStorage.setItem('makul_disclaimer_v1', 'true');
+          localStorage.setItem(key, 'true');
         }, 1500);
       }
-    }
-  }, []);
+    };
+
+    run();
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [toast]);
 
   const verifyCartPrices = async () => {
     // This will perform a quick re-scrape of items in cart
