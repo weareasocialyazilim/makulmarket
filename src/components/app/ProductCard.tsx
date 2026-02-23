@@ -14,6 +14,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const { price: minPrice, oldPrice } = getMinPriceData(product.id);
   const cartItem = cart.find(c => c.product.id === product.id);
   const unitPrice = minPrice > 0 ? minPrice / product.baseAmount : 0;
+  const savings = oldPrice > minPrice ? oldPrice - minPrice : 0;
   const discountPercent = oldPrice > 0 && oldPrice > minPrice ? Math.round(((oldPrice - minPrice) / oldPrice) * 100) : 0;
   const isFlashing = flashingProducts.includes(product.id);
   const isFav = favorites.includes(product.id);
@@ -32,7 +33,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="absolute top-2 left-2 flex flex-col gap-1.5 z-10">
           {discountPercent > 0 && (
             <div className="flex items-center gap-0.5 text-[10px] font-black bg-destructive text-destructive-foreground px-1.5 py-1 rounded-md shadow-md shadow-destructive/20">
-              <Percent className="w-3 h-3" /> {discountPercent}
+              <Percent className="w-3 h-3" /> %{discountPercent}
             </div>
           )}
           {product.tag && (
@@ -86,9 +87,16 @@ export default function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="px-1.5 flex-1 flex flex-col mt-2">
-        <div className="flex items-baseline gap-1.5 mb-1.5">
-          <span className="font-black text-lg tracking-tight transition-colors duration-500 text-primary">{formatTRY(minPrice)}</span>
-          {oldPrice > 0 && <span className="text-[11px] font-bold text-gray-400 line-through">{formatTRY(oldPrice)}</span>}
+        <div className="mb-1.5">
+          <div className="flex items-center gap-2">
+            <span className="font-black text-lg tracking-tight transition-colors duration-500 text-primary">{formatTRY(minPrice)}</span>
+            {oldPrice > 0 && <span className="text-xs font-semibold text-muted-foreground line-through">{formatTRY(oldPrice)}</span>}
+          </div>
+          {savings > 0 && (
+            <div className="mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-1.5 py-0.5 inline-flex">
+              Fark: {formatTRY(savings)}
+            </div>
+          )}
         </div>
         <div className="text-xs font-bold text-foreground leading-tight line-clamp-2 mb-2 group-hover:text-primary transition-colors">{product.name}</div>
         

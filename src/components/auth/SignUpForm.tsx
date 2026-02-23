@@ -3,31 +3,63 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { useKilerContext } from "@/context/KilerContext"
-import { Loader2,LogIn } from "lucide-react"
+import { Eye, EyeOff, Loader2, LogIn } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import Link from "next/link"
 
-const phoneRegex = new RegExp(
-  /^([+]?[\s0-9]+)?(\d{3}|[(]\d{3}[)])?[\s-]?\d{3}[\s-]?\d{4}$/
-);
+const trPhoneRegex = /^0\(5\d{2}\)\s\d{3}\s\d{2}\s\d{2}$/;
+
+const formatTrPhoneNumber = (input: string) => {
+  let digits = input.replace(/\D/g, "");
+
+  if (digits.startsWith("90")) {
+    digits = `0${digits.slice(2)}`;
+  }
+  if (!digits.startsWith("0")) {
+    digits = `0${digits}`;
+  }
+
+  digits = digits.slice(0, 11);
+  const p1 = digits.slice(0, 1);
+  const p2 = digits.slice(1, 4);
+  const p3 = digits.slice(4, 7);
+  const p4 = digits.slice(7, 9);
+  const p5 = digits.slice(9, 11);
+
+  let formatted = p1;
+  if (p2) formatted += `(${p2}`;
+  if (p2.length === 3) formatted += ")";
+  if (p3) formatted += ` ${p3}`;
+  if (p4) formatted += ` ${p4}`;
+  if (p5) formatted += ` ${p5}`;
+
+  return formatted;
+};
 
 const formSchema = z.object({
   firstName: z.string().min(2, "İsim en az 2 karakter olmalıdır."),
   lastName: z.string().min(2, "Soyisim en az 2 karakter olmalıdır."),
   email: z.string().email("Geçersiz e-posta adresi."),
-  phoneNumber: z.string().regex(phoneRegex, 'Geçersiz telefon numarası formatı.'),
+  phoneNumber: z.string().regex(trPhoneRegex, 'Telefon formatı: 0(5xx) xxx xx xx'),
   password: z.string().min(6, "Şifre en az 6 karakter olmalıdır."),
+  confirmPassword: z.string().min(6, "Şifre tekrarı en az 6 karakter olmalıdır."),
   terms: z.boolean().refine((val) => val === true, {
     message: "Devam etmek için sözleşmeleri kabul etmelisiniz.",
   }),
+}).refine((values) => values.password === values.confirmPassword, {
+  path: ["confirmPassword"],
+  message: "Şifreler eşleşmiyor.",
 })
 
 export function SignUpForm() {
   const { signUpWithEmail, signInWithGoogle, authLoading } = useKilerContext();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -37,6 +69,7 @@ export function SignUpForm() {
       email: "",
       phoneNumber: "",
       password: "",
+      confirmPassword: "",
       terms: false,
     },
   })
@@ -97,7 +130,14 @@ export function SignUpForm() {
               <FormItem>
                 <FormLabel>Telefon Numarası</FormLabel>
                 <FormControl>
-                  <Input placeholder="555 123 4567" {...field} />
+                  <Input
+                    placeholder="0(5xx) xxx xx xx"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={16}
+                    {...field}
+                    onChange={(e) => field.onChange(formatTrPhoneNumber(e.target.value))}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -105,14 +145,47 @@ export function SignUpForm() {
           />
           <FormField
             control={form.control}
-            name="password"
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Şifre</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Input type={showPassword ? "text" : "password"} placeholder="••••••" className="pr-11" {...field} />
+                      <button
+                        type="button"
+                        aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
+                        className="absolute inset-y-0 right-0 w-10 inline-flex items-center justify-center text-muted-foreground hover:text-foreground"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+          />
+          <FormField
+            control={form.control}
+            name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Şifre</FormLabel>
+                <FormLabel>Şifre (Tekrar)</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="••••••" {...field} />
-                </FormControl>
-                <FormMessage />
+                  <div className="relative">
+                    <Input type={showConfirmPassword ? "text" : "password"} placeholder="••••••" className="pr-11" {...field} />
+                    <button
+                      type="button"
+                      aria-label={showConfirmPassword ? "Şifreyi gizle" : "Şifreyi göster"}
+                      className="absolute inset-y-0 right-0 w-10 inline-flex items-center justify-center text-muted-foreground hover:text-foreground"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  </FormControl>
+                  <FormMessage />
               </FormItem>
             )}
           />
