@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Search, Filter, Megaphone } from 'lucide-react';
+import { Search, Megaphone, Info } from 'lucide-react';
 import { useFilteredProducts } from '@/lib/hooks';
 import ProductCard from './ProductCard';
 import type { Product, MarketCategory } from '@/lib/types';
@@ -86,15 +86,11 @@ export default function MarketView({ products, categories, searchQuery, activeCa
           </div>
         </div>
 
-        <div className="mb-6 bg-amber-50/50 border border-amber-200/50 rounded-2xl p-3 flex items-start gap-3">
-          <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-            <span className="text-amber-600 text-lg">⚖️</span>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-amber-900 leading-snug">
-              Fiyatlar marketlerde anlık olarak değişebilir. Makul Market bir asistan olarak en güncel veriyi sunmaya çalışır ancak nihai fiyat marketin kendi sitesinde belirlenir.
-            </p>
-          </div>
+        <div className="mb-5 rounded-xl border border-border/70 bg-muted/30 px-3.5 py-2.5 flex items-center gap-2.5">
+          <Info className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <p className="text-[11px] font-medium text-muted-foreground leading-snug">
+            Fiyatlar marketlerde anlık değişebilir. Nihai fiyat satın alma sırasında market sitesinde kesinleşir.
+          </p>
         </div>
 
         {filteredProducts.length === 0 ? (

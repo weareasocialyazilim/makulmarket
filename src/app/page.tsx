@@ -63,12 +63,20 @@ export default function HomePage() {
       </div>
 
       {!searchQuery && (
-        <div className="max-w-5xl mx-auto px-6 mt-12 mb-4 animate-in fade-in slide-in-from-bottom-2 duration-700">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="bg-primary/10 text-primary text-[10px] font-black uppercase px-2 py-1 rounded-md tracking-wider">Keşfet</span>
-            <h2 className="text-2xl font-black text-foreground tracking-tight">Senin İçin Seçtiklerimiz</h2>
+        <div className="max-w-5xl mx-auto px-6 mt-8 mb-2 animate-in fade-in slide-in-from-bottom-2 duration-700">
+          <div className="rounded-3xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50/70 p-5 sm:p-6 shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center rounded-full bg-white/80 border border-emerald-200 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                  Keşfet
+                </span>
+                <h2 className="mt-3 text-2xl sm:text-3xl font-black text-foreground tracking-tight">Senin İçin Seçtiklerimiz</h2>
+                <p className="mt-1 text-sm text-secondary-foreground font-medium">
+                  En popüler ürünlerde bugün en makul fiyatları öne çıkardık.
+                </p>
+              </div>
+            </div>
           </div>
-          <p className="text-sm text-muted-foreground font-medium italic">En popüler ürünlerde bugün en ucuz marketleri bulduk.</p>
         </div>
       )}
 
