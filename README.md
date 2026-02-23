@@ -23,7 +23,7 @@ Makul Market, kullanıcıların günlük mutfak ihtiyaçlarını en uygun fiyatl
 - **Backend / API**: Next.js Unified API Routes, Python Fast API (Scraper Service)
 - **Veri Madenciliği**: Scrapling, Patchright Headless Bypass (Python)
 - **AI / LLM**: Google Genkit Framework
-- **BaaS**: Firebase (Auth, Firestore)
+- **BaaS**: Supabase (Auth, Database)
 - **Dağıtım**: Vercel
 
 ---
@@ -54,6 +54,33 @@ npm run dev
 ```
 
 Uygulama varsayılan olarak `http://localhost:3000` adresinde çalışacaktır.
+
+### 5. Ortam Değişkenleri (ENV)
+Projeyi çalıştırmadan önce `.env.local` dosyası oluşturun:
+
+```bash
+cp .env.example .env.local
+```
+
+Gerekli minimum değerler:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://obzraroqalbeeluxcuic.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 6. GitHub Ayarları (Secrets/Variables)
+GitHub Actions veya deploy pipeline kullanıyorsanız repository ayarlarında şu anahtarları ekleyin:
+
+`Secrets`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `API_SECRET`
+- `QWEN_API_KEY`
+
+`Variables`
+- `NEXT_PUBLIC_SUPABASE_URL` = `https://obzraroqalbeeluxcuic.supabase.co`
+- `API_BASE_URL` = `http://127.0.0.1:9002` (veya production API URL)
+- `SCRAPER_SERVICE_URL` = `http://127.0.0.1:8000` (veya production scraper URL)
 
 ---
 

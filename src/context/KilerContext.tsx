@@ -147,6 +147,31 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [discoveryProducts, setDiscoveryProducts] = useState<Product[]>([]);
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
 
+  const getSupabaseConfigError = (): string | null => {
+    const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!rawUrl || !anonKey) {
+      return 'Supabase ayarları eksik. NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY gerekli.';
+    }
+
+    try {
+      const parsed = new URL(rawUrl);
+      const isProjectUrl =
+        parsed.protocol === 'https:' &&
+        parsed.hostname.endsWith('.supabase.co') &&
+        !parsed.hostname.includes('supabase.com');
+
+      if (!isProjectUrl) {
+        return 'Supabase URL yanlış. Dashboard linki değil proje URL’i kullanın: https://<project-ref>.supabase.co';
+      }
+    } catch {
+      return 'Supabase URL geçersiz. Doğru format: https://<project-ref>.supabase.co';
+    }
+
+    return null;
+  };
+
   // --- Live Data Integration ---
   const products = useMemo(() => liveProducts, [liveProducts]);
   const priceMatrix: PriceMatrix = useMemo(() => {
@@ -348,6 +373,12 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, [user]);
 
   const signUpWithEmail = async (email: string, password: string, firstName: string, lastName: string, phoneNumber: string) => {
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      toast({ variant: 'destructive', title: 'Supabase Ayarı Hatalı', description: configError });
+      return;
+    }
+
     setAuthLoading('email');
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -365,22 +396,26 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       if (error) throw error;
 
       if (data.user) {
-        // Create profile in profiles table
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .insert({
-            id: data.user.id,
-            first_name: firstName,
-            last_name: lastName,
-            email: email,
-            phone_number: phoneNumber,
-          });
+        if (data.session) {
+          // If a session exists, we can safely create profile immediately.
+          const { error: profileError } = await supabase
+            .from('profiles')
+            .insert({
+              id: data.user.id,
+              first_name: firstName,
+              last_name: lastName,
+              email: email,
+              phone_number: phoneNumber,
+            });
 
-        if (profileError) {
-          console.error("Profile creation error:", profileError);
-          toast({ variant: 'destructive', title: 'Profil oluşturulamadı', description: 'Veritabanına profiliniz kaydedilirken bir hata oluştu.' });
+          if (profileError) {
+            console.error("Profile creation error:", profileError);
+            toast({ variant: 'destructive', title: 'Profil oluşturulamadı', description: 'Veritabanına profiliniz kaydedilirken bir hata oluştu.' });
+          } else {
+            toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz! Lütfen e-postanızı doğrulayın.' });
+          }
         } else {
-          toast({ title: 'Hesap Oluşturuldu!', description: 'Makul Market\'e hoş geldiniz! Lütfen e-postanızı doğrulayın.' });
+          toast({ title: 'Hesap Oluşturuldu!', description: 'Doğrulama e-postasını açıp hesabınızı onaylayın.' });
         }
       }
 
@@ -392,6 +427,12 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signInWithEmail = async (email: string, password: string) => {
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      toast({ variant: 'destructive', title: 'Supabase Ayarı Hatalı', description: configError });
+      return;
+    }
+
     setAuthLoading('email');
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -413,6 +454,12 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signInWithGoogle = async () => {
+    const configError = getSupabaseConfigError();
+    if (configError) {
+      toast({ variant: 'destructive', title: 'Supabase Ayarı Hatalı', description: configError });
+      return;
+    }
+
     setAuthLoading('google');
     try {
       const { error } = await supabase.auth.signInWithOAuth({
