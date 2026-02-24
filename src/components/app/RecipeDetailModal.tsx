@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
-import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, ArrowRight, ChefHat, Heart } from 'lucide-react';
+import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, Droplets, ArrowRight, ChefHat, Heart } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
 import { useSupabaseRecipeLikes } from '@/hooks/useSupabaseRecipeLikes';
 import { getSafeProduct, formatAmount, getScaledAmount } from '@/lib/data';
@@ -100,41 +100,54 @@ export default function RecipeDetailModal() {
     return Number(sum.toFixed(2));
   }, [selectedRecipe, products, recipeSelectedItems, getMinPriceData, servingsCount, swappedIngredients]);
 
-  // Bu fonksiyon artik data.ts'den import ediliyor
+  const recipePricePerServing = useMemo(() => {
+    const safeServings = Math.max(1, servingsCount || 1);
+    return recipeModalTotal / safeServings;
+  }, [recipeModalTotal, servingsCount]);
 
   const recipeMacrosPerServing = useMemo(() => {
     if (!selectedRecipe) return null;
-    let totalKcal = 0, totalProtein = 0, totalCarbs = 0;
+    let totalKcal = 0;
+    let totalProtein = 0;
+    let totalCarbs = 0;
+    let totalFat = 0;
+
+    const multiplier = Math.max(0.1, servingsCount / (selectedRecipe.baseServings || 1));
+
+    const getNutritionMultiplier = (amount: number, reqUnit: string, fallbackUnitType: 'kg' | 'L' | 'adet') => {
+      const unit = (reqUnit || '').toLowerCase();
+      if (unit === 'adet') return amount;
+      if (unit === 'kg' || unit === 'l') return amount * 10; // per 100g/100ml
+      if (unit === 'g' || unit === 'ml') return amount / 100; // per 100g/100ml
+
+      if (fallbackUnitType === 'adet') return amount;
+      return amount * 10;
+    };
 
     selectedRecipe.ingredients.forEach(ing => {
       const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+      if (!recipeSelectedItems.includes(activeProductId)) return;
       const activeProduct = getSafeProduct(products, activeProductId);
+      if (!activeProduct.nutrition) return;
 
-      if (activeProduct.nutrition) {
-        let nutritionMultiplier = 0;
+      const scaledAmount = getScaledAmount(ing, multiplier);
+      const nutritionMultiplier = getNutritionMultiplier(scaledAmount, ing.reqUnit, activeProduct.unitType);
 
-        // USDA değerleri 100g/100ml veya 1 adet başınadır
-        if (activeProduct.unitType === 'kg' || activeProduct.unitType === 'L') {
-          // 1 kg = 1000g, nutrition per 100g → 1000/100 = 10
-          nutritionMultiplier = ing.reqAmount * 10;
-        } else if (activeProduct.unitType === 'adet') {
-          // adet başınadır
-          nutritionMultiplier = ing.reqAmount;
-        }
-
-        totalKcal += (activeProduct.nutrition.kcal || 0) * nutritionMultiplier;
-        totalProtein += (activeProduct.nutrition.protein || 0) * nutritionMultiplier;
-        totalCarbs += (activeProduct.nutrition.carbs || 0) * nutritionMultiplier;
-      }
+      totalKcal += (activeProduct.nutrition.kcal || 0) * nutritionMultiplier;
+      totalProtein += (activeProduct.nutrition.protein || 0) * nutritionMultiplier;
+      totalCarbs += (activeProduct.nutrition.carbs || 0) * nutritionMultiplier;
+      totalFat += (activeProduct.nutrition.fat || 0) * nutritionMultiplier;
     });
 
-    const baseServings = selectedRecipe.baseServings || 1;
+    const currentServings = Math.max(1, servingsCount || 1);
     return {
-      kcal: Math.round(totalKcal / baseServings),
-      protein: Math.max(0, Math.round(totalProtein / baseServings) || 0),
-      carbs: Math.max(0, Math.round(totalCarbs / baseServings) || 0)
+      totalKcal: Math.max(0, Math.round(totalKcal)),
+      kcal: Math.max(0, Math.round(totalKcal / currentServings)),
+      protein: Math.max(0, Math.round(totalProtein / currentServings)),
+      carbs: Math.max(0, Math.round(totalCarbs / currentServings)),
+      fat: Math.max(0, Math.round(totalFat / currentServings)),
     };
-  }, [selectedRecipe, products, swappedIngredients]);
+  }, [selectedRecipe, products, swappedIngredients, recipeSelectedItems, servingsCount]);
 
 
   if (!selectedRecipe) return null;
@@ -193,10 +206,11 @@ export default function RecipeDetailModal() {
             </div>
             {recipeMacrosPerServing && (
               <div className="mb-8">
-                <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> Diyetisyen Analizi <span className="text-muted-foreground normal-case tracking-normal">(1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
+                <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> Makul Şef Analiz <span className="text-muted-foreground normal-case tracking-normal">({servingsCount} Porsiyon Toplam: {recipeMacrosPerServing.totalKcal} kcal • 1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
                 <div className="space-y-3">
                   <NutritionBar label="Protein" value={recipeMacrosPerServing.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
                   <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
+                  <NutritionBar label="Yağ" value={recipeMacrosPerServing.fat} unit="g" icon={Droplets} color="bg-rose-500" max={80} />
                 </div>
               </div>
             )}
@@ -246,6 +260,7 @@ export default function RecipeDetailModal() {
           <div className="w-full sm:w-auto">
             <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Eklenecek Tutar</span>
             <span className="text-2xl sm:text-3xl font-black text-primary leading-none block">{formatTRY(recipeModalTotal)}</span>
+            <span className="text-[11px] font-semibold text-muted-foreground block mt-1">Porsiyon başı yaklaşık: {formatTRY(recipePricePerServing)}</span>
           </div>
           <Button onClick={addSmartRecipeToCart} disabled={recipeSelectedItems.length === 0} className="h-14 px-6 text-base font-black rounded-2xl shadow-xl shadow-primary/30 w-full sm:w-auto sm:flex-1">
             {recipeSelectedItems.length > 0 ? `Sepete At & İlerle` : 'Malzeme Seçin'}
