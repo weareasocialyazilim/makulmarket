@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { ClipboardList, PlusCircle, ShoppingCart } from 'lucide-react';
+import { ClipboardList, PlusCircle, ShoppingCart, Plus } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
+import { generatePlannerAction } from '@/app/planlayici/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
@@ -39,6 +40,10 @@ const slug = (v: string) =>
     .replaceAll('ç', 'c')
     .replaceAll('ğ', 'g');
 
+const STOP_WORDS = new Set([
+  've', 'ile', 'icin', 'için', 'ya', 'da', 'tarif', 'tarifi', 'yemek', 'listesi', 'liste', 'ki',
+]);
+
 const expandTokens = (v: string) => {
   const base = slug(v).split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
   const out = new Set(base);
@@ -52,12 +57,29 @@ const expandTokens = (v: string) => {
 };
 
 const parseIngredients = (text: string): Array<{ name: string; amount: number; unit: string }> => {
+  const hasStrongSeparator = /[\n,;]/.test(text);
   const chunks = text
     .split(/\n|,|;/g)
     .map((v) => v.trim())
     .filter(Boolean);
 
-  const parsed = chunks.map((raw) => {
+  // Kullanıcı "domates pilav süt" gibi virgülsüz/tek satır giriş yaptığında
+  // kısa kelime listesini otomatik malzeme satırlarına ayır.
+  const expandedChunks = chunks.flatMap((raw) => {
+    const s = slug(raw);
+    const words = s.split(/\s+/).filter(Boolean);
+    const hasAmount = /^(\d+(?:[.,]\d+)?)\s*(kg|g|lt|l|ml|adet)?\s+(.+)$/i.test(raw);
+    const canAutoSplit =
+      !hasStrongSeparator &&
+      !hasAmount &&
+      words.length >= 2 &&
+      words.length <= 8 &&
+      words.every((w) => w.length >= 2 && !STOP_WORDS.has(w));
+    if (!canAutoSplit) return [raw];
+    return words;
+  });
+
+  const parsed = expandedChunks.map((raw) => {
     const amountMatch = raw.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|lt|l|ml|adet)?\s+(.+)$/i);
     if (!amountMatch) {
       return { name: raw, amount: 1, unit: 'adet' };
@@ -69,13 +91,16 @@ const parseIngredients = (text: string): Array<{ name: string; amount: number; u
     return { name, amount, unit };
   });
 
-  return parsed.slice(0, 40);
+  return parsed
+    .filter((p) => p.name.trim().length >= 2)
+    .slice(0, 40);
 };
 
 export default function PlannerView() {
   const { products, addToCart, getMinPriceData } = useKilerContext();
   const { toast } = useToast();
   const [inputText, setInputText] = useState('');
+  const [isAiParsing, setIsAiParsing] = useState(false);
 
   const lines = useMemo<BasketLine[]>(() => {
     const ingredients = parseIngredients(inputText);
@@ -88,7 +113,12 @@ export default function PlannerView() {
 
       products.forEach((p) => {
         const n = slug(p.name);
-        const score = tokens.reduce((sum, t) => sum + (n.includes(t) ? 1 : 0), 0);
+        const score = tokens.reduce((sum, t) => {
+          if (n === t) return sum + 4;
+          if (n.startsWith(t) || t.startsWith(n)) return sum + 3;
+          if (n.includes(t)) return sum + 2;
+          return sum;
+        }, 0);
         if (score > bestScore) {
           bestScore = score;
           best = p;
@@ -129,6 +159,40 @@ export default function PlannerView() {
     toast({ title: 'Akıllı Sepet Hazır', description: `${unique.size} ürün sepete eklendi.` });
   };
 
+  const addSingleLineToCart = (line: BasketLine) => {
+    if (!line.product) return;
+    addToCart(line.product, 1);
+    toast({ title: 'Ürün Eklendi', description: `${line.product.name} sepete eklendi.` });
+  };
+
+  const parseWithAi = async () => {
+    const planText = inputText.trim();
+    if (planText.length < 2) return;
+    setIsAiParsing(true);
+    try {
+      const result = await generatePlannerAction({ planText });
+      if (!result.meals.length) {
+        toast({ title: 'AI Ayrıştırma Başarısız', description: 'Malzemeler çözümlenemedi.' });
+        return;
+      }
+      const lines = result.meals.flatMap((meal) =>
+        meal.items.map((item) => `${item.amount || 1} ${item.unit || 'adet'} ${item.name}`.trim())
+      );
+      const unique = Array.from(new Set(lines)).slice(0, 40);
+      setInputText(unique.join('\n'));
+      toast({
+        title: 'AI Ayrıştırma Tamam',
+        description: result.source === 'qwen'
+          ? `${unique.length} malzeme satırı oluşturuldu.`
+          : `Fallback ile ${unique.length} satır oluşturuldu.`,
+      });
+    } catch {
+      toast({ variant: 'destructive', title: 'AI Ayrıştırma Hatası', description: 'Lütfen tekrar deneyin.' });
+    } finally {
+      setIsAiParsing(false);
+    }
+  };
+
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-500">
       <section className="rounded-3xl border bg-card p-4 sm:p-6 shadow-sm">
@@ -150,6 +214,15 @@ export default function PlannerView() {
             <ShoppingCart className="w-4 h-4 mr-2" />
             Akıllı Sepeti Hazırla
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="font-black"
+            onClick={parseWithAi}
+            disabled={isAiParsing || inputText.trim().length < 2}
+          >
+            {isAiParsing ? 'AI Çözümlüyor...' : 'AI ile Ayrıştır'}
+          </Button>
           <span className="text-[11px] text-muted-foreground font-semibold">
             Yazdıkça otomatik eşleşme yapılır.
           </span>
@@ -162,17 +235,28 @@ export default function PlannerView() {
             <h2 className="text-lg sm:text-xl font-black">Eşleşen Malzemeler</h2>
             <Button onClick={prepareSmartBasket} disabled={!totals.matched.length} className="font-black">
               <PlusCircle className="w-4 h-4 mr-2" />
-              Sepete Ekle
+              Tümünü Sepete Ekle
             </Button>
           </div>
 
           <div className="space-y-2">
             {totals.matched.slice(0, 30).map((l, idx) => (
-              <div key={`m-${idx}`} className="flex items-center justify-between rounded-xl border p-2.5">
-                <div>
+              <div key={`m-${idx}`} className="flex items-center justify-between gap-3 rounded-xl border p-2.5">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold">{l.ingredientName} ({l.amount} {l.unit}) → {l.product?.name}</p>
                 </div>
-                <p className="text-sm font-black text-primary">{l.product ? formatTRY(getMinPriceData(l.product.id).price) : '-'}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-black text-primary whitespace-nowrap">{l.product ? formatTRY(getMinPriceData(l.product.id).price) : '-'}</p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="h-8 px-3 text-xs font-black whitespace-nowrap"
+                    onClick={() => addSingleLineToCart(l)}
+                  >
+                    <Plus className="w-3.5 h-3.5 mr-1" />
+                    Sepete Ekle
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
@@ -195,4 +279,3 @@ export default function PlannerView() {
     </div>
   );
 }
-
