@@ -42,6 +42,8 @@ const VERIFIED_NUTRITION_SOURCES = new Set<VerifiedNutritionSource>([
   'tkb',
 ]);
 const ESTIMATED_NUTRITION_SOURCES = new Set<EstimatedNutritionSource>(['ai_estimate', 'ai']);
+const MIN_NUTRITION_COVERAGE_FOR_DISPLAY = 1;
+const MIN_ESTIMATED_CONFIDENCE = 0.8;
 
 export default function RecipeDetailModal() {
   const { products, selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
@@ -115,7 +117,7 @@ export default function RecipeDetailModal() {
       const nextMap: Record<string, NutritionCacheRow> = {};
       data.forEach((row: any) => {
         if (!row?.name_key) return;
-        const source = String(row?.source || '').toLowerCase();
+      const source = String(row?.source || '').toLowerCase();
         const confidence = row?.confidence != null ? Number(row.confidence) : undefined;
         const isVerified = VERIFIED_NUTRITION_SOURCES.has(source as VerifiedNutritionSource);
         const isEstimated = ESTIMATED_NUTRITION_SOURCES.has(source as EstimatedNutritionSource);
@@ -125,7 +127,7 @@ export default function RecipeDetailModal() {
         const fat = Number(row.fat) || 0;
         const hasAnyMacro = kcal > 0 || protein > 0 || carbs > 0 || fat > 0;
         if (!isVerified && !isEstimated && !hasAnyMacro) return;
-        if (isEstimated && confidence != null && confidence < 0.6) return;
+        if (isEstimated && confidence != null && confidence < MIN_ESTIMATED_CONFIDENCE) return;
         nextMap[row.name_key] = {
           kcal,
           protein,
@@ -338,6 +340,31 @@ export default function RecipeDetailModal() {
     };
   }, [selectedRecipe, products, swappedIngredients, recipeSelectedItems, servingsCount, nutritionCacheByKey]);
 
+  const isNutritionDisplaySafe = useMemo(() => {
+    if (!selectedRecipe || !recipeMacrosPerServing) return false;
+
+    if (recipeMacrosPerServing.coverageRatio < MIN_NUTRITION_COVERAGE_FOR_DISPLAY) return false;
+
+    const selectedIngredientNames = selectedRecipe.ingredients
+      .filter((ing) => {
+        const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+        return recipeSelectedItems.includes(activeProductId);
+      })
+      .map((ing) => getRecipeProductNameById(ing.productId) || '')
+      .join(' ')
+      .toLocaleLowerCase('tr-TR');
+
+    const expectedCarb = /(pirinç|makarna|un|şeker|patates|ekmek|bulgur)/.test(selectedIngredientNames);
+    const expectedProtein = /(tavuk|et|kıyma|yumurta|yoğurt|peynir|süt)/.test(selectedIngredientNames);
+    const expectedFat = /(yağ|tereyağ|zeytinyağı)/.test(selectedIngredientNames);
+
+    if (expectedCarb && recipeMacrosPerServing.totalCarbs <= 0) return false;
+    if (expectedProtein && recipeMacrosPerServing.totalProtein <= 0) return false;
+    if (expectedFat && recipeMacrosPerServing.totalFat <= 0) return false;
+
+    return true;
+  }, [selectedRecipe, recipeMacrosPerServing, swappedIngredients, recipeSelectedItems]);
+
   const nutritionTrustSummary = useMemo(() => {
     if (!selectedRecipe) return null;
     let verifiedCount = 0;
@@ -469,7 +496,7 @@ export default function RecipeDetailModal() {
                 </div>
               </div>
             </div>
-            {recipeMacrosPerServing && (
+            {recipeMacrosPerServing && isNutritionDisplaySafe && (
               <div className="mb-8">
                 <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> {recipeMacrosPerServing.estimated ? 'Makul Şef AI Analizi' : 'Makul Şef Analiz'} <span className="text-muted-foreground normal-case tracking-normal">({servingsCount} Porsiyon Toplam: {recipeMacrosPerServing.totalKcal} kcal • 1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
                 {nutritionTrustSummary && (
@@ -507,10 +534,10 @@ export default function RecipeDetailModal() {
                 </div>
               </div>
             )}
-            {!recipeMacrosPerServing && (
+            {(!recipeMacrosPerServing || !isNutritionDisplaySafe) && (
               <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-3">
                 <p className="text-xs font-bold text-amber-800">
-                  Bu tarif için doğrulanmış veya güven eşiğini geçen AI besin verisi bulunamadı.
+                  Bu tarif için güvenilir ve tutarlı besin verisi henüz hazır değil. Yanlış bilgi göstermemek için analiz gizlendi.
                 </p>
               </div>
             )}
