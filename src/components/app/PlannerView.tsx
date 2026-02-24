@@ -67,6 +67,21 @@ const HARD_NON_FOOD_TOKENS = [
   'krem', 'bakim', 'bakım', 'dis', 'diş', 'macun', 'çamasir', 'çamaşır', 'yumusatici', 'yumuşatıcı', 'kopuk', 'köpük',
 ];
 
+const INGREDIENT_INTENT_GROUPS: Record<string, string[]> = {
+  grain: ['pirinc', 'pilav', 'makarna', 'bulgur', 'un', 'sehriye'],
+  dairy: ['sut', 'yogurt', 'peynir', 'labne', 'kefir', 'ayran'],
+  meat: ['tavuk', 'et', 'kiyma', 'balik', 'hindi', 'sucuk'],
+  produce: ['domates', 'patates', 'sogan', 'brokoli', 'salatalik', 'biber', 'sarimsak', 'limon'],
+  fat: ['yag', 'zeytinyagi', 'tereyagi'],
+};
+
+const inferIntentGroup = (tokens: string[]): keyof typeof INGREDIENT_INTENT_GROUPS | null => {
+  for (const [group, words] of Object.entries(INGREDIENT_INTENT_GROUPS)) {
+    if (tokens.some((t) => words.some((w) => t.includes(w)))) return group as keyof typeof INGREDIENT_INTENT_GROUPS;
+  }
+  return null;
+};
+
 const stripLeadingMeasureWords = (input: string) => {
   return input
     .replace(/^\s*(su\s+barda[ğg][ıi]|yemek\s+kaş[ıi][ğg][ıi]|tatl[ıi]\s+kaş[ıi][ğg][ıi]|çay\s+kaş[ıi][ğg][ıi]|kase|paket|adet|baş|dilim)\s+/i, '')
@@ -194,6 +209,7 @@ export default function PlannerView() {
       const tokens = expandTokens(name);
       const ingredientSlug = slug(name);
       const ingredientLooksFood = !NON_FOOD_REGEX.test(ingredientSlug);
+      const ingredientGroup = inferIntentGroup(tokens);
       const matchedFamilies = Object.entries(ALIASES).filter(([k, values]) =>
         tokens.includes(k) || values.some((value) => tokens.includes(value))
       );
@@ -204,8 +220,10 @@ export default function PlannerView() {
         const n = slug(p.name);
         const words = n.split(/[^a-z0-9]+/).filter(Boolean);
         const productLooksNonFood = NON_FOOD_REGEX.test(n);
+        const productGroup = inferIntentGroup(words);
         if (ingredientLooksFood && productLooksNonFood) return;
         if (ingredientLooksFood && HARD_NON_FOOD_TOKENS.some((token) => words.includes(token))) return;
+        if (ingredientGroup && productGroup && ingredientGroup !== productGroup) return;
 
         const familyHit =
           matchedFamilies.length === 0
@@ -221,6 +239,7 @@ export default function PlannerView() {
           return sum;
         }, 0);
         const strictOverlap = tokens.filter((token) => words.includes(token) || n.includes(token)).length;
+        if (ingredientGroup && !productGroup && strictOverlap === 0) return;
 
         const pilavBoost =
           tokens.includes('pilav') && (n.includes('pirinc') || n.includes('baldo') || n.includes('pilavlik'))

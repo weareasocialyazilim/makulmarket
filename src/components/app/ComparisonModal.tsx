@@ -2,7 +2,7 @@
 
 import { useKilerContext } from '@/context/KilerContext';
 import { useCartOptimization } from '@/lib/hooks';
-import { X, Sparkles, SplitSquareHorizontal, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Home, Briefcase, CreditCard, Repeat } from 'lucide-react';
+import { X, Sparkles, Star, ArrowRight, Info, AlertTriangle, ExternalLink, Check, Network, CheckCircle2, ChevronLeft, MapPin, Home, Briefcase, CreditCard, Repeat } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/placeholder-images';
@@ -122,10 +122,9 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
 
     {split && split.savedAmount > 0 && (
       <div className="animate-in slide-in-from-bottom-5 duration-500 delay-100">
-        <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wider mb-3 px-1">Sistem Önerisi (Maksimum Kâr)</h3>
-        <div className="bg-gradient-to-br from-primary to-green-800 rounded-[24px] p-1 shadow-xl shadow-primary/20">
-          <div className="bg-card rounded-[22px] p-5 relative overflow-hidden">
-            <div className="absolute -right-8 -top-8 opacity-[0.03] pointer-events-none"><SplitSquareHorizontal className="w-48 h-48 text-foreground" /></div>
+        <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wider mb-3 px-1">Maksimum Tasarruf Önerisi</h3>
+        <div className="rounded-2xl border bg-card p-4 shadow-sm">
+          <div className="relative overflow-hidden">
 
             <div className="flex items-center gap-4 mb-4">
               <div className="flex -space-x-2">
@@ -135,12 +134,12 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
               </div>
               <div>
                 <div className="flex items-center gap-1.5 text-primary font-black text-sm uppercase tracking-wider"><Sparkles className="w-4 h-4" /> Parçalı Sepet</div>
-                <h3 className="text-2xl font-black text-foreground tracking-tight">Kusursuz Tasarruf</h3>
+                <h3 className="text-lg font-black text-foreground tracking-tight">Tek Markete Göre Daha Ucuz</h3>
               </div>
               <div className="ml-auto bg-green-100 text-green-700 font-black text-sm px-3 py-1.5 rounded-xl border border-green-200 shadow-sm">Kâr: {formatTRY(split.savedAmount)}</div>
             </div>
 
-            <p className="text-sm text-secondary-foreground font-medium mb-5 relative z-10 pr-4">Sepeti en ucuz olduğu marketlere böldük. Birden fazla kargo ücreti ödemenize rağmen <b>tek marketten almaktan daha kârlısınız.</b></p>
+            <p className="text-sm text-secondary-foreground font-medium mb-4 relative z-10 pr-4">Sepet ürünlerini marketlere dağıtarak toplam maliyeti düşürdük.</p>
             <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-3">
               <p className="text-xs font-bold text-foreground">
                 Tek market referansına göre avantaj: <span className="text-primary font-black">{formatTRY(Number(split.savedAmount || 0))}</span>

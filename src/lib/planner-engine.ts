@@ -22,6 +22,7 @@ const PlannerResponseSchema = z.object({
 
 export type PlannerMeal = z.infer<typeof PlannerMealSchema>;
 type NormalizedPlannerItem = { name: string; amount: number; unit: string; note: string };
+const NON_FOOD_REGEX = /(deterjan|sabun|sampuan|şampuan|temizlik|deodorant|parfum|parfüm|krem|bakim|bakım|dis macunu|çamasir|çamaşır|yumusatici|yumuşatıcı|camasir suyu|çamaşır suyu)/;
 
 export type PlannerProgressStage =
   | 'start'
@@ -48,6 +49,30 @@ function toSlug(v: string): string {
     .replaceAll('ş', 's')
     .replaceAll('ç', 'c')
     .replaceAll('ğ', 'g');
+}
+
+function getQwenModelList() {
+  const envList = (process.env.QWEN_MODELS || '')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const baseModel = (process.env.QWEN_MODEL || '').trim();
+  return Array.from(new Set([
+    ...envList,
+    baseModel,
+    'qwen-plus',
+    'qwen-turbo',
+  ].filter(Boolean)));
+}
+
+function normalizePlannerUnit(unit: string) {
+  const u = toSlug(unit);
+  if (['kg', 'kilo', 'kilogram'].includes(u)) return 'kg';
+  if (['g', 'gr', 'gram'].includes(u)) return 'g';
+  if (['l', 'lt', 'litre', 'liter'].includes(u)) return 'l';
+  if (['ml', 'mililitre', 'milliliter'].includes(u)) return 'ml';
+  if (['adet', 'paket', 'kutu', 'sise', 'şişe', 'bas', 'baş'].includes(u)) return 'adet';
+  return 'adet';
 }
 
 function extractJsonObject(content: unknown): any {
@@ -140,9 +165,10 @@ function normalizeMeals(raw: any, planText: string): PlannerMeal[] {
         .map((it: any) => ({
           name: normalizeText(it?.name),
           amount: Number(it?.amount) > 0 ? Number(it.amount) : 1,
-          unit: normalizeText(it?.unit) || 'adet',
+          unit: normalizePlannerUnit(normalizeText(it?.unit) || 'adet'),
           note: normalizeText(it?.note) || 'Gerekli malzeme',
         }))
+        .filter((it: any) => !NON_FOOD_REGEX.test(toSlug(it.name)))
         .filter((it: any) => {
           if (sourceTokenSet.size === 0) return it.name.length >= 2;
           const itemTokens = toSlug(it.name)
@@ -225,8 +251,7 @@ Kurallar:
   let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
     notify('qwen_request', 'Makul Şef ile analiz yapılıyor');
-    const baseModel = process.env.QWEN_MODEL?.trim() || 'qwen-plus';
-    const modelsToTry = Array.from(new Set([baseModel, 'qwen-turbo']));
+    const modelsToTry = getQwenModelList();
     let data: any = null;
 
     for (const model of modelsToTry) {
@@ -294,4 +319,3 @@ Kurallar:
     if (timeout) clearTimeout(timeout);
   }
 }
-

@@ -48,6 +48,20 @@ type NutritionResult = {
   confidence?: number;
 };
 
+function getQwenModelList() {
+  const envList = (process.env.QWEN_MODELS || '')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const baseModel = (process.env.QWEN_MODEL || '').trim();
+  return Array.from(new Set([
+    ...envList,
+    baseModel,
+    'qwen-plus',
+    'qwen-turbo',
+  ].filter(Boolean)));
+}
+
 function extractJsonObject(content: unknown): any {
   if (typeof content === 'object' && content !== null) return content;
   const raw = typeof content === 'string' ? content.trim() : '';
@@ -100,27 +114,34 @@ Kurallar:
 }
 Ürünler: ${JSON.stringify(chunk)}`;
 
-      const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: 'qwen-plus',
-          messages: [
-            { role: 'system', content: 'Sen bir gıda veri uzmanısın. Yanıtın sadece JSON olmalı.' },
-            { role: 'user', content: prompt },
-          ],
-          response_format: { type: 'json_object' },
-        }),
-      });
+      let parsed: any = null;
+      const modelsToTry = getQwenModelList();
+      for (const model of modelsToTry) {
+        const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: 'Sen bir gıda veri uzmanısın. Yanıtın sadece JSON olmalı.' },
+              { role: 'user', content: prompt },
+            ],
+            response_format: { type: 'json_object' },
+          }),
+        });
 
-      if (!response.ok) continue;
-      const data = await response.json();
-      const content = data?.choices?.[0]?.message?.content;
-      if (!content) continue;
-      const parsed = extractJsonObject(content);
+        if (!response.ok) continue;
+        const data = await response.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (!content) continue;
+        parsed = extractJsonObject(content);
+        if (Array.isArray(parsed?.items)) break;
+      }
+
+      if (!parsed || !Array.isArray(parsed?.items)) continue;
       const items = Array.isArray(parsed?.items) ? parsed.items : [];
 
       for (const item of items) {

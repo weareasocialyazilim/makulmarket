@@ -118,6 +118,38 @@ function parseAvailableProducts(productsJson: string): AvailableProduct[] {
   }
 }
 
+function getQwenModelList() {
+  const envList = (process.env.QWEN_MODELS || '')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const baseModel = (process.env.QWEN_MODEL || '').trim();
+  return Array.from(new Set([
+    ...envList,
+    baseModel,
+    'qwen-plus',
+    'qwen-turbo',
+  ].filter(Boolean)));
+}
+
+function normalizeRecipeUnit(rawUnit: unknown): 'adet' | 'kg' | 'g' | 'L' | 'ml' {
+  const u = toSlug(toText(rawUnit, 'adet'));
+  if (['kg', 'kilo', 'kilogram'].includes(u)) return 'kg';
+  if (['g', 'gr', 'gram'].includes(u)) return 'g';
+  if (['l', 'lt', 'litre', 'liter'].includes(u)) return 'L';
+  if (['ml', 'mililitre', 'milliliter'].includes(u)) return 'ml';
+  return 'adet';
+}
+
+function normalizeAmountByUnit(amountRaw: number, unit: 'adet' | 'kg' | 'g' | 'L' | 'ml'): number {
+  const amount = Number.isFinite(amountRaw) ? amountRaw : 1;
+  if (unit === 'adet') return clampNumber(Math.round(amount), 1, 20);
+  if (unit === 'kg') return Number(clampNumber(amount, 0.05, 3).toFixed(3));
+  if (unit === 'g') return Number(clampNumber(amount, 20, 3000).toFixed(0));
+  if (unit === 'L') return Number(clampNumber(amount, 0.1, 5).toFixed(2));
+  return Number(clampNumber(amount, 50, 5000).toFixed(0)); // ml
+}
+
 function extractJsonObject(content: unknown): any {
   if (typeof content === 'object' && content !== null) return content;
   const raw = toText(content);
@@ -195,8 +227,8 @@ function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: Avai
       const candidateProduct = ing?.productId ?? ing?.product_id ?? ing?.id ?? ing?.productName ?? ing?.name;
       const productId = pickProductId(candidateProduct, idx);
       const reqAmountRaw = Number(ing?.reqAmount ?? ing?.amount ?? 1);
-      const reqAmount = Number.isFinite(reqAmountRaw) ? clampNumber(reqAmountRaw, 0.1, 20) : 1;
-      const reqUnit = toText(ing?.reqUnit ?? ing?.unit ?? 'adet').slice(0, 12) || 'adet';
+      const reqUnit = normalizeRecipeUnit(ing?.reqUnit ?? ing?.unit ?? 'adet');
+      const reqAmount = normalizeAmountByUnit(reqAmountRaw, reqUnit);
       const note = (toText(ing?.note, 'Gerekli malzeme').slice(0, 50) || 'Gerekli malzeme');
       const substitutes = Array.isArray(ing?.substitutes)
         ? ing.substitutes
@@ -501,8 +533,7 @@ Yanıtı yalnızca JSON olarak ver.`;
 
   let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
-    const baseModel = process.env.QWEN_MODEL?.trim() || 'qwen-plus';
-    const modelsToTry = Array.from(new Set([baseModel, 'qwen-turbo']));
+    const modelsToTry = getQwenModelList();
     let data: any = null;
     let lastError: Error | null = null;
 

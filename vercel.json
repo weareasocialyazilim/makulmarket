@@ -1,0 +1,9 @@
+{
+  "crons": [
+    {
+      "path": "/api/nutrition-refresh",
+      "schedule": "0 * * * *"
+    }
+  ]
+}
+
