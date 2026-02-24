@@ -233,8 +233,11 @@ function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: Avai
 }
 
 function buildFallbackRecipe(prompt: string, availableProducts: AvailableProduct[]): GenerateRecipeOutput {
-  const pick = (idx: number) => availableProducts[idx % availableProducts.length]?.id || 'p1';
+  const pickedProductIds = pickPromptAwareProducts(prompt, availableProducts, 3);
+  const pick = (idx: number) => pickedProductIds[idx % pickedProductIds.length] || 'p1';
   const cleanedPrompt = toText(prompt, 'Özel').slice(0, 40).trim();
+  const slugPrompt = toSlug(cleanedPrompt);
+  const inferredCategory = slugPrompt.includes('corba') ? 'corba' : DEFAULT_CATEGORY;
   const fallback = {
     id: `ai-${Date.now()}`,
     title: `${cleanedPrompt || 'Pratik'} Tarifi`,
@@ -242,7 +245,7 @@ function buildFallbackRecipe(prompt: string, availableProducts: AvailableProduct
     cookTime: '20 dk',
     baseServings: 2,
     difficulty: 'Kolay' as const,
-    category: DEFAULT_CATEGORY,
+    category: inferredCategory,
     xpReward: 80,
     isPremium: false,
     image: pick(0),
@@ -281,7 +284,9 @@ function scoreRecipeCandidate(
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length >= 3);
   const titleAndDesc = toSlug(`${recipe.title} ${recipe.description}`);
-  const tokenMatchScore = promptTokens.reduce((sum, t) => sum + (titleAndDesc.includes(t) ? 8 : 0), 0);
+  const tokenMatches = promptTokens.filter((t) => titleAndDesc.includes(t)).length;
+  const tokenMatchScore = tokenMatches * 10;
+  const tokenMissPenalty = Math.max(0, promptTokens.length - tokenMatches) * 4;
 
   const pantrySet = new Set(pantryProductIds || []);
   const pantryUsageScore = recipe.ingredients.reduce(
@@ -293,7 +298,7 @@ function scoreRecipeCandidate(
   const ingredientQualityScore = clampNumber(recipe.ingredients.length, 2, 10) * 2;
   const difficultyBonus = recipe.difficulty === 'Kolay' || recipe.difficulty === 'Pratik' ? 8 : 3;
 
-  return tokenMatchScore + pantryUsageScore + stepQualityScore + ingredientQualityScore + difficultyBonus;
+  return tokenMatchScore + pantryUsageScore + stepQualityScore + ingredientQualityScore + difficultyBonus - tokenMissPenalty;
 }
 
 function buildAutoChefBrief(userPrompt: string): string {
@@ -340,6 +345,23 @@ ${constraintsLine}
 Yaratıcılık:
 - En az bir aday tarifte kullanıcıya yeni bir lezzet dokunuşu sun (sos, teknik, servis önerisi).
 - Ancak adımlar gerçekçi ve uygulanabilir kalsın.`;
+}
+
+function pickPromptAwareProducts(prompt: string, availableProducts: AvailableProduct[], max = 3): string[] {
+  const tokens = toSlug(prompt).split(/[^a-z0-9]+/).filter((t) => t.length >= 3);
+  if (!tokens.length) return availableProducts.slice(0, max).map((p) => p.id);
+
+  const scored = availableProducts
+    .map((p) => {
+      const name = toSlug(p.name);
+      const score = tokens.reduce((sum, t) => sum + (name.includes(t) ? 1 : 0), 0);
+      return { id: p.id, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const picked = scored.filter((s) => s.score > 0).slice(0, max).map((s) => s.id);
+  if (picked.length >= 2) return picked;
+  return Array.from(new Set([...picked, ...availableProducts.slice(0, max).map((p) => p.id)])).slice(0, max);
 }
 
 export async function generateRecipe(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
@@ -504,12 +526,18 @@ Yanıtı yalnızca JSON olarak ver.`;
       }
     });
 
-    const best = dedupedCandidates
+    const scored = dedupedCandidates
       .map((candidate) => ({
         candidate,
         score: scoreRecipeCandidate(candidate, validatedInput.userPrompt, validatedInput.pantryProductIds),
       }))
-      .sort((a, b) => b.score - a.score)[0]?.candidate;
+      .sort((a, b) => b.score - a.score);
+
+    const best = scored[0]?.candidate;
+    const bestScore = scored[0]?.score ?? -999;
+    if (bestScore < 8) {
+      return buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
+    }
 
     return best || buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
 

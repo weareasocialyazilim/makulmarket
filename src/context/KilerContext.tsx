@@ -688,17 +688,14 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     ];
     const matchedTerms = dishTerms.filter(term => lowered.includes(term));
 
-    const prompts: string[] = [];
-    if (matchedTerms.length >= 2) {
-      matchedTerms.slice(0, 2).forEach(term => prompts.push(`${term} tarifi`));
-    } else if (matchedTerms.length === 1 && lowered.split(/\s+/).length <= 3) {
-      prompts.push(`${matchedTerms[0]} tarifi`);
-    } else {
-      prompts.push(normalized);
-    }
+    const wordCount = lowered.split(/\s+/).filter(Boolean).length;
+    const prompts: string[] = [normalized];
 
-    if (prompts.length === 1) {
-      prompts.push(normalized);
+    // Tek kelimelik veya çok genel istemlerde ikinci bir genel varyant dene.
+    if (wordCount <= 1 && matchedTerms.length >= 1) {
+      prompts.push(`${matchedTerms[0]} tarifi`);
+    } else if (matchedTerms.length >= 2) {
+      prompts.push(`${matchedTerms[0]} ve ${matchedTerms[1]} ile tarif`);
     }
 
     return Array.from(new Set(prompts.filter(Boolean))).slice(0, 2);

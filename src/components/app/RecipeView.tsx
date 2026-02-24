@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
+import { getImageUrl } from '@/lib/placeholder-images';
 
 interface RecipeViewProps {
   staticRecipes: Recipe[];
@@ -49,9 +51,25 @@ const ChefThinkingStatus = () => (
   </div>
 );
 
+const ChefVisualPrep = ({ items }: { items: Array<{ id: string; name: string; image: string }> }) => (
+  <div className="mb-4 rounded-2xl border bg-card p-3">
+    <p className="text-[11px] font-bold text-muted-foreground mb-2">Şef bu malzemeleri değerlendiriyor</p>
+    <div className="flex gap-2.5 overflow-x-auto no-scrollbar">
+      {items.slice(0, 3).map((item) => (
+        <div key={item.id} className="flex items-center gap-2 rounded-xl border px-2 py-1.5 bg-secondary/40 flex-shrink-0">
+          <div className="w-8 h-8 rounded-lg overflow-hidden bg-white">
+            <Image src={getImageUrl(item.image)} alt={item.name} width={32} height={32} className="w-full h-full object-contain" />
+          </div>
+          <span className="text-[11px] font-semibold text-foreground line-clamp-1 max-w-[90px]">{item.name}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 
 export default function RecipeView({ staticRecipes, categories }: RecipeViewProps) {
-  const { generatedRecipes, aiPrompt, setAiPrompt, isListening, isAiGenerating, simulateVoiceTyping, handleGenerateRecipe } = useKilerContext();
+  const { generatedRecipes, products, aiPrompt, setAiPrompt, isListening, isAiGenerating, simulateVoiceTyping, handleGenerateRecipe } = useKilerContext();
   const [activeRecipeCategory, setActiveRecipeCategory] = useState('all');
 
   // Günlük tarifleri belirle (03:00 TR rotasyonu için getDailyRecipes kullanılır)
@@ -70,6 +88,29 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
       activeRecipeCategory === 'all' || r.category === activeRecipeCategory
     );
   }, [activeRecipeCategory, generatedRecipes]);
+
+  const promptVisualProducts = useMemo(() => {
+    const tokens = aiPrompt
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/)
+      .filter((t) => t.length >= 3);
+
+    if (!tokens.length) return products.slice(0, 3);
+
+    const scored = products
+      .map((p) => {
+        const name = p.name.toLowerCase();
+        const score = tokens.reduce((sum, t) => sum + (name.includes(t) ? 1 : 0), 0);
+        return { product: p, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .filter((v) => v.score > 0)
+      .slice(0, 3)
+      .map((v) => v.product);
+
+    return scored.length ? scored : products.slice(0, 3);
+  }, [aiPrompt, products]);
 
   return (
     <div>
@@ -139,6 +180,9 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
               Yapay zeka şefinizin size özel ürettiği tarif
             </p>
             {isAiGenerating && <ChefThinkingStatus />}
+            {isAiGenerating && promptVisualProducts.length > 0 && (
+              <ChefVisualPrep items={promptVisualProducts.map((p) => ({ id: p.id, name: p.name, image: p.image }))} />
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
               {isAiGenerating && (
                 <>
