@@ -1,26 +1,31 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { X, Heart, Plus, Activity, Beef, Wheat, PlusCircle, CheckCircle2, Repeat } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
-import { getImageUrl } from '@/lib/placeholder-images';
+import { getImageUrl, getProductImageUrl } from '@/lib/placeholder-images';
 import { cn, formatTRY } from "@/lib/utils";
+import type { Product } from "@/lib/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { NutritionBar } from "@/components/app/NutritionBar";
 import { useRouter } from "next/navigation";
 
 export default function ProductDetailModal() {
-  const { products, selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, hasPlatformAccess, getMinPriceData, findAlternatives } = useKilerContext();
+  const { selectedProduct, setSelectedProduct, addToCart, toggleFavorite, favorites, pantry, togglePantry, hasPlatformAccess, getMinPriceData, findAlternatives } = useKilerContext();
   const router = useRouter();
+  const [mainImageSrc, setMainImageSrc] = useState('');
 
   if (!selectedProduct) return null;
+
+  useEffect(() => {
+    setMainImageSrc(getProductImageUrl(selectedProduct.image));
+  }, [selectedProduct.image]);
 
   const { price } = getMinPriceData(selectedProduct.id);
   const isFav = favorites.includes(selectedProduct.id);
   const inPantry = pantry[selectedProduct.id] !== undefined;
-
-  const relatedProducts = products.filter(p => p.category === selectedProduct.category && p.id !== selectedProduct.id).slice(0, 3);
 
   const handleTogglePantry = () => {
     if (!hasPlatformAccess) {
@@ -37,11 +42,12 @@ export default function ProductDetailModal() {
         <div className="flex-1 overflow-y-auto max-h-[85dvh]">
           <div className="relative h-64 sm:h-80 w-full bg-gray-50 flex items-center justify-center p-6 flex-shrink-0">
             <Image
-              src={getImageUrl(selectedProduct.image)}
+              src={mainImageSrc || getProductImageUrl(selectedProduct.image)}
               alt={selectedProduct.name}
               width={200}
               height={200}
               className="object-contain mix-blend-multiply drop-shadow-xl"
+              onError={() => setMainImageSrc(getImageUrl('p1'))}
             />
             <Button
               size="icon"
@@ -109,15 +115,12 @@ export default function ProductDetailModal() {
                   {findAlternatives(selectedProduct).map(simProd => {
                     const { price: simPrice } = getMinPriceData(simProd.id);
                     return (
-                      <div key={simProd.id} onClick={() => setSelectedProduct(simProd)} className="w-28 flex-shrink-0 cursor-pointer group active:scale-95 transition-transform">
-                        <div className="bg-secondary rounded-xl p-2 mb-2 border group-hover:border-primary/20 transition-colors relative">
-                          <Image src={getImageUrl(simProd.image)} alt={simProd.name} width={80} height={80} className="w-full aspect-square object-contain mix-blend-multiply" />
-                          <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-sm">
-                            {formatTRY(simPrice)}
-                          </div>
-                        </div>
-                        <p className="text-[10px] font-bold text-secondary-foreground line-clamp-2 leading-tight">{simProd.name}</p>
-                      </div>
+                      <AlternativeProductCard
+                        key={simProd.id}
+                        product={simProd}
+                        price={simPrice}
+                        onSelect={() => setSelectedProduct(simProd)}
+                      />
                     );
                   })}
                 </div>
@@ -136,5 +139,40 @@ export default function ProductDetailModal() {
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function AlternativeProductCard({
+  product,
+  price,
+  onSelect,
+}: {
+  product: Product;
+  price: number;
+  onSelect: () => void;
+}) {
+  const [imgSrc, setImgSrc] = useState(getProductImageUrl(product.image));
+
+  useEffect(() => {
+    setImgSrc(getProductImageUrl(product.image));
+  }, [product.image]);
+
+  return (
+    <div onClick={onSelect} className="w-28 flex-shrink-0 cursor-pointer group active:scale-95 transition-transform">
+      <div className="bg-secondary rounded-xl p-2 mb-2 border group-hover:border-primary/20 transition-colors relative">
+        <Image
+          src={imgSrc}
+          alt={product.name}
+          width={80}
+          height={80}
+          className="w-full aspect-square object-contain mix-blend-multiply"
+          onError={() => setImgSrc(getImageUrl('p1'))}
+        />
+        <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-sm">
+          {formatTRY(price)}
+        </div>
+      </div>
+      <p className="text-[10px] font-bold text-secondary-foreground line-clamp-2 leading-tight">{product.name}</p>
+    </div>
   );
 }

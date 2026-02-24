@@ -12,7 +12,6 @@ export const PLACEHOLDER_IMAGES: ImagePlaceholder[] = data.placeholderImages;
 const imageMap = new Map(PLACEHOLDER_IMAGES.map(img => [img.id, img.imageUrl]));
 
 const GENERIC_IMAGE_PATTERNS = [
-  'marketfiyati',
   'placeholder',
   'no-image',
   'noimage',

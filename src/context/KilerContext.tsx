@@ -95,6 +95,30 @@ interface KilerContextType {
 
 const KilerContext = createContext<KilerContextType | undefined>(undefined);
 
+const normalizeText = (value: string) =>
+  (value || '')
+    .toLocaleLowerCase('tr-TR')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const buildDisplayName = (brand?: string, title?: string) => {
+  const b = (brand || '').trim();
+  const t = (title || '').trim();
+  if (!b) return t;
+  if (!t) return b;
+  return normalizeText(t).startsWith(normalizeText(b)) ? t : `${b} ${t}`;
+};
+
+const inferMarketCategory = (name: string) => {
+  const n = normalizeText(name);
+  if (/(süt|yoğurt|peynir|yumurta|tereyağ|labne|kahvalt)/.test(n)) return 'Süt & Kahvaltılık';
+  if (/(domates|salatalık|elma|muz|sebze|meyve|patates|soğan|biber|limon|avokado)/.test(n)) return 'Meyve & Sebze';
+  if (/(makarna|pirinç|un|şeker|çay|yağ|salça|bakliyat|tuz)/.test(n)) return 'Temel Gıda';
+  if (/(tavuk|et|kıyma|köfte|balık)/.test(n)) return 'Et & Tavuk';
+  if (/(çikolata|bisküvi|cips|kraker|atıştır|kurabiye)/.test(n)) return 'Atıştırmalık';
+  return 'Tüm Ürünler';
+};
+
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
@@ -224,13 +248,14 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         if (discoveryData && discoveryData.length > 0) {
           const productsFromDb: Product[] = [];
           discoveryData.forEach(item => {
+            const productName = buildDisplayName(item.brand, item.title);
             productsFromDb.push({
               id: item.id,
-              name: item.brand ? `${item.brand} ${item.title}` : item.title,
+              name: productName,
               volume: item.volume || "",
               baseAmount: 1,
               unitType: (item.volume?.toLowerCase().includes('kg') || item.volume?.toLowerCase().includes(' l')) ? 'kg' : 'adet',
-              category: 'Popüler Ürünler',
+              category: inferMarketCategory(productName),
               image: item.image_url || 'p1',
               description: `${item.market} market verisidir.`,
               nutrition: null
