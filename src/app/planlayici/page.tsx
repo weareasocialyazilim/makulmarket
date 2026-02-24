@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import PlannerView from '@/components/app/PlannerView';
 
 export const metadata: Metadata = {
-  title: 'Planlayıcı',
-  description: 'Yemek planını yaz, Makul Şef ile otomatik malzeme listesi oluştur, uygun ürünleri sepete ekle.',
+  title: 'Akıllı Sepet',
+  description: 'Malzemeleri yaz, platform ürünleri otomatik eşleştirip sepeti hızlıca hazırlasın.',
 };
 
 export default function PlanlayiciPage() {
