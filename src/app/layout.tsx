@@ -8,18 +8,54 @@ import ProductDetailModal from '@/components/app/ProductDetailModal';
 import RecipeDetailModal from '@/components/app/RecipeDetailModal';
 import ComparisonModal from '@/components/app/ComparisonModal';
 import { ptSans } from './fonts';
-import { cn } from '@/lib/utils';
 import { WelcomeDisclaimer } from '@/components/app/WelcomeDisclaimer';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.makulmarket.com'),
+  applicationName: 'Makul Market',
   title: {
     template: '%s | Makul Market',
     default: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
   },
   description: 'Akıllı alışveriş platformu Makul Market ile market fiyatlarını karşılaştırın, en ucuz sepeti anında oluşturun ve tasarruf edin. Yapay zeka ile size özel tarifler bulun.',
-  icons: {
-    icon: '/favicon.ico',
+  keywords: [
+    'market fiyat karşılaştırma',
+    'en ucuz market',
+    'online market fiyatları',
+    'alışveriş sepeti karşılaştırma',
+    'yapay zeka tarif',
+    'makul market',
+  ],
+  alternates: {
+    canonical: '/',
   },
+  openGraph: {
+    type: 'website',
+    locale: 'tr_TR',
+    url: 'https://www.makulmarket.com',
+    title: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
+    description: 'Market fiyatlarını karşılaştır, en uygun sepeti oluştur, yapay zeka ile tarif üret.',
+    siteName: 'Makul Market',
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Makul Market - Fiyatları Kıyasla, Kâr Et',
+    description: 'Market fiyatlarını karşılaştır, en uygun sepeti oluştur, yapay zeka ile tarif üret.',
+    images: ['/twitter-image'],
+  },
+  icons: {
+    icon: [{ url: '/favicon.ico' }, { url: '/icon' }],
+    apple: [{ url: '/apple-icon' }],
+  },
+  manifest: '/manifest.webmanifest',
 };
 
 export default function RootLayout({
