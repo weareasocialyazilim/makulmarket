@@ -3,8 +3,8 @@ import RecipeView from "@/components/app/RecipeView";
 import { STATIC_RECIPES, RECIPE_CATEGORIES } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: 'Yapay Zeka Tarifler',
-  description: 'Elinizdeki malzemelerle veya canınızın istediği bir yemeğe göre yapay zeka şefimizden size özel tarifler alın.',
+  title: 'Tarifler',
+  description: 'Malzeme ve yemek adına göre yayınlı tarifler arasında akıllı arama yapın.',
 };
 
 export default function TariflerPage() {

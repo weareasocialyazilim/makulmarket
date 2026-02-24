@@ -113,7 +113,7 @@ export default function PlannerView() {
     if (!result.ok) {
       toast({ title: 'Plan Fallback ile Oluşturuldu', description: result.error });
     } else {
-      toast({ title: 'Plan Hazır', description: 'Qwen ile yemek ve malzeme planı oluşturuldu.' });
+      toast({ title: 'Plan Hazır', description: 'Makul Şef ile yemek ve malzeme planı oluşturuldu.' });
     }
     setIsGenerating(false);
   };
@@ -135,7 +135,7 @@ export default function PlannerView() {
           <h1 className="text-xl sm:text-2xl font-black">Planlayıcı</h1>
         </div>
         <p className="text-sm text-muted-foreground font-medium mb-4">
-          Yapmak istediğin yemekleri yaz. Qwen şef planı çıkarır, sistem ürünleri eşleyip alışverişi otomatik hazırlar.
+          Yapmak istediğin yemekleri yaz. Makul Şef planı çıkarır, sistem ürünleri eşleyip alışverişi otomatik hazırlar.
         </p>
         <Textarea
           value={planText}
@@ -146,10 +146,10 @@ export default function PlannerView() {
         />
         <div className="mt-3 flex items-center gap-2">
           <Button onClick={handleGeneratePlan} disabled={!planText.trim() || isGenerating} className="font-black">
-            {isGenerating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Qwen Planlıyor</> : <><Bot className="w-4 h-4 mr-2" />AI Planı Oluştur</>}
+            {isGenerating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Makul Şef Planlıyor</> : <><Bot className="w-4 h-4 mr-2" />Planı Oluştur</>}
           </Button>
           <span className="text-[11px] text-muted-foreground font-semibold">
-            Market verisi scraper’dan, plan Qwen’den.
+            Plan ve eşleştirme otomatik hazırlanır.
           </span>
         </div>
       </section>
@@ -168,7 +168,7 @@ export default function PlannerView() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-primary" />
-              <h2 className="text-lg sm:text-xl font-black">AI Plan Sonucu</h2>
+              <h2 className="text-lg sm:text-xl font-black">Plan Sonucu</h2>
             </div>
             <Button onClick={addMatchedToCart} className="font-black">
               <PlusCircle className="w-4 h-4 mr-2" />
@@ -227,4 +227,3 @@ export default function PlannerView() {
     </div>
   );
 }
-

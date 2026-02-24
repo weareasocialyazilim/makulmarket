@@ -89,7 +89,7 @@ export async function generatePlannerAction(input: z.infer<typeof PlannerInputSc
   const planText = parsedInput.data.planText.trim();
   const apiKey = process.env.QWEN_API_KEY;
   if (!apiKey) {
-    return { ok: false, error: 'Qwen API anahtarı eksik.', meals: fallbackMeals(planText), source: 'fallback' };
+    return { ok: false, error: 'Şef motoru ayarı eksik.', meals: fallbackMeals(planText), source: 'fallback' };
   }
 
   const systemPrompt = `Sen Makul Market için planlama şefisin.
@@ -143,7 +143,7 @@ Kurallar:
 
     if (!response.ok) {
       const meals = fallbackMeals(planText);
-      return { ok: false, error: 'Qwen yanıtı alınamadı. Fallback plan kullanıldı.', meals, source: 'fallback' };
+      return { ok: false, error: 'Şef yanıtı alınamadı. Fallback plan kullanıldı.', meals, source: 'fallback' };
     }
 
     const data = await response.json();
@@ -164,4 +164,3 @@ Kurallar:
     if (timeout) clearTimeout(timeout);
   }
 }
-

@@ -3,7 +3,7 @@ import PlannerView from '@/components/app/PlannerView';
 
 export const metadata: Metadata = {
   title: 'Planlayıcı',
-  description: 'Yemek planını yaz, Qwen ile otomatik malzeme listesi oluştur, scraper verileriyle uygun ürünleri sepete ekle.',
+  description: 'Yemek planını yaz, Makul Şef ile otomatik malzeme listesi oluştur, uygun ürünleri sepete ekle.',
 };
 
 export default function PlanlayiciPage() {
@@ -13,4 +13,3 @@ export default function PlanlayiciPage() {
     </div>
   );
 }
-

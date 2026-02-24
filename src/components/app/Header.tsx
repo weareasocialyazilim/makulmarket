@@ -55,14 +55,12 @@ export default function Header() {
   const topTabs = [
     { name: 'Market', href: '/' },
     { name: 'Tarifler', href: '/tarifler' },
-    { name: 'Planlayıcı', href: '/planlayici' },
     { name: 'Profil', href: '/profil' },
   ];
 
   const isTabActive = (href: string) => {
     if (href === '/') return pathname === '/';
     if (href === '/tarifler') return pathname.startsWith('/tarifler') || pathname.startsWith('/recipes');
-    if (href === '/planlayici') return pathname.startsWith('/planlayici');
     if (href === '/profil') {
       return pathname.startsWith('/profil')
         || pathname.startsWith('/profile')
@@ -78,7 +76,7 @@ export default function Header() {
       <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 max-w-5xl mx-auto">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none min-w-0" aria-label="Makul Market anasayfa">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg relative overflow-hidden flex-shrink-0 border border-primary/20 bg-primary/10">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg relative overflow-hidden flex-shrink-0">
               <Image src="/brand-logo.png" alt="Makul Market logo" fill className="object-contain" priority />
             </div>
             <div className="flex flex-col min-w-0">

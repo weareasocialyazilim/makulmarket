@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Timer, Users, Trophy, Sparkles, Heart } from "lucide-react";
+import { Timer, Users, Trophy, Heart } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { getSafeProduct } from "@/lib/data";
 import { useSupabaseRecipeLikes } from "@/hooks/useSupabaseRecipeLikes";
@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 export default function RecipeCard({ recipe }: { recipe: Recipe }) {
   const { setSelectedRecipe, products } = useKilerContext();
   const { likes, isLiked, isLoading: isLikeLoading, toggleLike } = useSupabaseRecipeLikes(recipe.id);
-  const isAI = recipe.id.startsWith('ai-');
 
   return (
     <div className="bg-card rounded-2xl shadow-sm border overflow-hidden hover:shadow-lg hover:shadow-primary/5 transition-all group flex flex-col">
@@ -26,12 +25,6 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
           className="object-cover group-hover:scale-105 transition-transform duration-700"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-
-        {isAI &&
-          <div className="absolute top-3 left-3 bg-primary text-primary-foreground text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-lg">
-            <Sparkles className="w-3.5 h-3.5" /> Yapay Zeka
-          </div>
-        }
 
         <div className="absolute top-3 right-3 flex flex-col gap-2">
           <button
