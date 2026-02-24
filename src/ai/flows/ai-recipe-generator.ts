@@ -296,6 +296,52 @@ function scoreRecipeCandidate(
   return tokenMatchScore + pantryUsageScore + stepQualityScore + ingredientQualityScore + difficultyBonus;
 }
 
+function buildAutoChefBrief(userPrompt: string): string {
+  const p = toSlug(userPrompt);
+  const tags: string[] = [];
+  const constraints: string[] = [];
+
+  if (/\bfit|diyet|hafif|saglikli|protein\b/.test(p)) {
+    tags.push('fit');
+    constraints.push('Daha hafif, protein dengesi güçlü ve yağ/sos miktarı kontrollü tarifler tercih et.');
+  }
+  if (/\bhizli|pratik|kolay|az malzeme|10 dk|15 dk|20 dk\b/.test(p)) {
+    tags.push('pratik');
+    constraints.push('Hazırlaması kısa, adımları net ve mutfak ekipmanı az olan bir çözüm üret.');
+  }
+  if (/\bbutce|ucuz|ekonomik|hesapli|uygun\b/.test(p)) {
+    tags.push('ekonomik');
+    constraints.push('Maliyet odaklı ol; ulaşılabilir malzemelerle ekonomik alternatifler kullan.');
+  }
+  if (/\bacili|baharatli|spicy\b/.test(p)) {
+    tags.push('baharatli');
+    constraints.push('Baharat katmanını dengeli kur, acıyı adımlarda kontrollü artır.');
+  }
+  if (/\bitalyan|italian|pasta|risotto\b/.test(p)) tags.push('italyan');
+  if (/\basya|asian|ramen|wok|sushi\b/.test(p)) tags.push('asya');
+  if (/\bmeksika|mexican|taco|burrito\b/.test(p)) tags.push('meksika');
+  if (/\bfransiz|french\b/.test(p)) tags.push('fransiz');
+  if (/\bturk|turk|anadolu|osmanli\b/.test(p)) tags.push('turk');
+
+  const cuisineHint = tags.filter(t => ['italyan', 'asya', 'meksika', 'fransiz', 'turk'].includes(t));
+  const cuisineLine = cuisineHint.length
+    ? `Öncelikli mutfak stili: ${cuisineHint.join(', ')}.`
+    : 'Mutfak stilini kullanıcı niyetine göre seç; gerekirse yaratıcı füzyon yaklaşımı kullan.';
+
+  const constraintsLine = constraints.length
+    ? constraints.map((c) => `- ${c}`).join('\n')
+    : '- Lezzet odaklı ama uygulanabilir, ev mutfağına uygun dengeli bir çözüm üret.';
+
+  return `AUTO-CHEF BRIEF
+Niyet etiketleri: ${tags.length ? tags.join(', ') : 'genel'}
+${cuisineLine}
+Kısıt/öncelikler:
+${constraintsLine}
+Yaratıcılık:
+- En az bir aday tarifte kullanıcıya yeni bir lezzet dokunuşu sun (sos, teknik, servis önerisi).
+- Ancak adımlar gerçekçi ve uygulanabilir kalsın.`;
+}
+
 export async function generateRecipe(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
   const validatedInput = GenerateRecipeInputSchema.parse(input);
   const availableProducts = parseAvailableProducts(validatedInput.productsJson);
@@ -391,6 +437,7 @@ Available Categories: ${recipeCategoriesJson}
 User Pantry: ${pantryProductsList}`;
 
   const userPrompt = `Kullanıcı isteği: ${validatedInput.userPrompt}
+${buildAutoChefBrief(validatedInput.userPrompt)}
 Türkçe, uygulanabilir ve kaliteli şekilde 2-3 aday tarif üret.
 Yanıtı yalnızca JSON olarak ver.`;
 
