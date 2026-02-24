@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { getImageUrl, getProductImageUrl } from "@/lib/placeholder-images";
 import { AddressIcon } from "@/components/app/AddressIcon";
+import { getCartNutritionContribution } from "@/lib/product-utils";
 
 export default function Header() {
   const { user, userProfile, cart, isCartOpen, openCart, closeCart, updateCartQuantity, openCompare, getMinPriceData, clearCart, removeFromCart, addresses, selectedAddressId, selectAddress } = useKilerContext();
@@ -25,10 +26,11 @@ export default function Header() {
     let protein = 0, carbs = 0, fat = 0, kcal = 0;
     cart.forEach(item => {
       if (item.product.nutrition) {
-         protein += (item.product.nutrition.protein || 0) * item.quantity;
-         carbs += (item.product.nutrition.carbs || 0) * item.quantity;
-         fat += (item.product.nutrition.fat || 0) * item.quantity;
-         kcal += (item.product.nutrition.kcal || 0) * item.quantity;
+         const contribution = getCartNutritionContribution(item.product, item.quantity);
+         protein += contribution.protein;
+         carbs += contribution.carbs;
+         fat += contribution.fat;
+         kcal += contribution.kcal;
       }
     });
     return { 
