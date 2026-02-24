@@ -100,8 +100,26 @@ export default function ComparisonModal() {
   );
 }
 
-const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: any, onSelect: any }) => (
+const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: any, onSelect: any }) => {
+  const bestDeliverableSingle = results.find((r: any) => r.canDeliver) || results[0];
+  const singleBaselineTotal = Number(bestDeliverableSingle?.grandTotal || 0);
+
+  return (
   <div className="flex-1 overflow-y-auto p-5 space-y-6 bg-gradient-to-b from-background to-background/80">
+    <div className="bg-primary/5 border border-primary/15 rounded-2xl p-4">
+      <h3 className="text-sm font-black text-foreground mb-1">Sipariş Mantığı</h3>
+      <p className="text-xs font-semibold text-muted-foreground leading-relaxed">
+        Market seçtiğinizde siparişiniz <span className="text-foreground font-black">tek marketten</span> gider.
+        Aşağıda her market için <span className="text-foreground font-black">ürün toplamı + kargo = genel toplam</span> kırılımını görüyorsunuz.
+      </p>
+      {singleBaselineTotal > 0 && (
+        <div className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 border text-xs font-bold">
+          <Sparkles className="w-3.5 h-3.5 text-primary" />
+          Referans (En Uygun Tek Market): {formatTRY(singleBaselineTotal)}
+        </div>
+      )}
+    </div>
+
     {split && split.savedAmount > 0 && (
       <div className="animate-in slide-in-from-bottom-5 duration-500 delay-100">
         <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wider mb-3 px-1">Sistem Önerisi (Maksimum Kâr)</h3>
@@ -123,6 +141,11 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
             </div>
 
             <p className="text-sm text-secondary-foreground font-medium mb-5 relative z-10 pr-4">Sepeti en ucuz olduğu marketlere böldük. Birden fazla kargo ücreti ödemenize rağmen <b>tek marketten almaktan daha kârlısınız.</b></p>
+            <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-3">
+              <p className="text-xs font-bold text-foreground">
+                Tek market referansına göre avantaj: <span className="text-primary font-black">{formatTRY(Number(split.savedAmount || 0))}</span>
+              </p>
+            </div>
 
             <div className="flex items-center justify-between mt-2 relative z-10">
               <div>
@@ -140,6 +163,7 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
       <div className="space-y-4">
         {results.map((result, index) => {
           const isWinner = index === 0 && (!split || split.savedAmount <= 0);
+          const deltaToBestSingle = Number(result.grandTotal) - singleBaselineTotal;
           return (
             <div key={result.id} className={cn('bg-card rounded-2xl p-5 border-2 transition-all relative', isWinner ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.01]' : 'border-border shadow-sm')}>
               {isWinner && <div className="absolute -top-3 right-5 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full flex items-center gap-1 shadow-md"><Star className="w-3.5 h-3.5 fill-current" /> En Ucuz Tekil Sepet</div>}
@@ -166,6 +190,30 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                   <p className={cn('text-2xl font-black leading-none tracking-tight', isWinner ? 'text-primary' : 'text-foreground')}>{formatTRY(Number(result.grandTotal))}</p>
                 </div>
               </div>
+              <div className="grid grid-cols-3 gap-2 mb-4">
+                <div className="rounded-xl border bg-secondary/40 px-3 py-2">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Ürün</p>
+                  <p className="text-sm font-black text-foreground">{formatTRY(Number(result.productsTotal || 0))}</p>
+                </div>
+                <div className="rounded-xl border bg-secondary/40 px-3 py-2">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Kargo</p>
+                  <p className="text-sm font-black text-foreground">{formatTRY(Number(result.deliveryFee || 0))}</p>
+                </div>
+                <div className="rounded-xl border bg-secondary/40 px-3 py-2">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Genel Toplam</p>
+                  <p className="text-sm font-black text-primary">{formatTRY(Number(result.grandTotal || 0))}</p>
+                </div>
+              </div>
+              {singleBaselineTotal > 0 && (
+                <div className={cn(
+                  "mb-4 rounded-xl border px-3 py-2 text-xs font-bold",
+                  deltaToBestSingle <= 0 ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"
+                )}>
+                  {deltaToBestSingle <= 0
+                    ? `Referans tek market ile aynı seviyede (${formatTRY(Math.abs(deltaToBestSingle))} fark).`
+                    : `Referans tek markete göre ${formatTRY(deltaToBestSingle)} daha yüksek.`}
+                </div>
+              )}
               {!result.canDeliver && result.missingItems === 0 ? (
                 <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4" /> Min. Tutar: {formatTRY(Number(result.minOrder))}</div>
               ) : !result.canDeliver && result.missingItems > 0 ? (
@@ -179,7 +227,8 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
       </div>
     </div>
   </div>
-);
+  );
+};
 
 const CheckoutTransferStep = ({ state, onLinkClick, onFinish, priceMatrix, findAlternatives, getMinPriceData, setSelectedProduct }: any) => {
   if (state.status === 'transferring') {
