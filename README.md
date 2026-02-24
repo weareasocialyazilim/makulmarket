@@ -97,6 +97,10 @@ Vercel Cron için aynı endpoint `GET` ile de çalışır:
 https://www.makulmarket.com/api/sync-discovery?secret=YOUR_API_SECRET
 ```
 
+Not:
+- Besin değerleri için `nutrition_cache` tablosu da gereklidir. `supabase_schema.sql` içindeki bu tabloyu SQL Editor'de çalıştırın.
+- Sync cevabındaki `nutritionUpsertCount` alanı, o çalıştırmada cache’e yazılan besin kaydı sayısını gösterir.
+
 ---
 
 ## 📄 Lisans

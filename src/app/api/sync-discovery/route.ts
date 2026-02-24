@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase-admin';
+import { buildDisplayName, inferNutritionFromName, toNutritionKey } from '@/lib/product-utils';
 
 interface UnifiedProductResult {
   id: string;
@@ -14,6 +15,75 @@ interface UnifiedProductResult {
 }
 
 const DISCOVERY_KEYWORDS = ['Süt', 'Ekmek', 'Yumurta', 'Peynir', 'Patates', 'Domates', 'Sıvı Yağ', 'Şeker', 'Çay', 'Makarna'];
+
+type NutritionResult = {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  confidence?: number;
+};
+
+async function estimateNutritionWithAI(productNames: string[]): Promise<Map<string, NutritionResult>> {
+  const map = new Map<string, NutritionResult>();
+  const apiKey = process.env.QWEN_API_KEY;
+  if (!apiKey || productNames.length === 0) return map;
+
+  try {
+    const limitedNames = productNames.slice(0, 12);
+    const prompt = `Aşağıdaki ürünler için yaklaşık besin değerlerini JSON olarak ver.
+Kurallar:
+- Değerler 100g/100ml bazında olsun (adet ürünlerde 1 adet ortalama kabul edebilirsin).
+- Sadece JSON dön.
+- Format:
+{
+  "items": [
+    {"name":"...", "kcal":0, "protein":0, "carbs":0, "fat":0, "confidence":0.0}
+  ]
+}
+Ürünler: ${JSON.stringify(limitedNames)}`;
+
+    const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'qwen-plus',
+        messages: [
+          { role: 'system', content: 'Sen bir gıda veri uzmanısın. Yanıtın sadece JSON olmalı.' },
+          { role: 'user', content: prompt },
+        ],
+        response_format: { type: 'json_object' },
+      }),
+    });
+
+    if (!response.ok) return map;
+    const data = await response.json();
+    const content = data?.choices?.[0]?.message?.content;
+    if (!content) return map;
+    const parsed = JSON.parse(content);
+    const items = Array.isArray(parsed?.items) ? parsed.items : [];
+
+    for (const item of items) {
+      const name = String(item?.name || '').trim();
+      if (!name) continue;
+      const values = {
+        kcal: Math.max(0, Number(item?.kcal) || 0),
+        protein: Math.max(0, Number(item?.protein) || 0),
+        carbs: Math.max(0, Number(item?.carbs) || 0),
+        fat: Math.max(0, Number(item?.fat) || 0),
+        confidence: Math.min(1, Math.max(0, Number(item?.confidence) || 0.65)),
+      };
+      map.set(toNutritionKey(name), values);
+    }
+  } catch (err) {
+    console.error('AI nutrition estimate failed:', err);
+  }
+
+  return map;
+}
 
 async function runSync(request: Request) {
   const requestUrl = new URL(request.url);
@@ -99,11 +169,89 @@ async function runSync(request: Request) {
       throw upsertError;
     }
 
+    // Nutrition cache enrichment (best effort, should not break sync)
+    let nutritionUpsertCount = 0;
+    try {
+      const nutritionRows: Array<{
+        name_key: string;
+        display_name: string;
+        kcal: number;
+        protein: number;
+        carbs: number;
+        fat: number;
+        source: 'rule' | 'ai';
+        confidence: number;
+        updated_at: string;
+      }> = [];
+
+      const aiCandidates: string[] = [];
+      const displayNameByKey = new Map<string, string>();
+
+      for (const p of dedupedProducts) {
+        const displayName = buildDisplayName(p.brand, p.title);
+        const nameKey = toNutritionKey(displayName);
+        if (!nameKey) continue;
+        displayNameByKey.set(nameKey, displayName);
+
+        const ruleNutrition = inferNutritionFromName(displayName);
+        if (ruleNutrition) {
+          nutritionRows.push({
+            name_key: nameKey,
+            display_name: displayName,
+            kcal: ruleNutrition.kcal,
+            protein: ruleNutrition.protein,
+            carbs: ruleNutrition.carbs,
+            fat: ruleNutrition.fat,
+            source: 'rule',
+            confidence: 0.82,
+            updated_at: syncTime,
+          });
+        } else {
+          aiCandidates.push(displayName);
+        }
+      }
+
+      const aiMap = await estimateNutritionWithAI(aiCandidates);
+      for (const [nameKey, aiNutrition] of aiMap.entries()) {
+        nutritionRows.push({
+          name_key: nameKey,
+          display_name: displayNameByKey.get(nameKey) || nameKey,
+          kcal: aiNutrition.kcal,
+          protein: aiNutrition.protein,
+          carbs: aiNutrition.carbs,
+          fat: aiNutrition.fat,
+          source: 'ai',
+          confidence: aiNutrition.confidence ?? 0.65,
+          updated_at: syncTime,
+        });
+      }
+
+      if (nutritionRows.length > 0) {
+        const uniqueNutritionRows = Array.from(
+          nutritionRows.reduce((acc, item) => acc.set(item.name_key, item), new Map())
+            .values()
+        );
+
+        const { error: nutritionError } = await supabaseAdmin
+          .from('nutrition_cache')
+          .upsert(uniqueNutritionRows, { onConflict: 'name_key' });
+
+        if (!nutritionError) {
+          nutritionUpsertCount = uniqueNutritionRows.length;
+        } else {
+          console.error('Nutrition cache upsert failed:', nutritionError);
+        }
+      }
+    } catch (nutritionErr) {
+      console.error('Nutrition enrichment failed:', nutritionErr);
+    }
+
     return NextResponse.json({
       success: true,
       count: dedupedProducts.length,
       rawCount: allDiscoveryProducts.length,
       uniqueCount: dedupedProducts.length,
+      nutritionUpsertCount,
       syncedAt: syncTime,
       apiBaseUrlUsed: apiBaseUrl,
     });

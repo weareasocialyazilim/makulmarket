@@ -46,11 +46,25 @@ CREATE TABLE price_history (
   checked_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 5. Nutrition Cache (rule/AI supported product nutrition registry)
+CREATE TABLE IF NOT EXISTS nutrition_cache (
+  name_key TEXT PRIMARY KEY,
+  display_name TEXT NOT NULL,
+  kcal DECIMAL(10,2) NOT NULL DEFAULT 0,
+  protein DECIMAL(10,2) NOT NULL DEFAULT 0,
+  carbs DECIMAL(10,2) NOT NULL DEFAULT 0,
+  fat DECIMAL(10,2) NOT NULL DEFAULT 0,
+  source TEXT NOT NULL DEFAULT 'rule', -- rule | ai
+  confidence DECIMAL(4,3) NOT NULL DEFAULT 0.8,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- ENABLE ROW LEVEL SECURITY (RLS)
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE addresses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE discovery_products ENABLE ROW LEVEL SECURITY; -- Publicly readable
 ALTER TABLE price_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE nutrition_cache ENABLE ROW LEVEL SECURITY;
 
 -- POLICIES
 
@@ -66,6 +80,7 @@ CREATE POLICY "Users can delete own addresses" ON addresses FOR DELETE USING (au
 
 -- Discovery Products: Everyone can read
 CREATE POLICY "Public discovery access" ON discovery_products FOR SELECT USING (true);
+CREATE POLICY "Public nutrition cache access" ON nutrition_cache FOR SELECT USING (true);
 
 -- Trigger for updated_at in profiles
 CREATE OR REPLACE FUNCTION handle_updated_at()
@@ -81,7 +96,7 @@ BEFORE UPDATE ON profiles
 FOR EACH ROW
 EXECUTE FUNCTION handle_updated_at();
 
--- 5. Recipe Likes
+-- 6. Recipe Likes
 CREATE TABLE recipe_likes (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,

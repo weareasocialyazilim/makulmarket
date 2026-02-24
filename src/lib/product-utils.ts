@@ -3,6 +3,14 @@ import type { Product } from './types';
 const normalizeText = (value: string) =>
   (value || '')
     .toLocaleLowerCase('tr-TR')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export const toNutritionKey = (value: string) =>
+  normalizeText(value)
+    .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 

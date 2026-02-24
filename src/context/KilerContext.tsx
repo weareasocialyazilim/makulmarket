@@ -18,6 +18,7 @@ import {
   inferNutritionFromName,
   isSuspiciousProductText,
   parseVolumeInfo,
+  toNutritionKey,
 } from '@/lib/product-utils';
 
 
@@ -174,6 +175,39 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [discoveryProducts, setDiscoveryProducts] = useState<Product[]>([]);
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
 
+  const hydrateProductsWithNutritionCache = useCallback(async (baseProducts: Product[]) => {
+    if (!baseProducts.length) return baseProducts;
+    try {
+      const keys = Array.from(new Set(baseProducts.map((p) => toNutritionKey(p.name)).filter(Boolean)));
+      if (!keys.length) return baseProducts;
+
+      const { data, error } = await supabase
+        .from('nutrition_cache')
+        .select('name_key, kcal, protein, carbs, fat')
+        .in('name_key', keys);
+
+      if (error || !data) return baseProducts;
+
+      const nutritionMap = new Map<string, { kcal: number; protein: number; carbs: number; fat: number }>();
+      data.forEach((row: any) => {
+        if (!row?.name_key) return;
+        nutritionMap.set(row.name_key, {
+          kcal: Number(row.kcal) || 0,
+          protein: Number(row.protein) || 0,
+          carbs: Number(row.carbs) || 0,
+          fat: Number(row.fat) || 0,
+        });
+      });
+
+      return baseProducts.map((product) => {
+        const cached = nutritionMap.get(toNutritionKey(product.name));
+        return cached ? { ...product, nutrition: cached } : product;
+      });
+    } catch {
+      return baseProducts;
+    }
+  }, []);
+
   const getSupabaseConfigError = (): string | null => {
     const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -258,9 +292,10 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
               [mId]: { price: item.price, url: item.url }
             };
           });
+          const hydratedProducts = await hydrateProductsWithNutritionCache(productsFromDb);
           setLivePriceMatrix(newLivePriceMatrix);
-          setLiveProducts(productsFromDb);
-          setDiscoveryProducts(productsFromDb);
+          setLiveProducts(hydratedProducts);
+          setDiscoveryProducts(hydratedProducts);
           setDiscoveryPriceMatrix(newLivePriceMatrix);
         } else {
           loadStaticDiscovery();
@@ -271,7 +306,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       }
     };
     initDiscovery();
-  }, []);
+  }, [hydrateProductsWithNutritionCache]);
 
   // One-time legal / welcome disclaimer
   useEffect(() => {
@@ -707,7 +742,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         });
       });
 
-      setLiveProducts(newLiveProducts);
+      const hydratedProducts = await hydrateProductsWithNutritionCache(newLiveProducts);
+      setLiveProducts(hydratedProducts);
       setLivePriceMatrix(newLivePriceMatrix);
     } catch (error) {
       console.error('Live search error:', error);
