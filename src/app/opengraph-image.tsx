@@ -1,4 +1,6 @@
 import { ImageResponse } from 'next/og';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const alt = 'Makul Market - Fiyatları Kıyasla, Kâr Et';
 export const size = {
@@ -7,7 +9,21 @@ export const size = {
 };
 export const contentType = 'image/png';
 
+let cachedLogoDataUri = '';
+function getLogoDataUri() {
+  if (cachedLogoDataUri) return cachedLogoDataUri;
+  try {
+    const logoPath = join(process.cwd(), 'public', 'brand-logo.png');
+    const file = readFileSync(logoPath);
+    cachedLogoDataUri = `data:image/png;base64,${file.toString('base64')}`;
+    return cachedLogoDataUri;
+  } catch {
+    return 'https://www.makulmarket.com/brand-logo.png';
+  }
+}
+
 export default function OpenGraphImage() {
+  const logoSrc = getLogoDataUri();
   return new ImageResponse(
     (
       <div
@@ -24,7 +40,7 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <img src="https://www.makulmarket.com/brand-logo.png" alt="Makul Market logo" width={88} height={88} />
+          <img src={logoSrc} alt="Makul Market logo" width={88} height={88} />
           <div style={{ fontSize: 44, fontWeight: 900 }}>Makul Market</div>
         </div>
 

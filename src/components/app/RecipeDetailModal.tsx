@@ -7,21 +7,51 @@ import { useKilerContext } from '@/context/KilerContext';
 import { useSupabaseRecipeLikes } from '@/hooks/useSupabaseRecipeLikes';
 import { getSafeProduct, formatAmount, getScaledAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
-import { inferNutritionFromName, inferNutritionFromRecipeProductId } from '@/lib/product-utils';
+import { getRecipeProductNameById, toNutritionKey } from '@/lib/product-utils';
 import type { RecipeIngredient } from '@/lib/types';
 import { cn, formatTRY } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { NutritionBar } from '@/components/app/NutritionBar';
+import { supabase } from '@/lib/supabase';
+import { useToast } from '@/hooks/use-toast';
+
+type VerifiedNutritionSource =
+  | 'verified'
+  | 'official'
+  | 'label'
+  | 'usda'
+  | 'tkb';
+type EstimatedNutritionSource = 'ai_estimate';
+
+type NutritionCacheRow = {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  source?: string;
+  confidence?: number;
+};
+
+const VERIFIED_NUTRITION_SOURCES = new Set<VerifiedNutritionSource>([
+  'verified',
+  'official',
+  'label',
+  'usda',
+  'tkb',
+]);
+const ESTIMATED_NUTRITION_SOURCES = new Set<EstimatedNutritionSource>(['ai_estimate']);
 
 export default function RecipeDetailModal() {
   const { products, selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
+  const { toast } = useToast();
   const { likes, isLiked, toggleLike } = useSupabaseRecipeLikes(selectedRecipe?.id || '');
   const [servingsCount, setServingsCount] = useState(1);
   const [recipeSelectedItems, setRecipeSelectedItems] = useState<string[]>([]);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [swappedIngredients, setSwappedIngredients] = useState<Record<string, string>>({});
   const [modalImageSrc, setModalImageSrc] = useState('');
+  const [nutritionCacheByKey, setNutritionCacheByKey] = useState<Record<string, NutritionCacheRow>>({});
 
   useEffect(() => {
     if (selectedRecipe) {
@@ -38,6 +68,75 @@ export default function RecipeDetailModal() {
       setSwappedIngredients({});
     }
   }, [selectedRecipe, pantry]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadNutritionCache = async () => {
+      if (!selectedRecipe) {
+        setNutritionCacheByKey({});
+        return;
+      }
+
+      const keySet = new Set<string>();
+      selectedRecipe.ingredients.forEach((ing) => {
+        const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+        const activeProduct = getSafeProduct(products, activeProductId);
+        if (activeProduct && activeProduct.id !== 'p_fallback') {
+          const productKey = toNutritionKey(activeProduct.name);
+          if (productKey) keySet.add(productKey);
+        }
+
+        const recipeName = getRecipeProductNameById(ing.productId);
+        if (recipeName) {
+          const recipeKey = toNutritionKey(recipeName);
+          if (recipeKey) keySet.add(recipeKey);
+        }
+      });
+
+      const keys = Array.from(keySet);
+      if (!keys.length) {
+        setNutritionCacheByKey({});
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('nutrition_cache')
+        .select('name_key, kcal, protein, carbs, fat, source, confidence')
+        .in('name_key', keys);
+
+      if (cancelled) return;
+      if (error || !data) {
+        setNutritionCacheByKey({});
+        return;
+      }
+
+      const nextMap: Record<string, NutritionCacheRow> = {};
+      data.forEach((row: any) => {
+        if (!row?.name_key) return;
+        const source = String(row?.source || '').toLowerCase();
+        const confidence = row?.confidence != null ? Number(row.confidence) : undefined;
+        const isVerified = VERIFIED_NUTRITION_SOURCES.has(source as VerifiedNutritionSource);
+        const isEstimated = ESTIMATED_NUTRITION_SOURCES.has(source as EstimatedNutritionSource);
+        if (!isVerified && !isEstimated) return;
+        if (isEstimated && confidence != null && confidence < 0.7) return;
+        nextMap[row.name_key] = {
+          kcal: Number(row.kcal) || 0,
+          protein: Number(row.protein) || 0,
+          carbs: Number(row.carbs) || 0,
+          fat: Number(row.fat) || 0,
+          source,
+          confidence,
+        };
+      });
+      setNutritionCacheByKey(nextMap);
+    };
+
+    loadNutritionCache();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedRecipe, products, swappedIngredients]);
 
   const handleCloseRecipe = () => {
     setSelectedRecipe(null);
@@ -86,6 +185,31 @@ export default function RecipeDetailModal() {
     openCart();
   };
 
+  const addAllRecipeIngredientsToCart = () => {
+    if (!selectedRecipe) return;
+    const multiplier = Math.max(0.1, servingsCount / (selectedRecipe.baseServings || 1));
+    let added = 0;
+
+    selectedRecipe.ingredients.forEach((ing) => {
+      const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+      const activeProduct = getSafeProduct(products, activeProductId);
+      if (!activeProduct || activeProduct.id === 'p_fallback') return;
+      if (pantry[activeProduct.id]) return;
+
+      const totalNeeded = getScaledAmount(ing, multiplier);
+      const packagesToBuy = Math.max(1, Math.ceil(totalNeeded / activeProduct.baseAmount));
+      addToCart(activeProduct, packagesToBuy);
+      added += 1;
+    });
+
+    if (added > 0) {
+      toast({ title: 'Malzemeler Eklendi', description: `${added} ürün sepete eklendi.` });
+      openCart();
+      return;
+    }
+    toast({ title: 'Eklenecek Ürün Yok', description: 'Erzakta olmayan uygun ürün bulunamadı.' });
+  };
+
   const recipeModalTotal = useMemo(() => {
     if (!selectedRecipe) return 0;
     const multiplier = Math.max(0.1, servingsCount / (selectedRecipe.baseServings || 1));
@@ -108,12 +232,13 @@ export default function RecipeDetailModal() {
 
   const recipeMacrosPerServing = useMemo(() => {
     if (!selectedRecipe) return null;
-    let totalKcal = 0;
-    let totalProtein = 0;
-    let totalCarbs = 0;
-    let totalFat = 0;
+    let perServingKcal = 0;
+    let perServingProtein = 0;
+    let perServingCarbs = 0;
+    let perServingFat = 0;
+    let usesEstimatedData = false;
 
-    const multiplier = Math.max(0.1, servingsCount / (selectedRecipe.baseServings || 1));
+    const baseServings = Math.max(1, selectedRecipe.baseServings || 1);
 
     const getNutritionMultiplier = (amount: number, reqUnit: string, fallbackUnitType: 'kg' | 'L' | 'adet') => {
       const unit = (reqUnit || '').toLowerCase();
@@ -125,40 +250,53 @@ export default function RecipeDetailModal() {
       return amount * 10;
     };
 
-    const getEffectiveNutrition = (product: ReturnType<typeof getSafeProduct>) => {
-      const n = product.nutrition;
-      const hasDirectNutrition = !!n && ((n.kcal || 0) > 0 || (n.protein || 0) > 0 || (n.carbs || 0) > 0 || (n.fat || 0) > 0);
-      if (hasDirectNutrition && n) return n;
-      return inferNutritionFromName(product.name);
+    const getEffectiveNutrition = (product: ReturnType<typeof getSafeProduct>, sourceIngredientId: string) => {
+      const byProductName = nutritionCacheByKey[toNutritionKey(product.name)];
+      if (byProductName) return byProductName;
+      const recipeIngredientName = getRecipeProductNameById(sourceIngredientId);
+      if (!recipeIngredientName) return null;
+      return nutritionCacheByKey[toNutritionKey(recipeIngredientName)] || null;
     };
+
+    let resolvedIngredientCount = 0;
 
     selectedRecipe.ingredients.forEach(ing => {
       const activeProductId = swappedIngredients[ing.productId] || ing.productId;
       if (!recipeSelectedItems.includes(activeProductId)) return;
       const activeProduct = getSafeProduct(products, activeProductId);
-      const nutrition =
-        getEffectiveNutrition(activeProduct)
-        || inferNutritionFromRecipeProductId(ing.productId);
+      const nutrition = getEffectiveNutrition(activeProduct, ing.productId);
       if (!nutrition) return;
+      if (String(nutrition.source || '').toLowerCase() === 'ai_estimate') usesEstimatedData = true;
+      resolvedIngredientCount += 1;
 
-      const scaledAmount = getScaledAmount(ing, multiplier);
-      const nutritionMultiplier = getNutritionMultiplier(scaledAmount, ing.reqUnit, activeProduct.unitType);
+      // Porsiyon başına değer, baseServings'e göre sabit hesaplanır.
+      const perServingAmount = ing.reqAmount / baseServings;
+      const nutritionMultiplier = getNutritionMultiplier(perServingAmount, ing.reqUnit, activeProduct.unitType);
 
-      totalKcal += (nutrition.kcal || 0) * nutritionMultiplier;
-      totalProtein += (nutrition.protein || 0) * nutritionMultiplier;
-      totalCarbs += (nutrition.carbs || 0) * nutritionMultiplier;
-      totalFat += (nutrition.fat || 0) * nutritionMultiplier;
+      perServingKcal += (nutrition.kcal || 0) * nutritionMultiplier;
+      perServingProtein += (nutrition.protein || 0) * nutritionMultiplier;
+      perServingCarbs += (nutrition.carbs || 0) * nutritionMultiplier;
+      perServingFat += (nutrition.fat || 0) * nutritionMultiplier;
     });
 
+    const selectedIngredientCount = selectedRecipe.ingredients.filter((ing) => {
+      const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+      return recipeSelectedItems.includes(activeProductId);
+    }).length;
+
+    if (resolvedIngredientCount === 0 || resolvedIngredientCount !== selectedIngredientCount) return null;
+
     const currentServings = Math.max(1, servingsCount || 1);
+    const round1 = (v: number) => Math.max(0, Number(v.toFixed(1)));
     return {
-      totalKcal: Math.max(0, Math.round(totalKcal)),
-      kcal: Math.max(0, Math.round(totalKcal / currentServings)),
-      protein: Math.max(0, Math.round(totalProtein / currentServings)),
-      carbs: Math.max(0, Math.round(totalCarbs / currentServings)),
-      fat: Math.max(0, Math.round(totalFat / currentServings)),
+      totalKcal: round1(perServingKcal * currentServings),
+      kcal: round1(perServingKcal),
+      protein: round1(perServingProtein),
+      carbs: round1(perServingCarbs),
+      fat: round1(perServingFat),
+      estimated: usesEstimatedData,
     };
-  }, [selectedRecipe, products, swappedIngredients, recipeSelectedItems, servingsCount]);
+  }, [selectedRecipe, products, swappedIngredients, recipeSelectedItems, servingsCount, nutritionCacheByKey]);
 
 
   if (!selectedRecipe) return null;
@@ -217,12 +355,19 @@ export default function RecipeDetailModal() {
             </div>
             {recipeMacrosPerServing && (
               <div className="mb-8">
-                <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> Makul Şef Analiz <span className="text-muted-foreground normal-case tracking-normal">({servingsCount} Porsiyon Toplam: {recipeMacrosPerServing.totalKcal} kcal • 1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
+                <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> {recipeMacrosPerServing.estimated ? 'Makul Şef AI Analizi' : 'Makul Şef Analiz'} <span className="text-muted-foreground normal-case tracking-normal">({servingsCount} Porsiyon Toplam: {recipeMacrosPerServing.totalKcal} kcal • 1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
                 <div className="space-y-3">
                   <NutritionBar label="Protein" value={recipeMacrosPerServing.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
                   <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
                   <NutritionBar label="Yağ" value={recipeMacrosPerServing.fat} unit="g" icon={Droplets} color="bg-rose-500" max={80} />
                 </div>
+              </div>
+            )}
+            {!recipeMacrosPerServing && (
+              <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <p className="text-xs font-bold text-amber-800">
+                  Bu tarif için doğrulanmış veya güven eşiğini geçen AI besin verisi bulunamadı.
+                </p>
               </div>
             )}
           </div>
@@ -241,7 +386,12 @@ export default function RecipeDetailModal() {
               </div>
             </section>
             <section>
-              <h4 className="text-lg font-black text-foreground mb-4 flex items-center gap-2"><ShoppingBag className="w-5 h-5 text-primary" /> Malzeme Listesi</h4>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h4 className="text-lg font-black text-foreground flex items-center gap-2"><ShoppingBag className="w-5 h-5 text-primary" /> Malzeme Listesi</h4>
+                <Button type="button" size="sm" className="font-black" onClick={addAllRecipeIngredientsToCart}>
+                  Tümünü Sepete Ekle
+                </Button>
+              </div>
               <div className="bg-emerald-50 border border-emerald-200/50 p-4 rounded-2xl flex gap-3 items-start mb-4">
                 <Box className="w-6 h-6 text-emerald-600 flex-shrink-0" />
                 <div>
@@ -289,10 +439,12 @@ function IngredientItem({
   ing: RecipeIngredient, isSelected: boolean, onToggle: (id: string) => void, servingsCount: number, baseServings: number, swappedId: string | undefined, onSwap: (id: string, subs: string[], e: React.MouseEvent) => void,
   getScaledAmount: (ing: RecipeIngredient, multiplier: number) => number
 }) {
-  const { pantry, getMinPriceData, products } = useKilerContext();
+  const { pantry, getMinPriceData, products, addToCart } = useKilerContext();
+  const { toast } = useToast();
 
   const activeProductId = swappedId || ing.productId;
   const activeProduct = getSafeProduct(products, activeProductId);
+  const isMissingProduct = activeProduct.id === 'p_fallback';
   const inPantry = pantry[activeProduct.id];
 
   const multiplier = Math.max(0.1, servingsCount / (baseServings || 1));
@@ -301,8 +453,18 @@ function IngredientItem({
   const formattedNeeded = formatAmount(totalNeededAmount, ing.reqUnit);
   const { price } = getMinPriceData(activeProduct.id);
 
+  const addSingleIngredientToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isMissingProduct || inPantry) return;
+    addToCart(activeProduct, packagesToBuy);
+    toast({
+      title: 'Ürün Sepete Eklendi',
+      description: `${activeProduct.name} (${packagesToBuy} paket) eklendi.`,
+    });
+  };
+
   return (
-    <div onClick={() => onToggle(activeProduct.id)} className={cn('flex items-center gap-3 p-3 rounded-2xl shadow-sm border transition-all cursor-pointer active:scale-[0.99]', isSelected ? 'bg-card border-primary/20 shadow-md' : 'bg-secondary/50 border-gray-200 opacity-60 grayscale-[30%]')}>
+    <div onClick={() => onToggle(activeProductId)} className={cn('flex items-center gap-3 p-3 rounded-2xl shadow-sm border transition-all cursor-pointer active:scale-[0.99]', isSelected ? 'bg-card border-primary/20 shadow-md' : 'bg-secondary/50 border-gray-200 opacity-60 grayscale-[30%]')}>
       <div className={cn('w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 transition-colors border-2', isSelected ? 'bg-primary border-primary text-primary-foreground' : 'border-slate-300 bg-card')}>
         {isSelected && <Check className="w-4 h-4 stroke-[3]" />}
       </div>
@@ -314,14 +476,23 @@ function IngredientItem({
         </div>
         {inPantry ? <div className="text-[10px] font-black text-emerald-600 flex items-center gap-1 mt-1 bg-emerald-100/50 inline-flex px-1.5 py-0.5 rounded"><CheckCircle2 className="w-3 h-3" /> Erzak Dolabında</div> : <div className="text-[11px] font-medium text-muted-foreground mt-0.5">Gereken: <span className="font-bold text-foreground">{formattedNeeded}</span></div>}
       </div>
-      <div className="text-right">
+      <div className="text-right space-y-1.5">
         <div className={cn('font-black text-base transition-colors', isSelected ? 'text-primary' : 'text-slate-400')}>
-          Toplam: {formatTRY(price * packagesToBuy)}
+          {isMissingProduct ? 'Ürün Eşleşmedi' : `Toplam: ${formatTRY(price * packagesToBuy)}`}
         </div>
-        <div className="text-[10px] font-bold text-muted-foreground mt-0.5 text-right">
+        <div className="text-[10px] font-bold text-muted-foreground text-right">
           Birim: {formatTRY(price)} / paket
         </div>
-        <div className="text-[10px] font-bold text-muted-foreground uppercase mt-0.5 text-center bg-secondary rounded px-1">Alınacak: {packagesToBuy} Paket</div>
+        <div className="text-[10px] font-bold text-muted-foreground uppercase text-center bg-secondary rounded px-1">Alınacak: {packagesToBuy} Paket</div>
+        <Button
+          type="button"
+          size="sm"
+          className="h-8 px-3 text-xs font-black"
+          onClick={addSingleIngredientToCart}
+          disabled={isMissingProduct || Boolean(inPantry)}
+        >
+          Sepete Ekle
+        </Button>
       </div>
     </div>
   );

@@ -1,9 +1,5 @@
-import { PT_Sans } from 'next/font/google';
-
-export const ptSans = PT_Sans({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-pt-sans',
-  display: 'swap',
-});
+// Avoid network dependency during build (no remote font fetch).
+// Font family stack is defined in globals.css via CSS variable.
+export const ptSans = {
+  variable: '',
+};

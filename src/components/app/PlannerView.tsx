@@ -97,9 +97,30 @@ const expandTokens = (v: string) => {
 };
 
 const parseIngredients = (text: string): Array<{ name: string; amount: number; unit: string }> => {
+  const splitInlineMeasuredItems = (raw: string): string[] => {
+    const starts: number[] = [];
+    const re = /(?:^|\s)(\d+(?:[.,]\d+)?)(?:\s*(?:kg|g|lt|l|ml|adet|su\s+barda[ğg][ıi]|yemek\s+kaş[ıi][ğg][ıi]|tatl[ıi]\s+kaş[ıi][ğg][ıi]|çay\s+kaş[ıi][ğg][ıi]|kase|paket|baş|dilim))?\s+[a-zA-ZçğıöşüÇĞİÖŞÜ]/gi;
+    let m: RegExpExecArray | null = null;
+    while ((m = re.exec(raw)) !== null) {
+      const idx = m.index + (raw[m.index] === ' ' ? 1 : 0);
+      starts.push(idx);
+    }
+    if (starts.length <= 1) return [raw];
+
+    const parts: string[] = [];
+    for (let i = 0; i < starts.length; i++) {
+      const start = starts[i];
+      const end = i + 1 < starts.length ? starts[i + 1] : raw.length;
+      const piece = raw.slice(start, end).trim();
+      if (piece) parts.push(piece);
+    }
+    return parts.length ? parts : [raw];
+  };
+
   const hasStrongSeparator = /[\n,;]/.test(text);
   const chunks = text
     .split(/\n|,|;/g)
+    .flatMap((v) => splitInlineMeasuredItems(v))
     .map((v) => v.trim())
     .filter(Boolean);
 
@@ -268,6 +289,9 @@ export default function PlannerView() {
         </div>
         <p className="text-sm text-muted-foreground font-medium mb-4">
           Malzemeleri yazın, platform hızlıca ürünleri eşleştirip sepetinizi otomatik hazırlasın.
+        </p>
+        <p className="text-xs sm:text-sm text-muted-foreground/90 font-semibold mb-3">
+          En iyi sonuç için malzemeleri adet/miktar ile yazın; ürünleri virgül, noktalı virgül veya satır satır ayırın. Örn: <span className="font-black">2 adet domates, 1 kg pirinç; 1 litre süt</span>
         </p>
         <Textarea
           value={inputText}

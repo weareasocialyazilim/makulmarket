@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase-admin';
-import { buildDisplayName, inferNutritionFromName, toNutritionKey } from '@/lib/product-utils';
+import { buildDisplayName, toNutritionKey } from '@/lib/product-utils';
 
 interface UnifiedProductResult {
   id: string;
@@ -179,7 +179,7 @@ async function runSync(request: Request) {
         protein: number;
         carbs: number;
         fat: number;
-        source: 'rule' | 'ai';
+        source: 'rule' | 'ai' | 'ai_estimate';
         confidence: number;
         updated_at: string;
       }> = [];
@@ -192,27 +192,12 @@ async function runSync(request: Request) {
         const nameKey = toNutritionKey(displayName);
         if (!nameKey) continue;
         displayNameByKey.set(nameKey, displayName);
-
-        const ruleNutrition = inferNutritionFromName(displayName);
-        if (ruleNutrition) {
-          nutritionRows.push({
-            name_key: nameKey,
-            display_name: displayName,
-            kcal: ruleNutrition.kcal,
-            protein: ruleNutrition.protein,
-            carbs: ruleNutrition.carbs,
-            fat: ruleNutrition.fat,
-            source: 'rule',
-            confidence: 0.82,
-            updated_at: syncTime,
-          });
-        } else {
-          aiCandidates.push(displayName);
-        }
+        aiCandidates.push(displayName);
       }
 
       const aiMap = await estimateNutritionWithAI(aiCandidates);
       for (const [nameKey, aiNutrition] of aiMap.entries()) {
+        if (!(aiNutrition.kcal > 0 || aiNutrition.protein > 0 || aiNutrition.carbs > 0 || aiNutrition.fat > 0)) continue;
         nutritionRows.push({
           name_key: nameKey,
           display_name: displayNameByKey.get(nameKey) || nameKey,
@@ -220,7 +205,7 @@ async function runSync(request: Request) {
           protein: aiNutrition.protein,
           carbs: aiNutrition.carbs,
           fat: aiNutrition.fat,
-          source: 'ai',
+          source: 'ai_estimate',
           confidence: aiNutrition.confidence ?? 0.65,
           updated_at: syncTime,
         });

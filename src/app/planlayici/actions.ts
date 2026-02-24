@@ -23,6 +23,7 @@ const PlannerResponseSchema = z.object({
 });
 
 export type PlannerMeal = z.infer<typeof PlannerMealSchema>;
+type NormalizedPlannerItem = { name: string; amount: number; unit: string; note: string };
 export type PlannerResult =
   | { ok: true; meals: PlannerMeal[]; source: 'qwen' | 'fallback' }
   | { ok: false; error: string; meals: PlannerMeal[]; source: 'fallback' };
@@ -152,14 +153,14 @@ function normalizeMeals(raw: any, planText: string): PlannerMeal[] {
       if (!mealName || !items.length) return null;
       return { name: mealName.slice(0, 80), items };
     })
-    .filter((m: any) => !!m);
+    .filter((m: PlannerMeal | null): m is PlannerMeal => !!m);
 
   if (!meals.length) return fallbackMeals(planText);
 
   // AI birden fazla yemek döndürse bile Akıllı Sepet için tek listeye indir.
-  const merged = meals.flatMap((m) => m.items);
-  const dedup = new Map<string, { name: string; amount: number; unit: string; note: string }>();
-  merged.forEach((item) => {
+  const merged = meals.flatMap((m: PlannerMeal) => m.items);
+  const dedup = new Map<string, NormalizedPlannerItem>();
+  merged.forEach((item: NormalizedPlannerItem) => {
     const key = toSlug(item.name);
     if (!key) return;
     if (!dedup.has(key)) dedup.set(key, item);

@@ -57,33 +57,33 @@ export const inferNutritionFromName = (name: string): Product['nutrition'] => {
   return null;
 };
 
-const RECIPE_ID_NUTRITION_FALLBACK: Record<string, NonNullable<Product['nutrition']>> = {
-  p1: { kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 },   // süt
-  p2: { kcal: 78, protein: 6.3, carbs: 0.6, fat: 5.3 },   // yumurta (adet)
-  p3: { kcal: 265, protein: 14, carbs: 3, fat: 21 },      // peynir
-  p4: { kcal: 18, protein: 0.9, carbs: 3.9, fat: 0.2 },   // domates
-  p5: { kcal: 717, protein: 0.9, carbs: 0.1, fat: 81 },   // tereyağı
-  p6: { kcal: 884, protein: 0, carbs: 0, fat: 100 },      // zeytinyağı
-  p7: { kcal: 546, protein: 4.9, carbs: 61, fat: 31 },    // çikolata
-  p8: { kcal: 40, protein: 1.1, carbs: 9.3, fat: 0.1 },   // soğan
-  p9: { kcal: 250, protein: 26, carbs: 0, fat: 17 },      // kıyma
-  p10: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 },    // tavuk
-  p11: { kcal: 130, protein: 2.4, carbs: 28.2, fat: 0.3 },// pirinç
-  p12: { kcal: 157, protein: 5.8, carbs: 30.9, fat: 0.9 },// makarna
-  p13: { kcal: 82, protein: 4.3, carbs: 19, fat: 0.5 },   // salça
-  p14: { kcal: 149, protein: 6.4, carbs: 33, fat: 0.5 },  // sarımsak
-  p15: { kcal: 77, protein: 2, carbs: 17, fat: 0.1 },     // patates
-  p16: { kcal: 0, protein: 0, carbs: 0, fat: 0 },         // tuz
-  p17: { kcal: 64, protein: 3.5, carbs: 4.7, fat: 3.3 },  // yoğurt
-  p18: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 },    // alternatif et/tavuk
-  p19: { kcal: 364, protein: 10, carbs: 76, fat: 1 },     // un
-  p20: { kcal: 387, protein: 0, carbs: 100, fat: 0 },     // şeker
-  p21: { kcal: 15, protein: 0.7, carbs: 3.6, fat: 0.1 },  // salatalık
-  p22: { kcal: 29, protein: 1.1, carbs: 9.3, fat: 0.3 },  // limon
+const RECIPE_PRODUCT_ID_TO_NAME: Record<string, string> = {
+  p1: 'Süt',
+  p2: 'Yumurta',
+  p3: 'Peynir',
+  p4: 'Domates',
+  p5: 'Tereyağı',
+  p6: 'Zeytinyağı',
+  p7: 'Çikolata',
+  p8: 'Soğan',
+  p9: 'Kıyma',
+  p10: 'Tavuk',
+  p11: 'Pirinç',
+  p12: 'Makarna',
+  p13: 'Domates Salçası',
+  p14: 'Sarımsak',
+  p15: 'Patates',
+  p16: 'Tuz',
+  p17: 'Yoğurt',
+  p18: 'Et',
+  p19: 'Un',
+  p20: 'Şeker',
+  p21: 'Salatalık',
+  p22: 'Limon',
 };
 
-export const inferNutritionFromRecipeProductId = (productId: string): Product['nutrition'] => {
-  return RECIPE_ID_NUTRITION_FALLBACK[productId] || null;
+export const getRecipeProductNameById = (productId: string): string | null => {
+  return RECIPE_PRODUCT_ID_TO_NAME[productId] || null;
 };
 
 export function parseVolumeInfo(volumeRaw?: string | null): {

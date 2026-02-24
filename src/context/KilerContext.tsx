@@ -278,6 +278,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
               unitType: parsedVolume.unitType,
               category: inferMarketCategory(productName),
               image: item.image_url || 'p1',
+              tag: null,
+              tagColor: null,
               description: `${item.market} market verisidir.`,
               nutrition: inferNutritionFromName(productName)
             });

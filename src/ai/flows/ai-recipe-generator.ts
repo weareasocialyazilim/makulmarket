@@ -207,7 +207,7 @@ function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: Avai
 
       return { productId, reqAmount, reqUnit, note, substitutes };
     })
-    .filter((v: any) => !!v.productId);
+    .filter((v: { productId: string }) => !!v.productId);
 
   while (normalizedIngredients.length < 2 && availableProducts.length > 0) {
     const idx = normalizedIngredients.length;
@@ -227,7 +227,7 @@ function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: Avai
   const normalizedSteps = rawSteps
     .map((s: unknown) => toText(s))
     .filter(Boolean)
-    .map((s) => s.slice(0, 300));
+    .map((s: string) => s.slice(0, 300));
 
   if (normalizedSteps.length < 3) {
     normalizedSteps.splice(0, normalizedSteps.length, ...[

@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    --font-pt-sans: "PT Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     --background: 48 27% 96%; /* Warm White: #F7F6F2 */
     --foreground: 140 10% 20%; /* Dark Sage Gray */
 
