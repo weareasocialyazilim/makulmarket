@@ -232,9 +232,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
               unitType: (item.volume?.toLowerCase().includes('kg') || item.volume?.toLowerCase().includes(' l')) ? 'kg' : 'adet',
               category: 'Popüler Ürünler',
               image: item.image_url || 'p1',
-              tag: 'Güncel Fiyat',
-              tagColor: 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm',
-              description: `${item.market} market verisidir. Son güncelleme: ${item.synced_at ? new Date(item.synced_at).toLocaleDateString('tr-TR') : 'Bugün'}`,
+              description: `${item.market} market verisidir.`,
               nutrition: null
             });
 
