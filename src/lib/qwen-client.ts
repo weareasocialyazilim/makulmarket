@@ -85,6 +85,7 @@ export async function callQwenJson(options: QwenCallOptions): Promise<QwenCallRe
 
   for (const model of modelsToTry) {
     for (let attempt = 1; attempt <= retriesPerModel; attempt += 1) {
+      const startedAt = Date.now();
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -114,6 +115,16 @@ export async function callQwenJson(options: QwenCallOptions): Promise<QwenCallRe
           const errMsg = String(data?.error?.message || data?.message || response.statusText || 'QWEN error');
           lastErrorType = classifyQwenError(response.status, errMsg);
           lastErrorMessage = errMsg;
+          await logAiEvent({
+            provider: 'qwen',
+            tag: options.tag,
+            model,
+            success: false,
+            error_type: lastErrorType,
+            error_message: lastErrorMessage,
+            status_code: response.status,
+            latency_ms: Date.now() - startedAt,
+          });
           if (response.status === 429 || response.status >= 500) {
             await sleep(250 * attempt);
             continue;
@@ -125,6 +136,15 @@ export async function callQwenJson(options: QwenCallOptions): Promise<QwenCallRe
         if (!rawContent) {
           lastErrorType = 'empty_content';
           lastErrorMessage = 'QWEN returned empty content';
+          await logAiEvent({
+            provider: 'qwen',
+            tag: options.tag,
+            model,
+            success: false,
+            error_type: lastErrorType,
+            error_message: lastErrorMessage,
+            latency_ms: Date.now() - startedAt,
+          });
           await sleep(150 * attempt);
           continue;
         }
@@ -133,16 +153,41 @@ export async function callQwenJson(options: QwenCallOptions): Promise<QwenCallRe
         if (!parsed || (typeof parsed !== 'object' && !Array.isArray(parsed))) {
           lastErrorType = 'invalid_json';
           lastErrorMessage = 'QWEN returned invalid JSON payload';
+          await logAiEvent({
+            provider: 'qwen',
+            tag: options.tag,
+            model,
+            success: false,
+            error_type: lastErrorType,
+            error_message: lastErrorMessage,
+            latency_ms: Date.now() - startedAt,
+          });
           await sleep(150 * attempt);
           continue;
         }
 
+        await logAiEvent({
+          provider: 'qwen',
+          tag: options.tag,
+          model,
+          success: true,
+          latency_ms: Date.now() - startedAt,
+        });
         return { ok: true, parsed, model, rawContent };
       } catch (err) {
         clearTimeout(timeout);
         const message = err instanceof Error ? err.message : 'Unknown fetch error';
         lastErrorType = message.toLowerCase().includes('aborted') ? 'timeout' : 'network_or_runtime';
         lastErrorMessage = message;
+        await logAiEvent({
+          provider: 'qwen',
+          tag: options.tag,
+          model,
+          success: false,
+          error_type: lastErrorType,
+          error_message: lastErrorMessage,
+          latency_ms: Date.now() - startedAt,
+        });
         await sleep(250 * attempt);
       }
     }
@@ -152,4 +197,4 @@ export async function callQwenJson(options: QwenCallOptions): Promise<QwenCallRe
   console.error(`${tag}QWEN failure`, { type: lastErrorType, status: lastStatus, message: lastErrorMessage });
   return { ok: false, errorType: lastErrorType, errorMessage: lastErrorMessage, status: lastStatus };
 }
-
+import { logAiEvent } from '@/lib/ai-observability';

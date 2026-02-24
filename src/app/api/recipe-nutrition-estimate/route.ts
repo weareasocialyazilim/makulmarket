@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     protein: number;
     carbs: number;
     fat: number;
-    source: 'ai_estimate' | 'rule';
+    source: 'ai_estimate' | 'tkb';
     confidence: number;
     updated_at: string;
   }> = [];
@@ -115,7 +115,7 @@ Malzemeler: ${JSON.stringify(missing.map((m) => m.name))}`;
         protein: inferred.protein,
         carbs: inferred.carbs,
         fat: inferred.fat,
-        source: 'rule',
+        source: 'tkb',
         confidence: 0.9,
         updated_at: nowIso,
       });
@@ -137,4 +137,3 @@ Malzemeler: ${JSON.stringify(missing.map((m) => m.name))}`;
     rows: finalResp.data || [],
   });
 }
-

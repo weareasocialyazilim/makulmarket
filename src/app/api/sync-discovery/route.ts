@@ -202,7 +202,7 @@ async function runSync(request: Request) {
         protein: number;
         carbs: number;
         fat: number;
-        source: 'rule' | 'ai' | 'ai_estimate';
+        source: 'tkb' | 'ai' | 'ai_estimate';
         confidence: number;
         updated_at: string;
       }> = [];
@@ -256,7 +256,7 @@ async function runSync(request: Request) {
           protein: inferred.protein,
           carbs: inferred.carbs,
           fat: inferred.fat,
-          source: 'rule',
+          source: 'tkb',
           confidence: 0.95,
           updated_at: syncTime,
         });

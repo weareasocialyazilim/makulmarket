@@ -103,6 +103,7 @@ export default function ComparisonModal() {
 const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: any, onSelect: any }) => {
   const bestDeliverableSingle = results.find((r: any) => r.canDeliver) || results[0];
   const singleBaselineTotal = Number(bestDeliverableSingle?.grandTotal || 0);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   return (
   <div className="flex-1 overflow-y-auto p-5 space-y-6 bg-gradient-to-b from-background to-background/80">
@@ -159,6 +160,11 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
     )}
     <div className="animate-in slide-in-from-bottom-5 duration-500 delay-200 pb-safe">
       <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wider mb-3 px-1">Kendi Seçimim (Tek Market)</h3>
+      <div className="mb-3 flex justify-end">
+        <Button variant="outline" size="sm" className="h-8 text-xs font-bold" onClick={() => setShowAdvanced((v) => !v)}>
+          {showAdvanced ? 'Detayları Gizle' : 'Detayları Göster'}
+        </Button>
+      </div>
       <div className="space-y-4">
         {results.map((result, index) => {
           const isWinner = index === 0 && (!split || split.savedAmount <= 0);
@@ -189,29 +195,33 @@ const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: a
                   <p className={cn('text-2xl font-black leading-none tracking-tight', isWinner ? 'text-primary' : 'text-foreground')}>{formatTRY(Number(result.grandTotal))}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                <div className="rounded-xl border bg-secondary/40 px-3 py-2">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Ürün</p>
-                  <p className="text-sm font-black text-foreground">{formatTRY(Number(result.productsTotal || 0))}</p>
-                </div>
-                <div className="rounded-xl border bg-secondary/40 px-3 py-2">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Kargo</p>
-                  <p className="text-sm font-black text-foreground">{formatTRY(Number(result.deliveryFee || 0))}</p>
-                </div>
-                <div className="rounded-xl border bg-secondary/40 px-3 py-2">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Genel Toplam</p>
-                  <p className="text-sm font-black text-primary">{formatTRY(Number(result.grandTotal || 0))}</p>
-                </div>
-              </div>
-              {singleBaselineTotal > 0 && (
-                <div className={cn(
-                  "mb-4 rounded-xl border px-3 py-2 text-xs font-bold",
-                  deltaToBestSingle <= 0 ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"
-                )}>
-                  {deltaToBestSingle <= 0
-                    ? `Referans tek market ile aynı seviyede (${formatTRY(Math.abs(deltaToBestSingle))} fark).`
-                    : `Referans tek markete göre ${formatTRY(deltaToBestSingle)} daha yüksek.`}
-                </div>
+              {showAdvanced && (
+                <>
+                  <div className="grid grid-cols-3 gap-2 mb-4">
+                    <div className="rounded-xl border bg-secondary/40 px-3 py-2">
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">Ürün</p>
+                      <p className="text-sm font-black text-foreground">{formatTRY(Number(result.productsTotal || 0))}</p>
+                    </div>
+                    <div className="rounded-xl border bg-secondary/40 px-3 py-2">
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">Kargo</p>
+                      <p className="text-sm font-black text-foreground">{formatTRY(Number(result.deliveryFee || 0))}</p>
+                    </div>
+                    <div className="rounded-xl border bg-secondary/40 px-3 py-2">
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">Genel Toplam</p>
+                      <p className="text-sm font-black text-primary">{formatTRY(Number(result.grandTotal || 0))}</p>
+                    </div>
+                  </div>
+                  {singleBaselineTotal > 0 && (
+                    <div className={cn(
+                      "mb-4 rounded-xl border px-3 py-2 text-xs font-bold",
+                      deltaToBestSingle <= 0 ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"
+                    )}>
+                      {deltaToBestSingle <= 0
+                        ? `Referans tek market ile aynı seviyede (${formatTRY(Math.abs(deltaToBestSingle))} fark).`
+                        : `Referans tek markete göre ${formatTRY(deltaToBestSingle)} daha yüksek.`}
+                    </div>
+                  )}
+                </>
               )}
               {!result.canDeliver && result.missingItems === 0 ? (
                 <div className="w-full py-3 bg-secondary text-muted-foreground text-xs font-bold rounded-xl text-center border flex items-center justify-center gap-1"><Info className="w-4 h-4" /> Min. Tutar: {formatTRY(Number(result.minOrder))}</div>

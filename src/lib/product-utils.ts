@@ -42,14 +42,28 @@ export const inferNutritionFromName = (name: string): Product['nutrition'] => {
   const n = normalizeText(name);
   if (!n) return null;
 
+  // Approximate values per 100g/100ml (or per 1 adet where explicitly item-like)
   if (/(süt|yarım yağlı süt|tam yağlı süt)/.test(n)) return { kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 };
-  if (/(yoğurt)/.test(n)) return { kcal: 64, protein: 3.5, carbs: 4.7, fat: 3.3 };
-  if (/(yumurta)/.test(n)) return { kcal: 78, protein: 6.3, carbs: 0.6, fat: 5.3 };
+  if (/(yoğurt|süzme yogurt|suzme yogurt)/.test(n)) return { kcal: 66, protein: 3.8, carbs: 4.7, fat: 3.5 };
+  if (/(yumurta)/.test(n)) return { kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5 };
   if (/(peynir|labne)/.test(n)) return { kcal: 265, protein: 14, carbs: 3, fat: 21 };
-  if (/(makarna)/.test(n)) return { kcal: 157, protein: 5.8, carbs: 30.9, fat: 0.9 };
-  if (/(pirinç)/.test(n)) return { kcal: 130, protein: 2.4, carbs: 28.2, fat: 0.3 };
-  if (/(domates|salatalık|biber|soğan|patates|elma|muz|avokado)/.test(n)) return { kcal: 30, protein: 1, carbs: 6, fat: 0.2 };
-  if (/(tavuk|et|kıyma)/.test(n)) return { kcal: 165, protein: 31, carbs: 0, fat: 3.6 };
+  if (/(makarna|spagetti|penne)/.test(n)) return { kcal: 350, protein: 12, carbs: 72, fat: 1.5 };
+  if (/(pirinc|pirinç|baldo|basmati|yasmin)/.test(n)) return { kcal: 360, protein: 7, carbs: 79, fat: 0.7 };
+  if (/(domates salcasi|salça)/.test(n)) return { kcal: 82, protein: 4.3, carbs: 18.9, fat: 0.5 };
+  if (/(domates)/.test(n)) return { kcal: 18, protein: 0.9, carbs: 3.9, fat: 0.2 };
+  if (/(salatalik|salatalık)/.test(n)) return { kcal: 15, protein: 0.7, carbs: 3.6, fat: 0.1 };
+  if (/(sogan|soğan)/.test(n)) return { kcal: 40, protein: 1.1, carbs: 9.3, fat: 0.1 };
+  if (/(patates)/.test(n)) return { kcal: 77, protein: 2, carbs: 17, fat: 0.1 };
+  if (/(sarimsak|sarımsak)/.test(n)) return { kcal: 149, protein: 6.4, carbs: 33.1, fat: 0.5 };
+  if (/(zeytinyagi|zeytinyağı|tereyagi|tereyağı|sivi yag|sıvı yağ|yag|yağ)/.test(n)) return { kcal: 884, protein: 0, carbs: 0, fat: 100 };
+  if (/(tavuk)/.test(n)) return { kcal: 165, protein: 31, carbs: 0, fat: 3.6 };
+  if (/(kıyma|kiyma|et)/.test(n)) return { kcal: 250, protein: 26, carbs: 0, fat: 15 };
+  if (/(un)/.test(n)) return { kcal: 364, protein: 10, carbs: 76, fat: 1 };
+  if (/(seker|şeker)/.test(n)) return { kcal: 387, protein: 0, carbs: 100, fat: 0 };
+  if (/(limon)/.test(n)) return { kcal: 29, protein: 1.1, carbs: 9.3, fat: 0.3 };
+  if (/(avokado)/.test(n)) return { kcal: 160, protein: 2, carbs: 9, fat: 15 };
+  if (/(elma|muz)/.test(n)) return { kcal: 52, protein: 0.5, carbs: 14, fat: 0.2 };
+  if (/(biber|sebze|meyve)/.test(n)) return { kcal: 30, protein: 1, carbs: 6, fat: 0.2 };
   if (/(çikolata|bisküvi|kurabiye|cips|atıştır)/.test(n)) return { kcal: 500, protein: 6, carbs: 58, fat: 27 };
   if (/(deterjan|sabun|şampuan|temizlik)/.test(n)) return { kcal: 0, protein: 0, carbs: 0, fat: 0 };
   if (/(bebek maması|devam sütü|aptamil)/.test(n)) return { kcal: 495, protein: 10, carbs: 58, fat: 23 };

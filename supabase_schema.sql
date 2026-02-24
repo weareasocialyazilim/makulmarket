@@ -60,12 +60,27 @@ CREATE TABLE IF NOT EXISTS nutrition_cache (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 6. AI Runtime Observability (best-effort telemetry)
+CREATE TABLE IF NOT EXISTS ai_runtime_events (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  provider TEXT NOT NULL, -- qwen
+  tag TEXT,
+  model TEXT,
+  success BOOLEAN NOT NULL DEFAULT false,
+  error_type TEXT,
+  error_message TEXT,
+  status_code INT,
+  latency_ms INT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- ENABLE ROW LEVEL SECURITY (RLS)
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE addresses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE discovery_products ENABLE ROW LEVEL SECURITY; -- Publicly readable
 ALTER TABLE price_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE nutrition_cache ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ai_runtime_events ENABLE ROW LEVEL SECURITY;
 
 -- POLICIES
 
@@ -82,6 +97,7 @@ CREATE POLICY "Users can delete own addresses" ON addresses FOR DELETE USING (au
 -- Discovery Products: Everyone can read
 CREATE POLICY "Public discovery access" ON discovery_products FOR SELECT USING (true);
 CREATE POLICY "Public nutrition cache access" ON nutrition_cache FOR SELECT USING (true);
+CREATE POLICY "Public ai runtime read" ON ai_runtime_events FOR SELECT USING (true);
 
 -- Trigger for updated_at in profiles
 CREATE OR REPLACE FUNCTION handle_updated_at()
