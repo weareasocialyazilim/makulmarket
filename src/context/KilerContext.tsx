@@ -661,6 +661,48 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     setGeneratedRecipes(prev => [recipe, ...prev]);
   };
 
+  const normalizeRecipePromptInput = (raw: string) => {
+    let text = raw.trim();
+    const typoMap: Array<[RegExp, string]> = [
+      [/\bplav\b/gi, 'pilav'],
+      [/\bpirinc\b/gi, 'pirinç'],
+      [/\bsnitzel\b/gi, 'şnitzel'],
+      [/\bschnitzel\b/gi, 'şnitzel'],
+      [/\bsinitzel\b/gi, 'şnitzel'],
+    ];
+    typoMap.forEach(([pattern, replacement]) => {
+      text = text.replace(pattern, replacement);
+    });
+    return text;
+  };
+
+  const buildRecipePromptVariants = (rawPrompt: string): string[] => {
+    const normalized = normalizeRecipePromptInput(rawPrompt);
+    if (!normalized) return [];
+
+    const lowered = normalized.toLowerCase();
+    const dishTerms = [
+      'pilav', 'şnitzel', 'çorba', 'makarna', 'köfte', 'kebap', 'salata', 'omlet',
+      'pizza', 'pasta', 'ramen', 'taco', 'risotto', 'burger', 'sushi', 'menemen'
+    ];
+    const matchedTerms = dishTerms.filter(term => lowered.includes(term));
+
+    const prompts: string[] = [];
+    if (matchedTerms.length >= 2) {
+      matchedTerms.slice(0, 2).forEach(term => prompts.push(`${term} tarifi`));
+    } else if (matchedTerms.length === 1 && lowered.split(/\s+/).length <= 3) {
+      prompts.push(`${matchedTerms[0]} tarifi`);
+    } else {
+      prompts.push(normalized);
+    }
+
+    if (prompts.length === 1) {
+      prompts.push(normalized);
+    }
+
+    return Array.from(new Set(prompts.filter(Boolean))).slice(0, 2);
+  };
+
   const handleGenerateRecipe = async () => {
     if (!aiPrompt.trim() || isAiGenerating) return;
 
@@ -670,13 +712,27 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       const productsForAI = products.map(({ nutrition, ...rest }) => rest);
       const productsJson = JSON.stringify(productsForAI);
 
-      const result = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds, productsJson });
-      if (!result.ok) {
-        toast({ variant: "destructive", title: 'Tarif Üretilemedi', description: result.error });
+      const promptVariants = buildRecipePromptVariants(aiPrompt);
+      const newRecipes: Recipe[] = [];
+      let lastError = 'Tarif üretilemedi. Lütfen tekrar deneyin.';
+
+      for (const promptVariant of promptVariants) {
+        const result = await generateRecipeAction({ userPrompt: promptVariant, pantryProductIds, productsJson });
+        if (!result.ok) {
+          lastError = result.error || lastError;
+          continue;
+        }
+        const alreadyAdded = newRecipes.some(r => r.title.toLowerCase() === result.recipe.title.toLowerCase());
+        if (!alreadyAdded) newRecipes.push(result.recipe);
+      }
+
+      if (!newRecipes.length) {
+        toast({ variant: "destructive", title: 'Tarif Üretilemedi', description: lastError });
         return;
       }
-      addGeneratedRecipe(result.recipe);
-      setSelectedRecipe(result.recipe);
+
+      newRecipes.forEach(addGeneratedRecipe);
+      setSelectedRecipe(newRecipes[0]);
       setAiPrompt('');
     } catch (error) {
       console.error(error);
