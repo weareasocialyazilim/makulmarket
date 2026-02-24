@@ -287,11 +287,8 @@ export default function PlannerView() {
             onClick={parseWithAi}
             disabled={isAiParsing || inputText.trim().length < 2}
           >
-            {isAiParsing ? 'AI Çözümlüyor...' : 'AI ile Ayrıştır'}
+            {isAiParsing ? 'Makul Çözümlüyor...' : 'Makul Ayrıştır'}
           </Button>
-          <span className="text-[11px] text-muted-foreground font-semibold">
-            Yazdıkça otomatik eşleşme yapılır.
-          </span>
         </div>
       </section>
 
