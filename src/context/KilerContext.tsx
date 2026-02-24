@@ -125,6 +125,25 @@ const isSuspiciousProductText = (value: string) => {
   return /(create table|drop table|alter table|insert into|delete from|select \*|grant |revoke )/.test(v);
 };
 
+const inferNutritionFromName = (name: string): Product['nutrition'] => {
+  const n = normalizeText(name);
+  if (!n) return null;
+
+  if (/(süt|yarım yağlı süt|tam yağlı süt)/.test(n)) return { kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 };
+  if (/(yoğurt)/.test(n)) return { kcal: 64, protein: 3.5, carbs: 4.7, fat: 3.3 };
+  if (/(yumurta)/.test(n)) return { kcal: 78, protein: 6.3, carbs: 0.6, fat: 5.3 };
+  if (/(peynir|labne)/.test(n)) return { kcal: 265, protein: 14, carbs: 3, fat: 21 };
+  if (/(makarna)/.test(n)) return { kcal: 157, protein: 5.8, carbs: 30.9, fat: 0.9 };
+  if (/(pirinç)/.test(n)) return { kcal: 130, protein: 2.4, carbs: 28.2, fat: 0.3 };
+  if (/(domates|salatalık|biber|soğan|patates|elma|muz|avokado)/.test(n)) return { kcal: 30, protein: 1, carbs: 6, fat: 0.2 };
+  if (/(tavuk|et|kıyma)/.test(n)) return { kcal: 165, protein: 31, carbs: 0, fat: 3.6 };
+  if (/(çikolata|bisküvi|kurabiye|cips|atıştır)/.test(n)) return { kcal: 500, protein: 6, carbs: 58, fat: 27 };
+  if (/(deterjan|sabun|şampuan|temizlik)/.test(n)) return { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  if (/(bebek maması|devam sütü|aptamil)/.test(n)) return { kcal: 495, protein: 10, carbs: 58, fat: 23 };
+
+  return null;
+};
+
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
@@ -266,7 +285,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
               category: inferMarketCategory(productName),
               image: item.image_url || 'p1',
               description: `${item.market} market verisidir.`,
-              nutrition: null
+              nutrition: inferNutritionFromName(productName)
             });
 
             // Populate price matrix for discovery item
@@ -700,7 +719,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         const liveId = `live-${idx}-${Date.now()}`;
 
         // Construct a richer name and description
-        const displayName = firstItem.brand ? `${firstItem.brand} ${firstItem.title}` : firstItem.title;
+        const displayName = buildDisplayName(firstItem.brand, firstItem.title);
         const marketsFound = items.map(it => it.market).join(', ');
 
         newLiveProducts.push({
@@ -709,12 +728,12 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
           volume: firstItem.volume || "",
           baseAmount: 1,
           unitType: (firstItem.volume?.toLowerCase().includes('kg') || firstItem.volume?.toLowerCase().includes(' l')) ? 'kg' : 'adet',
-          category: 'Arama Sonuçları',
+          category: inferMarketCategory(displayName),
           image: firstItem.imageUrl || 'p1',
           tag: 'Canlı Fiyat',
           tagColor: 'bg-emerald-100 text-emerald-800',
           description: `${firstItem.brand ? firstItem.brand + ' markalı bu ürün ' : ''}${marketsFound} marketlerinde bulundu. Anlık fiyat verisidir.`,
-          nutrition: null
+          nutrition: inferNutritionFromName(displayName)
         });
 
         newLivePriceMatrix[liveId] = {};

@@ -8,9 +8,9 @@ import { cn, formatTRY } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { getImageUrl } from "@/lib/placeholder-images";
+import { getImageUrl, getProductImageUrl } from "@/lib/placeholder-images";
 import { AddressIcon } from "@/components/app/AddressIcon";
 
 export default function Header() {
@@ -193,13 +193,13 @@ export default function Header() {
                     </div>
                 ) : (
                     <div className="space-y-4">
-                    <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
-                        <div className="flex items-center gap-2 text-primary/80"><Activity className="w-5 h-5" /><span className="font-black text-sm">Sepet Toplam Besin Değerleri</span></div>
+                    <div className="bg-primary/5 border border-primary/10 rounded-2xl p-3 flex flex-col gap-2 shadow-sm">
+                        <div className="flex items-center gap-2 text-primary/80"><Activity className="w-4 h-4" /><span className="font-black text-xs">Sepet Toplam Besin Değerleri</span></div>
                         <div className="flex justify-around text-center">
-                            <div><p className="text-primary font-black text-lg">{cartNutritionSummary.kcal}</p><p className="text-xs uppercase text-primary/60 font-bold">Kcal</p></div>
-                            <div><p className="text-primary font-black text-lg">{cartNutritionSummary.protein}g</p><p className="text-xs uppercase text-primary/60 font-bold">Protein</p></div>
-                            <div><p className="text-primary font-black text-lg">{cartNutritionSummary.carbs}g</p><p className="text-xs uppercase text-primary/60 font-bold">Karbonhidrat</p></div>
-                            <div><p className="text-primary font-black text-lg">{cartNutritionSummary.fat}g</p><p className="text-xs uppercase text-primary/60 font-bold">Yağ</p></div>
+                            <div><p className="text-primary font-black text-base">{cartNutritionSummary.kcal}</p><p className="text-[10px] uppercase text-primary/60 font-bold">Kcal</p></div>
+                            <div><p className="text-primary font-black text-base">{cartNutritionSummary.protein}g</p><p className="text-[10px] uppercase text-primary/60 font-bold">Protein</p></div>
+                            <div><p className="text-primary font-black text-base">{cartNutritionSummary.carbs}g</p><p className="text-[10px] uppercase text-primary/60 font-bold">Karbonhidrat</p></div>
+                            <div><p className="text-primary font-black text-base">{cartNutritionSummary.fat}g</p><p className="text-[10px] uppercase text-primary/60 font-bold">Yağ</p></div>
                         </div>
                     </div>
                     <div className="space-y-3">
@@ -207,7 +207,7 @@ export default function Header() {
                         const { price } = getMinPriceData(item.product.id);
                         return (
                             <div key={item.product.id} className="flex gap-3 bg-card p-3 rounded-2xl shadow-sm border items-center">
-                            <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><Image src={getImageUrl(item.product.image)} alt={item.product.name} width={64} height={64} className="w-full h-full object-contain mix-blend-multiply" /></div>
+                            <div className="w-16 h-16 bg-secondary rounded-xl p-1 flex-shrink-0 border"><CartThumb src={item.product.image} alt={item.product.name} /></div>
                             <div className="flex-1 pr-2"><h4 className="text-sm font-bold text-foreground leading-tight">{item.product.name}</h4><div className="text-primary font-black text-base">{formatTRY(price)}</div></div>
                             <div className="flex items-center bg-secondary rounded-xl border p-0.5">
                                 <Button onClick={() => updateCartQuantity(item.product.id, -1)} size="icon" variant="ghost" className="h-8 w-8 rounded-lg disabled:opacity-50" disabled={item.quantity <= 1}>
@@ -241,5 +241,24 @@ export default function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+function CartThumb({ src, alt }: { src: string; alt: string }) {
+  const [imgSrc, setImgSrc] = useState(getProductImageUrl(src));
+
+  useEffect(() => {
+    setImgSrc(getProductImageUrl(src));
+  }, [src]);
+
+  return (
+    <Image
+      src={imgSrc}
+      alt={alt}
+      width={64}
+      height={64}
+      className="w-full h-full object-contain mix-blend-multiply"
+      onError={() => setImgSrc(getImageUrl('p1'))}
+    />
   );
 }
