@@ -1,24 +1,32 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const rawSupabaseUrl =
-  (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '').trim();
-const supabaseUrl = rawSupabaseUrl
-  ? (rawSupabaseUrl.startsWith('http://') || rawSupabaseUrl.startsWith('https://')
-      ? rawSupabaseUrl
-      : `https://${rawSupabaseUrl}`)
-  : '';
+let cachedAdminClient: SupabaseClient | null = null;
 
-const supabaseServiceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+function getSupabaseAdminCredentials() {
+  const rawSupabaseUrl =
+    (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '').trim();
+  const supabaseUrl = rawSupabaseUrl
+    ? (rawSupabaseUrl.startsWith('http://') || rawSupabaseUrl.startsWith('https://')
+        ? rawSupabaseUrl
+        : `https://${rawSupabaseUrl}`)
+    : '';
 
-if (!supabaseUrl || !supabaseServiceRoleKey) {
-  console.warn(
-    'Supabase admin credentials missing. NEXT_PUBLIC_SUPABASE_URL/SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.'
-  );
+  const supabaseServiceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  return { supabaseUrl, supabaseServiceRoleKey };
 }
 
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-  },
-});
+export function getSupabaseAdminClient(): SupabaseClient | null {
+  if (cachedAdminClient) return cachedAdminClient;
+
+  const { supabaseUrl, supabaseServiceRoleKey } = getSupabaseAdminCredentials();
+  if (!supabaseUrl || !supabaseServiceRoleKey) return null;
+
+  cachedAdminClient = createClient(supabaseUrl, supabaseServiceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+
+  return cachedAdminClient;
+}

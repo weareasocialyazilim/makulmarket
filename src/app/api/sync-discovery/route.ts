@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase-admin';
+import { getSupabaseAdminClient } from '@/lib/supabase-admin';
 
 interface UnifiedProductResult {
   id: string;
@@ -23,9 +23,13 @@ async function runSync(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  const supabaseAdmin = getSupabaseAdminClient();
+  if (!supabaseAdmin) {
     return NextResponse.json(
-      { error: 'SUPABASE_SERVICE_ROLE_KEY eksik. Sync işlemi yazma yapamaz.' },
+      {
+        error:
+          'SUPABASE admin client olusturulamadi. NEXT_PUBLIC_SUPABASE_URL/SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY gerekli.',
+      },
       { status: 500 }
     );
   }
