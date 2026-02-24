@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
-import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, Droplets, ArrowRight, ChefHat, Heart } from 'lucide-react';
+import { X, Plus, Minus, Check, Clock, CookingPot, Users, ShoppingBag, Box, CheckCircle2, Repeat, Trophy, Activity, Beef, Wheat, Droplets, ArrowRight, ChefHat, Heart, ShieldCheck, Sparkles, AlertTriangle } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
 import { useSupabaseRecipeLikes } from '@/hooks/useSupabaseRecipeLikes';
 import { getSafeProduct, formatAmount, getScaledAmount } from '@/lib/data';
@@ -304,6 +304,58 @@ export default function RecipeDetailModal() {
     };
   }, [selectedRecipe, products, swappedIngredients, recipeSelectedItems, servingsCount, nutritionCacheByKey]);
 
+  const nutritionTrustSummary = useMemo(() => {
+    if (!selectedRecipe) return null;
+    let verifiedCount = 0;
+    let estimatedCount = 0;
+    const estimatedConfidences: number[] = [];
+
+    const getEffectiveNutrition = (product: ReturnType<typeof getSafeProduct>, sourceIngredientId: string) => {
+      const byProductName = nutritionCacheByKey[toNutritionKey(product.name)];
+      if (byProductName) return byProductName;
+      const recipeIngredientName = getRecipeProductNameById(sourceIngredientId);
+      if (!recipeIngredientName) return null;
+      return nutritionCacheByKey[toNutritionKey(recipeIngredientName)] || null;
+    };
+
+    selectedRecipe.ingredients.forEach((ing) => {
+      const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+      if (!recipeSelectedItems.includes(activeProductId)) return;
+      const activeProduct = getSafeProduct(products, activeProductId);
+      const nutrition = getEffectiveNutrition(activeProduct, ing.productId);
+      if (!nutrition) return;
+
+      const source = String(nutrition.source || '').toLowerCase();
+      if (VERIFIED_NUTRITION_SOURCES.has(source as VerifiedNutritionSource)) {
+        verifiedCount += 1;
+        return;
+      }
+      if (ESTIMATED_NUTRITION_SOURCES.has(source as EstimatedNutritionSource)) {
+        estimatedCount += 1;
+        if (nutrition.confidence != null) estimatedConfidences.push(Number(nutrition.confidence));
+      }
+    });
+
+    const total = verifiedCount + estimatedCount;
+    if (!total) return null;
+
+    const avgEstimatedConfidence = estimatedConfidences.length
+      ? estimatedConfidences.reduce((sum, value) => sum + value, 0) / estimatedConfidences.length
+      : null;
+
+    const confidenceScore = total > 0
+      ? (verifiedCount + (avgEstimatedConfidence ?? 0.75) * estimatedCount) / total
+      : 0;
+
+    return {
+      verifiedCount,
+      estimatedCount,
+      total,
+      avgEstimatedConfidence,
+      confidenceScore,
+    };
+  }, [selectedRecipe, products, swappedIngredients, recipeSelectedItems, nutritionCacheByKey]);
+
 
   if (!selectedRecipe) return null;
 
@@ -362,6 +414,29 @@ export default function RecipeDetailModal() {
             {recipeMacrosPerServing && (
               <div className="mb-8">
                 <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> {recipeMacrosPerServing.estimated ? 'Makul Şef AI Analizi' : 'Makul Şef Analiz'} <span className="text-muted-foreground normal-case tracking-normal">({servingsCount} Porsiyon Toplam: {recipeMacrosPerServing.totalKcal} kcal • 1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
+                {nutritionTrustSummary && (
+                  <div className={cn(
+                    "mb-3 rounded-xl border px-3 py-2 text-[11px] font-semibold flex flex-wrap items-center gap-2",
+                    nutritionTrustSummary.confidenceScore >= 0.9
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : nutritionTrustSummary.confidenceScore >= 0.8
+                        ? "border-blue-200 bg-blue-50 text-blue-800"
+                        : "border-amber-200 bg-amber-50 text-amber-800"
+                  )}>
+                    {nutritionTrustSummary.confidenceScore >= 0.8 ? (
+                      <ShieldCheck className="w-4 h-4" />
+                    ) : (
+                      <AlertTriangle className="w-4 h-4" />
+                    )}
+                    <span>
+                      Kaynak Güveni: %{Math.round(nutritionTrustSummary.confidenceScore * 100)}
+                    </span>
+                    <span className="opacity-80">•</span>
+                    <span>Doğrulanmış: {nutritionTrustSummary.verifiedCount}</span>
+                    <span className="opacity-80">•</span>
+                    <span className="inline-flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> AI Tahmin: {nutritionTrustSummary.estimatedCount}</span>
+                  </div>
+                )}
                 <div className="space-y-3">
                   <NutritionBar label="Protein" value={recipeMacrosPerServing.totalProtein} unit="g" icon={Beef} color="bg-blue-500" max={200} />
                   <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.totalCarbs} unit="g" icon={Wheat} color="bg-amber-500" max={500} />

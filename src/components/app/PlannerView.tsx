@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { ClipboardList, PlusCircle, ShoppingCart, Plus } from 'lucide-react';
+import { ClipboardList, PlusCircle, ShoppingCart, Plus, CircleDashed, CheckCircle2 } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
 import { generatePlannerAction } from '@/app/planlayici/actions';
 import { Button } from '@/components/ui/button';
@@ -47,6 +47,10 @@ const STOP_WORDS = new Set([
 ]);
 
 const NON_FOOD_REGEX = /(deterjan|sabun|sampuan|şampuan|temizlik|deodorant|parfum|parfüm|krem|bakim|bakım|dis macunu|çamasir|çamaşır|yumusatici|yumuşatıcı|cop|çöp|bez)/;
+const HARD_NON_FOOD_TOKENS = [
+  'deterjan', 'sabun', 'sampuan', 'şampuan', 'temizlik', 'deodorant', 'parfum', 'parfüm',
+  'krem', 'bakim', 'bakım', 'dis', 'diş', 'macun', 'çamasir', 'çamaşır', 'yumusatici', 'yumuşatıcı', 'kopuk', 'köpük',
+];
 
 const stripLeadingMeasureWords = (input: string) => {
   return input
@@ -165,6 +169,7 @@ export default function PlannerView() {
   const [inputText, setInputText] = useState('');
   const [isAiParsing, setIsAiParsing] = useState(false);
   const [parseStatus, setParseStatus] = useState<string>('');
+  const [parseStage, setParseStage] = useState<'start' | 'normalize' | 'qwen_request' | 'qwen_response' | 'fallback' | 'done' | null>(null);
 
   const lines = useMemo<BasketLine[]>(() => {
     const ingredients = parseIngredients(inputText);
@@ -185,6 +190,7 @@ export default function PlannerView() {
         const words = n.split(/[^a-z0-9]+/).filter(Boolean);
         const productLooksNonFood = NON_FOOD_REGEX.test(n);
         if (ingredientLooksFood && productLooksNonFood) return;
+        if (ingredientLooksFood && HARD_NON_FOOD_TOKENS.some((token) => words.includes(token))) return;
 
         const familyHit =
           matchedFamilies.length === 0
@@ -199,6 +205,7 @@ export default function PlannerView() {
           if (n.includes(t)) return sum + 2;
           return sum;
         }, 0);
+        const strictOverlap = tokens.filter((token) => words.includes(token) || n.includes(token)).length;
 
         const pilavBoost =
           tokens.includes('pilav') && (n.includes('pirinc') || n.includes('baldo') || n.includes('pilavlik'))
@@ -207,7 +214,8 @@ export default function PlannerView() {
         const sutBoost = tokens.includes('sut') && n.includes('sut') ? 3 : 0;
         const domatesBoost = tokens.includes('domates') && n.includes('domates') ? 3 : 0;
         const familyScore = matchedFamilies.length > 0 ? (familyHit ? 6 : -8) : 0;
-        const totalScore = score + pilavBoost + sutBoost + domatesBoost + familyScore;
+        const totalScore = score + pilavBoost + sutBoost + domatesBoost + familyScore + (strictOverlap >= 2 ? 2 : 0);
+        if (tokens.length >= 2 && strictOverlap === 0) return;
         if (totalScore > bestScore) {
           bestScore = totalScore;
           best = p;
@@ -271,6 +279,7 @@ export default function PlannerView() {
     if (planText.length < 2) return;
     setIsAiParsing(true);
     setParseStatus('Hazırlanıyor...');
+    setParseStage('start');
     try {
       const response = await fetch('/api/planner-stream', {
         method: 'POST',
@@ -306,9 +315,11 @@ export default function PlannerView() {
             const event = JSON.parse(dataLine);
             if (event?.type === 'stage') {
               setParseStatus(event.message || 'Ayrıştırılıyor...');
+              if (event?.stage) setParseStage(event.stage);
             }
             if (event?.type === 'done') {
               donePayload = event;
+              setParseStage('done');
             }
           }
           sepIndex = buffer.indexOf('\n\n');
@@ -340,6 +351,7 @@ export default function PlannerView() {
       // streaming fail olursa mevcut server action ile güvenli fallback
       try {
         setParseStatus('Yedek ayrıştırma çalışıyor...');
+        setParseStage('fallback');
         const result = await generatePlannerAction({ planText });
         const lines = result.meals.flatMap((meal) =>
           meal.items.map((item) => `${item.amount || 1} ${item.unit || 'adet'} ${item.name}`.trim())
@@ -362,8 +374,19 @@ export default function PlannerView() {
     } finally {
       setIsAiParsing(false);
       setParseStatus('');
+      setParseStage(null);
     }
   };
+
+  const stageProgressMap: Record<NonNullable<typeof parseStage>, number> = {
+    start: 15,
+    normalize: 35,
+    qwen_request: 55,
+    qwen_response: 80,
+    fallback: 75,
+    done: 100,
+  };
+  const parseProgress = parseStage ? stageProgressMap[parseStage] : 0;
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6 animate-in fade-in duration-500">
@@ -399,9 +422,18 @@ export default function PlannerView() {
             {isAiParsing ? 'Makul Çözümlüyor...' : 'Makul Ayrıştır'}
           </Button>
           {isAiParsing && (
-            <span className="text-xs font-bold text-muted-foreground animate-pulse">
-              {parseStatus || 'Ayrıştırılıyor...'}
-            </span>
+            <div className="w-full sm:w-80 rounded-xl border bg-muted/30 px-2.5 py-2">
+              <div className="flex items-center justify-between text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  {parseStage === 'done' ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <CircleDashed className="w-3.5 h-3.5 animate-spin" />}
+                  {parseStatus || 'Ayrıştırılıyor...'}
+                </span>
+                <span className="text-primary">{parseProgress}%</span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full rounded-full bg-border/70 overflow-hidden">
+                <div className="h-full bg-primary transition-all duration-500" style={{ width: `${parseProgress}%` }} />
+              </div>
+            </div>
           )}
         </div>
       </section>
