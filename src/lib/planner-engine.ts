@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { callQwenJson } from '@/lib/qwen-client';
 
 const PlannerInputSchema = z.object({
   planText: z.string().min(2).max(800),
@@ -51,20 +52,6 @@ function toSlug(v: string): string {
     .replaceAll('ğ', 'g');
 }
 
-function getQwenModelList() {
-  const envList = (process.env.QWEN_MODELS || '')
-    .split(',')
-    .map((m) => m.trim())
-    .filter(Boolean);
-  const baseModel = (process.env.QWEN_MODEL || '').trim();
-  return Array.from(new Set([
-    ...envList,
-    baseModel,
-    'qwen-plus',
-    'qwen-turbo',
-  ].filter(Boolean)));
-}
-
 function normalizePlannerUnit(unit: string) {
   const u = toSlug(unit);
   if (['kg', 'kilo', 'kilogram'].includes(u)) return 'kg';
@@ -73,32 +60,6 @@ function normalizePlannerUnit(unit: string) {
   if (['ml', 'mililitre', 'milliliter'].includes(u)) return 'ml';
   if (['adet', 'paket', 'kutu', 'sise', 'şişe', 'bas', 'baş'].includes(u)) return 'adet';
   return 'adet';
-}
-
-function extractJsonObject(content: unknown): any {
-  if (typeof content === 'object' && content !== null) return content;
-  const raw = normalizeText(content);
-  if (!raw) return {};
-  const cleaned = raw
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/```$/i, '')
-    .trim();
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start >= 0 && end > start) {
-      const maybeJson = cleaned.slice(start, end + 1);
-      try {
-        return JSON.parse(maybeJson);
-      } catch {
-        return {};
-      }
-    }
-  }
-  return {};
 }
 
 function fallbackMeals(planText: string): PlannerMeal[] {
@@ -248,59 +209,24 @@ Kurallar:
 
   const userPrompt = `Kullanıcı planı: ${planText}`;
 
-  let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
     notify('qwen_request', 'Makul Şef ile analiz yapılıyor');
-    const modelsToTry = getQwenModelList();
-    let data: any = null;
+    const qwenResult = await callQwenJson({
+      systemPrompt,
+      userPrompt,
+      temperature: 0.4,
+      timeoutMs: 10000,
+      tag: 'planner-engine',
+    });
 
-    for (const model of modelsToTry) {
-      const controller = new AbortController();
-      timeout = setTimeout(() => controller.abort(), 10000);
-      try {
-        const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt },
-            ],
-            temperature: 0.4,
-            response_format: { type: 'json_object' },
-          }),
-          signal: controller.signal,
-        });
-
-        clearTimeout(timeout);
-        timeout = null;
-
-        if (!response.ok) continue;
-        data = await response.json();
-        if (data?.choices?.[0]?.message?.content) break;
-      } catch {
-        // try next model
-      } finally {
-        if (timeout) {
-          clearTimeout(timeout);
-          timeout = null;
-        }
-      }
-    }
-
-    if (!data?.choices?.[0]?.message?.content) {
+    if (!qwenResult.ok) {
       notify('fallback', 'Yanıt alınamadı, fallback plan üretildi');
       const meals = fallbackMeals(planText);
       return { ok: false, error: 'Şef yanıtı alınamadı. Fallback plan kullanıldı.', meals, source: 'fallback' };
     }
 
     notify('qwen_response', 'Yanıt doğrulanıyor');
-    const content = data?.choices?.[0]?.message?.content;
-    const raw = extractJsonObject(content);
+    const raw = qwenResult.parsed;
     const meals = normalizeMeals(raw, planText);
     const valid = PlannerResponseSchema.safeParse({ meals });
     if (!valid.success) {
@@ -316,6 +242,6 @@ Kurallar:
     const meals = fallbackMeals(planText);
     return { ok: false, error: 'Plan üretiminde hata oluştu. Fallback plan kullanıldı.', meals, source: 'fallback' };
   } finally {
-    if (timeout) clearTimeout(timeout);
+    // no-op
   }
 }

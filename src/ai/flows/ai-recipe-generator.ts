@@ -2,6 +2,7 @@
 
 import { z } from 'zod';
 import { RECIPE_CATEGORIES } from '@/lib/data';
+import { callQwenJson } from '@/lib/qwen-client';
 
 /**
  * @fileOverview Direct AI recipe generation using Fetch API (OpenAI compatible).
@@ -118,20 +119,6 @@ function parseAvailableProducts(productsJson: string): AvailableProduct[] {
   }
 }
 
-function getQwenModelList() {
-  const envList = (process.env.QWEN_MODELS || '')
-    .split(',')
-    .map((m) => m.trim())
-    .filter(Boolean);
-  const baseModel = (process.env.QWEN_MODEL || '').trim();
-  return Array.from(new Set([
-    ...envList,
-    baseModel,
-    'qwen-plus',
-    'qwen-turbo',
-  ].filter(Boolean)));
-}
-
 function normalizeRecipeUnit(rawUnit: unknown): 'adet' | 'kg' | 'g' | 'L' | 'ml' {
   const u = toSlug(toText(rawUnit, 'adet'));
   if (['kg', 'kilo', 'kilogram'].includes(u)) return 'kg';
@@ -148,30 +135,6 @@ function normalizeAmountByUnit(amountRaw: number, unit: 'adet' | 'kg' | 'g' | 'L
   if (unit === 'g') return Number(clampNumber(amount, 20, 3000).toFixed(0));
   if (unit === 'L') return Number(clampNumber(amount, 0.1, 5).toFixed(2));
   return Number(clampNumber(amount, 50, 5000).toFixed(0)); // ml
-}
-
-function extractJsonObject(content: unknown): any {
-  if (typeof content === 'object' && content !== null) return content;
-  const raw = toText(content);
-  if (!raw) return {};
-
-  const cleaned = raw
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/```$/i, '')
-    .trim();
-
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start >= 0 && end > start) {
-      const maybeJson = cleaned.slice(start, end + 1);
-      return JSON.parse(maybeJson);
-    }
-  }
-  return {};
 }
 
 function pickCategory(rawCategory: unknown): string {
@@ -531,60 +494,20 @@ ${buildAutoChefBrief(validatedInput.userPrompt)}
 Türkçe, uygulanabilir ve kaliteli şekilde 2-3 aday tarif üret.
 Yanıtı yalnızca JSON olarak ver.`;
 
-  let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
-    const modelsToTry = getQwenModelList();
-    let data: any = null;
-    let lastError: Error | null = null;
+    const qwenResult = await callQwenJson({
+      systemPrompt,
+      userPrompt,
+      temperature: 0.6,
+      timeoutMs: 11000,
+      tag: 'recipe-generator',
+    });
 
-    for (const model of modelsToTry) {
-      const controller = new AbortController();
-      timeout = setTimeout(() => controller.abort(), 11000);
-      try {
-        const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${process.env.QWEN_API_KEY}`
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt }
-            ],
-            temperature: 0.6,
-            response_format: { type: 'json_object' }
-          }),
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
-        timeout = null;
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`AI API error (${model}): ${response.status} ${errorText || response.statusText}`);
-        }
-
-        data = await response.json();
-        if (data?.choices?.[0]?.message?.content) {
-          break;
-        }
-      } catch (err) {
-        lastError = err instanceof Error ? err : new Error('AI çağrısı başarısız');
-      } finally {
-        if (timeout) {
-          clearTimeout(timeout);
-          timeout = null;
-        }
-      }
+    if (!qwenResult.ok) {
+      throw new Error(`QWEN failed: ${qwenResult.errorType} - ${qwenResult.errorMessage}`);
     }
 
-    if (!data?.choices?.[0]?.message?.content) {
-      throw lastError || new Error('AI uygun bir yanıt döndürmedi');
-    }
-
-    const rawResponse = extractJsonObject(data?.choices?.[0]?.message?.content);
+    const rawResponse = qwenResult.parsed;
     const rawCandidates = extractRecipeCandidates(rawResponse);
 
     const normalizedCandidates = rawCandidates
@@ -641,6 +564,6 @@ Yanıtı yalnızca JSON olarak ver.`;
     // Model/API geçici hata verse bile tarif akışını kırmamak için yerel fallback döndür.
     return buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
   } finally {
-    if (timeout) clearTimeout(timeout);
+    // no-op
   }
 }
