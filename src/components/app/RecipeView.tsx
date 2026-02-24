@@ -60,27 +60,21 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
 
   return (
     <div>
-      <div className="bg-card p-4 sm:p-6 rounded-b-[32px] sm:rounded-b-[40px] shadow-sm relative overflow-hidden">
+      <div className="bg-card p-4 sm:p-5 rounded-b-[28px] sm:rounded-b-[32px] shadow-sm relative overflow-hidden">
         <div className="max-w-3xl mx-auto">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-              <Search className="w-5 h-5 text-primary" />
-            </div>
-            <span className="text-sm font-black uppercase tracking-wider text-primary">Makul Şef Arama</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black mb-2 leading-tight text-foreground">Tarif Ara</h2>
-          <p className="text-muted-foreground text-sm font-medium mb-5 max-w-xl">
-            Malzeme veya yemek adı yazın. Sistem yayınlı tarifler içinde en ilgili sonuçları akıllı şekilde sıralar.
-          </p>
-
           <div className="relative">
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Örn: brokoli pilav yoğurt, arpa şehriye çorbası, tavuk..."
-              className="h-12 rounded-xl pl-11"
+              placeholder="Tarif veya malzeme ara (örn: arpa şehriye, brokoli, tavuk...)"
+              className="h-12 rounded-xl pl-11 pr-24 text-sm"
             />
             <Search className="w-4 h-4 text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2" />
+            {searchQuery.trim() && (
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-black text-primary bg-primary/10 px-2 py-1 rounded-lg">
+                {filteredRecipes.length} sonuç
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -117,7 +111,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
             </div>
           </div>
           <p className="text-xs text-muted-foreground font-medium mb-4 px-1">
-            Toplam {filteredRecipes.length} sonuç bulundu
+            {searchQuery.trim() ? `Arama sonucu: ${filteredRecipes.length} tarif` : `Toplam ${filteredRecipes.length} tarif`}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
@@ -136,4 +130,3 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
     </div>
   );
 }
-
