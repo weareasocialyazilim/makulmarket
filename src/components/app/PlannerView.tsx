@@ -275,7 +275,7 @@ export default function PlannerView() {
           placeholder="Örn: brokoli, pilav, yoğurt&#10;2 adet domates&#10;1 kg tavuk"
           className="min-h-28 text-sm"
         />
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button onClick={prepareSmartBasket} disabled={!totals.matched.length} className="font-black">
             <ShoppingCart className="w-4 h-4 mr-2" />
             Akıllı Sepeti Hazırla

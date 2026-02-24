@@ -10,6 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#f3f7f4',
     theme_color: '#79b690',
     lang: 'tr',
+    categories: ['shopping', 'food', 'lifestyle'],
     icons: [
       {
         src: '/icon.png',
@@ -20,6 +21,23 @@ export default function manifest(): MetadataRoute.Manifest {
         src: '/apple-icon.png',
         sizes: '180x180',
         type: 'image/png',
+      },
+    ],
+    shortcuts: [
+      {
+        name: 'Market',
+        short_name: 'Market',
+        url: '/',
+      },
+      {
+        name: 'Akıllı Sepet',
+        short_name: 'Sepet',
+        url: '/planlayici',
+      },
+      {
+        name: 'Tarifler',
+        short_name: 'Tarif',
+        url: '/tarifler',
       },
     ],
   };
