@@ -38,200 +38,289 @@ export const getSafeProduct = (products: Product[], id: string): Product => {
 };
 
 export const STATIC_RECIPES: Recipe[] = [
-  // ─── ANA YEMEKLER ──────────────────────────────────────────────────────────
   {
     id: 'r1',
-    title: 'Geleneksel Fırın Köfte ve Patates',
-    prepTime: '20 dk', cookTime: '35 dk', baseServings: 4, difficulty: 'Orta', category: 'anayemek', xpReward: 70, isPremium: false,
-    image: 'r1',
-    description: 'Aile sofralarının vazgeçilmezi, baharatlarla lezzetlendirilmiş tam kıvamında fırın köfte.',
+    title: 'İtalyan Arrabbiata Penne',
+    prepTime: '10 dk', cookTime: '18 dk', baseServings: 2, difficulty: 'Pratik', category: 'anayemek', xpReward: 90, isPremium: false,
+    image: 'p12',
+    description: 'İtalya esintili, acı domates soslu penne makarna.',
     ingredients: [
-      { productId: 'p9', reqAmount: 0.5, reqUnit: 'kg', note: 'Ana malzeme', substitutes: ['p18'] },
-      { productId: 'p15', reqAmount: 0.5, reqUnit: 'kg', note: 'Elma dilim doğranmış' },
-      { productId: 'p8', reqAmount: 0.2, reqUnit: 'kg', note: 'İnce rendelenmiş soğan' },
-      { productId: 'p14', reqAmount: 0.02, reqUnit: 'kg', note: 'Ezilmiş sarımsak' },
-      { productId: 'p13', reqAmount: 0.05, reqUnit: 'kg', note: 'Sosu için salça' },
+      { productId: 'p12', reqAmount: 0.25, reqUnit: 'kg', note: 'Penne makarna' },
+      { productId: 'p13', reqAmount: 0.06, reqUnit: 'kg', note: 'Domates bazlı sos' },
+      { productId: 'p14', reqAmount: 0.015, reqUnit: 'kg', note: 'Sarımsak aroması' },
+      { productId: 'p6', reqAmount: 0.02, reqUnit: 'L', note: 'Sızma zeytinyağı' },
     ],
     steps: [
-      'Derin bir kaba kıymayı, rendelenmiş soğanı ve ezilmiş sarımsağı ekleyip yoğurun.',
-      'Ceviz büyüklüğünde parçalar koparıp şekil verin.',
-      'Patatesleri elma dilimi şeklinde doğrayıp köftelerle birlikte fırın tepsisine dizin.',
-      'Salçayı 1 bardak sıcak suyla açın, tepsinin üzerinde gezdirin.',
-      'Önceden ısıtılmış 200°C fırında patatesler kızarana kadar pişirin.',
+      'Makarnayı tuzlu suda diri kıvamda haşlayın.',
+      'Tavada zeytinyağı ve sarımsağı kısa süre çevirin.',
+      'Salça bazını ekleyip biraz suyla açın.',
+      'Makarnayı sosla birleştirip sıcak servis edin.',
+    ]
+  },
+  {
+    id: 'r2',
+    title: 'Japon Teriyaki Tavuk Pirinç Bowl',
+    prepTime: '12 dk', cookTime: '20 dk', baseServings: 2, difficulty: 'Kolay', category: 'anayemek', xpReward: 95, isPremium: false,
+    image: 'p10',
+    description: 'Japon mutfağından ilhamlı parlak soslu tavuk ve pirinç kasesi.',
+    ingredients: [
+      { productId: 'p10', reqAmount: 0.35, reqUnit: 'kg', note: 'Küp doğranmış tavuk' },
+      { productId: 'p11', reqAmount: 0.18, reqUnit: 'kg', note: 'Bowl tabanı için pirinç' },
+      { productId: 'p8', reqAmount: 0.08, reqUnit: 'kg', note: 'İnce doğranmış soğan' },
+      { productId: 'p6', reqAmount: 0.015, reqUnit: 'L', note: 'Soteleme için yağ' },
+    ],
+    steps: [
+      'Pirinci ayrı tencerede yumuşak kıvamda pişirin.',
+      'Soğanı yağda çevirip tavukları ekleyin.',
+      'Az su ve salça dokunuşuyla parlak bir sos oluşturun.',
+      'Pirincin üzerine tavuğu alıp kâse şeklinde servis edin.',
     ]
   },
   {
     id: 'r3',
-    title: 'Domatesli Tavuklu Makarna',
-    prepTime: '10 dk', cookTime: '25 dk', baseServings: 3, difficulty: 'Kolay', category: 'anayemek', xpReward: 60, isPremium: false,
+    title: 'Tay Stili Kremalı Sebzeli Noodle',
+    prepTime: '10 dk', cookTime: '16 dk', baseServings: 2, difficulty: 'Pratik', category: 'anayemek', xpReward: 88, isPremium: false,
     image: 'p12',
-    description: 'Ev yapımı domates sosuyla lezzetlenen, pratik ve doyurucu tavuklu makarna.',
+    description: 'Tay esintili süt bazlı yumuşak sosla hazırlanan sebzeli noodle tabağı.',
     ingredients: [
-      { productId: 'p12', reqAmount: 0.3, reqUnit: 'kg', note: 'Al dente pişirilmiş' },
-      { productId: 'p10', reqAmount: 0.3, reqUnit: 'kg', note: 'Küp doğranmış tavuk göğsü' },
-      { productId: 'p13', reqAmount: 0.08, reqUnit: 'kg', note: 'Domates salçası' },
-      { productId: 'p8', reqAmount: 0.1, reqUnit: 'kg', note: 'İnce doğranmış soğan' },
-      { productId: 'p6', reqAmount: 0.03, reqUnit: 'L', note: 'Kavurma için zeytinyağı', substitutes: ['p5'] },
+      { productId: 'p12', reqAmount: 0.22, reqUnit: 'kg', note: 'Noodle yerine ince makarna' },
+      { productId: 'p1', reqAmount: 0.2, reqUnit: 'L', note: 'Kremamsı baz' },
+      { productId: 'p4', reqAmount: 0.2, reqUnit: 'kg', note: 'Taze domates' },
+      { productId: 'p8', reqAmount: 0.08, reqUnit: 'kg', note: 'Soğan aroması' },
     ],
     steps: [
-      'Makarnayı tuzlu suda al dente pişirip süzün.',
-      'Zeytinyağında soğanları kavurun, ardından tavukları ekleyip pişirin.',
-      'Salçayı ekleyip 2 dakika kavurun, yarım bardak su ilave edin.',
-      'Makarnayı sosuyla karıştırıp 3 dakika daha pişirin.',
+      'Makarnayı kısa süre haşlayıp süzün.',
+      'Soğan ve domatesi tavada yumuşatın.',
+      'Sütü ekleyip hafif koyulaşana kadar pişirin.',
+      'Makarnayı sosa alıp 2 dakika birlikte çevirin.',
     ]
   },
-
-  // ─── PRATİK LEZZETLER ──────────────────────────────────────────────────────
   {
     id: 'r4',
-    title: 'Menemen',
-    prepTime: '5 dk', cookTime: '12 dk', baseServings: 2, difficulty: 'Pratik', category: 'pratik', xpReward: 50, isPremium: false,
-    image: 'p4',
-    description: 'Kahvaltının starı, domatesli biberli menemen. Hızlı ve lezzetli.',
+    title: 'Meksika Fajita Tavuk Bowl',
+    prepTime: '14 dk', cookTime: '18 dk', baseServings: 2, difficulty: 'Kolay', category: 'anayemek', xpReward: 96, isPremium: false,
+    image: 'p10',
+    description: 'Meksika ruhunu taşıyan, baharatlı tavuk ve domatesli bowl.',
     ingredients: [
-      { productId: 'p2', reqAmount: 4, reqUnit: 'adet', note: 'Çırpılmış yumurta' },
-      { productId: 'p4', reqAmount: 0.3, reqUnit: 'kg', note: 'Küp doğranmış domates' },
-      { productId: 'p5', reqAmount: 0.02, reqUnit: 'kg', note: 'Kavurma için', substitutes: ['p6'] },
-      { productId: 'p16', reqAmount: 0.005, reqUnit: 'kg', note: 'Tatmak için tuz' },
+      { productId: 'p10', reqAmount: 0.3, reqUnit: 'kg', note: 'Şerit kesilmiş tavuk' },
+      { productId: 'p4', reqAmount: 0.25, reqUnit: 'kg', note: 'Domates küpleri' },
+      { productId: 'p8', reqAmount: 0.08, reqUnit: 'kg', note: 'Soğan' },
+      { productId: 'p11', reqAmount: 0.16, reqUnit: 'kg', note: 'Bowl için pirinç' },
     ],
     steps: [
-      'Tavada tereyağını eritin, domatesleri ekleyip suyunu salana kadar pişirin.',
-      'Çırpılmış yumurtaları dökün ve sürekli karıştırarak istediğiniz kıvama getirin.',
-      'Tuz ve isteğe göre karabiber ekleyip servis yapın.',
+      'Pirinci haşlayıp dinlendirin.',
+      'Tavuğu yüksek ateşte soğanla birlikte soteleyin.',
+      'Domates ve baharat ekleyip kısa süre çevirin.',
+      'Pirinç üstüne fajita karışımını paylaştırın.',
     ]
   },
   {
     id: 'r5',
-    title: 'Yumurtalı Patates Kavurması',
-    prepTime: '5 dk', cookTime: '15 dk', baseServings: 2, difficulty: 'Pratik', category: 'pratik', xpReward: 55, isPremium: false,
-    image: 'p15',
-    description: 'Herkesin sevdiği, doyurucu ve çıtır patates kavurması üzerinde yumurta.',
+    title: 'Hint Tikka Masala Pirinç Tabağı',
+    prepTime: '12 dk', cookTime: '24 dk', baseServings: 3, difficulty: 'Orta', category: 'anayemek', xpReward: 102, isPremium: false,
+    image: 'p10',
+    description: 'Hint mutfağına göz kırpan yoğun soslu tavuk ve pirinç uyumu.',
     ingredients: [
-      { productId: 'p15', reqAmount: 0.4, reqUnit: 'kg', note: 'Küp doğranmış patates' },
-      { productId: 'p2', reqAmount: 2, reqUnit: 'adet', note: 'Üstüne kırılacak' },
-      { productId: 'p5', reqAmount: 0.03, reqUnit: 'kg', note: 'Kızartma için', substitutes: ['p6'] },
-      { productId: 'p16', reqAmount: 0.005, reqUnit: 'kg', note: 'Tuz' },
+      { productId: 'p10', reqAmount: 0.35, reqUnit: 'kg', note: 'Ana protein' },
+      { productId: 'p13', reqAmount: 0.07, reqUnit: 'kg', note: 'Masala tabanı' },
+      { productId: 'p1', reqAmount: 0.18, reqUnit: 'L', note: 'Sos kıvamı için' },
+      { productId: 'p11', reqAmount: 0.2, reqUnit: 'kg', note: 'Servis pirinci' },
     ],
     steps: [
-      'Tereyağını kızdırın, küp doğranmış patatesleri ekleyin.',
-      'Patatesleri ara ara çevirerek altın rengi olana kadar kavurun.',
-      'Yumurtaları üzerine kırın, sarı bozulmadan pişirin ve servis yapın.',
+      'Pirinci ayrı tencerede pişirin.',
+      'Tavuğu mühürleyip kenara alın.',
+      'Salça ve sütle yoğun bir sos hazırlayın.',
+      'Tavuğu sosa geri ekleyip pirinçle servis edin.',
     ]
   },
-
-  // ─── TATLILAR ──────────────────────────────────────────────────────────────
   {
     id: 'r6',
-    title: 'Sütlü Pirinç Muhallebisi',
-    prepTime: '5 dk', cookTime: '20 dk', baseServings: 4, difficulty: 'Kolay', category: 'tatli', xpReward: 65, isPremium: false,
-    image: 'p11',
-    description: 'Yoğun kremalı, ev usulü sütlü pirinç muhallebisi. Sadece 3 malzeme!',
+    title: 'Çin Usulü Wok Makarna',
+    prepTime: '8 dk', cookTime: '12 dk', baseServings: 2, difficulty: 'Pratik', category: 'pratik', xpReward: 84, isPremium: false,
+    image: 'p12',
+    description: 'Çin wok tekniğinden ilhamla hızlıca hazırlanan aromatik makarna.',
     ingredients: [
-      { productId: 'p1', reqAmount: 1, reqUnit: 'L', note: 'Tam yağlı süt' },
-      { productId: 'p11', reqAmount: 0.08, reqUnit: 'kg', note: 'Yıkanmış pirinç' },
-      { productId: 'p20', reqAmount: 0.1, reqUnit: 'kg', note: 'Toz şeker' },
+      { productId: 'p12', reqAmount: 0.22, reqUnit: 'kg', note: 'Wok için haşlanmış makarna' },
+      { productId: 'p8', reqAmount: 0.07, reqUnit: 'kg', note: 'Soğan' },
+      { productId: 'p14', reqAmount: 0.01, reqUnit: 'kg', note: 'Sarımsak' },
+      { productId: 'p6', reqAmount: 0.02, reqUnit: 'L', note: 'Yüksek ısı yağı' },
     ],
     steps: [
-      'Pirinci sütün içine ekleyin ve orta ateşte, sürekli karıştırarak pişirin.',
-      'Pirinçler tamamen yumuşayınca şekeri ekleyin ve 5 dakika daha karıştırın.',
-      'Kaselere bölün, oda sıcaklığında soğuyunca buzdolabına kaldırın.',
+      'Makarnayı kısa haşlayıp süzün.',
+      'Wok tavada yağ, soğan ve sarımsağı yüksek ateşte çevirin.',
+      'Makarnayı ekleyip hızlıca karıştırın.',
+      'Tuzlayıp bekletmeden servis edin.',
     ]
   },
   {
     id: 'r7',
-    title: 'Kurabiye (Sadece 3 Malzeme)',
-    prepTime: '10 dk', cookTime: '15 dk', baseServings: 4, difficulty: 'Kolay', category: 'tatli', xpReward: 75, isPremium: false,
-    image: 'p19',
-    description: 'Un, tereyağı ve şekerden yapılan nefis, basit ve hızlı kurabiye.',
+    title: 'Kore Bulgogi Stili Tavuk',
+    prepTime: '10 dk', cookTime: '18 dk', baseServings: 2, difficulty: 'Kolay', category: 'anayemek', xpReward: 94, isPremium: false,
+    image: 'p10',
+    description: 'Kore tarzı karamelize soğan ve tavukla hazırlanmış güçlü lezzet.',
     ingredients: [
-      { productId: 'p19', reqAmount: 0.2, reqUnit: 'kg', note: 'Elenmiş un' },
-      { productId: 'p5', reqAmount: 0.1, reqUnit: 'kg', note: 'Oda sıcaklığında tereyağı' },
-      { productId: 'p20', reqAmount: 0.06, reqUnit: 'kg', note: 'Toz şeker' },
+      { productId: 'p10', reqAmount: 0.32, reqUnit: 'kg', note: 'İnce kesim tavuk' },
+      { productId: 'p8', reqAmount: 0.12, reqUnit: 'kg', note: 'Soğan şeritleri' },
+      { productId: 'p13', reqAmount: 0.04, reqUnit: 'kg', note: 'Sos tabanı' },
+      { productId: 'p11', reqAmount: 0.15, reqUnit: 'kg', note: 'Yanına pirinç' },
     ],
     steps: [
-      'Tereyağını ve şekeri bir kaba alıp kremamsı olana kadar çırpın.',
-      'Unu yavaş yavaş ekleyerek ele gelmeyen bir hamur yoğurun.',
-      'Hamurdan ceviz büyüklüğünde parçalar alın, yağlı kağıt kaplı tepsiye dizin.',
-      '170°C fırında 12-15 dakika, kenarları hafif sararana kadar pişirin.',
-    ]
-  },
-
-  // ─── SAĞLIKLI / FİT ────────────────────────────────────────────────────────
-  {
-    id: 'r2',
-    title: 'Yüksek Proteinli Tavuklu Pilav',
-    prepTime: '10 dk', cookTime: '20 dk', baseServings: 2, difficulty: 'Kolay', category: 'saglikli', xpReward: 50, isPremium: false,
-    image: 'r2',
-    description: 'Sporcuların favorisi, düşük yağlı ve yüksek proteinli, tam ölçülü tavuklu pilav.',
-    ingredients: [
-      { productId: 'p10', reqAmount: 0.4, reqUnit: 'kg', note: 'Kuşbaşı doğranmış' },
-      { productId: 'p11', reqAmount: 0.2, reqUnit: 'kg', note: 'Yıkanmış pirinç' },
-      { productId: 'p5', reqAmount: 0.05, reqUnit: 'kg', note: 'Kavururken', substitutes: ['p6'] },
-      { productId: 'p16', reqAmount: 0.01, reqUnit: 'kg', note: 'Tuz' },
-    ],
-    steps: [
-      'Pirinci sıcak tuzlu suda 15 dakika bekletip süzün.',
-      'Tavukları ayrı bir tavada suyunu çekene kadar soteleyin.',
-      'Pilav tenceresinde yağı kızdırıp pirinci şeffaflaşana kadar kavurun.',
-      'Sıcak su ekleyip kısık ateşte demleyin.',
-      'Pilavı tabağa alıp üzerine sotelediğiniz tavukları ekleyin.',
+      'Pirinci haşlayıp demlemeye bırakın.',
+      'Tavuk ve soğanı tavada yüksek ateşte soteleyin.',
+      'Salça bazını az suyla açıp tavaya ekleyin.',
+      'Parlak kıvam alınca pirinçle servis edin.',
     ]
   },
   {
     id: 'r8',
-    title: 'Zeytinyağlı Salata',
-    prepTime: '10 dk', cookTime: '0 dk', baseServings: 2, difficulty: 'Pratik', category: 'saglikli', xpReward: 40, isPremium: false,
-    image: 'p4',
-    description: 'Taze sebzeler ve limon-zeytinyağı sosuyla hazırlanan hafif ve sağlıklı mevsim salatası.',
+    title: 'İspanyol Patatas Bravas Yumurta',
+    prepTime: '10 dk', cookTime: '20 dk', baseServings: 2, difficulty: 'Pratik', category: 'pratik', xpReward: 86, isPremium: false,
+    image: 'p15',
+    description: 'İspanya sokak lezzetlerinden ilhamla acılı patates ve yumurta tabağı.',
     ingredients: [
-      { productId: 'p4', reqAmount: 0.3, reqUnit: 'kg', note: 'Küp doğranmış domates' },
-      { productId: 'p21', reqAmount: 0.3, reqUnit: 'kg', note: 'Doğranmış salatalık' },
-      { productId: 'p8', reqAmount: 0.1, reqUnit: 'kg', note: 'Piyaz doğranmış soğan' },
-      { productId: 'p6', reqAmount: 0.03, reqUnit: 'L', note: 'Sızma zeytinyağı' },
-      { productId: 'p22', reqAmount: 0.05, reqUnit: 'kg', note: 'Taze limon suyu' },
-      { productId: 'p16', reqAmount: 0.005, reqUnit: 'kg', note: 'Tuz' },
+      { productId: 'p15', reqAmount: 0.45, reqUnit: 'kg', note: 'Küp kesilmiş patates' },
+      { productId: 'p2', reqAmount: 2, reqUnit: 'adet', note: 'Üst için yumurta' },
+      { productId: 'p13', reqAmount: 0.05, reqUnit: 'kg', note: 'Bravas sosu' },
+      { productId: 'p6', reqAmount: 0.03, reqUnit: 'L', note: 'Kızartma için' },
     ],
     steps: [
-      'Tüm sebzeleri doğrayıp derin bir kaba alın.',
-      'Zeytinyağı, limon suyu ve tuzu karıştırıp sos yapın.',
-      'Sosu salatanın üzerine döküp iyice karıştırın ve servis yapın.',
+      'Patatesleri dışı çıtır olana kadar kızartın.',
+      'Salçayı az suyla açıp hızlı bir sos hazırlayın.',
+      'Patatesleri sosla buluşturun.',
+      'Üzerine yumurta ekleyip sıcak servis edin.',
     ]
   },
   {
     id: 'r9',
-    title: 'Peynirli Tost',
-    prepTime: '3 dk', cookTime: '5 dk', baseServings: 1, difficulty: 'Pratik', category: 'pratik', xpReward: 30, isPremium: false,
-    image: 'p3',
-    description: 'Her zaman geçerli, pratik ve lezzetli peynirli tost. Atıştırmalık ya da kahvaltılık.',
+    title: 'Fransız Kremalı Patates Graten',
+    prepTime: '12 dk', cookTime: '28 dk', baseServings: 3, difficulty: 'Orta', category: 'anayemek', xpReward: 97, isPremium: false,
+    image: 'p15',
+    description: 'Fransız mutfağından fırınlanmış kremamsı patates katları.',
     ingredients: [
-      { productId: 'p3', reqAmount: 0.06, reqUnit: 'kg', note: '3 dilim peynir' },
-      { productId: 'p5', reqAmount: 0.01, reqUnit: 'kg', note: 'Dışı yağlamak için', substitutes: ['p6'] },
+      { productId: 'p15', reqAmount: 0.55, reqUnit: 'kg', note: 'İnce dilim patates' },
+      { productId: 'p1', reqAmount: 0.25, reqUnit: 'L', note: 'Kremamsı süt tabanı' },
+      { productId: 'p3', reqAmount: 0.1, reqUnit: 'kg', note: 'Üst için peynir' },
+      { productId: 'p16', reqAmount: 0.006, reqUnit: 'kg', note: 'Tuz dengesi' },
     ],
     steps: [
-      'Ekmeğin dış yüzeyine tereyağı sürün.',
-      'Bir dilim ekmeğin üzerine peynir dilimlerini yerleştirin, diğer dilimi kapatın.',
-      'Kısık ateşte tava veya tostu her iki tarafı da altın sarısı olana kadar pişirin.',
+      'Patatesleri ince dilimleyip tepsiye kat kat dizin.',
+      'Süt ve tuzu çırpıp tepsiye gezdirin.',
+      'Peyniri üzerine serpiştirin.',
+      'Fırında yumuşayıp kızarana kadar pişirin.',
     ]
   },
   {
     id: 'r10',
-    title: 'Çikolatalı Sufle',
-    prepTime: '10 dk', cookTime: '12 dk', baseServings: 2, difficulty: 'Orta', category: 'tatli', xpReward: 120, isPremium: false,
-    image: 'p7',
-    description: 'Dışı çıtır içi akışkan, restoran kalitesinde çikolatalı sufle. Görmesi bile lüks.',
+    title: 'Yunan Limonlu Tavuk Salata Bowl',
+    prepTime: '10 dk', cookTime: '14 dk', baseServings: 2, difficulty: 'Kolay', category: 'saglikli', xpReward: 82, isPremium: false,
+    image: 'p10',
+    description: 'Yunan mutfağı dokunuşlu limonlu tavuk ve taze sebze kasesi.',
     ingredients: [
-      { productId: 'p7', reqAmount: 0.08, reqUnit: 'kg', note: 'Benmari usulü eritilmiş' },
-      { productId: 'p5', reqAmount: 0.04, reqUnit: 'kg', note: 'Tereyağı' },
-      { productId: 'p2', reqAmount: 2, reqUnit: 'adet', note: '1 tam + 1 sarısı' },
-      { productId: 'p20', reqAmount: 0.03, reqUnit: 'kg', note: 'Toz şeker' },
-      { productId: 'p19', reqAmount: 0.02, reqUnit: 'kg', note: 'Bir yemek kaşığı un' },
+      { productId: 'p10', reqAmount: 0.28, reqUnit: 'kg', note: 'Izgara tavuk' },
+      { productId: 'p4', reqAmount: 0.2, reqUnit: 'kg', note: 'Domates' },
+      { productId: 'p21', reqAmount: 0.2, reqUnit: 'kg', note: 'Salatalık' },
+      { productId: 'p22', reqAmount: 0.04, reqUnit: 'kg', note: 'Limon suyu' },
     ],
     steps: [
-      'Çikolatayı ve tereyağını benmari usulü eritip soğutun.',
-      'Yumurta ve şekeri köpürene kadar çırpın, çikolata karışımına ekleyin.',
-      'Unu yavaşça katlayın, tereyağlanmış kalıplara dökün.',
-      '200°C fırında tam 12 dakika pişirin — fırını açmayın!',
-      'Hemen sıcak servis yapın.',
+      'Tavuğu tavada kızartıp dinlendirin.',
+      'Domates ve salatalığı iri doğrayın.',
+      'Limon suyu ve zeytinyağını karıştırın.',
+      'Tüm malzemeleri bowl formunda birleştirin.',
+    ]
+  },
+  {
+    id: 'r11',
+    title: 'Lübnan Esintili Serin Yoğurtlu Bowl',
+    prepTime: '8 dk', cookTime: '8 dk', baseServings: 2, difficulty: 'Pratik', category: 'saglikli', xpReward: 76, isPremium: false,
+    image: 'p17',
+    description: 'Lübnan etkili yoğurt sosu ve sebze dokusuyla hafif bowl.',
+    ingredients: [
+      { productId: 'p17', reqAmount: 0.3, reqUnit: 'kg', note: 'Yoğurt baz' },
+      { productId: 'p21', reqAmount: 0.2, reqUnit: 'kg', note: 'Salatalık' },
+      { productId: 'p4', reqAmount: 0.15, reqUnit: 'kg', note: 'Domates' },
+      { productId: 'p14', reqAmount: 0.01, reqUnit: 'kg', note: 'Sarımsak dokunuşu' },
+    ],
+    steps: [
+      'Yoğurdu sarımsak ve tuzla karıştırın.',
+      'Sebzeleri küçük küpler halinde doğrayın.',
+      'Yoğurtlu sosu sebzelerle birleştirin.',
+      'Soğuk şekilde servis edin.',
+    ]
+  },
+  {
+    id: 'r12',
+    title: 'Fas Baharatlı Tavuk Pirinç Pilaf',
+    prepTime: '12 dk', cookTime: '22 dk', baseServings: 3, difficulty: 'Orta', category: 'anayemek', xpReward: 101, isPremium: false,
+    image: 'p10',
+    description: 'Fas mutfağı ruhunda baharatlı tavuk ve aromatik pirinç tabağı.',
+    ingredients: [
+      { productId: 'p10', reqAmount: 0.35, reqUnit: 'kg', note: 'Baharatlanmış tavuk' },
+      { productId: 'p11', reqAmount: 0.22, reqUnit: 'kg', note: 'Pilaf için pirinç' },
+      { productId: 'p8', reqAmount: 0.09, reqUnit: 'kg', note: 'Soğan tabanı' },
+      { productId: 'p6', reqAmount: 0.02, reqUnit: 'L', note: 'Zeytinyağı' },
+    ],
+    steps: [
+      'Soğanı yağda yumuşatın.',
+      'Tavukları ekleyip renk aldırın.',
+      'Pirinci ayrı pişirip tavukla buluşturun.',
+      'Kısa dinlendirip servis edin.',
+    ]
+  },
+  {
+    id: 'r13',
+    title: 'Amerikan Mac and Cheese Fusion',
+    prepTime: '9 dk', cookTime: '14 dk', baseServings: 2, difficulty: 'Pratik', category: 'pratik', xpReward: 83, isPremium: false,
+    image: 'p12',
+    description: 'Amerikan klasiklerinden ilhamlı bol peynirli kremamsı makarna.',
+    ingredients: [
+      { productId: 'p12', reqAmount: 0.24, reqUnit: 'kg', note: 'Kısa makarna' },
+      { productId: 'p3', reqAmount: 0.12, reqUnit: 'kg', note: 'Eriyen peynir' },
+      { productId: 'p1', reqAmount: 0.2, reqUnit: 'L', note: 'Sos için süt' },
+      { productId: 'p5', reqAmount: 0.02, reqUnit: 'kg', note: 'Parlaklık için' },
+    ],
+    steps: [
+      'Makarnayı haşlayıp süzün.',
+      'Tencerede süt, tereyağı ve peyniri eritip sos yapın.',
+      'Makarnayı sosa alıp yoğun kıvam verin.',
+      'Sıcak ve kremamsı şekilde servis edin.',
+    ]
+  },
+  {
+    id: 'r14',
+    title: 'Vietnam Esintili Taze Tavuklu Bowl',
+    prepTime: '11 dk', cookTime: '12 dk', baseServings: 2, difficulty: 'Kolay', category: 'saglikli', xpReward: 79, isPremium: false,
+    image: 'p10',
+    description: 'Vietnam tarzı hafif, taze ve dengeli sebzeli tavuk kasesi.',
+    ingredients: [
+      { productId: 'p10', reqAmount: 0.26, reqUnit: 'kg', note: 'İnce dilim tavuk' },
+      { productId: 'p21', reqAmount: 0.2, reqUnit: 'kg', note: 'Salatalık' },
+      { productId: 'p4', reqAmount: 0.18, reqUnit: 'kg', note: 'Domates' },
+      { productId: 'p22', reqAmount: 0.03, reqUnit: 'kg', note: 'Limon dengesi' },
+    ],
+    steps: [
+      'Tavuğu hızlıca soteleyin.',
+      'Sebzeleri ince doğrayın.',
+      'Limon ve tuzla hafif bir sos hazırlayın.',
+      'Malzemeleri bowl şeklinde bir araya getirin.',
+    ]
+  },
+  {
+    id: 'r15',
+    title: 'Brezilya Tropik Sütlü Pirinç Tatlısı',
+    prepTime: '8 dk', cookTime: '20 dk', baseServings: 4, difficulty: 'Kolay', category: 'tatli', xpReward: 92, isPremium: false,
+    image: 'p11',
+    description: 'Brezilya esintili, süt ve pirinçle hazırlanan modern tatlı kasesi.',
+    ingredients: [
+      { productId: 'p1', reqAmount: 1, reqUnit: 'L', note: 'Süt tabanı' },
+      { productId: 'p11', reqAmount: 0.1, reqUnit: 'kg', note: 'Pirinç' },
+      { productId: 'p20', reqAmount: 0.08, reqUnit: 'kg', note: 'Şeker' },
+      { productId: 'p17', reqAmount: 0.1, reqUnit: 'kg', note: 'Kremamsı dokunuş' },
+    ],
+    steps: [
+      'Pirinci sütle birlikte orta ateşte pişirin.',
+      'Şeker ekleyip kıvam alana kadar karıştırın.',
+      'Son aşamada yoğurtla dokuyu dengeleyin.',
+      'Soğutup kâselerde servis edin.',
     ]
   },
 ];
@@ -275,13 +364,12 @@ export const getScaledAmount = (ing: RecipeIngredient, multiplier: number): numb
 };
 
 /**
- * Günlük tarifleri getirir. 03:00 TR saatiyle değişir.
+ * Günlük tarifleri getirir. Her gün farklı sıra üretir.
  */
-export const getDailyRecipes = (recipes: Recipe[], count: number = 10): Recipe[] => {
-  if (recipes.length <= count) return recipes;
+export const getDailyRecipes = (recipes: Recipe[], count: number = 15): Recipe[] => {
+  if (recipes.length === 0) return [];
 
-  // TR saatiyle 03:00 = UTC 00:00.
-  // Dolayısıyla UTC tarihini seed olarak kullanmak yeterlidir.
+  // UTC tarihini seed olarak kullanarak günlük deterministik sıra üret.
   const dateStr = new Date().toISOString().split('T')[0];
 
   // Basit bir hash/seed fonksiyonu
@@ -299,5 +387,5 @@ export const getDailyRecipes = (recipes: Recipe[], count: number = 10): Recipe[]
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
 
-  return shuffled.slice(0, count);
+  return shuffled.slice(0, Math.min(count, shuffled.length));
 };

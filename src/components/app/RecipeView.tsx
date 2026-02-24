@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { CookingPot, Search, Calendar } from 'lucide-react';
+import { CookingPot, Search } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
 import RecipeCard from './RecipeCard';
 import { getDailyRecipes, getSafeProduct } from '@/lib/data';
@@ -139,14 +139,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
               <CookingPot className="w-6 h-6 text-primary" />
               Tarifler
             </h3>
-            <div className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase bg-secondary/50 px-2 py-1 rounded-lg">
-              <Calendar className="w-3 h-3" />
-              03:00'da Yenilenir
-            </div>
           </div>
-          <p className="text-xs text-muted-foreground font-medium mb-4 px-1">
-            {searchQuery.trim() ? `Arama sonucu: ${filteredRecipes.length} tarif` : `Toplam ${filteredRecipes.length} tarif`}
-          </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
             {filteredRecipes.length > 0 ? (
