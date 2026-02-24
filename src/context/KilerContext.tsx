@@ -688,12 +688,17 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     ];
     const matchedTerms = dishTerms.filter(term => lowered.includes(term));
 
-    const wordCount = lowered.split(/\s+/).filter(Boolean).length;
+    const words = lowered.split(/\s+/).filter(Boolean);
+    const wordCount = words.length;
     const prompts: string[] = [normalized];
+    const explicitSeparators = /,| ve | with |\/|\+/.test(lowered);
+    const isIngredientStyleInput = explicitSeparators || (wordCount >= 3 && matchedTerms.length <= 1);
 
     // Tek kelimelik veya çok genel istemlerde ikinci bir genel varyant dene.
     if (wordCount <= 1 && matchedTerms.length >= 1) {
       prompts.push(`${matchedTerms[0]} tarifi`);
+    } else if (isIngredientStyleInput) {
+      prompts.push(`Bu malzemelerle Türkiye mutfağına uygun, gerçekçi ve lezzetli bir tarif üret: ${normalized}`);
     } else if (matchedTerms.length >= 2) {
       prompts.push(`${matchedTerms[0]} ve ${matchedTerms[1]} ile tarif`);
     }

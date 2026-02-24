@@ -46,6 +46,18 @@ type AvailableProduct = { id: string; name: string };
 
 const RECIPE_CATEGORY_IDS = RECIPE_CATEGORIES.map((c) => c.id);
 const DEFAULT_CATEGORY = RECIPE_CATEGORY_IDS[0] || 'ana-yemek';
+const INGREDIENT_ALIASES: Record<string, string[]> = {
+  pirinc: ['pirinc', 'pilavlik', 'baldo', 'jasmin', 'basmati'],
+  pilav: ['pilav', 'pirinc', 'sehriye', 'arpa sehriye', 'bulgur'],
+  yogurt: ['yogurt', 'suzme yogurt', 'ayran'],
+  brokoli: ['brokoli'],
+  domates: ['domates', 'salca', 'domates salcasi'],
+  tavuk: ['tavuk', 'but', 'gogus'],
+  sogan: ['sogan'],
+  sarimsak: ['sarimsak'],
+  makarna: ['makarna', 'spagetti', 'penne'],
+  corba: ['corba', 'mercimek', 'sehriye'],
+};
 
 function clampNumber(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -66,6 +78,20 @@ function toSlug(value: string): string {
     .replaceAll('ş', 's')
     .replaceAll('ç', 'c')
     .replaceAll('ğ', 'g');
+}
+
+function expandPromptTokens(prompt: string): string[] {
+  const baseTokens = toSlug(prompt).split(/[^a-z0-9]+/).filter((t) => t.length >= 3);
+  const expanded = new Set(baseTokens);
+
+  Object.entries(INGREDIENT_ALIASES).forEach(([key, list]) => {
+    if (baseTokens.includes(key) || list.some((l) => baseTokens.includes(l))) {
+      expanded.add(key);
+      list.forEach((item) => expanded.add(item));
+    }
+  });
+
+  return Array.from(expanded);
 }
 
 function normalizeTime(value: unknown, fallback: string): string {
@@ -140,6 +166,8 @@ function pickDifficulty(raw: unknown): 'Kolay' | 'Orta' | 'Zor' | 'Pratik' {
 
 function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: AvailableProduct[]): GenerateRecipeOutput {
   const productsById = new Set(availableProducts.map((p) => p.id));
+  const promptAwareIds = pickPromptAwareProducts(prompt, availableProducts, 5);
+  let promptFallbackCursor = 0;
 
   const findProductIdByName = (candidate: string): string | null => {
     const key = toSlug(candidate);
@@ -155,6 +183,9 @@ function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: Avai
     if (maybeId && productsById.has(maybeId)) return maybeId;
     const byName = findProductIdByName(maybeId);
     if (byName) return byName;
+    const promptAware = promptAwareIds[promptFallbackCursor % Math.max(1, promptAwareIds.length)];
+    promptFallbackCursor += 1;
+    if (promptAware) return promptAware;
     return availableProducts[fallbackIndex % Math.max(1, availableProducts.length)]?.id || 'p1';
   };
 
@@ -348,7 +379,7 @@ Yaratıcılık:
 }
 
 function pickPromptAwareProducts(prompt: string, availableProducts: AvailableProduct[], max = 3): string[] {
-  const tokens = toSlug(prompt).split(/[^a-z0-9]+/).filter((t) => t.length >= 3);
+  const tokens = expandPromptTokens(prompt);
   if (!tokens.length) return availableProducts.slice(0, max).map((p) => p.id);
 
   const scored = availableProducts

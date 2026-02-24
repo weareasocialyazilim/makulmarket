@@ -133,10 +133,13 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
               value={aiPrompt}
               onChange={e => setAiPrompt(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerateRecipe(); } }}
-              placeholder="Örn: Evde yumurta ve un var. Tatlı ne yapabilirim?"
+              placeholder="Örn: brokoli, pilav, yoğurt  |  şnitzel ve pilav  |  evde yumurta var"
               className="w-full bg-transparent text-foreground placeholder:text-muted-foreground text-sm font-medium focus-visible:ring-0 outline-none resize-none h-20 p-3 border-none"
               disabled={isAiGenerating}
             />
+            <p className="px-3 pb-1 text-[11px] text-muted-foreground font-medium">
+              Virgülle yazdığında şef bunu malzeme listesi olarak yorumlar ve uygun tarif + alışveriş akışı üretir.
+            </p>
             <div className="flex justify-between items-end px-2 pb-1">
               <Button onClick={simulateVoiceTyping} size="icon" variant="ghost" className={cn("rounded-full transition-all active:scale-90 text-muted-foreground", isListening ? 'bg-destructive/10 text-destructive animate-pulse' : 'hover:bg-primary/10 hover:text-primary')} disabled={isAiGenerating}>
                 <Mic className="w-5 h-5" />
