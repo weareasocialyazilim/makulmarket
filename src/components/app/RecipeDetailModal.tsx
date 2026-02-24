@@ -7,7 +7,7 @@ import { useKilerContext } from '@/context/KilerContext';
 import { useSupabaseRecipeLikes } from '@/hooks/useSupabaseRecipeLikes';
 import { getSafeProduct, formatAmount, getScaledAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
-import { inferNutritionFromName } from '@/lib/product-utils';
+import { inferNutritionFromName, inferNutritionFromRecipeProductId } from '@/lib/product-utils';
 import type { RecipeIngredient } from '@/lib/types';
 import { cn, formatTRY } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -136,7 +136,9 @@ export default function RecipeDetailModal() {
       const activeProductId = swappedIngredients[ing.productId] || ing.productId;
       if (!recipeSelectedItems.includes(activeProductId)) return;
       const activeProduct = getSafeProduct(products, activeProductId);
-      const nutrition = getEffectiveNutrition(activeProduct);
+      const nutrition =
+        getEffectiveNutrition(activeProduct)
+        || inferNutritionFromRecipeProductId(ing.productId);
       if (!nutrition) return;
 
       const scaledAmount = getScaledAmount(ing, multiplier);
