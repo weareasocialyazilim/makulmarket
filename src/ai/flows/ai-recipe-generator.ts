@@ -274,6 +274,14 @@ TÜRKÇE KALİTE KURALLARI:
 - Markaya, reklama, emojiye veya gereksiz süslü ifadeye yer verme.
 - Kullanıcı isteği belirsizse Türkiye'de yaygın ev mutfağına uygun, maliyet/uygulanabilirlik dengeli bir tarif üret.
 
+ŞEF UYARLAMA KURALLARI:
+- Kullanıcı yalnızca yemek adı yazsa bile (ör: "şnitzel", "ramen", "pad thai", "taco") tarif üret.
+- Kullanıcı malzeme odaklı yazsa (ör: "evde tavuk ve mantar var"), buna göre tarif üret.
+- Dünya mutfaklarını destekle: Türk, İtalyan, Fransız, Asya, Meksika, Ortadoğu vb.
+- Kullanıcının istediği yemeğin orijinal malzemesi listede yoksa, markette bulunan en yakın alternatifi kullan.
+- İkame yaptığında ingredient.note alanında kısa ve net belirt (ör: "Orijinali parmesan, yerine eski kaşar").
+- Tarif uygulanabilir olmalı: ev mutfağında yapılabilecek, adımları gerçekçi.
+
 VERİ KURALLARI:
 - "category" sadece verilen kategorilerden biri olmalı.
 - "image" ve her ingredient içindeki "productId", sadece Available Products listesinden seçilmeli.
