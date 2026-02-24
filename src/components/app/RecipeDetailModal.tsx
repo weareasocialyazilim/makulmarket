@@ -288,9 +288,15 @@ export default function RecipeDetailModal() {
 
     const currentServings = Math.max(1, servingsCount || 1);
     const round1 = (v: number) => Math.max(0, Number(v.toFixed(1)));
+    const totalProtein = perServingProtein * currentServings;
+    const totalCarbs = perServingCarbs * currentServings;
+    const totalFat = perServingFat * currentServings;
     return {
       totalKcal: round1(perServingKcal * currentServings),
       kcal: round1(perServingKcal),
+      totalProtein: round1(totalProtein),
+      totalCarbs: round1(totalCarbs),
+      totalFat: round1(totalFat),
       protein: round1(perServingProtein),
       carbs: round1(perServingCarbs),
       fat: round1(perServingFat),
@@ -357,9 +363,9 @@ export default function RecipeDetailModal() {
               <div className="mb-8">
                 <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> {recipeMacrosPerServing.estimated ? 'Makul Şef AI Analizi' : 'Makul Şef Analiz'} <span className="text-muted-foreground normal-case tracking-normal">({servingsCount} Porsiyon Toplam: {recipeMacrosPerServing.totalKcal} kcal • 1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
                 <div className="space-y-3">
-                  <NutritionBar label="Protein" value={recipeMacrosPerServing.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
-                  <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
-                  <NutritionBar label="Yağ" value={recipeMacrosPerServing.fat} unit="g" icon={Droplets} color="bg-rose-500" max={80} />
+                  <NutritionBar label="Protein" value={recipeMacrosPerServing.totalProtein} unit="g" icon={Beef} color="bg-blue-500" max={200} />
+                  <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.totalCarbs} unit="g" icon={Wheat} color="bg-amber-500" max={500} />
+                  <NutritionBar label="Yağ" value={recipeMacrosPerServing.totalFat} unit="g" icon={Droplets} color="bg-rose-500" max={200} />
                 </div>
               </div>
             )}

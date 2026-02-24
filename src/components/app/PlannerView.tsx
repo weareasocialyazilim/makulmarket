@@ -85,7 +85,9 @@ const estimatePackagesForLine = (line: { amount: number; unit: string; product: 
 };
 
 const expandTokens = (v: string) => {
-  const base = slug(v).split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
+  const base = slug(v)
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
   const out = new Set(base);
   Object.entries(ALIASES).forEach(([k, values]) => {
     if (base.includes(k) || values.some((x) => base.includes(x))) {
@@ -171,6 +173,9 @@ export default function PlannerView() {
       const tokens = expandTokens(name);
       const ingredientSlug = slug(name);
       const ingredientLooksFood = !NON_FOOD_REGEX.test(ingredientSlug);
+      const matchedFamilies = Object.entries(ALIASES).filter(([k, values]) =>
+        tokens.includes(k) || values.some((value) => tokens.includes(value))
+      );
       let best: Product | null = null;
       let bestScore = -1;
 
@@ -179,6 +184,13 @@ export default function PlannerView() {
         const words = n.split(/[^a-z0-9]+/).filter(Boolean);
         const productLooksNonFood = NON_FOOD_REGEX.test(n);
         if (ingredientLooksFood && productLooksNonFood) return;
+
+        const familyHit =
+          matchedFamilies.length === 0
+            ? false
+            : matchedFamilies.some(([k, values]) =>
+                [k, ...values].some((token) => n.includes(token))
+              );
         const score = tokens.reduce((sum, t) => {
           if (n === t) return sum + 7;
           if (words.includes(t)) return sum + 5;
@@ -193,7 +205,8 @@ export default function PlannerView() {
             : 0;
         const sutBoost = tokens.includes('sut') && n.includes('sut') ? 3 : 0;
         const domatesBoost = tokens.includes('domates') && n.includes('domates') ? 3 : 0;
-        const totalScore = score + pilavBoost + sutBoost + domatesBoost;
+        const familyScore = matchedFamilies.length > 0 ? (familyHit ? 6 : -8) : 0;
+        const totalScore = score + pilavBoost + sutBoost + domatesBoost + familyScore;
         if (totalScore > bestScore) {
           bestScore = totalScore;
           best = p;
@@ -259,7 +272,7 @@ export default function PlannerView() {
     try {
       const result = await generatePlannerAction({ planText });
       if (!result.meals.length) {
-        toast({ title: 'AI Ayrıştırma Başarısız', description: 'Malzemeler çözümlenemedi.' });
+        toast({ title: 'Makul Ayrıştırma Başarısız', description: 'Malzemeler çözümlenemedi.' });
         return;
       }
       const lines = result.meals.flatMap((meal) =>
@@ -268,13 +281,13 @@ export default function PlannerView() {
       const unique = Array.from(new Set(lines)).slice(0, 40);
       setInputText(unique.join('\n'));
       toast({
-        title: 'AI Ayrıştırma Tamam',
+        title: 'Makul Ayrıştırma Tamam',
         description: result.source === 'qwen'
           ? `${unique.length} malzeme satırı oluşturuldu.`
           : `Fallback ile ${unique.length} satır oluşturuldu.`,
       });
     } catch {
-      toast({ variant: 'destructive', title: 'AI Ayrıştırma Hatası', description: 'Lütfen tekrar deneyin.' });
+      toast({ variant: 'destructive', title: 'Makul Ayrıştırma Hatası', description: 'Lütfen tekrar deneyin.' });
     } finally {
       setIsAiParsing(false);
     }
