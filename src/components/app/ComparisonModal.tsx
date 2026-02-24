@@ -85,9 +85,9 @@ export default function ComparisonModal() {
 
   return (
     <Dialog open={isCompareOpen} onOpenChange={(open) => { if (!open) { closeCompare(); setTransferState({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] }); } }}>
-      <DialogContent className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden max-h-[90dvh] flex flex-col">
+      <DialogContent className="max-w-2xl p-0 gap-0 rounded-t-[32px] sm:rounded-[32px] overflow-hidden max-h-[90dvh] flex flex-col bg-white/92 backdrop-blur-xl border-primary/20">
         {transferState.status === 'idle' && (
-          <DialogHeader className="p-6 flex-row items-center justify-between border-b">
+          <DialogHeader className="p-6 flex-row items-center justify-between border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10">
             <div>
               <DialogTitle className="text-xl font-black">Senin Kararın</DialogTitle>
               <p className="text-xs font-bold text-primary mt-1 uppercase flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> Tüm senaryolar analiz edildi</p>
@@ -101,7 +101,7 @@ export default function ComparisonModal() {
 }
 
 const ComparisonStep = ({ results, split, onSelect }: { results: any[], split: any, onSelect: any }) => (
-  <div className="flex-1 overflow-y-auto p-5 space-y-6">
+  <div className="flex-1 overflow-y-auto p-5 space-y-6 bg-gradient-to-b from-background to-background/80">
     {split && split.savedAmount > 0 && (
       <div className="animate-in slide-in-from-bottom-5 duration-500 delay-100">
         <h3 className="text-xs font-black text-muted-foreground uppercase tracking-wider mb-3 px-1">Sistem Önerisi (Maksimum Kâr)</h3>

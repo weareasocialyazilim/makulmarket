@@ -79,7 +79,7 @@ export function SignUpForm() {
   }
 
   return (
-    <div className="p-4 pt-6 border rounded-lg bg-card mt-4">
+    <div className="p-4 pt-6 border border-primary/20 rounded-2xl bg-white/85 backdrop-blur-md mt-4 shadow-sm">
        <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="flex gap-4">
@@ -193,7 +193,7 @@ export function SignUpForm() {
             control={form.control}
             name="terms"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md p-4 border bg-background">
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-xl p-4 border border-primary/20 bg-white/80">
                 <FormControl>
                   <Checkbox
                     checked={field.value}
@@ -209,7 +209,7 @@ export function SignUpForm() {
               </FormItem>
             )}
           />
-          <Button type="submit" className="w-full font-bold" disabled={!!authLoading}>
+          <Button type="submit" className="w-full font-bold h-11 rounded-xl bg-[#2f3b33] hover:bg-[#1f2823] text-[#f7f6f2]" disabled={!!authLoading}>
              {authLoading === 'email' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <LogIn className="w-4 h-4 mr-2" />}
             Hesap Oluştur
           </Button>
@@ -220,12 +220,12 @@ export function SignUpForm() {
             <span className="w-full border-t" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">
+            <span className="bg-white/85 px-2 text-muted-foreground">
             veya
             </span>
         </div>
       </div>
-       <Button variant="outline" className="w-full font-bold" onClick={signInWithGoogle} disabled={!!authLoading}>
+       <Button variant="outline" className="w-full font-bold h-11 rounded-xl border-primary/25 bg-white/90 hover:bg-white" onClick={signInWithGoogle} disabled={!!authLoading}>
           {authLoading === 'google' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : 
             <svg className="w-4 h-4 mr-2" viewBox="0 0 48 48">
               <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"></path>

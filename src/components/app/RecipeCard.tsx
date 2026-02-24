@@ -15,7 +15,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
   const { likes, isLiked, isLoading: isLikeLoading, toggleLike } = useSupabaseRecipeLikes(recipe.id);
 
   return (
-    <div className="bg-card rounded-2xl shadow-sm border overflow-hidden hover:shadow-lg hover:shadow-primary/5 transition-all group flex flex-col">
+    <div className="bg-white/85 backdrop-blur-md rounded-2xl shadow-sm border border-primary/15 overflow-hidden hover:shadow-lg hover:shadow-primary/10 hover:border-primary/35 transition-all group flex flex-col">
       <div className="relative h-32 sm:h-36 w-full overflow-hidden cursor-pointer" onClick={() => setSelectedRecipe(recipe)}>
         <Image
           src={getImageUrl(recipe.image)}
@@ -24,7 +24,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover group-hover:scale-105 transition-transform duration-700"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"></div>
 
         <div className="absolute top-3 right-3 flex flex-col gap-2">
           <button
@@ -82,7 +82,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
             )}
           </div>
 
-          <Button onClick={() => setSelectedRecipe(recipe)} className="px-2.5 py-1.5 h-auto text-[10px] sm:text-[11px] font-black rounded-xl shadow-md">
+          <Button onClick={() => setSelectedRecipe(recipe)} className="px-2.5 py-1.5 h-auto text-[10px] sm:text-[11px] font-black rounded-xl shadow-md bg-[#2f3b33] hover:bg-[#1f2823] text-[#f7f6f2]">
             Tarifi İncele
           </Button>
         </div>

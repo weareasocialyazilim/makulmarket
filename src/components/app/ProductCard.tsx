@@ -26,12 +26,12 @@ export default function ProductCard({ product }: { product: Product }) {
     <div
       onClick={() => setSelectedProduct(product)}
       className={cn(
-        "relative flex flex-col bg-card rounded-3xl border cursor-pointer select-none",
-        isFlashing ? 'border-primary/50 shadow-xl shadow-primary/10 scale-[1.02]' : 'border-gray-100 hover:shadow-xl hover:shadow-primary/5',
+        "relative flex flex-col bg-white/85 backdrop-blur-md rounded-3xl border cursor-pointer select-none",
+        isFlashing ? 'border-primary/60 shadow-xl shadow-primary/15 scale-[1.02]' : 'border-primary/15 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/35',
         "transition-all duration-500 group p-2.5 pb-3"
       )}
     >
-      <div className="relative mb-3 bg-gradient-to-b from-gray-50 to-white rounded-2xl p-3 aspect-square flex items-center justify-center">
+      <div className="relative mb-3 bg-gradient-to-b from-[#f7f6f2] to-white rounded-2xl p-3 aspect-square flex items-center justify-center border border-primary/10">
         <div className="absolute top-2 left-2 flex flex-col gap-1.5 z-10">
           {discountPercent > 0 && (
             <div className="flex items-center gap-0.5 text-[10px] font-black bg-destructive text-destructive-foreground px-1.5 py-1 rounded-md shadow-md shadow-destructive/20">
@@ -46,12 +46,12 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
         
         <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={(e) => { e.stopPropagation(); toggleFavorite(product.id); }}
-            className="w-8 h-8 bg-white/80 backdrop-blur-sm rounded-full shadow-sm hover:bg-white active:scale-90"
-          >
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={(e) => { e.stopPropagation(); toggleFavorite(product.id); }}
+              className="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full shadow-sm border border-primary/15 hover:bg-white active:scale-90"
+            >
             <Heart className={cn("w-4 h-4 transition-colors", isFav ? 'text-destructive fill-destructive' : 'text-slate-300')} />
           </Button>
           {isInPantry && (
@@ -81,7 +81,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <Button
               size="icon"
               onClick={(e) => { e.stopPropagation(); addToCart(product); }}
-              className="bg-card text-primary shadow-lg shadow-primary/10 rounded-xl w-12 h-12 hover:bg-primary/10 active:scale-90 transition-all border"
+              className="bg-white text-primary shadow-lg shadow-primary/10 rounded-xl w-12 h-12 hover:bg-primary/10 active:scale-90 transition-all border border-primary/20"
             >
               <Plus className="w-5 h-5 stroke-[3]" />
             </Button>
