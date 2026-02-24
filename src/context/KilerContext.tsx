@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect, useMemo } from 'react';
+import React, { createContext, useState, useContext, ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
@@ -168,6 +168,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [aiPrompt, setAiPrompt] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [isAiGenerating, setIsAiGenerating] = useState(false);
+  const recipeCacheRef = useRef<Map<string, Recipe>>(new Map());
 
   // Checkout State
   const [pendingCheckout, setPendingCheckout] = useState(false);
@@ -715,15 +716,38 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       const promptVariants = buildRecipePromptVariants(aiPrompt);
       const newRecipes: Recipe[] = [];
       let lastError = 'Tarif üretilemedi. Lütfen tekrar deneyin.';
+      const promptEntries = promptVariants
+        .map((prompt) => ({ prompt: prompt.trim(), key: prompt.trim().toLowerCase() }))
+        .filter((entry) => !!entry.prompt);
 
-      for (const promptVariant of promptVariants) {
-        const result = await generateRecipeAction({ userPrompt: promptVariant, pantryProductIds, productsJson });
-        if (!result.ok) {
-          lastError = result.error || lastError;
-          continue;
+      promptEntries.forEach(({ key }) => {
+        const cachedRecipe = recipeCacheRef.current.get(key);
+        if (cachedRecipe) {
+          const alreadyAdded = newRecipes.some(r => r.title.toLowerCase() === cachedRecipe.title.toLowerCase());
+          if (!alreadyAdded) newRecipes.push(cachedRecipe);
         }
-        const alreadyAdded = newRecipes.some(r => r.title.toLowerCase() === result.recipe.title.toLowerCase());
-        if (!alreadyAdded) newRecipes.push(result.recipe);
+      });
+
+      const promptsToFetch = promptEntries.filter(({ key }) => !recipeCacheRef.current.has(key));
+      if (promptsToFetch.length > 0) {
+        const results = await Promise.all(
+          promptsToFetch.map(({ prompt }) =>
+            generateRecipeAction({ userPrompt: prompt, pantryProductIds, productsJson })
+          )
+        );
+
+        results.forEach((result, idx) => {
+          if (!result.ok) {
+            lastError = result.error || lastError;
+            return;
+          }
+
+          const promptKey = promptsToFetch[idx].key;
+          recipeCacheRef.current.set(promptKey, result.recipe);
+
+          const alreadyAdded = newRecipes.some(r => r.title.toLowerCase() === result.recipe.title.toLowerCase());
+          if (!alreadyAdded) newRecipes.push(result.recipe);
+        });
       }
 
       if (!newRecipes.length) {

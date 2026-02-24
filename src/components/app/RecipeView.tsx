@@ -17,20 +17,34 @@ interface RecipeViewProps {
 }
 
 const RecipeCardSkeleton = () => (
-  <div className="bg-card rounded-[32px] shadow-sm border p-6 space-y-4 animate-pulse">
-    <Skeleton className="h-64 w-full rounded-2xl" />
-    <div className="space-y-3">
-      <Skeleton className="h-8 w-3/4" />
+  <div className="bg-card rounded-2xl shadow-sm border p-4 space-y-3 animate-pulse">
+    <Skeleton className="h-36 w-full rounded-xl" />
+    <div className="space-y-2">
+      <Skeleton className="h-6 w-3/4" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-1/2" />
     </div>
-    <div className="flex justify-between items-center pt-5 border-t">
+    <div className="flex justify-between items-center pt-3 border-t">
       <div className="flex -space-x-3">
-        <Skeleton className="w-10 h-10 rounded-full" />
-        <Skeleton className="w-10 h-10 rounded-full" />
-        <Skeleton className="w-10 h-10 rounded-full" />
+        <Skeleton className="w-8 h-8 rounded-full" />
+        <Skeleton className="w-8 h-8 rounded-full" />
+        <Skeleton className="w-8 h-8 rounded-full" />
       </div>
-      <Skeleton className="h-10 w-28 rounded-xl" />
+      <Skeleton className="h-8 w-24 rounded-xl" />
+    </div>
+  </div>
+);
+
+const ChefThinkingStatus = () => (
+  <div className="mb-4 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3">
+    <div className="flex items-center gap-2 text-primary">
+      <Loader2 className="w-4 h-4 animate-spin" />
+      <p className="text-sm font-black">Şef tariflerini hazırlıyor...</p>
+    </div>
+    <div className="mt-2 flex items-center gap-1.5">
+      <span className="h-1.5 w-10 rounded-full bg-primary/40 animate-pulse" />
+      <span className="h-1.5 w-6 rounded-full bg-primary/60 animate-pulse [animation-delay:120ms]" />
+      <span className="h-1.5 w-8 rounded-full bg-primary/30 animate-pulse [animation-delay:240ms]" />
     </div>
   </div>
 );
@@ -124,8 +138,14 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
             <p className="text-xs text-muted-foreground font-medium mb-4 px-1">
               Yapay zeka şefinizin size özel ürettiği tarif
             </p>
+            {isAiGenerating && <ChefThinkingStatus />}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-              {isAiGenerating && <RecipeCardSkeleton />}
+              {isAiGenerating && (
+                <>
+                  <RecipeCardSkeleton />
+                  <RecipeCardSkeleton />
+                </>
+              )}
               {filteredGeneratedRecipes.map(recipe => (
                 <RecipeCard key={recipe.id} recipe={recipe} />
               ))}

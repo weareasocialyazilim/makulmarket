@@ -441,7 +441,10 @@ ${buildAutoChefBrief(validatedInput.userPrompt)}
 Türkçe, uygulanabilir ve kaliteli şekilde 2-3 aday tarif üret.
 Yanıtı yalnızca JSON olarak ver.`;
 
+  let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
+    const controller = new AbortController();
+    timeout = setTimeout(() => controller.abort(), 14000);
     const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -454,9 +457,13 @@ Yanıtı yalnızca JSON olarak ver.`;
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
+        temperature: 0.7,
         response_format: { type: 'json_object' }
-      })
+      }),
+      signal: controller.signal,
     });
+    clearTimeout(timeout);
+    timeout = null;
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -514,5 +521,7 @@ Yanıtı yalnızca JSON olarak ver.`;
     }
     // Model/API geçici hata verse bile tarif akışını kırmamak için yerel fallback döndür.
     return buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
 }
