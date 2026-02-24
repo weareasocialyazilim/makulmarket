@@ -71,13 +71,13 @@ export default function HomePage() {
         <div className="max-w-2xl mx-auto text-center">
           <div className="inline-flex items-center justify-center gap-2.5 mb-3 px-3 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-[11px] font-black uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-accent-foreground" />
-            AI Alisveris Asistani
+            AI Alışveriş Asistanı
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight leading-tight">
-            Senin icin en makul olani bulalim
+            Senin için en makul olanı bulalım
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground mb-6 mt-2 max-w-lg mx-auto">
-            Market fiyatlarini karsilastir, akilli sepet olustur ve tarif odakli alisverisi tek ekranda yonet.
+            Market fiyatlarını karşılaştır, akıllı sepet oluştur ve tarif odaklı alışverişi tek ekranda yönet.
           </p>
           <div className="flex items-center justify-center gap-2.5 mb-2.5">
             <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">

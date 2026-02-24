@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
 
 const PULSE_MESSAGES = [
-  "Canlı fiyatlar marketlere gore anlik guncellenir.",
-  "Akilli Sepet ile butceyi koruyan urunler one cikarilir.",
+  "Canlı fiyatlar marketlere göre anlık güncellenir.",
+  "Akıllı Sepet ile bütçeyi koruyan ürünler öne çıkarılır.",
   "Tarif ve market verileri birlikte analiz edilir.",
-  "En iyi fiyat etiketi bolgesel verilere gore hesaplanir.",
+  "En iyi fiyat etiketi bölgesel verilere göre hesaplanır.",
 ];
 
 export default function MarketPulseBar() {
@@ -29,4 +29,3 @@ export default function MarketPulseBar() {
     </div>
   );
 }
-
