@@ -4,18 +4,36 @@
 
 @layer base {
   :root {
-    --font-sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
-    --background: 48 27% 96%; /* Warm White: #F7F6F2 */
-    --foreground: 140 10% 20%; /* Dark Sage Gray */
+    /* Ana Renkler - Derinleştirilmiş */
+    --background: 48 25% 98%;
+    --foreground: 140 8% 15%;
 
-    --card: 48 27% 96%;
-    --card-foreground: 140 10% 20%;
+    /* Primary - Gradient destekli */
+    --primary-from: 139 30% 55%;
+    --primary-to: 139 25% 70%;
+    --primary: 139 28% 62%;
 
-    --popover: 48 27% 96%;
-    --popover-foreground: 140 10% 20%;
+    /* Accent - Canlı ama profesyonel */
+    --accent: 25 95% 65%;
+    --accent-secondary: 220 80% 60%;
 
-    --primary: 139 23% 64%; /* Modern Sage: #8EB69B */
-    --primary-foreground: 140 10% 20%;
+    /* Yeni Renkler */
+    --success: 140 60% 45%;
+    --warning: 40 90% 55%;
+    --info: 220 80% 65%;
+
+    /* Derinlik için */
+    --surface-1: 48 25% 96%;
+    --surface-2: 48 25% 92%;
+
+    /* Card */
+    --card: 48 25% 96%;
+    --card-foreground: 140 8% 15%;
+
+    --popover: 48 25% 96%;
+    --popover-foreground: 140 8% 15%;
+
+    --primary-foreground: 140 8% 15%;
 
     --secondary: 139 30% 95%;
     --secondary-foreground: 139 10% 30%;
@@ -23,17 +41,27 @@
     --muted: 139 30% 95%;
     --muted-foreground: 139 10% 45%;
 
-    --accent: 23 100% 76%; /* Apricot: #FFB084 */
-    --accent-foreground: 23 60% 25%;
+    --accent-foreground: 25 60% 25%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 139 20% 90%;
     --input: 139 20% 90%;
-    --ring: 139 23% 64%;
+    --ring: 139 28% 62%;
 
-    --radius: 1.2rem; /* Daha yumuşak köşeler */
+    /* Yumuşak köşeler */
+    --radius-xs: 0.5rem;
+    --radius-sm: 0.75rem;
+    --radius-md: 1.25rem;
+    --radius-lg: 1.75rem;
+    --radius-xl: 2.25rem;
+    --radius: 1.25rem;
+
+    /* Animasyon süreleri */
+    --duration-fast: 150ms;
+    --duration-normal: 300ms;
+    --duration-slow: 450ms;
   }
 
   .dark {
@@ -41,17 +69,21 @@
     --foreground: 48 25% 96%;
     --card: 140 10% 12%;
     --card-foreground: 48 25% 96%;
-    --primary: 139 25% 70%;
+    --primary-from: 139 25% 45%;
+    --primary-to: 139 25% 60%;
+    --primary: 139 25% 52%;
     --primary-foreground: 140 10% 10%;
     --secondary: 140 10% 18%;
     --secondary-foreground: 48 15% 80%;
     --muted: 140 10% 18%;
     --muted-foreground: 48 15% 65%;
-    --accent: 23 100% 76%;
-    --accent-foreground: 23 60% 25%;
+    --accent: 25 95% 65%;
+    --accent-foreground: 25 60% 25%;
+    --surface-1: 140 10% 12%;
+    --surface-2: 140 10% 16%;
     --border: 140 10% 20%;
     --input: 140 10% 20%;
-    --ring: 139 25% 70%;
+    --ring: 139 25% 52%;
   }
 }
 
@@ -60,13 +92,98 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Mikro-interaksiyonlar */
+/* 2026 Font Sistemi */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Gelişmiş Animasyonlar */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer-pan {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
+}
+
+@keyframes pulse-slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mikro-interaksiyon sınıfları */
+.animate-float {
+  animation: float var(--duration-slow) ease-in-out infinite;
+}
+
+.animate-gradient-bg {
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out;
+}
+
+.animate-pulse-slide-in {
+  animation: pulse-slide-in 0.35s ease-out;
+}
+
+.animate-shimmer-pan {
+  animation: shimmer-pan 2.2s ease-in-out infinite;
+}
+
+/* Derinlik efektleri */
+.mm-depth-1 {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+}
+
+.mm-depth-2 {
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.12);
+}
+
+.mm-depth-3 {
+  box-shadow: 0 12px 40px -6px rgba(0, 0, 0, 0.16);
+}
+
+/* Hover efektleri */
+.mm-hover-scale {
+  transition: transform var(--duration-fast) cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mm-hover-scale:hover {
+  transform: scale(1.03);
+}
+
+/* Parallax efektleri */
+[data-parallax] {
+  transform-style: preserve-3d;
+}
+
+/* Kart stilleri */
 .mm-card {
   @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-lg;
   backdrop-filter: blur(12px);
@@ -80,20 +197,21 @@
   @apply inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold;
 }
 
-/* Animasyonlar */
-.animate-fade-in {
-  animation: fade-in 0.4s ease-out;
-}
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Glass morphism */
+.mm-glass {
+  background: linear-gradient(135deg, hsl(var(--card) / 0.88), hsl(var(--card) / 0.72));
+  backdrop-filter: blur(16px);
 }
 
-@keyframes ping-pong {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
+/* Gradient arka plan */
+.mm-app-bg {
+  background:
+    radial-gradient(1200px 260px at 50% -80px, hsl(var(--primary) / 0.18), transparent 55%),
+    radial-gradient(800px 220px at 85% -90px, hsl(var(--accent) / 0.14), transparent 50%),
+    hsl(var(--background));
 }
 
+/* Scrollbar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -102,6 +220,7 @@
   scrollbar-width: none;
 }
 
+/* Safe area support */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
   .cart-safe-bottom { bottom: calc(4rem + max(env(safe-area-inset-bottom), 12px) + 16px); }
@@ -111,32 +230,36 @@
   .cart-safe-bottom { bottom: calc(4rem + 12px + 16px); }
 }
 
-@keyframes pulse-slide-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Premium gradient text */
+.text-gradient {
+  background: linear-gradient(135deg, hsl(var(--primary-from)), hsl(var(--primary-to)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-@keyframes shimmer-pan {
-  0% { transform: translateX(-120%); }
-  100% { transform: translateX(220%); }
+.text-gradient-accent {
+  background: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-secondary)));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.animate-pulse-slide-in {
-  animation: pulse-slide-in .35s ease-out;
+/* Shine effect */
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: shine 3s infinite;
 }
 
-.animate-shimmer-pan {
-  animation: shimmer-pan 2.2s ease-in-out infinite;
-}
-
-.mm-glass {
-  background: linear-gradient(135deg, hsl(var(--card) / 0.88), hsl(var(--card) / 0.72));
-  backdrop-filter: blur(16px);
-}
-
-.mm-app-bg {
-  background:
-    radial-gradient(1200px 260px at 50% -80px, hsl(var(--primary) / 0.18), transparent 55%),
-    radial-gradient(800px 220px at 85% -90px, hsl(var(--accent) / 0.14), transparent 50%),
-    hsl(var(--background));
+@keyframes shine {
+  100% { transform: translateX(100%); }
 }
