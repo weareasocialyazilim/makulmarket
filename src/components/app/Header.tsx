@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, usePathname } from 'next/navigation';
-import { MapPin, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings, ShoppingBasket } from "lucide-react";
+import { MapPin, ShoppingBag, ShoppingCart, Activity, Sparkles, Trash2, X, Plus, Minus, Lock, Settings } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { cn, formatTRY } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -78,11 +78,8 @@ export default function Header() {
       <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 max-w-5xl mx-auto">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none min-w-0" aria-label="Makul Market anasayfa">
-            <div className={cn(
-              "w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden flex-shrink-0",
-              "bg-gradient-to-br from-primary to-emerald-700 shadow-primary/30 border border-primary/20"
-            )}>
-              <ShoppingBasket className="w-4 h-4 sm:w-5 sm:h-5 text-white" strokeWidth={2.4} />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg relative overflow-hidden flex-shrink-0 border border-primary/20 bg-primary/10">
+              <Image src="/brand-logo.svg" alt="Makul Market logo" fill className="object-cover" priority />
             </div>
             <div className="flex flex-col min-w-0">
               <h1 className="text-lg sm:text-xl font-black text-foreground tracking-tighter leading-none truncate">

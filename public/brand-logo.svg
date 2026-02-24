@@ -1,0 +1,22 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="120" x2="900" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DDE8C7"/>
+      <stop offset="1" stop-color="#79B690"/>
+    </linearGradient>
+    <filter id="soft" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+  <rect x="110" y="110" width="804" height="804" rx="190" fill="url(#bg)"/>
+  <g filter="url(#soft)" stroke="#F7F6F2" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 382H684L644 525C636 555 609 576 578 576H434C403 576 376 555 368 525L332 390C330 384 325 382 320 382H300Z" fill="none"/>
+    <path d="M520 495L560 530L628 474" />
+    <path d="M475 332C505 330 529 343 547 367" />
+    <path d="M560 320C608 292 654 302 683 340" />
+    <path d="M300 382H360C373 382 384 391 387 404L392 420" />
+    <circle cx="450" cy="670" r="18" fill="#F7F6F2"/>
+    <circle cx="614" cy="670" r="18" fill="#F7F6F2"/>
+  </g>
+</svg>
+
