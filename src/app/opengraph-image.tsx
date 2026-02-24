@@ -29,10 +29,9 @@ export default function OpenGraphImage() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div style={{ fontSize: 64, fontWeight: 900, lineHeight: 1.05 }}>
-            Fiyatları Kıyasla,
-            <br />
-            Kâr Et
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: 64, fontWeight: 900, lineHeight: 1.05 }}>
+            <span>Fiyatları Kıyasla,</span>
+            <span>Kâr Et</span>
           </div>
           <div style={{ fontSize: 34, opacity: 0.92 }}>
             En uygun market sepeti ve yapay zeka destekli tarifler tek platformda.
