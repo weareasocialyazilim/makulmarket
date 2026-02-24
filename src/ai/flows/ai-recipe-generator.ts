@@ -232,6 +232,37 @@ function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: Avai
   return RecipeSchema.parse(normalized);
 }
 
+function buildFallbackRecipe(prompt: string, availableProducts: AvailableProduct[]): GenerateRecipeOutput {
+  const pick = (idx: number) => availableProducts[idx % availableProducts.length]?.id || 'p1';
+  const cleanedPrompt = toText(prompt, 'Özel').slice(0, 40).trim();
+  const fallback = {
+    id: `ai-${Date.now()}`,
+    title: `${cleanedPrompt || 'Pratik'} Tarifi`,
+    prepTime: '12 dk',
+    cookTime: '20 dk',
+    baseServings: 2,
+    difficulty: 'Kolay' as const,
+    category: DEFAULT_CATEGORY,
+    xpReward: 80,
+    isPremium: false,
+    image: pick(0),
+    description: 'Ev mutfağında kolayca uygulanabilen, pratik ve dengeli bir tarif önerisi.',
+    ingredients: [
+      { productId: pick(0), reqAmount: 1, reqUnit: 'adet', note: 'Ana malzeme' },
+      { productId: pick(1), reqAmount: 1, reqUnit: 'adet', note: 'Destekleyici malzeme' },
+      { productId: pick(2), reqAmount: 1, reqUnit: 'adet', note: 'Aroma için' },
+    ],
+    steps: [
+      'Malzemeleri yıkayıp doğrayın, pişirmeye hazır hale getirin.',
+      'Uygun bir tencerede veya tavada ana malzemeleri orta ateşte pişirin.',
+      'Baharat ve yardımcı malzemeleri ekleyip kıvam alana kadar karıştırın.',
+      'Sıcak olarak servis edin.',
+    ],
+  };
+
+  return RecipeSchema.parse(fallback);
+}
+
 export async function generateRecipe(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
   const validatedInput = GenerateRecipeInputSchema.parse(input);
   const availableProducts = parseAvailableProducts(validatedInput.productsJson);
@@ -343,14 +374,23 @@ Türkçe, uygulanabilir ve kaliteli tek tarif JSON'u üret.`;
 
     const data = await response.json();
     const rawRecipe = extractJsonObject(data?.choices?.[0]?.message?.content);
-    return normalizeRecipe(rawRecipe, validatedInput.userPrompt, availableProducts);
+    try {
+      return normalizeRecipe(rawRecipe, validatedInput.userPrompt, availableProducts);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error("Recipe normalization failed, using fallback:", error.issues);
+        return buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
+      }
+      throw error;
+    }
 
   } catch (error) {
     console.error("AI Generation Error:", error);
     if (error instanceof z.ZodError) {
       console.error("Zod Validation Error:", error.issues);
-      throw new Error("Tarif modeli geçersiz döndü. Lütfen tekrar deneyin.");
+      return buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
     }
-    throw error;
+    // Model/API geçici hata verse bile tarif akışını kırmamak için yerel fallback döndür.
+    return buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
   }
 }
