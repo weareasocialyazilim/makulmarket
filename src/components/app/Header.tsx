@@ -79,7 +79,7 @@ export default function Header() {
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none min-w-0" aria-label="Makul Market anasayfa">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg relative overflow-hidden flex-shrink-0 border border-primary/20 bg-primary/10">
-              <Image src="/brand-logo.svg" alt="Makul Market logo" fill className="object-cover" priority />
+              <Image src="/brand-logo.png" alt="Makul Market logo" fill className="object-contain" priority />
             </div>
             <div className="flex flex-col min-w-0">
               <h1 className="text-lg sm:text-xl font-black text-foreground tracking-tighter leading-none truncate">

@@ -24,7 +24,7 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <img src="https://www.makulmarket.com/brand-logo.svg" alt="Makul Market logo" width={88} height={88} />
+          <img src="https://www.makulmarket.com/brand-logo.png" alt="Makul Market logo" width={88} height={88} />
           <div style={{ fontSize: 44, fontWeight: 900 }}>Makul Market</div>
         </div>
 

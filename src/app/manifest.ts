@@ -12,14 +12,14 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'tr',
     icons: [
       {
-        src: '/brand-logo.svg',
-        sizes: '512x512',
-        type: 'image/svg+xml',
+        src: '/brand-logo.png',
+        sizes: '1024x1024',
+        type: 'image/png',
       },
       {
-        src: '/brand-logo.svg',
+        src: '/brand-logo.png',
         sizes: '180x180',
-        type: 'image/svg+xml',
+        type: 'image/png',
       },
       {
         src: '/favicon.ico',
