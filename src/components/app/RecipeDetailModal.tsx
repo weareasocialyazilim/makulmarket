@@ -147,6 +147,64 @@ export default function RecipeDetailModal() {
     };
   }, [selectedRecipe, products, swappedIngredients]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const healNutritionCache = async () => {
+      if (!selectedRecipe) return;
+
+      const itemMap = new Map<string, { name: string; nameKey: string }>();
+      selectedRecipe.ingredients.forEach((ing) => {
+        const recipeName = getRecipeProductNameById(ing.productId);
+        if (recipeName) {
+          const key = toNutritionKey(recipeName);
+          if (key) itemMap.set(key, { name: recipeName, nameKey: key });
+        }
+        const activeProductId = swappedIngredients[ing.productId] || ing.productId;
+        const activeProduct = getSafeProduct(products, activeProductId);
+        if (activeProduct && activeProduct.id !== 'p_fallback') {
+          const key = toNutritionKey(activeProduct.name);
+          if (key) itemMap.set(key, { name: activeProduct.name, nameKey: key });
+        }
+      });
+
+      if (!itemMap.size) return;
+      const items = Array.from(itemMap.values());
+
+      const res = await fetch('/api/recipe-nutrition-estimate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (cancelled || !data?.success || !Array.isArray(data?.rows)) return;
+
+      const nextEntries: Record<string, NutritionCacheRow> = {};
+      data.rows.forEach((row: any) => {
+        const nameKey = String(row?.name_key || '');
+        if (!nameKey) return;
+        nextEntries[nameKey] = {
+          kcal: Number(row?.kcal) || 0,
+          protein: Number(row?.protein) || 0,
+          carbs: Number(row?.carbs) || 0,
+          fat: Number(row?.fat) || 0,
+          source: String(row?.source || '').toLowerCase() || 'rule',
+          confidence: row?.confidence != null ? Number(row.confidence) : undefined,
+        };
+      });
+
+      if (Object.keys(nextEntries).length) {
+        setNutritionCacheByKey((prev) => ({ ...prev, ...nextEntries }));
+      }
+    };
+
+    healNutritionCache();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedRecipe, products, swappedIngredients]);
+
   const handleCloseRecipe = () => {
     setSelectedRecipe(null);
   };
