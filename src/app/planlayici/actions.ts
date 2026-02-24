@@ -120,6 +120,12 @@ function normalizeMeals(raw: any, planText: string): PlannerMeal[] {
       ? raw
       : [];
 
+  const sourceTokens = toSlug(planText)
+    .split(/[^a-z0-9]+/)
+    .map((v) => v.trim())
+    .filter((v) => v.length >= 2);
+  const sourceTokenSet = new Set(sourceTokens);
+
   const meals = base
     .map((meal: any) => {
       const mealName = normalizeText(meal?.name) || normalizeText(meal?.title);
@@ -131,6 +137,15 @@ function normalizeMeals(raw: any, planText: string): PlannerMeal[] {
           unit: normalizeText(it?.unit) || 'adet',
           note: normalizeText(it?.note) || 'Gerekli malzeme',
         }))
+        .filter((it: any) => {
+          // Kullanıcı metnine temas etmeyen uydurma malzemeleri ele.
+          if (sourceTokenSet.size === 0) return it.name.length >= 2;
+          const itemTokens = toSlug(it.name)
+            .split(/[^a-z0-9]+/)
+            .map((v) => v.trim())
+            .filter((v) => v.length >= 2);
+          return itemTokens.some((t) => sourceTokenSet.has(t));
+        })
         .filter((it: any) => it.name.length >= 2)
         .slice(0, 12);
 
@@ -140,7 +155,23 @@ function normalizeMeals(raw: any, planText: string): PlannerMeal[] {
     .filter((m: any) => !!m);
 
   if (!meals.length) return fallbackMeals(planText);
-  return meals.slice(0, 6);
+
+  // AI birden fazla yemek döndürse bile Akıllı Sepet için tek listeye indir.
+  const merged = meals.flatMap((m) => m.items);
+  const dedup = new Map<string, { name: string; amount: number; unit: string; note: string }>();
+  merged.forEach((item) => {
+    const key = toSlug(item.name);
+    if (!key) return;
+    if (!dedup.has(key)) dedup.set(key, item);
+  });
+
+  const mergedMeal: PlannerMeal = {
+    name: 'Akıllı Alışveriş Listesi',
+    items: Array.from(dedup.values()).slice(0, 16),
+  };
+
+  if (!mergedMeal.items.length) return fallbackMeals(planText);
+  return [mergedMeal];
 }
 
 export async function generatePlannerAction(input: z.infer<typeof PlannerInputSchema>): Promise<PlannerResult> {

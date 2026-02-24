@@ -157,6 +157,7 @@ export default function PlannerView() {
         const n = slug(p.name);
         const words = n.split(/[^a-z0-9]+/).filter(Boolean);
         const productLooksNonFood = NON_FOOD_REGEX.test(n);
+        if (ingredientLooksFood && productLooksNonFood) return;
         const score = tokens.reduce((sum, t) => {
           if (n === t) return sum + 7;
           if (words.includes(t)) return sum + 5;
@@ -171,14 +172,13 @@ export default function PlannerView() {
             : 0;
         const sutBoost = tokens.includes('sut') && n.includes('sut') ? 3 : 0;
         const domatesBoost = tokens.includes('domates') && n.includes('domates') ? 3 : 0;
-        const nonFoodPenalty = ingredientLooksFood && productLooksNonFood ? -10 : 0;
-        const totalScore = score + pilavBoost + sutBoost + domatesBoost + nonFoodPenalty;
+        const totalScore = score + pilavBoost + sutBoost + domatesBoost;
         if (totalScore > bestScore) {
           bestScore = totalScore;
           best = p;
         }
       });
-      const minScore = tokens.length <= 1 ? 3 : 4;
+      const minScore = tokens.length <= 1 ? 4 : 5;
       return bestScore >= minScore ? best : null;
     };
 
