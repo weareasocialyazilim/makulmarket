@@ -22,6 +22,7 @@ export interface OptimizedBasket {
     items: ProductPrice[];
     subtotal: number;
     deliveryTimeMin: number;
+    minOrderAmount: number;
     meetsMinOrder: boolean;
   }[];
   recommendation: string;
@@ -130,6 +131,7 @@ function calculateSingleMarketStrategy(
         items,
         subtotal,
         deliveryTimeMin: Math.max(...items.map(i => i.deliveryTimeMin)),
+        minOrderAmount: items[0].minOrderAmount,
         meetsMinOrder: subtotal >= items[0].minOrderAmount,
       };
     }
@@ -177,6 +179,7 @@ function calculateMultiMarketStrategy(
     items: group.items,
     subtotal: group.subtotal,
     deliveryTimeMin: Math.max(...group.items.map(i => i.deliveryTimeMin)),
+    minOrderAmount: group.minOrderAmount,
     meetsMinOrder: group.subtotal >= group.minOrderAmount,
   }));
 }

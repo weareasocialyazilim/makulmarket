@@ -6,11 +6,15 @@ import { MARKETS } from './data';
 export const usePriceCalculations = (priceMatrix: PriceMatrix) => {
   const getMinPriceData = useCallback((productId: string) => {
     const marketPrices = priceMatrix[productId] || {};
-    const prices = Object.values(marketPrices).map(m => m.price);
-    if (prices.length === 0) return { price: 0, oldPrice: 0 };
+    const entries = Object.entries(marketPrices);
+    const prices = entries.map(([, m]) => m.price);
+    if (prices.length === 0) return { price: 0, oldPrice: 0, market: undefined as string | undefined };
     const minPrice = Math.min(...prices);
-    const bestMarketEntry = Object.values(marketPrices).find(m => m.price === minPrice);
-    return { price: minPrice, oldPrice: bestMarketEntry?.oldPrice || 0 };
+    const bestMarketPair = entries.find(([, m]) => m.price === minPrice);
+    const bestMarketEntry = bestMarketPair?.[1];
+    const bestMarketId = bestMarketPair?.[0];
+    const bestMarketName = MARKETS.find((m) => m.id === bestMarketId)?.name;
+    return { price: minPrice, oldPrice: bestMarketEntry?.oldPrice || 0, market: bestMarketName };
   }, [priceMatrix]);
 
   return { getMinPriceData };
@@ -116,7 +120,7 @@ export const useCartOptimization = (cart: CartItem[], priceMatrix: PriceMatrix) 
   return { comparisonResults, smartSplitOptimization, bestValidTotal };
 };
 
-export const useFilteredProducts = (products: Product[], searchQuery: string, activeCategory: string, sort: 'default' | 'price_asc' | 'price_desc', getMinPriceData: (id: string) => { price: number; oldPrice: number }, categories: MarketCategory[]) => {
+export const useFilteredProducts = (products: Product[], searchQuery: string, activeCategory: string, sort: 'default' | 'price_asc' | 'price_desc', getMinPriceData: (id: string) => { price: number; oldPrice: number; market?: string }, categories: MarketCategory[]) => {
   return useMemo(() => {
     let result = products.filter(p => {
       const lowerQuery = searchQuery.toLocaleLowerCase('tr-TR').trim();

@@ -62,7 +62,7 @@ export default function HomePage() {
   } = useKilerContext();
 
   const cartTotal = cart.reduce((sum, item) => {
-    const unit = Number(item?.unitPrice ?? item?.price ?? 0);
+    const unit = Number(item?.product ? getMinPriceData(item.product.id).price : 0);
     return sum + (unit * Number(item?.quantity ?? 0));
   }, 0);
   const cartItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);

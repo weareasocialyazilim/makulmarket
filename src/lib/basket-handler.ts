@@ -7,6 +7,16 @@
 const STORAGE_KEY = 'makul_basket';
 const EXTENSION_ID = 'makulmarket_extension';
 
+declare global {
+  interface Window {
+    chrome?: {
+      runtime?: {
+        sendMessage: (payload: unknown) => void;
+      };
+    };
+  }
+}
+
 export interface BasketItem {
   productId: string;
   productName: string;
@@ -133,8 +143,8 @@ export class BasketHandler {
 
     try {
       // Chrome extension API kontrolü
-      if (typeof chrome !== 'undefined' && chrome.runtime) {
-        chrome.runtime.sendMessage({
+      if (typeof window !== 'undefined' && window.chrome?.runtime) {
+        window.chrome.runtime.sendMessage({
           action: 'SET_BASKET_ITEMS',
           items: items,
           timestamp: Date.now(),
@@ -210,8 +220,8 @@ export class BasketHandler {
 /**
  * Sepet değişikliklerini dinlemek için hook benzeri fonksiyon
  */
-export function useBasketSync(callback: (count: number) => void): void {
-  if (typeof window === 'undefined') return;
+export function useBasketSync(callback: (count: number) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
 
   // İlk değeri ayarla
   callback(BasketHandler.getTotalCount());

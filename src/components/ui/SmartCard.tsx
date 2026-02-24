@@ -22,9 +22,10 @@ export default function SmartCard({
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  const rotateX = useTransform(y, [-100, 100], [15, -15]);
-  const rotateY = useTransform(x, [-100, 100], [-15, 15]);
-  const scale = useTransform(y, [-100, 100], [1.05, 0.95]);
+  // 2026 Subtle 3D Tilt
+  const rotateX = useTransform(y, [-100, 100], [8, -8]);
+  const rotateY = useTransform(x, [-100, 100], [-8, 8]);
+  const scale = useTransform(y, [-100, 100], [1.02, 0.98]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!ref.current || !tilt) return;
@@ -49,11 +50,11 @@ export default function SmartCard({
       onClick={onClick}
       style={{
         transformStyle: 'preserve-3d',
-        ...(float && { animation: 'float 3s ease-in-out infinite' })
+        cursor: onClick ? 'pointer' : 'default',
+        ...(float && { animation: 'float var(--duration-slow) ease-in-out infinite' })
       }}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+      whileHover={onClick ? { scale: 1.02 } : {}}
+      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
     >
       {tilt ? (
         <motion.div
@@ -71,13 +72,8 @@ export default function SmartCard({
         children
       )}
 
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 opacity-0 hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
-      {/* Shine effect */}
-      <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full animate-shimmer-pan" />
-      </div>
+      {/* Subtle gradient overlay - 2026 Soft */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/3 to-accent/5 opacity-0 hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
     </motion.div>
   );
 }

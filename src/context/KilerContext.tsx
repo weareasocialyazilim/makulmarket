@@ -102,7 +102,7 @@ interface KilerContextType {
   clearLiveSearch: () => void;
 
   // Price Calculation
-  getMinPriceData: (productId: string) => { price: number; oldPrice: number };
+  getMinPriceData: (productId: string) => { price: number; oldPrice: number; market?: string };
   findAlternatives: (product: Product) => Product[];
 }
 
