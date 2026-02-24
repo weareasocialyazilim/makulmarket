@@ -309,12 +309,16 @@ function extractRecipeCandidates(raw: any): any[] {
 function scoreRecipeCandidate(
   recipe: GenerateRecipeOutput,
   userPrompt: string,
-  pantryProductIds: string[] | undefined
+  pantryProductIds: string[] | undefined,
+  productsById: Map<string, string>
 ): number {
   const promptTokens = toSlug(userPrompt)
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length >= 3);
-  const titleAndDesc = toSlug(`${recipe.title} ${recipe.description}`);
+  const ingredientNames = recipe.ingredients
+    .map((ing) => productsById.get(ing.productId) || '')
+    .join(' ');
+  const titleAndDesc = toSlug(`${recipe.title} ${recipe.description} ${ingredientNames}`);
   const tokenMatches = promptTokens.filter((t) => titleAndDesc.includes(t)).length;
   const tokenMatchScore = tokenMatches * 10;
   const tokenMissPenalty = Math.max(0, promptTokens.length - tokenMatches) * 4;
@@ -398,6 +402,7 @@ function pickPromptAwareProducts(prompt: string, availableProducts: AvailablePro
 export async function generateRecipe(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
   const validatedInput = GenerateRecipeInputSchema.parse(input);
   const availableProducts = parseAvailableProducts(validatedInput.productsJson);
+  const productsById = new Map(availableProducts.map((p) => [p.id, p.name] as const));
   if (!availableProducts.length) {
     throw new Error('Ürün verisi bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.');
   }
@@ -496,34 +501,58 @@ Yanıtı yalnızca JSON olarak ver.`;
 
   let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
-    const controller = new AbortController();
-    timeout = setTimeout(() => controller.abort(), 14000);
-    const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.QWEN_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: 'qwen-plus',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ],
-        temperature: 0.7,
-        response_format: { type: 'json_object' }
-      }),
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    timeout = null;
+    const baseModel = process.env.QWEN_MODEL?.trim() || 'qwen-plus';
+    const modelsToTry = Array.from(new Set([baseModel, 'qwen-turbo']));
+    let data: any = null;
+    let lastError: Error | null = null;
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`AI API error: ${response.status} ${errorText || response.statusText}`);
+    for (const model of modelsToTry) {
+      const controller = new AbortController();
+      timeout = setTimeout(() => controller.abort(), 11000);
+      try {
+        const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.QWEN_API_KEY}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ],
+            temperature: 0.6,
+            response_format: { type: 'json_object' }
+          }),
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+        timeout = null;
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`AI API error (${model}): ${response.status} ${errorText || response.statusText}`);
+        }
+
+        data = await response.json();
+        if (data?.choices?.[0]?.message?.content) {
+          break;
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error('AI çağrısı başarısız');
+      } finally {
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = null;
+        }
+      }
     }
 
-    const data = await response.json();
+    if (!data?.choices?.[0]?.message?.content) {
+      throw lastError || new Error('AI uygun bir yanıt döndürmedi');
+    }
+
     const rawResponse = extractJsonObject(data?.choices?.[0]?.message?.content);
     const rawCandidates = extractRecipeCandidates(rawResponse);
 
@@ -560,7 +589,7 @@ Yanıtı yalnızca JSON olarak ver.`;
     const scored = dedupedCandidates
       .map((candidate) => ({
         candidate,
-        score: scoreRecipeCandidate(candidate, validatedInput.userPrompt, validatedInput.pantryProductIds),
+        score: scoreRecipeCandidate(candidate, validatedInput.userPrompt, validatedInput.pantryProductIds, productsById),
       }))
       .sort((a, b) => b.score - a.score);
 
