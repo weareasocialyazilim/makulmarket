@@ -7,7 +7,7 @@ import { useKilerContext } from '@/context/KilerContext';
 import { useSupabaseRecipeLikes } from '@/hooks/useSupabaseRecipeLikes';
 import { getSafeProduct, formatAmount, getScaledAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
-import { getRecipeProductNameById, toNutritionKey } from '@/lib/product-utils';
+import { getRecipeProductNameById, toNutritionKey, inferNutritionFromName } from '@/lib/product-utils';
 import type { RecipeIngredient } from '@/lib/types';
 import { cn, formatTRY } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -21,8 +21,9 @@ type VerifiedNutritionSource =
   | 'official'
   | 'label'
   | 'usda'
-  | 'tkb';
-type EstimatedNutritionSource = 'ai_estimate';
+  | 'tkb'
+  | 'rule';
+type EstimatedNutritionSource = 'ai_estimate' | 'ai';
 
 type NutritionCacheRow = {
   kcal: number;
@@ -40,7 +41,7 @@ const VERIFIED_NUTRITION_SOURCES = new Set<VerifiedNutritionSource>([
   'usda',
   'tkb',
 ]);
-const ESTIMATED_NUTRITION_SOURCES = new Set<EstimatedNutritionSource>(['ai_estimate']);
+const ESTIMATED_NUTRITION_SOURCES = new Set<EstimatedNutritionSource>(['ai_estimate', 'ai']);
 
 export default function RecipeDetailModal() {
   const { products, selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
@@ -118,14 +119,19 @@ export default function RecipeDetailModal() {
         const confidence = row?.confidence != null ? Number(row.confidence) : undefined;
         const isVerified = VERIFIED_NUTRITION_SOURCES.has(source as VerifiedNutritionSource);
         const isEstimated = ESTIMATED_NUTRITION_SOURCES.has(source as EstimatedNutritionSource);
-        if (!isVerified && !isEstimated) return;
+        const kcal = Number(row.kcal) || 0;
+        const protein = Number(row.protein) || 0;
+        const carbs = Number(row.carbs) || 0;
+        const fat = Number(row.fat) || 0;
+        const hasAnyMacro = kcal > 0 || protein > 0 || carbs > 0 || fat > 0;
+        if (!isVerified && !isEstimated && !hasAnyMacro) return;
         if (isEstimated && confidence != null && confidence < 0.6) return;
         nextMap[row.name_key] = {
-          kcal: Number(row.kcal) || 0,
-          protein: Number(row.protein) || 0,
-          carbs: Number(row.carbs) || 0,
-          fat: Number(row.fat) || 0,
-          source,
+          kcal,
+          protein,
+          carbs,
+          fat,
+          source: source || 'rule',
           confidence,
         };
       });
@@ -254,8 +260,33 @@ export default function RecipeDetailModal() {
       const byProductName = nutritionCacheByKey[toNutritionKey(product.name)];
       if (byProductName) return byProductName;
       const recipeIngredientName = getRecipeProductNameById(sourceIngredientId);
-      if (!recipeIngredientName) return null;
-      return nutritionCacheByKey[toNutritionKey(recipeIngredientName)] || null;
+      if (recipeIngredientName) {
+        const byRecipeName = nutritionCacheByKey[toNutritionKey(recipeIngredientName)];
+        if (byRecipeName) return byRecipeName;
+      }
+
+      // Runtime fallback: cache boşsa ürün üzerindeki veya isimden türetilen makroları kullan.
+      if (product?.nutrition) {
+        return {
+          kcal: Number(product.nutrition.kcal) || 0,
+          protein: Number(product.nutrition.protein) || 0,
+          carbs: Number(product.nutrition.carbs) || 0,
+          fat: Number(product.nutrition.fat) || 0,
+          source: 'rule',
+          confidence: 0.9,
+        };
+      }
+
+      const inferred = inferNutritionFromName(recipeIngredientName || product.name);
+      if (!inferred) return null;
+      return {
+        kcal: Number(inferred.kcal) || 0,
+        protein: Number(inferred.protein) || 0,
+        carbs: Number(inferred.carbs) || 0,
+        fat: Number(inferred.fat) || 0,
+        source: 'rule',
+        confidence: 0.9,
+      };
     };
 
     let resolvedIngredientCount = 0;
@@ -317,8 +348,32 @@ export default function RecipeDetailModal() {
       const byProductName = nutritionCacheByKey[toNutritionKey(product.name)];
       if (byProductName) return byProductName;
       const recipeIngredientName = getRecipeProductNameById(sourceIngredientId);
-      if (!recipeIngredientName) return null;
-      return nutritionCacheByKey[toNutritionKey(recipeIngredientName)] || null;
+      if (recipeIngredientName) {
+        const byRecipeName = nutritionCacheByKey[toNutritionKey(recipeIngredientName)];
+        if (byRecipeName) return byRecipeName;
+      }
+
+      if (product?.nutrition) {
+        return {
+          kcal: Number(product.nutrition.kcal) || 0,
+          protein: Number(product.nutrition.protein) || 0,
+          carbs: Number(product.nutrition.carbs) || 0,
+          fat: Number(product.nutrition.fat) || 0,
+          source: 'rule',
+          confidence: 0.9,
+        };
+      }
+
+      const inferred = inferNutritionFromName(recipeIngredientName || product.name);
+      if (!inferred) return null;
+      return {
+        kcal: Number(inferred.kcal) || 0,
+        protein: Number(inferred.protein) || 0,
+        carbs: Number(inferred.carbs) || 0,
+        fat: Number(inferred.fat) || 0,
+        source: 'rule',
+        confidence: 0.9,
+      };
     };
 
     selectedRecipe.ingredients.forEach((ing) => {

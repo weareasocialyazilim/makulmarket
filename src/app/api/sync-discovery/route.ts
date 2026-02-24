@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase-admin';
-import { buildDisplayName, toNutritionKey } from '@/lib/product-utils';
+import { buildDisplayName, toNutritionKey, inferNutritionFromName } from '@/lib/product-utils';
 
 interface UnifiedProductResult {
   id: string;
@@ -15,6 +15,30 @@ interface UnifiedProductResult {
 }
 
 const DISCOVERY_KEYWORDS = ['Süt', 'Ekmek', 'Yumurta', 'Peynir', 'Patates', 'Domates', 'Sıvı Yağ', 'Şeker', 'Çay', 'Makarna'];
+const CORE_RECIPE_INGREDIENT_NAMES = [
+  'Süt',
+  'Yumurta',
+  'Peynir',
+  'Domates',
+  'Tereyağı',
+  'Zeytinyağı',
+  'Çikolata',
+  'Soğan',
+  'Kıyma',
+  'Tavuk',
+  'Pirinç',
+  'Makarna',
+  'Domates Salçası',
+  'Sarımsak',
+  'Patates',
+  'Tuz',
+  'Yoğurt',
+  'Et',
+  'Un',
+  'Şeker',
+  'Salatalık',
+  'Limon',
+];
 
 type NutritionResult = {
   kcal: number;
@@ -229,6 +253,12 @@ async function runSync(request: Request) {
         displayNameByKey.set(nameKey, displayName);
         aiCandidates.push(displayName);
       }
+      for (const coreName of CORE_RECIPE_INGREDIENT_NAMES) {
+        const nameKey = toNutritionKey(coreName);
+        if (!nameKey) continue;
+        displayNameByKey.set(nameKey, coreName);
+        aiCandidates.push(coreName);
+      }
 
       const aiMap = await estimateNutritionWithAI(aiCandidates);
       for (const [nameKey, aiNutrition] of aiMap.entries()) {
@@ -242,6 +272,28 @@ async function runSync(request: Request) {
           fat: aiNutrition.fat,
           source: 'ai_estimate',
           confidence: aiNutrition.confidence ?? 0.65,
+          updated_at: syncTime,
+        });
+      }
+
+      // Eğer AI bazı çekirdek malzemeleri dönmediyse, rule tabanlı güvenli fallback ile cache'i tamamla.
+      for (const coreName of CORE_RECIPE_INGREDIENT_NAMES) {
+        const nameKey = toNutritionKey(coreName);
+        if (!nameKey) continue;
+        const alreadyExists = nutritionRows.some((row) => row.name_key === nameKey);
+        if (alreadyExists) continue;
+
+        const inferred = inferNutritionFromName(coreName);
+        if (!inferred) continue;
+        nutritionRows.push({
+          name_key: nameKey,
+          display_name: coreName,
+          kcal: inferred.kcal,
+          protein: inferred.protein,
+          carbs: inferred.carbs,
+          fat: inferred.fat,
+          source: 'rule',
+          confidence: 0.95,
           updated_at: syncTime,
         });
       }
