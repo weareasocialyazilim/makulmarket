@@ -31,14 +31,75 @@ function normalizeText(v: unknown): string {
   return typeof v === 'string' ? v.trim() : '';
 }
 
+function toSlug(v: string): string {
+  return (v || '')
+    .toLowerCase()
+    .replaceAll('ı', 'i')
+    .replaceAll('ö', 'o')
+    .replaceAll('ü', 'u')
+    .replaceAll('ş', 's')
+    .replaceAll('ç', 'c')
+    .replaceAll('ğ', 'g');
+}
+
+function extractJsonObject(content: unknown): any {
+  if (typeof content === 'object' && content !== null) return content;
+  const raw = normalizeText(content);
+  if (!raw) return {};
+  const cleaned = raw
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      const maybeJson = cleaned.slice(start, end + 1);
+      try {
+        return JSON.parse(maybeJson);
+      } catch {
+        return {};
+      }
+    }
+  }
+  return {};
+}
+
 function fallbackMeals(planText: string): PlannerMeal[] {
   const rawChunks = planText
     .split(/\n|,|;/g)
     .map((v) => v.trim())
-    .filter(Boolean)
-    .slice(0, 4);
+    .filter(Boolean);
 
-  const meals = (rawChunks.length ? rawChunks : [planText]).map((name, idx) => ({
+  const maybeSingleLine = rawChunks.length === 1 ? rawChunks[0] : '';
+  const softTokens = maybeSingleLine
+    ? toSlug(maybeSingleLine)
+        .split(/\s+/)
+        .map((v) => v.trim())
+        .filter((v) => v.length >= 2)
+        .slice(0, 8)
+    : [];
+
+  const ingredientTokens = softTokens.length >= 2 ? softTokens : rawChunks.slice(0, 8);
+  const normalizedItems = ingredientTokens
+    .map((name) => name.trim())
+    .filter((name) => name.length >= 2)
+    .slice(0, 8)
+    .map((name) => ({ name, amount: 1, unit: 'adet', note: 'Kullanıcı girdisi' as const }));
+
+  if (normalizedItems.length >= 2) {
+    return [
+      {
+        name: 'Akıllı Alışveriş Listesi',
+        items: normalizedItems,
+      },
+    ];
+  }
+
+  const meals = (rawChunks.length ? rawChunks : [planText]).map((name) => ({
     name: name.slice(0, 70),
     items: [
       { name: name.slice(0, 70), amount: 1, unit: 'adet', note: 'Ana malzeme' },
@@ -165,7 +226,7 @@ Kurallar:
     }
 
     const content = data?.choices?.[0]?.message?.content;
-    const raw = typeof content === 'string' ? JSON.parse(content) : content;
+    const raw = extractJsonObject(content);
     const meals = normalizeMeals(raw, planText);
     const valid = PlannerResponseSchema.safeParse({ meals });
     if (!valid.success) {
