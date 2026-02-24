@@ -48,6 +48,7 @@ interface KilerContextType {
   liveProducts: Product[];
   livePriceMatrix: PriceMatrix;
   isLiveSearching: boolean;
+  lastSyncTime: string | null;
 
   // Modal/Sheet State
   isCartOpen: boolean;
@@ -320,6 +321,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     const hydratedProducts = await hydrateProductsWithNutritionCache(newLiveProducts);
     setLiveProducts(hydratedProducts);
     setLivePriceMatrix(newLivePriceMatrix);
+    setLastSyncTime(new Date().toISOString());
   }, [hydrateProductsWithNutritionCache]);
 
   const getSupabaseConfigError = (): string | null => {
@@ -378,6 +380,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
         if (discoveryData && discoveryData.length > 0) {
           const productsFromDb: Product[] = [];
+          let latestSyncedAt: string | null = null;
           discoveryData.forEach(item => {
             if (isSuspiciousProductText(item.title || '')) return;
             const productName = buildDisplayName(item.brand, item.title);
@@ -407,18 +410,25 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
             newLivePriceMatrix[item.id] = {
               [mId]: { price: item.price, url: item.url }
             };
+
+            if (item.synced_at && (!latestSyncedAt || new Date(item.synced_at).getTime() > new Date(latestSyncedAt).getTime())) {
+              latestSyncedAt = item.synced_at;
+            }
           });
           const hydratedProducts = await hydrateProductsWithNutritionCache(productsFromDb);
           setLivePriceMatrix(newLivePriceMatrix);
           setLiveProducts(hydratedProducts);
           setDiscoveryProducts(hydratedProducts);
           setDiscoveryPriceMatrix(newLivePriceMatrix);
+          setLastSyncTime(latestSyncedAt || new Date().toISOString());
         } else {
           loadStaticDiscovery();
+          setLastSyncTime(new Date().toISOString());
         }
       } catch (err) {
         console.error("Discovery fetch error (Supabase):", err);
         loadStaticDiscovery();
+        setLastSyncTime(new Date().toISOString());
       }
     };
     initDiscovery();
@@ -1059,6 +1069,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     isCartOpen, isCompareOpen, selectedProduct, selectedRecipe, pendingCheckout, transferState,
     aiPrompt, isListening, isAiGenerating,
     liveProducts, livePriceMatrix, isLiveSearching,
+    lastSyncTime,
     addToCart, updateCartQuantity, removeFromCart, clearCart, toggleFavorite, togglePantry,
     signUpWithEmail, signInWithEmail, signInWithGoogle, signOut,
     addAddress, deleteAddress, selectAddress,

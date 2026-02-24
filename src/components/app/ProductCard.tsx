@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Plus, Minus, Heart, Package, Percent, Scale } from "lucide-react";
+import { Plus, Minus, Heart, Package, Percent, Scale, TrendingDown } from "lucide-react";
 import { useKilerContext } from "@/context/KilerContext";
 import { getImageUrl, getProductImageUrl } from '@/lib/placeholder-images';
 import type { Product } from "@/lib/types";
@@ -96,8 +96,9 @@ export default function ProductCard({ product }: { product: Product }) {
             {oldPrice > 0 && <span className="text-xs font-semibold text-muted-foreground line-through">{formatTRY(oldPrice)}</span>}
           </div>
           {savings > 0 && (
-            <div className="mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-1.5 py-0.5 inline-flex">
-              Fark: {formatTRY(savings)}
+            <div className="mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-1.5 py-0.5 inline-flex items-center gap-1">
+              <TrendingDown className="w-3 h-3" />
+              Avantaj: {formatTRY(savings)}
             </div>
           )}
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
-import { Search, Megaphone, Info } from 'lucide-react';
+import { Search, Megaphone, Info, Clock3 } from 'lucide-react';
 import { useFilteredProducts } from '@/lib/hooks';
 import ProductCard from './ProductCard';
 import type { Product, MarketCategory } from '@/lib/types';
@@ -21,7 +21,13 @@ interface MarketViewProps {
 export default function MarketView({ products, categories, searchQuery, activeCategory, onCategoryChange }: MarketViewProps) {
   const [marketSort, setMarketSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
 
-  const { getMinPriceData } = useKilerContext();
+  const { getMinPriceData, lastSyncTime } = useKilerContext();
+  const lastSyncLabel = useMemo(() => {
+    if (!lastSyncTime) return null;
+    const date = new Date(lastSyncTime);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  }, [lastSyncTime]);
 
   const filteredProducts = useFilteredProducts(products, searchQuery, activeCategory, marketSort, getMinPriceData, categories);
 
@@ -91,6 +97,12 @@ export default function MarketView({ products, categories, searchQuery, activeCa
           <p className="text-[13px] font-semibold text-foreground/80 leading-snug">
             Fiyatlar marketlerde anlık değişebilir. Nihai fiyat satın alma sırasında market sitesinde kesinleşir.
           </p>
+          {lastSyncLabel && (
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-card border px-2.5 py-1 text-[11px] font-black text-primary whitespace-nowrap">
+              <Clock3 className="w-3.5 h-3.5" />
+              Güncelleme: {lastSyncLabel}
+            </span>
+          )}
         </div>
 
         {filteredProducts.length === 0 ? (
