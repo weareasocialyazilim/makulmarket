@@ -170,19 +170,19 @@ export default function RecipeDetailModal() {
           </div>
           <div className="px-6 relative -mt-8 bg-card rounded-t-[32px] pt-8 z-10">
             <DialogHeader>
-              <div className="flex gap-2 mb-3">
+              <div className="flex flex-wrap gap-2 mb-3">
                 <span className="bg-primary text-primary-foreground text-xs font-black px-3 py-1.5 rounded-lg uppercase tracking-wide shadow-lg shadow-primary/20">{selectedRecipe.category}</span>
                 <span className="bg-accent text-accent-foreground text-xs font-black px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-lg shadow-accent/20"><Trophy className="w-3.5 h-3.5" /> +{selectedRecipe.xpReward} XP</span>
                 {likes > 0 && <span className="bg-rose-100 text-rose-600 text-xs font-black px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-lg shadow-rose-100/20"><Heart className="w-3.5 h-3.5 fill-current" /> {likes} Beğeni</span>}
               </div>
-              <DialogTitle className="text-3xl font-black text-foreground leading-tight text-left">{selectedRecipe.title}</DialogTitle>
+              <DialogTitle className="text-2xl sm:text-3xl font-black text-foreground leading-tight text-left">{selectedRecipe.title}</DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground font-medium text-left pt-2">{selectedRecipe.description}</DialogDescription>
             </DialogHeader>
 
             <div className="flex items-center justify-between py-4 border-y my-6">
-              <div className="text-center px-4 border-r flex-1"><Clock className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase">Hazırlama</p><p className="text-sm font-black text-foreground">{selectedRecipe.prepTime || '-'}</p></div>
-              <div className="text-center px-4 border-r flex-1"><CookingPot className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase">Pişirme</p><p className="text-sm font-black text-foreground">{selectedRecipe.cookTime || '-'}</p></div>
-              <div className="text-center px-4 flex-1 flex flex-col items-center justify-center">
+              <div className="text-center px-2 sm:px-4 border-r flex-1"><Clock className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase">Hazırlama</p><p className="text-sm font-black text-foreground">{selectedRecipe.prepTime || '-'}</p></div>
+              <div className="text-center px-2 sm:px-4 border-r flex-1"><CookingPot className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase">Pişirme</p><p className="text-sm font-black text-foreground">{selectedRecipe.cookTime || '-'}</p></div>
+              <div className="text-center px-2 sm:px-4 flex-1 flex flex-col items-center justify-center">
                 <Users className="w-5 h-5 text-muted-foreground mx-auto mb-1" /><p className="text-xs font-bold text-muted-foreground uppercase mb-1">Porsiyon</p>
                 <div className="flex items-center bg-secondary rounded-lg p-0.5 select-none">
                   <Button size="icon" variant="ghost" onClick={() => setServingsCount(Math.max(1, servingsCount - 1))} className="w-6 h-6 rounded-md"><Minus className="w-3.5 h-3.5" /></Button>
@@ -193,7 +193,7 @@ export default function RecipeDetailModal() {
             </div>
             {recipeMacrosPerServing && (
               <div className="mb-8">
-                <h4 className="text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> Diyetisyen Analizi <span className="text-muted-foreground normal-case tracking-normal">(1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
+                <h4 className="text-[11px] sm:text-xs font-black text-foreground uppercase tracking-widest mb-3 flex items-center gap-1.5"><Activity className="w-4 h-4 text-destructive" /> Diyetisyen Analizi <span className="text-muted-foreground normal-case tracking-normal">(1 Porsiyon: {recipeMacrosPerServing.kcal} kcal)</span></h4>
                 <div className="space-y-3">
                   <NutritionBar label="Protein" value={recipeMacrosPerServing.protein} unit="g" icon={Beef} color="bg-blue-500" max={50} />
                   <NutritionBar label="Karbonhidrat" value={recipeMacrosPerServing.carbs} unit="g" icon={Wheat} color="bg-amber-500" max={250} />
@@ -242,12 +242,12 @@ export default function RecipeDetailModal() {
             </section>
           </div>
         </div>
-        <div className="p-5 bg-card border-t pb-safe flex-shrink-0 z-10 flex items-center justify-between gap-4">
-          <div>
+        <div className="p-4 sm:p-5 bg-card border-t pb-safe flex-shrink-0 z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="w-full sm:w-auto">
             <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Eklenecek Tutar</span>
-            <span className="text-3xl font-black text-primary leading-none">{formatTRY(recipeModalTotal)}</span>
+            <span className="text-2xl sm:text-3xl font-black text-primary leading-none block">{formatTRY(recipeModalTotal)}</span>
           </div>
-          <Button onClick={addSmartRecipeToCart} disabled={recipeSelectedItems.length === 0} className="h-14 px-6 text-base font-black rounded-2xl shadow-xl shadow-primary/30 flex-1">
+          <Button onClick={addSmartRecipeToCart} disabled={recipeSelectedItems.length === 0} className="h-14 px-6 text-base font-black rounded-2xl shadow-xl shadow-primary/30 w-full sm:w-auto sm:flex-1">
             {recipeSelectedItems.length > 0 ? `Sepete At & İlerle` : 'Malzeme Seçin'}
             {recipeSelectedItems.length > 0 && <ArrowRight className="w-5 h-5 ml-2" />}
           </Button>

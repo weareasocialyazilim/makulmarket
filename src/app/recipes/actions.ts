@@ -66,19 +66,27 @@ function validateRecipePrompt(prompt: string): { valid: boolean; error?: string 
   return { valid: true };
 }
 
-export async function generateRecipeAction(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
-  // Önce konu validasyonu
+export type GenerateRecipeActionResult =
+  | { ok: true; recipe: GenerateRecipeOutput }
+  | { ok: false; error: string };
+
+export async function generateRecipeAction(input: GenerateRecipeInput): Promise<GenerateRecipeActionResult> {
   const validation = validateRecipePrompt(input.userPrompt);
   if (!validation.valid) {
-    throw new Error(validation.error);
+    return {
+      ok: false,
+      error: validation.error ?? "Lütfen yemek veya malzeme ile ilgili bir ifade yazın.",
+    };
   }
 
   try {
     const recipe = await generateRecipe(input);
-    return recipe;
+    return { ok: true, recipe };
   } catch (error) {
-    // AI'dan gelen hataları tekrar fırlat
-    if (error instanceof Error) throw error;
-    throw new Error("Tarif üretilemedi. Lütfen tekrar deneyin.");
+    const message =
+      error instanceof Error && error.message
+        ? error.message
+        : "Tarif üretilemedi. Lütfen tekrar deneyin.";
+    return { ok: false, error: message };
   }
 }

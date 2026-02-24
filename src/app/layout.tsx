@@ -33,7 +33,7 @@ export default function RootLayout({
         <KilerProvider>
           <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
             <Header />
-            <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-48">
+            <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-28 sm:pb-32 md:pb-16">
               {children}
               <footer className="px-6 py-8 border-t bg-muted/10 mt-12 text-center">
                 <p className="text-sm sm:text-[15px] font-semibold text-muted-foreground leading-relaxed max-w-2xl mx-auto">

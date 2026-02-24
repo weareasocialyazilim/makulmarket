@@ -670,9 +670,13 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       const productsForAI = products.map(({ nutrition, ...rest }) => rest);
       const productsJson = JSON.stringify(productsForAI);
 
-      const newRecipe = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds, productsJson });
-      addGeneratedRecipe(newRecipe);
-      setSelectedRecipe(newRecipe);
+      const result = await generateRecipeAction({ userPrompt: aiPrompt, pantryProductIds, productsJson });
+      if (!result.ok) {
+        toast({ variant: "destructive", title: 'Tarif Üretilemedi', description: result.error });
+        return;
+      }
+      addGeneratedRecipe(result.recipe);
+      setSelectedRecipe(result.recipe);
       setAiPrompt('');
     } catch (error) {
       console.error(error);

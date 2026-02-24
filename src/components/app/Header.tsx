@@ -73,20 +73,20 @@ export default function Header() {
 
   return (
     <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
-      <div className="flex items-center justify-between px-5 py-4 max-w-5xl mx-auto">
-        <div className="flex items-center gap-4 min-w-0">
-          <Link href="/" className="flex items-center gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none" aria-label="Makul Market anasayfa">
+      <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 max-w-5xl mx-auto">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none min-w-0" aria-label="Makul Market anasayfa">
             <div className={cn(
-              "w-10 h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden",
+              "w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden flex-shrink-0",
               "bg-gradient-to-br from-primary to-emerald-700 shadow-primary/30 border border-primary/20"
             )}>
-              <ShoppingBasket className="w-5 h-5 text-white" strokeWidth={2.4} />
+              <ShoppingBasket className="w-4 h-4 sm:w-5 sm:h-5 text-white" strokeWidth={2.4} />
             </div>
-            <div className="flex flex-col">
-              <h1 className="text-xl font-black text-foreground tracking-tighter leading-none">
+            <div className="flex flex-col min-w-0">
+              <h1 className="text-lg sm:text-xl font-black text-foreground tracking-tighter leading-none truncate">
                 <span className="text-primary">Makul</span> Market
               </h1>
-              <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">
+              <span className="hidden sm:inline text-[9px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">
                 Fiyatları Kıyasla, Kâr Et
               </span>
             </div>
@@ -109,12 +109,12 @@ export default function Header() {
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none h-auto">
+              <Button variant="ghost" className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-2.5 sm:px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none h-auto">
                 <MapPin className="w-4 h-4 text-primary mr-1.5" />
-                <span className="text-xs font-bold text-secondary-foreground truncate max-w-[100px]">
+                <span className="text-[11px] sm:text-xs font-bold text-secondary-foreground truncate max-w-[86px] sm:max-w-[100px]">
                   {user ? (selectedAddress ? selectedAddress.name : 'Adres Seç') : 'Konum Seç'}
                 </span>
               </Button>
@@ -167,7 +167,7 @@ export default function Header() {
 
           <Popover open={isCartOpen} onOpenChange={(open) => !open && closeCart()}>
             <PopoverTrigger asChild>
-               <Button onClick={openCart} size="icon" variant="outline" className="relative rounded-full h-11 w-11 border-border/80 shadow-sm">
+               <Button onClick={openCart} size="icon" variant="outline" className="relative rounded-full h-10 w-10 sm:h-11 sm:w-11 border-border/80 shadow-sm">
                 <ShoppingBag className="w-5 h-5 text-foreground/80"/>
                 {cartTotalItems > 0 && <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-background font-black animate-in zoom-in duration-300">{cartTotalItems}</span>}
               </Button>
