@@ -9,6 +9,7 @@ import RecipeDetailModal from '@/components/app/RecipeDetailModal';
 import ComparisonModal from '@/components/app/ComparisonModal';
 import { ptSans } from './fonts';
 import { WelcomeDisclaimer } from '@/components/app/WelcomeDisclaimer';
+import MarketPulseBar from '@/components/app/MarketPulseBar';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.makulmarket.com'),
@@ -116,7 +117,8 @@ export default function RootLayout({
           }}
         />
         <KilerProvider>
-          <div className="w-full max-w-5xl mx-auto bg-card shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden">
+          <div className="w-full max-w-5xl mx-auto mm-app-bg shadow-2xl relative flex flex-col h-[100dvh] overflow-hidden border-x border-border/40">
+            <MarketPulseBar />
             <Header />
             <main className="w-full flex-1 overflow-y-auto bg-background relative pt-2 pb-28 sm:pb-32 md:pb-16">
               {children}

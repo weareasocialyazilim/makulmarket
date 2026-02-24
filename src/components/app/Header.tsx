@@ -74,8 +74,8 @@ export default function Header() {
   };
 
   return (
-    <header className="z-30 bg-card/80 backdrop-blur-xl shadow-sm border-b flex-shrink-0">
-      <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 max-w-5xl mx-auto">
+    <header className="z-30 mm-glass shadow-sm border-b border-border/60 flex-shrink-0">
+      <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 max-w-5xl mx-auto gap-2">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none min-w-0" aria-label="Makul Market anasayfa">
             <div className="w-12 h-12 sm:w-16 sm:h-16 relative overflow-hidden flex-shrink-0">
@@ -91,16 +91,16 @@ export default function Header() {
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center rounded-2xl bg-secondary/70 p-1.5 gap-1.5 border border-border/60 shadow-sm">
+          <nav className="hidden md:flex items-center rounded-2xl bg-white/65 p-1.5 gap-1.5 border border-primary/20 shadow-sm backdrop-blur-lg">
             {topTabs.map((tab) => (
               <Link
                 key={tab.href}
                 href={tab.href}
                 className={cn(
-                  "rounded-xl px-5 py-2.5 text-[15px] lg:text-base font-black tracking-wide transition-all",
+                  "rounded-xl px-5 py-2.5 text-[15px] lg:text-base font-black tracking-wide transition-all whitespace-nowrap",
                   isTabActive(tab.href)
-                    ? "bg-card text-primary shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-card/80"
+                    ? "bg-[#2f3b33] text-[#f7f6f2] shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/80"
                 )}
               >
                 {tab.name}
@@ -111,7 +111,7 @@ export default function Header() {
         <div className="flex items-center gap-2 sm:gap-4">
            <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center bg-card/50 backdrop-blur-md rounded-full shadow-sm border px-2.5 sm:px-3 py-1.5 cursor-pointer hover:bg-secondary transition-colors select-none h-auto">
+              <Button variant="ghost" className="flex items-center bg-white/70 backdrop-blur-md rounded-full shadow-sm border border-primary/20 px-2.5 sm:px-3 py-1.5 cursor-pointer hover:bg-white transition-colors select-none h-auto">
                 <MapPin className="w-4 h-4 text-primary mr-1.5" />
                 <span className="text-[11px] sm:text-xs font-bold text-secondary-foreground truncate max-w-[86px] sm:max-w-[100px]">
                   {user ? (selectedAddress ? selectedAddress.name : 'Adres Seç') : 'Konum Seç'}
@@ -166,7 +166,7 @@ export default function Header() {
 
           <Popover open={isCartOpen} onOpenChange={(open) => !open && closeCart()}>
             <PopoverTrigger asChild>
-               <Button onClick={openCart} size="icon" variant="outline" className="relative rounded-full h-10 w-10 sm:h-11 sm:w-11 border-border/80 shadow-sm">
+               <Button onClick={openCart} size="icon" variant="outline" className="relative rounded-full h-10 w-10 sm:h-11 sm:w-11 border-primary/25 bg-white/75 shadow-sm hover:bg-white">
                 <ShoppingBag className="w-5 h-5 text-foreground/80"/>
                 {cartTotalItems > 0 && <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-background font-black animate-in zoom-in duration-300">{cartTotalItems}</span>}
               </Button>

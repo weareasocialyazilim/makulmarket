@@ -17,7 +17,7 @@ export default function BottomNav() {
 
   return (
     <nav className="absolute bottom-0 left-0 right-0 z-50 flex justify-center px-4 pb-safe pointer-events-none md:hidden">
-      <div className="w-full max-w-md bg-card/70 backdrop-blur-2xl border rounded-full shadow-2xl shadow-primary/10 pointer-events-auto">
+      <div className="w-full max-w-md bg-[#2f3b33]/95 backdrop-blur-2xl border border-white/10 rounded-[1.9rem] shadow-2xl pointer-events-auto">
         <div className="flex justify-around items-center h-16 px-2 select-none">
           {tabs.map((tab) => {
             const isActive = pathname === tab.href || (tab.href !== '/' && pathname.startsWith(tab.href));
@@ -27,11 +27,11 @@ export default function BottomNav() {
                 href={tab.href}
                 className={cn(
                   'relative flex flex-col items-center justify-center w-full h-full transition-colors duration-300 active:scale-95 group rounded-full',
-                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+                  isActive ? 'text-[#ffb084]' : 'text-white/55 hover:text-white/85'
                 )}
               >
                 <span className={cn(
-                  "absolute top-1.5 h-0.5 w-8 bg-primary rounded-b-full transition-opacity duration-300",
+                  "absolute top-1.5 h-0.5 w-8 bg-[#ffb084] rounded-b-full transition-opacity duration-300",
                   isActive ? "opacity-100 animate-in fade-in-0 zoom-in-50" : "opacity-0"
                 )} />
                 <tab.icon

@@ -94,14 +94,15 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
 
   return (
     <div>
-      <div className="bg-card p-4 sm:p-5 rounded-b-[28px] sm:rounded-b-[32px] shadow-sm relative overflow-hidden">
+      <div className="mm-glass p-4 sm:p-5 rounded-b-[28px] sm:rounded-b-[32px] shadow-sm border-b border-primary/20 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-primary/10 to-transparent" />
         <div className="max-w-3xl mx-auto">
           <div className="relative">
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tarif veya malzeme ara (örn: arpa şehriye, brokoli, tavuk...)"
-              className="h-12 rounded-xl pl-11 pr-24 text-sm"
+              className="h-12 rounded-xl pl-11 pr-24 text-sm border-primary/20 bg-white/85"
             />
             <Search className="w-4 h-4 text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2" />
             {searchQuery.trim() && (
@@ -123,8 +124,8 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
                 className={cn(
                   'flex items-center gap-3 flex-shrink-0 px-4 py-2.5 rounded-xl transition-all duration-300 font-bold text-sm active:scale-95',
                   activeRecipeCategory === cat.id
-                    ? 'bg-primary text-primary-foreground shadow-md'
-                    : 'bg-card text-card-foreground border hover:border-primary/20 hover:bg-primary/5'
+                    ? 'bg-[#2f3b33] text-[#f7f6f2] shadow-md'
+                    : 'bg-white/85 text-card-foreground border border-primary/20 hover:border-primary/40 hover:bg-primary/5'
                 )}
               >
                 {cat.name}

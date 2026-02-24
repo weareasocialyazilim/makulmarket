@@ -52,7 +52,7 @@ export default function ProfileView() {
   return (
     <div className="p-6 flex flex-col items-center">
       {!user && !pendingVerificationEmail ? (
-        <div className="w-full max-w-sm flex flex-col items-center text-center py-10">
+        <div className="w-full max-w-sm flex flex-col items-center text-center py-10 rounded-3xl border border-primary/20 bg-white/75 backdrop-blur-md shadow-sm">
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Giriş Yap</TabsTrigger>
@@ -67,7 +67,7 @@ export default function ProfileView() {
           </Tabs>
         </div>
       ) : !user && pendingVerificationEmail ? (
-        <div className="w-full max-w-sm flex flex-col items-center text-center py-10">
+        <div className="w-full max-w-sm flex flex-col items-center text-center py-10 rounded-3xl border border-primary/20 bg-white/75 backdrop-blur-md shadow-sm">
           <div className="w-full rounded-2xl border border-blue-200 bg-blue-50 p-5">
             <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-blue-100 flex items-center justify-center">
               <MailCheck className="w-7 h-7 text-blue-700" />
@@ -82,7 +82,7 @@ export default function ProfileView() {
           </div>
         </div>
       ) : user && userProfile ? (
-        <div className="w-full max-w-sm flex flex-col items-center">
+        <div className="w-full max-w-sm flex flex-col items-center rounded-3xl border border-primary/20 bg-white/75 backdrop-blur-md shadow-sm p-5">
           <div className="w-24 h-24 bg-gradient-to-tr from-primary/10 to-accent/10 rounded-full flex items-center justify-center mb-4 shadow-md border-4 border-white relative">
             <User className="w-10 h-10 text-primary" />
             <div className="absolute -bottom-2 -right-2 bg-accent text-accent-foreground text-[10px] font-black px-2 py-1 rounded-lg border-2 border-white shadow-sm flex items-center gap-1"><Trophy className="w-3 h-3" /> {levelTitle}</div>

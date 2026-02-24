@@ -65,17 +65,25 @@ export default function HomePage() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="px-6 pt-6 pb-6 bg-gradient-to-br from-background via-emerald-50/40 to-background border-b border-border/60">
+      <div className="px-6 pt-8 pb-10 bg-gradient-to-b from-primary/10 via-background to-background border-b border-border/60 relative overflow-hidden">
+        <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[820px] h-[260px] rounded-full bg-primary/15 blur-[96px]" />
+        <div className="pointer-events-none absolute -top-10 right-0 w-[340px] h-[220px] rounded-full bg-accent/20 blur-[82px]" />
         <div className="max-w-2xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-2.5 mb-2.5">
-            <Sparkles className="w-6 h-6 text-primary" />
-            <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
-              Akıllı Alışverişe Başla
-            </h1>
+          <div className="inline-flex items-center justify-center gap-2.5 mb-3 px-3 py-1.5 rounded-full bg-accent/20 border border-accent/30 text-[11px] font-black uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-accent-foreground" />
+            AI Alisveris Asistani
           </div>
-          <p className="text-sm sm:text-base text-muted-foreground mb-5 max-w-lg mx-auto">
-            Market fiyatlarını karşılaştır, en ucuz sepeti anında oluştur ve kâr et.
+          <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight leading-tight">
+            Senin icin en makul olani bulalim
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground mb-6 mt-2 max-w-lg mx-auto">
+            Market fiyatlarini karsilastir, akilli sepet olustur ve tarif odakli alisverisi tek ekranda yonet.
           </p>
+          <div className="flex items-center justify-center gap-2.5 mb-2.5">
+            <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
+              Akıllı Alışverişe Başla
+            </h2>
+          </div>
           <div className="relative max-w-lg mx-auto">
             <Input
               type="text"
@@ -88,7 +96,7 @@ export default function HomePage() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleSearch();
               }}
-              className="w-full text-base rounded-full py-4 pl-12 pr-32 sm:pr-28 h-14 border-2 focus-visible:ring-primary/20 focus-visible:ring-4 bg-white/70 backdrop-blur-sm"
+              className="w-full text-base rounded-full py-4 pl-12 pr-32 sm:pr-28 h-14 border border-primary/30 focus-visible:ring-primary/20 focus-visible:ring-4 bg-white/88 backdrop-blur-xl shadow-lg shadow-primary/10"
             />
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Button
