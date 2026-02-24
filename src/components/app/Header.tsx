@@ -55,12 +55,14 @@ export default function Header() {
   const topTabs = [
     { name: 'Market', href: '/' },
     { name: 'Tarifler', href: '/tarifler' },
+    { name: 'Planlayıcı', href: '/planlayici' },
     { name: 'Profil', href: '/profil' },
   ];
 
   const isTabActive = (href: string) => {
     if (href === '/') return pathname === '/';
     if (href === '/tarifler') return pathname.startsWith('/tarifler') || pathname.startsWith('/recipes');
+    if (href === '/planlayici') return pathname.startsWith('/planlayici');
     if (href === '/profil') {
       return pathname.startsWith('/profil')
         || pathname.startsWith('/profile')
@@ -92,16 +94,16 @@ export default function Header() {
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center rounded-xl bg-secondary/60 p-1 gap-1">
+          <nav className="hidden md:flex items-center rounded-2xl bg-secondary/70 p-1.5 gap-1.5 border border-border/60 shadow-sm">
             {topTabs.map((tab) => (
               <Link
                 key={tab.href}
                 href={tab.href}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-[11px] font-black tracking-wide transition-all",
+                  "rounded-xl px-4 py-2 text-sm lg:text-[15px] font-black tracking-wide transition-all",
                   isTabActive(tab.href)
                     ? "bg-card text-primary shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-card/70"
+                    : "text-muted-foreground hover:text-foreground hover:bg-card/80"
                 )}
               >
                 {tab.name}
