@@ -40,10 +40,11 @@ const VERIFIED_NUTRITION_SOURCES = new Set<VerifiedNutritionSource>([
   'label',
   'usda',
   'tkb',
+  'rule',
 ]);
 const ESTIMATED_NUTRITION_SOURCES = new Set<EstimatedNutritionSource>(['ai_estimate', 'ai']);
-const MIN_NUTRITION_COVERAGE_FOR_DISPLAY = 1;
-const MIN_ESTIMATED_CONFIDENCE = 0.8;
+const MIN_NUTRITION_COVERAGE_FOR_DISPLAY = 0.6;
+const MIN_ESTIMATED_CONFIDENCE = 0.65;
 
 export default function RecipeDetailModal() {
   const { products, selectedRecipe, setSelectedRecipe, pantry, addToCart, openCart, getMinPriceData } = useKilerContext();
