@@ -17,11 +17,12 @@ export default function ProductDetailModal() {
   const router = useRouter();
   const [mainImageSrc, setMainImageSrc] = useState('');
 
-  if (!selectedProduct) return null;
-
   useEffect(() => {
+    if (!selectedProduct) return;
     setMainImageSrc(getProductImageUrl(selectedProduct.image));
-  }, [selectedProduct.image]);
+  }, [selectedProduct]);
+
+  if (!selectedProduct) return null;
 
   const { price } = getMinPriceData(selectedProduct.id);
   const isFav = favorites.includes(selectedProduct.id);
