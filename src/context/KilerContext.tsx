@@ -15,6 +15,7 @@ import { getClientIdentityKey } from '@/lib/client-identity';
 import { useCartStore } from '@/stores/cart-store';
 import { useUIStore } from '@/stores/ui-store';
 import { useDataStore } from '@/stores/data-store';
+import { useAuthStore } from '@/stores/auth-store';
 import {
   buildDisplayName,
   inferMarketCategory,
@@ -129,8 +130,16 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
   const pendingVerificationStorageKey = 'makul_pending_verification_email';
 
-  const [user, setUser] = useState<User | null>(null);
-  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+  const user = useAuthStore((s) => s.user);
+  const pendingVerificationEmail = useAuthStore((s) => s.pendingVerificationEmail);
+  const userProfile = useAuthStore((s) => s.userProfile);
+  const isProfileLoading = useAuthStore((s) => s.isProfileLoading);
+  const authLoading = useAuthStore((s) => s.authLoading);
+  const setUser = useAuthStore((s) => s.setUser);
+  const setPendingVerificationEmail = useAuthStore((s) => s.setPendingVerificationEmail);
+  const setUserProfile = useAuthStore((s) => s.setUserProfile);
+  const setProfileLoading = useAuthStore((s) => s.setIsProfileLoading);
+  const setAuthLoading = useAuthStore((s) => s.setAuthLoading);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -165,9 +174,6 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const updateCartQuantityStore = useCartStore((s) => s.updateCartQuantity);
   const removeFromCartStore = useCartStore((s) => s.removeFromCart);
   const resetCartStore = useCartStore((s) => s.resetCart);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [isProfileLoading, setProfileLoading] = useState<boolean>(true);
-  const [authLoading, setAuthLoading] = useState<false | 'email' | 'google'>(false);
   const [pantry, setPantry] = useState<Pantry>({});
   const [favorites, setFavorites] = useState<string[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
