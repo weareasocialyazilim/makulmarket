@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ShoppingCart, TrendingDown, Star, Truck, Shield } from 'lucide-react';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import SmartCard from '@/components/ui/SmartCard';
 import { CONTENT_STRINGS } from '@/lib/content/strings';
@@ -11,6 +10,7 @@ import { MetaGenerator } from '@/lib/seo/meta-generator';
 import SEOHead from '@/components/seo/SEOHead';
 import { useHaptic } from '@/hooks/useHaptic';
 import { withAudioFeedback } from '@/lib/audio-feedback';
+import { useRouter } from 'next/navigation';
 
 interface PriceInfo {
   market: string;
@@ -34,6 +34,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [meta, setMeta] = useState(MetaGenerator.generateHomePage());
   const { impactMedium, notificationSuccess } = useHaptic();
+  const router = useRouter();
 
   useEffect(() => {
     // Mock product data - Gerçek veri API'den gelecek
@@ -97,12 +98,20 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
       <div className="min-h-screen bg-background">
         <div className="max-w-4xl mx-auto px-4 py-6">
           {/* Geri Butonu */}
-          <Link href="/">
-            <Button variant="ghost" className="mb-4 -ml-2">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Tüm Ürünler
-            </Button>
-          </Link>
+          <Button
+            variant="ghost"
+            className="mb-4 -ml-2"
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.history.length > 1) {
+                router.back();
+                return;
+              }
+              router.push('/');
+            }}
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Geri Dön
+          </Button>
 
           {/* Ürün Başlığı */}
           <div className="mb-6">
