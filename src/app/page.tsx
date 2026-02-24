@@ -1,19 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  Search, Sparkles, Activity, Trophy, Star, Zap, ShoppingBag,
-  MapPin, ChevronRight, CheckCircle2, ListChecks, ChefHat,
-  User, Store, Plus, Minus, Heart, Package, ArrowRight,
-  Clock, Users, Flame, Check, Mic, GitCompare, Scale
+  Search, Sparkles, Activity, Zap, ShoppingBag,
+  MapPin, ChevronRight, CheckCircle2, Plus, ArrowRight, Mic, Package
 } from 'lucide-react';
-import MarketView from "@/components/app/MarketView";
 import { MARKET_CATEGORIES } from "@/lib/data";
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { useKilerContext } from '@/context/KilerContext';
 import { Skeleton } from '@/components/ui/skeleton';
-import AIAssistant from '@/components/app/AIAssistant';
+import { getProductImageUrl } from '@/lib/placeholder-images';
+import { formatTRY } from '@/lib/utils';
 
 // --- CUSTOM CSS FOR ANIMATIONS ---
 const customStyles = `
@@ -51,14 +47,24 @@ const mockProducts = [
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState('market');
   const [pulseIdx, setPulseIdx] = useState(0);
-  const [cart, setCart] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
 
-  const { products, isUserLoading, performLiveSearch, clearLiveSearch, isLiveSearching } = useKilerContext();
+  const {
+    products,
+    isUserLoading,
+    performLiveSearch,
+    clearLiveSearch,
+    cart,
+    addToCart,
+    getMinPriceData,
+  } = useKilerContext();
 
-  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const cartTotal = cart.reduce((sum, item) => {
+    const unit = Number(item?.unitPrice ?? item?.price ?? 0);
+    return sum + (unit * Number(item?.quantity ?? 0));
+  }, 0);
   const cartItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
@@ -81,16 +87,6 @@ export default function HomePage() {
     return () => window.clearTimeout(timer);
   }, [searchQuery, performLiveSearch, clearLiveSearch]);
 
-  const addToCart = (product: typeof mockProducts[0]) => {
-    setCart(prev => {
-      const existing = prev.find(item => item.id === product.id);
-      if (existing) {
-        return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
-      }
-      return [...prev, { ...product, quantity: 1 }];
-    });
-  };
-
   const handleVoiceSearch = () => {
     alert("Sesli arama yakında aktif olacak!");
   };
@@ -98,6 +94,9 @@ export default function HomePage() {
   // --- MARKET VIEW (GELİŞTİRİLMİŞ) ---
   const MarketViewContent = () => {
     const displayProducts = products.length > 0 ? products : mockProducts;
+    const filteredProducts = displayProducts.filter((product: any) =>
+      activeCategory === 'all' || product.category === activeCategory
+    );
 
     return (
       <div className="pb-32 animate-in fade-in duration-500">
@@ -182,19 +181,26 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {displayProducts.slice(0, 8).map((product: any) => (
+              {filteredProducts.slice(0, 8).map((product: any) => {
+                const minPriceData = getMinPriceData(product.id);
+                const currentPrice = Number(product.price ?? minPriceData.price ?? 0);
+                const currentOldPrice = Number(product.oldPrice ?? minPriceData.oldPrice ?? 0);
+                const currentMarket = product.market ?? minPriceData.market ?? 'En Uygun';
+                const displayName = product.name ?? product.title ?? 'Ürün';
+                const displayImage = getProductImageUrl(product.image ?? product.imageUrl ?? 'p1');
+                return (
                 <div
                   key={product.id}
                   className="bg-background rounded-3xl p-3 shadow-sm hover:shadow-xl hover:shadow-primary/10 transition-all duration-300 border border-primary/10 group cursor-pointer flex flex-col"
                 >
                   <div className="relative aspect-square rounded-2xl bg-muted/50 mb-3 overflow-hidden flex items-center justify-center p-4">
-                    {product.image && (
+                    {displayImage ? (
                       <img
-                        src={product.image}
-                        alt={product.name}
+                        src={displayImage}
+                        alt={displayName}
                         className="object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700"
                       />
-                    ) || (
+                    ) : (
                       <Package className="w-12 h-12 text-muted-foreground/30" />
                     )}
 
@@ -215,31 +221,31 @@ export default function HomePage() {
 
                   <div className="flex-1 flex flex-col px-1">
                     <h3 className="font-bold text-xs sm:text-sm leading-tight mb-1 text-foreground line-clamp-2">
-                      {product.name}
+                      {displayName}
                     </h3>
 
                     <div className="mt-auto pt-2">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-lg font-black text-primary">{product.price?.toFixed(2) || '0.00'}₺</span>
-                        {product.oldPrice && (
+                        <span className="text-lg font-black text-primary">{formatTRY(currentPrice)}</span>
+                        {currentOldPrice > 0 && (
                           <span className="text-[10px] text-foreground/40 line-through font-bold">
-                            {product.oldPrice.toFixed(2)}₺
+                            {formatTRY(currentOldPrice)}
                           </span>
                         )}
                       </div>
 
                       <div className="flex items-center justify-between">
                         <span className="text-[9px] font-bold text-accent bg-accent/10 px-1.5 py-0.5 rounded uppercase tracking-wider">
-                          {product.market || 'Market'}
+                          {currentMarket}
                         </span>
                         <span className="text-[9px] font-medium text-foreground/50">
-                          {product.unit || 'Adet'}
+                          {product.unit || product.volume || 'Adet'}
                         </span>
                       </div>
                     </div>
                   </div>
                 </div>
-              ))}
+              )})}
             </div>
           )}
         </div>
