@@ -24,14 +24,47 @@ type NutritionResult = {
   confidence?: number;
 };
 
+function extractJsonObject(content: unknown): any {
+  if (typeof content === 'object' && content !== null) return content;
+  const raw = typeof content === 'string' ? content.trim() : '';
+  if (!raw) return {};
+
+  const cleaned = raw
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      } catch {
+        return {};
+      }
+    }
+  }
+  return {};
+}
+
 async function estimateNutritionWithAI(productNames: string[]): Promise<Map<string, NutritionResult>> {
   const map = new Map<string, NutritionResult>();
   const apiKey = process.env.QWEN_API_KEY;
   if (!apiKey || productNames.length === 0) return map;
 
   try {
-    const limitedNames = productNames.slice(0, 12);
-    const prompt = `Aşağıdaki ürünler için yaklaşık besin değerlerini JSON olarak ver.
+    const uniqueNames = Array.from(new Set(productNames.map((n) => String(n || '').trim()).filter(Boolean)));
+    const chunks: string[][] = [];
+    for (let i = 0; i < uniqueNames.length; i += 12) {
+      chunks.push(uniqueNames.slice(i, i + 12));
+    }
+
+    for (const chunk of chunks) {
+      const prompt = `Aşağıdaki ürünler için yaklaşık besin değerlerini JSON olarak ver.
 Kurallar:
 - Değerler 100g/100ml bazında olsun (adet ürünlerde 1 adet ortalama kabul edebilirsin).
 - Sadece JSON dön.
@@ -41,42 +74,43 @@ Kurallar:
     {"name":"...", "kcal":0, "protein":0, "carbs":0, "fat":0, "confidence":0.0}
   ]
 }
-Ürünler: ${JSON.stringify(limitedNames)}`;
+Ürünler: ${JSON.stringify(chunk)}`;
 
-    const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'qwen-plus',
-        messages: [
-          { role: 'system', content: 'Sen bir gıda veri uzmanısın. Yanıtın sadece JSON olmalı.' },
-          { role: 'user', content: prompt },
-        ],
-        response_format: { type: 'json_object' },
-      }),
-    });
+      const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'qwen-plus',
+          messages: [
+            { role: 'system', content: 'Sen bir gıda veri uzmanısın. Yanıtın sadece JSON olmalı.' },
+            { role: 'user', content: prompt },
+          ],
+          response_format: { type: 'json_object' },
+        }),
+      });
 
-    if (!response.ok) return map;
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content;
-    if (!content) return map;
-    const parsed = JSON.parse(content);
-    const items = Array.isArray(parsed?.items) ? parsed.items : [];
+      if (!response.ok) continue;
+      const data = await response.json();
+      const content = data?.choices?.[0]?.message?.content;
+      if (!content) continue;
+      const parsed = extractJsonObject(content);
+      const items = Array.isArray(parsed?.items) ? parsed.items : [];
 
-    for (const item of items) {
-      const name = String(item?.name || '').trim();
-      if (!name) continue;
-      const values = {
-        kcal: Math.max(0, Number(item?.kcal) || 0),
-        protein: Math.max(0, Number(item?.protein) || 0),
-        carbs: Math.max(0, Number(item?.carbs) || 0),
-        fat: Math.max(0, Number(item?.fat) || 0),
-        confidence: Math.min(1, Math.max(0, Number(item?.confidence) || 0.65)),
-      };
-      map.set(toNutritionKey(name), values);
+      for (const item of items) {
+        const name = String(item?.name || '').trim();
+        if (!name) continue;
+        const values = {
+          kcal: Math.max(0, Number(item?.kcal) || 0),
+          protein: Math.max(0, Number(item?.protein) || 0),
+          carbs: Math.max(0, Number(item?.carbs) || 0),
+          fat: Math.max(0, Number(item?.fat) || 0),
+          confidence: Math.min(1, Math.max(0, Number(item?.confidence) || 0.72)),
+        };
+        map.set(toNutritionKey(name), values);
+      }
     }
   } catch (err) {
     console.error('AI nutrition estimate failed:', err);

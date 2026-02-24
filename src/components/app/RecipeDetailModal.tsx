@@ -119,7 +119,7 @@ export default function RecipeDetailModal() {
         const isVerified = VERIFIED_NUTRITION_SOURCES.has(source as VerifiedNutritionSource);
         const isEstimated = ESTIMATED_NUTRITION_SOURCES.has(source as EstimatedNutritionSource);
         if (!isVerified && !isEstimated) return;
-        if (isEstimated && confidence != null && confidence < 0.7) return;
+        if (isEstimated && confidence != null && confidence < 0.6) return;
         nextMap[row.name_key] = {
           kcal: Number(row.kcal) || 0,
           protein: Number(row.protein) || 0,
@@ -284,7 +284,7 @@ export default function RecipeDetailModal() {
       return recipeSelectedItems.includes(activeProductId);
     }).length;
 
-    if (resolvedIngredientCount === 0 || resolvedIngredientCount !== selectedIngredientCount) return null;
+    if (resolvedIngredientCount === 0) return null;
 
     const currentServings = Math.max(1, servingsCount || 1);
     const round1 = (v: number) => Math.max(0, Number(v.toFixed(1)));
@@ -301,6 +301,9 @@ export default function RecipeDetailModal() {
       carbs: round1(perServingCarbs),
       fat: round1(perServingFat),
       estimated: usesEstimatedData,
+      coverageRatio: selectedIngredientCount > 0 ? resolvedIngredientCount / selectedIngredientCount : 0,
+      coveredIngredients: resolvedIngredientCount,
+      selectedIngredients: selectedIngredientCount,
     };
   }, [selectedRecipe, products, swappedIngredients, recipeSelectedItems, servingsCount, nutritionCacheByKey]);
 
@@ -435,6 +438,11 @@ export default function RecipeDetailModal() {
                     <span>Doğrulanmış: {nutritionTrustSummary.verifiedCount}</span>
                     <span className="opacity-80">•</span>
                     <span className="inline-flex items-center gap-1"><Sparkles className="w-3.5 h-3.5" /> AI Tahmin: {nutritionTrustSummary.estimatedCount}</span>
+                  </div>
+                )}
+                {recipeMacrosPerServing.coverageRatio < 1 && (
+                  <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-800">
+                    Besin hesabı kısmi veriden üretildi ({recipeMacrosPerServing.coveredIngredients}/{recipeMacrosPerServing.selectedIngredients} malzeme bulundu).
                   </div>
                 )}
                 <div className="space-y-3">
