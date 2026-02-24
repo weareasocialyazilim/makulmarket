@@ -44,6 +44,20 @@ export interface UnifiedProductResult {
 
 const ALLOWED_MARKETS = ['a101', 'carrefour', 'migros'];
 
+const normalizeImageUrl = (raw?: string) => {
+    const value = (raw || '').trim();
+    if (!value) return '';
+    if (value.startsWith('http://') || value.startsWith('https://')) return value;
+    if (value.startsWith('//')) return `https:${value}`;
+    if (value.startsWith('/')) return `https://api.marketfiyati.org.tr${value}`;
+    return '';
+};
+
+const toSafeNumber = (v: unknown) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q');
@@ -82,15 +96,17 @@ export async function GET(request: Request) {
                 item.productDepotInfoList.forEach(depot => {
                     // Sadece izin verilen 3 market
                     if (ALLOWED_MARKETS.includes(depot.marketAdi.toLowerCase())) {
+                        const price = toSafeNumber(depot.price);
+                        if (!price) return;
                         unifiedResults.push({
                             id: `${depot.marketAdi}-${item.id}`,
                             title: item.title,
                             brand: item.brand,
                             volume: depot.unitPrice?.split('/')[1]?.trim() || "", // e.g. "Kg" or "Adet"
                             market: depot.marketAdi.charAt(0).toUpperCase() + depot.marketAdi.slice(1),
-                            price: depot.price,
+                            price,
                             unitPrice: depot.unitPrice,
-                            imageUrl: item.imageUrl,
+                            imageUrl: normalizeImageUrl(item.imageUrl),
                             url: `https://www.google.com/search?q=${encodeURIComponent(depot.marketAdi + ' ' + item.title)}`, // Fallback deep search
                             source: 'marketfiyati'
                         });
@@ -102,25 +118,35 @@ export async function GET(request: Request) {
         // Scraper (Getir, Şok) verilerini ayrıştır
         if (scraperData && scraperData.length > 0) {
             scraperData.forEach(item => {
+                const price = toSafeNumber(item.price);
+                if (!price) return;
                 unifiedResults.push({
                     id: item.id,
                     title: item.title,
                     brand: item.brand,
                     market: item.market,
-                    price: item.price,
+                    price,
                     volume: item.volume,
                     unitPrice: item.unitPrice,
-                    imageUrl: item.imageUrl,
+                    imageUrl: normalizeImageUrl(item.imageUrl),
                     url: item.url,
                     source: 'scraper'
                 });
             });
         }
 
-        // İsme veya fiyata göre sıralanarak dönülebilir
-        unifiedResults.sort((a, b) => a.price - b.price);
+        // Tekilleştir: aynı market + aynı başlık için en düşük fiyatlı satırı koru.
+        const dedup = new Map<string, UnifiedProductResult>();
+        unifiedResults.forEach((item) => {
+            const key = `${item.market.toLowerCase()}::${item.title.toLowerCase().trim()}`;
+            const existing = dedup.get(key);
+            if (!existing || item.price < existing.price) dedup.set(key, item);
+        });
+        const cleanedResults = Array.from(dedup.values())
+            .filter((item) => item.title?.trim().length >= 2)
+            .sort((a, b) => a.price - b.price);
 
-        return NextResponse.json({ results: unifiedResults });
+        return NextResponse.json({ results: cleanedResults });
 
     } catch (error) {
         console.error('Unified API Error:', error);

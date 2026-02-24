@@ -121,7 +121,8 @@ async function runSync(request: Request) {
 
         const data = await res.json();
         if (data.results && data.results.length > 0) {
-          allDiscoveryProducts.push(...data.results.slice(0, 3));
+          // Keyword başına daha fazla gerçek ürün alıp discovery kapsamını genişlet.
+          allDiscoveryProducts.push(...data.results.slice(0, 12));
         }
       } catch (err) {
         console.error(`Error syncing keyword ${q}:`, err);

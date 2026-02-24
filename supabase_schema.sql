@@ -33,6 +33,7 @@ CREATE TABLE discovery_products (
   volume TEXT,
   unit_price TEXT,
   image_url TEXT,
+  url TEXT,
   source TEXT, -- 'marketfiyati' or 'scraper'
   synced_at TIMESTAMPTZ DEFAULT NOW()
 );

@@ -798,6 +798,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
       Object.entries(groupedByTitle).forEach(([title, items], idx) => {
         const firstItem = items[0];
+        const bestImageCandidate = items.find((it) => typeof it.imageUrl === 'string' && it.imageUrl.startsWith('http'))?.imageUrl || firstItem.imageUrl;
         const liveId = `live-${idx}-${Date.now()}`;
 
         // Construct a richer name and description
@@ -812,7 +813,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
           baseAmount: parsedVolume.baseAmount,
           unitType: parsedVolume.unitType,
           category: inferMarketCategory(displayName),
-          image: firstItem.imageUrl || 'p1',
+          image: bestImageCandidate || 'p1',
           tag: 'Canlı Fiyat',
           tagColor: 'bg-emerald-100 text-emerald-800',
           description: `${firstItem.brand ? firstItem.brand + ' markalı bu ürün ' : ''}${marketsFound} marketlerinde bulundu. Anlık fiyat verisidir.`,
