@@ -25,6 +25,39 @@ function slug(v: string) {
     .replaceAll('ğ', 'g');
 }
 
+function getEditDistance(a: string, b: string) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+  const dp = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
+  for (let i = 0; i < rows; i++) dp[i][0] = i;
+  for (let j = 0; j < cols; j++) dp[0][j] = j;
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function scoreToken(token: string, haystackWords: string[]) {
+  let best = 0;
+  for (const word of haystackWords) {
+    if (word === token) return 4;
+    if (word.startsWith(token) || token.startsWith(word)) best = Math.max(best, 3);
+    else if (word.includes(token) || token.includes(word)) best = Math.max(best, 2);
+    else if (token.length >= 4 && word.length >= 4 && getEditDistance(token, word) <= 1) best = Math.max(best, 1);
+  }
+  return best;
+}
+
 export default function RecipeView({ staticRecipes, categories }: RecipeViewProps) {
   const { products } = useKilerContext();
   const [activeRecipeCategory, setActiveRecipeCategory] = useState('all');
@@ -49,7 +82,8 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
           .map((ing) => getSafeProduct(products, ing.productId).name)
           .join(' ');
         const haystack = slug(`${recipe.title} ${recipe.description} ${ingredientNames}`);
-        const score = tokens.reduce((sum, t) => sum + (haystack.includes(t) ? 1 : 0), 0);
+        const haystackWords = Array.from(new Set(haystack.split(/[^a-z0-9]+/).filter(Boolean)));
+        const score = tokens.reduce((sum, t) => sum + scoreToken(t, haystackWords), 0);
         return { recipe, score };
       })
       .filter((x) => x.score > 0)

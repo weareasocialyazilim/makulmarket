@@ -31,6 +31,19 @@ export default function HomePage() {
     }
   }, []);
 
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (query.length === 0) {
+      clearLiveSearch();
+      return;
+    }
+    if (query.length < 2) return;
+    const timer = window.setTimeout(() => {
+      performLiveSearch(query);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery, performLiveSearch, clearLiveSearch]);
+
   const handleSearch = () => {
     if (searchQuery.trim().length >= 2) {
       performLiveSearch(searchQuery);

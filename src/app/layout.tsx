@@ -52,8 +52,8 @@ export const metadata: Metadata = {
     images: ['/twitter-image'],
   },
   icons: {
-    icon: [{ url: '/favicon.ico' }, { url: '/brand-logo.png' }],
-    apple: [{ url: '/brand-logo.png' }],
+    icon: [{ url: '/icon.png' }, { url: '/brand-logo.png' }],
+    apple: [{ url: '/apple-icon.png' }],
   },
   manifest: '/manifest.webmanifest',
 };

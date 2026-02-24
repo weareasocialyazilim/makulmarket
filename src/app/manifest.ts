@@ -12,19 +12,14 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'tr',
     icons: [
       {
-        src: '/brand-logo.png',
+        src: '/icon.png',
         sizes: '1024x1024',
         type: 'image/png',
       },
       {
-        src: '/brand-logo.png',
+        src: '/apple-icon.png',
         sizes: '180x180',
         type: 'image/png',
-      },
-      {
-        src: '/favicon.ico',
-        sizes: '48x48',
-        type: 'image/x-icon',
       },
     ],
   };

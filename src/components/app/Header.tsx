@@ -76,14 +76,14 @@ export default function Header() {
       <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 max-w-5xl mx-auto">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 cursor-pointer hover:scale-[1.02] transition-transform select-none min-w-0" aria-label="Makul Market anasayfa">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg relative overflow-hidden flex-shrink-0">
+            <div className="w-11 h-11 sm:w-14 sm:h-14 relative overflow-hidden flex-shrink-0">
               <Image src="/brand-logo.png" alt="Makul Market logo" fill className="object-contain" priority />
             </div>
             <div className="flex flex-col min-w-0">
-              <h1 className="text-lg sm:text-xl font-black text-foreground tracking-tighter leading-none truncate">
+              <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tighter leading-none truncate">
                 <span className="text-primary">Makul</span> Market
               </h1>
-              <span className="hidden sm:inline text-[9px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">
+              <span className="hidden sm:inline text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">
                 Fiyatları Kıyasla, Kâr Et
               </span>
             </div>
@@ -95,7 +95,7 @@ export default function Header() {
                 key={tab.href}
                 href={tab.href}
                 className={cn(
-                  "rounded-xl px-4 py-2 text-sm lg:text-[15px] font-black tracking-wide transition-all",
+                  "rounded-xl px-5 py-2.5 text-[15px] lg:text-base font-black tracking-wide transition-all",
                   isTabActive(tab.href)
                     ? "bg-card text-primary shadow-sm"
                     : "text-muted-foreground hover:text-foreground hover:bg-card/80"
