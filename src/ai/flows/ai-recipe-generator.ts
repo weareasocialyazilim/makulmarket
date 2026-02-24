@@ -42,15 +42,210 @@ const GenerateRecipeInputSchema = z.object({
 export type GenerateRecipeInput = z.infer<typeof GenerateRecipeInputSchema>;
 export type GenerateRecipeOutput = z.infer<typeof RecipeSchema>;
 
+type AvailableProduct = { id: string; name: string };
+
+const RECIPE_CATEGORY_IDS = RECIPE_CATEGORIES.map((c) => c.id);
+const DEFAULT_CATEGORY = RECIPE_CATEGORY_IDS[0] || 'ana-yemek';
+
+function clampNumber(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function toText(value: unknown, fallback = ''): string {
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number') return String(value);
+  return fallback;
+}
+
+function toSlug(value: string): string {
+  return value
+    .toLowerCase()
+    .replaceAll('ı', 'i')
+    .replaceAll('ö', 'o')
+    .replaceAll('ü', 'u')
+    .replaceAll('ş', 's')
+    .replaceAll('ç', 'c')
+    .replaceAll('ğ', 'g');
+}
+
+function normalizeTime(value: unknown, fallback: string): string {
+  const raw = toText(value);
+  if (!raw) return fallback;
+  const num = Number(raw.replace(/[^\d]/g, ''));
+  if (Number.isFinite(num) && num > 0) {
+    if (raw.toLowerCase().includes('saat')) return `${num} saat`;
+    return `${num} dk`;
+  }
+  if (raw.length <= 20) return raw;
+  return fallback;
+}
+
+function parseAvailableProducts(productsJson: string): AvailableProduct[] {
+  try {
+    const parsed = JSON.parse(productsJson);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((p) => ({ id: toText((p as any)?.id), name: toText((p as any)?.name) }))
+      .filter((p) => !!p.id && !!p.name);
+  } catch {
+    return [];
+  }
+}
+
+function extractJsonObject(content: unknown): any {
+  if (typeof content === 'object' && content !== null) return content;
+  const raw = toText(content);
+  if (!raw) return {};
+
+  const cleaned = raw
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      const maybeJson = cleaned.slice(start, end + 1);
+      return JSON.parse(maybeJson);
+    }
+  }
+  return {};
+}
+
+function pickCategory(rawCategory: unknown): string {
+  const direct = toText(rawCategory);
+  if (RECIPE_CATEGORY_IDS.includes(direct)) return direct;
+  const s = toSlug(direct);
+  if (s.includes('corba')) return 'corba';
+  if (s.includes('ana')) return 'ana-yemek';
+  if (s.includes('kahvalti')) return 'kahvaltilik';
+  if (s.includes('salata')) return 'salata';
+  if (s.includes('tatli')) return 'tatli';
+  if (s.includes('icecek')) return 'icecek';
+  if (s.includes('atistirmalik')) return 'atistirmalik';
+  return DEFAULT_CATEGORY;
+}
+
+function pickDifficulty(raw: unknown): 'Kolay' | 'Orta' | 'Zor' | 'Pratik' {
+  const value = toSlug(toText(raw));
+  if (value.includes('zor')) return 'Zor';
+  if (value.includes('orta')) return 'Orta';
+  if (value.includes('pratik')) return 'Pratik';
+  return 'Kolay';
+}
+
+function normalizeRecipe(rawRecipe: any, prompt: string, availableProducts: AvailableProduct[]): GenerateRecipeOutput {
+  const productsById = new Set(availableProducts.map((p) => p.id));
+
+  const findProductIdByName = (candidate: string): string | null => {
+    const key = toSlug(candidate);
+    if (!key) return null;
+    const exact = availableProducts.find((p) => toSlug(p.name) === key);
+    if (exact) return exact.id;
+    const fuzzy = availableProducts.find((p) => toSlug(p.name).includes(key) || key.includes(toSlug(p.name)));
+    return fuzzy ? fuzzy.id : null;
+  };
+
+  const pickProductId = (candidate: unknown, fallbackIndex = 0): string => {
+    const maybeId = toText(candidate);
+    if (maybeId && productsById.has(maybeId)) return maybeId;
+    const byName = findProductIdByName(maybeId);
+    if (byName) return byName;
+    return availableProducts[fallbackIndex % Math.max(1, availableProducts.length)]?.id || 'p1';
+  };
+
+  const rawIngredients = Array.isArray(rawRecipe?.ingredients) ? rawRecipe.ingredients : [];
+  const normalizedIngredients = rawIngredients
+    .map((ing: any, idx: number) => {
+      const candidateProduct = ing?.productId ?? ing?.product_id ?? ing?.id ?? ing?.productName ?? ing?.name;
+      const productId = pickProductId(candidateProduct, idx);
+      const reqAmountRaw = Number(ing?.reqAmount ?? ing?.amount ?? 1);
+      const reqAmount = Number.isFinite(reqAmountRaw) ? clampNumber(reqAmountRaw, 0.1, 20) : 1;
+      const reqUnit = toText(ing?.reqUnit ?? ing?.unit ?? 'adet').slice(0, 12) || 'adet';
+      const note = (toText(ing?.note, 'Gerekli malzeme').slice(0, 50) || 'Gerekli malzeme');
+      const substitutes = Array.isArray(ing?.substitutes)
+        ? ing.substitutes
+            .map((v: unknown) => pickProductId(v, idx + 1))
+            .filter((v: string) => v && v !== productId)
+            .slice(0, 3)
+        : undefined;
+
+      return { productId, reqAmount, reqUnit, note, substitutes };
+    })
+    .filter((v: any) => !!v.productId);
+
+  while (normalizedIngredients.length < 2 && availableProducts.length > 0) {
+    const idx = normalizedIngredients.length;
+    normalizedIngredients.push({
+      productId: availableProducts[idx % availableProducts.length].id,
+      reqAmount: 1,
+      reqUnit: 'adet',
+      note: 'Gerekli malzeme',
+    });
+  }
+
+  const rawSteps = Array.isArray(rawRecipe?.steps)
+    ? rawRecipe.steps
+    : Array.isArray(rawRecipe?.instructions)
+      ? rawRecipe.instructions
+      : [];
+  const normalizedSteps = rawSteps
+    .map((s: unknown) => toText(s))
+    .filter(Boolean)
+    .map((s) => s.slice(0, 300));
+
+  if (normalizedSteps.length < 3) {
+    normalizedSteps.splice(0, normalizedSteps.length, ...[
+      'Malzemeleri hazırlayıp doğrayın.',
+      'Tarifi uygun ısıda adım adım pişirin.',
+      'Sıcak servis edin.',
+    ]);
+  }
+
+  const baseServings = clampNumber(Number(rawRecipe?.baseServings) || 2, 1, 8);
+  const xpReward = clampNumber(Math.round(Number(rawRecipe?.xpReward) || 90), 50, 200);
+  const titlePrompt = toText(prompt).slice(0, 40);
+  const title = toText(rawRecipe?.title, titlePrompt ? `${titlePrompt} Tarifi` : 'Özel Tarif').slice(0, 70);
+  const description = toText(rawRecipe?.description, 'Lezzetli ve pratik bir tarif önerisi.').slice(0, 200);
+  const image = pickProductId(rawRecipe?.image ?? normalizedIngredients[0]?.productId, 0);
+
+  const normalized = {
+    id: toText(rawRecipe?.id).startsWith('ai-') ? toText(rawRecipe?.id) : `ai-${Date.now()}`,
+    title,
+    prepTime: normalizeTime(rawRecipe?.prepTime, '15 dk'),
+    cookTime: normalizeTime(rawRecipe?.cookTime, '25 dk'),
+    baseServings,
+    difficulty: pickDifficulty(rawRecipe?.difficulty),
+    category: pickCategory(rawRecipe?.category),
+    xpReward,
+    isPremium: false,
+    image,
+    description,
+    ingredients: normalizedIngredients.slice(0, 10),
+    steps: normalizedSteps.slice(0, 8),
+  };
+
+  return RecipeSchema.parse(normalized);
+}
+
 export async function generateRecipe(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
+  const validatedInput = GenerateRecipeInputSchema.parse(input);
+  const availableProducts = parseAvailableProducts(validatedInput.productsJson);
+  if (!availableProducts.length) {
+    throw new Error('Ürün verisi bulunamadı. Lütfen sayfayı yenileyip tekrar deneyin.');
+  }
+
   const recipeCategoriesForAI = RECIPE_CATEGORIES.map(c => ({ id: c.id, name: c.name }));
   const recipeCategoriesJson = JSON.stringify(recipeCategoriesForAI);
 
   let pantryProductsList = 'None';
-  if (input.pantryProductIds && input.pantryProductIds.length > 0) {
+  if (validatedInput.pantryProductIds && validatedInput.pantryProductIds.length > 0) {
     try {
-      const availableProducts: { id: string; name: string }[] = JSON.parse(input.productsJson);
-      const pantryProductNames = input.pantryProductIds
+      const pantryProductNames = validatedInput.pantryProductIds
         .map(pId => availableProducts.find(p => p.id === pId)?.name)
         .filter(name => !!name);
 
@@ -109,11 +304,11 @@ VERİ KURALLARI:
   "steps": ["Adım 1", "Adım 2", "Adım 3"]
 }
 
-Available Products: ${input.productsJson}
+Available Products: ${validatedInput.productsJson}
 Available Categories: ${recipeCategoriesJson}
 User Pantry: ${pantryProductsList}`;
 
-  const userPrompt = `Kullanıcı isteği: ${input.userPrompt}
+  const userPrompt = `Kullanıcı isteği: ${validatedInput.userPrompt}
 Türkçe, uygulanabilir ve kaliteli tek tarif JSON'u üret.`;
 
   try {
@@ -134,29 +329,19 @@ Türkçe, uygulanabilir ve kaliteli tek tarif JSON'u üret.`;
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(`AI API error: ${errorData.message || response.statusText}`);
+      const errorText = await response.text();
+      throw new Error(`AI API error: ${response.status} ${errorText || response.statusText}`);
     }
 
     const data = await response.json();
-    const contentString = data.choices[0].message.content;
-    const rawRecipe = JSON.parse(contentString);
-
-    // Validate with Zod
-    const validatedRecipe = RecipeSchema.parse(rawRecipe);
-
-    // Ensure ID starts with ai-
-    if (!validatedRecipe.id.startsWith('ai-')) {
-      validatedRecipe.id = `ai-${Date.now()}`;
-    }
-
-    return validatedRecipe;
+    const rawRecipe = extractJsonObject(data?.choices?.[0]?.message?.content);
+    return normalizeRecipe(rawRecipe, validatedInput.userPrompt, availableProducts);
 
   } catch (error) {
     console.error("AI Generation Error:", error);
     if (error instanceof z.ZodError) {
       console.error("Zod Validation Error:", error.issues);
-      throw new Error("AI format hatası oluştu. Lütfen tekrar deneyin.");
+      throw new Error("Tarif modeli geçersiz döndü. Lütfen tekrar deneyin.");
     }
     throw error;
   }

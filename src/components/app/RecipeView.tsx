@@ -60,7 +60,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
   return (
     <div>
       {/* ─── Üst Banner & AI Giriş Alanı ─────────────────────────────── */}
-      <div className="bg-card p-6 rounded-b-[40px] shadow-sm relative overflow-hidden">
+      <div className="bg-card p-4 sm:p-6 rounded-b-[32px] sm:rounded-b-[40px] shadow-sm relative overflow-hidden">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
@@ -68,7 +68,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
             </div>
             <span className="text-sm font-black uppercase tracking-wider text-primary">Yapay Zeka Şefiniz</span>
           </div>
-          <h2 className="text-3xl font-black mb-2 leading-tight text-foreground">Ne Yemek İstersiniz?</h2>
+          <h2 className="text-2xl sm:text-3xl font-black mb-2 leading-tight text-foreground">Ne Yemek İstersiniz?</h2>
           <p className="text-muted-foreground text-sm font-medium mb-6 max-w-md">
             Elinizdeki malzemeleri veya canınızın istediği yemeği yazın. Size özel tarif üretelim.
           </p>
@@ -94,7 +94,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
         </div>
       </div>
 
-      <div className="p-5 mt-4 max-w-5xl mx-auto space-y-10">
+      <div className="p-4 sm:p-5 mt-3 sm:mt-4 max-w-5xl mx-auto space-y-8">
 
         {/* ─── Kategori Filtresi ─────────────────────────────────────── */}
         <div>
@@ -124,7 +124,7 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
             <p className="text-xs text-muted-foreground font-medium mb-4 px-1">
               Yapay zeka şefinizin size özel ürettiği tarif
             </p>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
               {isAiGenerating && <RecipeCardSkeleton />}
               {filteredGeneratedRecipes.map(recipe => (
                 <RecipeCard key={recipe.id} recipe={recipe} />
@@ -148,13 +148,13 @@ export default function RecipeView({ staticRecipes, categories }: RecipeViewProp
           <p className="text-xs text-muted-foreground font-medium mb-4 px-1">
             Herkes için seçilmiş, her kategoriden öneriler
           </p>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
             {filteredStaticRecipes.length > 0 ? (
               filteredStaticRecipes.map(recipe => (
                 <RecipeCard key={recipe.id} recipe={recipe} />
               ))
             ) : (
-              <div className="text-center py-10 opacity-60 md:col-span-2">
+              <div className="text-center py-10 opacity-60 sm:col-span-2 xl:col-span-3">
                 <p className="font-bold text-muted-foreground">Bu kategoriye ait tarif bulunamadı.</p>
               </div>
             )}

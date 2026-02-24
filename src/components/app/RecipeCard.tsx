@@ -17,7 +17,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
 
   return (
     <div className="bg-card rounded-2xl shadow-sm border overflow-hidden hover:shadow-lg hover:shadow-primary/5 transition-all group flex flex-col">
-      <div className="relative h-44 sm:h-48 w-full overflow-hidden cursor-pointer" onClick={() => setSelectedRecipe(recipe)}>
+      <div className="relative h-36 sm:h-44 w-full overflow-hidden cursor-pointer" onClick={() => setSelectedRecipe(recipe)}>
         <Image
           src={getImageUrl(recipe.image)}
           alt={recipe.title}
@@ -58,16 +58,16 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
         </div>
       </div>
 
-      <div className="p-3.5 sm:p-4 flex flex-col flex-1">
+      <div className="p-3 sm:p-3.5 flex flex-col flex-1">
         <h4
-          className="text-lg sm:text-xl font-black text-foreground leading-tight mb-1 group-hover:text-primary transition-colors cursor-pointer"
+          className="text-base sm:text-lg font-black text-foreground leading-tight mb-1 group-hover:text-primary transition-colors cursor-pointer"
           onClick={() => setSelectedRecipe(recipe)}
         >
           {recipe.title}
         </h4>
-        <p className="text-xs text-muted-foreground font-medium mb-3.5 line-clamp-2">{recipe.description}</p>
+        <p className="text-[11px] sm:text-xs text-muted-foreground font-medium mb-3 line-clamp-2">{recipe.description}</p>
 
-        <div className="mt-auto pt-3.5 border-t flex items-center justify-between">
+        <div className="mt-auto pt-3 border-t flex items-center justify-between gap-2">
           <div className="flex -space-x-3">
             {recipe.ingredients.slice(0, 3).map((ing, i) => {
               const prod = getSafeProduct(products, ing.productId);
@@ -89,7 +89,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
             )}
           </div>
 
-          <Button onClick={() => setSelectedRecipe(recipe)} className="px-3.5 py-2 h-auto text-xs font-black rounded-xl shadow-md">
+          <Button onClick={() => setSelectedRecipe(recipe)} className="px-3 py-1.5 h-auto text-[11px] sm:text-xs font-black rounded-xl shadow-md">
             Tarifi İncele
           </Button>
         </div>

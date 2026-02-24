@@ -2,20 +2,6 @@
 import { generateRecipe } from "@/ai/flows/ai-recipe-generator";
 import type { GenerateRecipeInput, GenerateRecipeOutput } from "@/ai/flows/ai-recipe-generator";
 
-// ─── Konu Sınırlaması: Off-topic prompt'ları reddet ─────────────────────────
-const FOOD_KEYWORDS = [
-  'yemek', 'tarif', 'malzeme', 'pişir', 'ye', 'içecek', 'yap', 'tat', 'aç',
-  'taze', 'et', 'tavuk', 'balık', 'sebze', 'meyve', 'pilav', 'çorba', 'tatlı',
-  'hamur', 'fırın', 'izgara', 'salata', 'makarna', 'ekmek', 'çay', 'kahve',
-  'kahvaltı', 'akşam', 'öğle', 'diyet', 'protein', 'sağlıklı', 'sos', 'baharat',
-  'kıyma', 'unlu', 'börek', 'mantı', 'kebap', 'dolma', 'menemen', 'omlet',
-  'pasta', 'kek', 'kurabiye', 'dondurma', 'meze', 'mezze', 'yoğurt', 'peynir',
-  'süt', 'yumurta', 'soğan', 'sarımsak', 'domates', 'patates', 'havuç', 'biber',
-  'unu', 'tuz', 'şeker', 'yağ', 'zeytinyağı', 'tereyağı', 'un', 'nişasta',
-  'recipe', 'cook', 'food', 'ingredient', 'meal', 'eat', 'dish', 'bake',
-  'var', 'lazım', 'nasıl', 'ne', 'hangi', 'kaç', 'tarif',
-];
-
 const BLOCKED_PATTERNS = [
   /kod\s*(yaz|oluştur|üret)/i,
   /python|javascript|typescript|java\b|c\+\+|html|css|sql/i,
@@ -39,8 +25,8 @@ function validateRecipePrompt(prompt: string): { valid: boolean; error?: string 
   const lower = prompt.toLowerCase().trim();
 
   // Çok kısa prompt'ları reddet
-  if (lower.length < 3) {
-    return { valid: false, error: 'Lütfen daha açıklayıcı bir şey yazın (ör: "Evde yumurta ve un var, ne yapabilirim?").' };
+  if (lower.length < 2) {
+    return { valid: false, error: 'Lütfen en az 2 karakter yazın (ör: "şnitzel", "mercimek çorbası", "evde yumurta var").' };
   }
 
   // Bariz off-topic kalıpları yakala
@@ -51,16 +37,6 @@ function validateRecipePrompt(prompt: string): { valid: boolean; error?: string 
         error: 'Bu alan yalnızca yemek tarifleri ve alışveriş için kullanılabilir. Lütfen yemek veya malzeme yazın.',
       };
     }
-  }
-
-  // En az bir yemek anahtar kelimesi içermeli
-  const hasFoodKeyword = FOOD_KEYWORDS.some(kw => lower.includes(kw));
-  if (!hasFoodKeyword && lower.length > 50) {
-    // Uzun ama gıda kelimesi yoksa — şüpheli
-    return {
-      valid: false,
-      error: 'Lütfen yemek, malzeme veya tarif ile ilgili bir şeyler yazın.',
-    };
   }
 
   return { valid: true };
