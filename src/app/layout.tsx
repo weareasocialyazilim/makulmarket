@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     icon: [{ url: '/icon.png' }, { url: '/brand-logo.png' }],
     apple: [{ url: '/apple-icon.png' }],
   },
-  manifest: '/manifest.webmanifest',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
@@ -87,6 +87,26 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr" className={ptSans.variable}>
+      <head>
+        <meta name="theme-color" content="#8EB69B" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                  navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                      console.log('SW registered:', registration.scope);
+                    })
+                    .catch((error) => {
+                      console.log('SW registration failed:', error);
+                    });
+                });
+              }
+            `,
+          }}
+        />
+      </head>
       <body className="font-body bg-background text-foreground selection:bg-primary/20">
         <script
           type="application/ld+json"

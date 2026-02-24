@@ -1,27 +1,35 @@
 "use client";
 
-import { useMemo, useState } from 'react';
-import { Search, Megaphone, Info, Clock3 } from 'lucide-react';
-import { useFilteredProducts } from '@/lib/hooks';
-import ProductCard from './ProductCard';
-import type { Product, MarketCategory } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import { useState, useMemo } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Card, CardContent } from '@/components/ui/card';
+import { ShoppingCart, TrendingDown, Scale, Search, Info, Clock3 } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useKilerContext } from '@/context/KilerContext';
+import type { Product as ProductType, MarketCategory } from '@/lib/types';
+import { getProductImageUrl } from '@/lib/placeholder-images';
+import { formatTRY } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 interface MarketViewProps {
-  products: Product[];
+  products: ProductType[];
   categories: MarketCategory[];
   searchQuery: string;
   activeCategory: string;
-  onCategoryChange: (categoryId: string) => void;
+  onCategoryChange: (category: string) => void;
 }
 
-export default function MarketView({ products, categories, searchQuery, activeCategory, onCategoryChange }: MarketViewProps) {
-  const [marketSort, setMarketSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
+export default function MarketView({
+  products,
+  categories,
+  activeCategory,
+  onCategoryChange,
+}: MarketViewProps) {
+  const { getMinPriceData, lastSyncTime, cart, addToCart, flashingProducts } = useKilerContext();
+  const [imgError, setImgError] = useState<Record<string, boolean>>({});
 
-  const { getMinPriceData, lastSyncTime } = useKilerContext();
   const lastSyncLabel = useMemo(() => {
     if (!lastSyncTime) return null;
     const date = new Date(lastSyncTime);
@@ -29,94 +37,147 @@ export default function MarketView({ products, categories, searchQuery, activeCa
     return date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   }, [lastSyncTime]);
 
-  const filteredProducts = useFilteredProducts(products, searchQuery, activeCategory, marketSort, getMinPriceData, categories);
+  // Basit filtreleme - sadece category'ye göre
+  const filteredProducts = products.filter(p =>
+    activeCategory === 'all' || p.category === activeCategory
+  );
 
-  const activeCategoryName = useMemo(() => {
-    if (searchQuery) return `Arama Sonuçları: "${searchQuery}"`;
-    const category = categories.find(c => c.id === activeCategory);
-    return category ? category.name : "Tüm Ürünler";
-  }, [searchQuery, activeCategory, categories]);
+  const handleAddToCart = (e: React.MouseEvent, product: ProductType) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart(product);
+  };
 
   return (
-    <div className="flex flex-col md:flex-row h-full">
-      <div className="w-full md:w-64 flex-shrink-0 md:sticky md:top-0 z-20 bg-background pt-2 md:h-full md:max-h-full md:overflow-y-auto md:border-r border-border/60">
-        <div className="px-5 mt-4 mb-2">
-          <h3 className="text-xs font-black text-secondary-foreground uppercase tracking-widest mb-3 hidden md:block">Kategoriler</h3>
-          <div className="flex overflow-x-auto -mx-5 px-5 md:mx-0 md:px-0 gap-2 md:flex-col no-scrollbar pb-2 select-none">
-            {categories.map(cat => (
-              <button
-                key={cat.id}
-                onClick={() => onCategoryChange(cat.id)}
-                className={cn(
-                  'flex items-center gap-3 flex-shrink-0 md:w-full px-4 py-2.5 rounded-xl transition-all duration-300 font-bold text-sm active:scale-95',
-                  activeCategory === cat.id ? 'bg-primary text-primary-foreground shadow-md' : 'bg-card text-card-foreground border hover:border-primary/20 hover:bg-primary/5'
-                )}
-              >
-                <span className="text-xl">{cat.icon}</span> {cat.name}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="max-w-7xl mx-auto px-6 py-8">
+      {/* Kategori Filtreleri - Yatay kaydırılabilir */}
+      <div className="flex overflow-x-auto no-scrollbar pb-4 gap-2">
+        <Button
+          variant={activeCategory === 'all' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => onCategoryChange('all')}
+          className="rounded-full text-xs font-black"
+        >
+          Tümü
+        </Button>
+        {categories.slice(0, 5).map((cat) => (
+          <Button
+            key={cat.id}
+            variant={activeCategory === cat.id ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => onCategoryChange(cat.id)}
+            className="rounded-full text-xs font-black whitespace-nowrap"
+          >
+            <span className="mr-1">{cat.icon}</span>
+            {cat.name}
+          </Button>
+        ))}
       </div>
 
-      <div className="flex-1 p-5">
-        {!searchQuery && activeCategory === 'all' && (
-          <div className="mb-6 bg-gradient-to-r from-amber-400 to-orange-500 rounded-3xl p-5 shadow-lg shadow-orange-500/20 text-white flex items-center justify-between overflow-hidden relative select-none cursor-pointer hover:scale-[1.01] transition-transform">
-            <div className="absolute right-0 top-0 opacity-20 transform translate-x-4 -translate-y-4">
-              <Megaphone className="w-32 h-32 text-white/50 animate-pulse" />
-            </div>
-            <div className="relative z-10">
-              <span className="bg-white/20 px-2 py-1 rounded-[10px] text-[10px] font-black uppercase tracking-widest mb-2 inline-block shadow-sm">Haftanın Fırsatı</span>
-              <h2 className="text-2xl font-black leading-tight mb-1">Temel Gıdada<br />Dev İndirimler</h2>
-              <p className="text-sm font-medium text-amber-50">Marketleri kıyasla, en ucuzunu sepetine at.</p>
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-          <h2 className="text-2xl font-black text-foreground tracking-tight">{activeCategoryName}</h2>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase text-muted-foreground mr-1">Sırala:</span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-9 px-4 rounded-xl font-bold border-gray-200">
-                  {marketSort === 'price_asc' ? 'En Düşük Fiyat' : marketSort === 'price_desc' ? 'En Yüksek Fiyat' : 'Önerilen'}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="rounded-xl font-bold">
-                <DropdownMenuItem onClick={() => setMarketSort('default')}>Önerilen</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setMarketSort('price_asc')}>En Düşük Fiyat</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setMarketSort('price_desc')}>En Yüksek Fiyat</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-
-        <div className="mb-5 rounded-xl border border-border/70 bg-muted/40 px-4 py-3 flex items-center gap-2.5">
-          <Info className="w-4.5 h-4.5 text-foreground/70 flex-shrink-0" />
-          <p className="text-[13px] font-semibold text-foreground/80 leading-snug">
-            Fiyatlar marketlerde anlık değişebilir. Nihai fiyat satın alma sırasında market sitesinde kesinleşir.
-          </p>
-          {lastSyncLabel && (
-            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-card border px-2.5 py-1 text-[11px] font-black text-primary whitespace-nowrap">
-              <Clock3 className="w-3.5 h-3.5" />
-              Güncelleme: {lastSyncLabel}
-            </span>
-          )}
-        </div>
-
-        {filteredProducts.length === 0 ? (
-          <div className="py-16 flex flex-col items-center justify-center text-center bg-card rounded-3xl border">
-            <Search className="w-12 h-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-black text-foreground">Ürün bulunamadı</h3>
-            <p className="text-sm text-muted-foreground font-medium mt-1">Lütfen farklı bir kategori veya kelime deneyin.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filteredProducts.map(product => <ProductCard key={product.id} product={product} />)}
-          </div>
+      {/* Fiyat Bilgilendirme */}
+      <div className="mb-5 rounded-xl border border-border/70 bg-muted/40 px-4 py-3 flex items-center gap-2.5">
+        <Info className="w-4.5 h-4.5 text-foreground/70 flex-shrink-0" />
+        <p className="text-[13px] font-semibold text-foreground/80 leading-snug">
+          Fiyatlar marketlerde anlık değişebilir. Nihai fiyat satın alma sırasında market sitesinde kesinleşir.
+        </p>
+        {lastSyncLabel && (
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-card border px-2.5 py-1 text-[11px] font-black text-primary whitespace-nowrap">
+            <Clock3 className="w-3.5 h-3.5" />
+            {lastSyncLabel}
+          </span>
         )}
       </div>
+
+      {/* Ürünler */}
+      {filteredProducts.length === 0 ? (
+        <div className="text-center py-12 bg-card rounded-3xl border">
+          <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+          <p className="text-muted-foreground font-bold">Ürün bulunamadı.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+          {filteredProducts.map((product) => {
+            const { price: minPrice, oldPrice, market: bestMarket } = getMinPriceData(product.id);
+            const savings = oldPrice > minPrice ? ((oldPrice - minPrice) / oldPrice) * 100 : 0;
+            const unitPrice = minPrice > 0 && product.baseAmount > 0 ? minPrice / product.baseAmount : 0;
+            const isFlashing = flashingProducts.includes(product.id);
+            const cartItem = cart.find(c => c.product.id === product.id);
+            const imgSrc = imgError[product.id]
+              ? getProductImageUrl('p1')
+              : getProductImageUrl(product.image);
+
+            return (
+              <Link key={product.id} href={`/product/${product.id}`} className="block">
+                <Card className={cn(
+                  "mm-card overflow-hidden rounded-3xl border-border/50 hover:border-primary/50",
+                  isFlashing && 'border-primary/60 shadow-xl shadow-primary/15'
+                )}>
+                  <CardContent className="p-0">
+                    {/* Ürün Görseli */}
+                    <div className="relative h-40 w-full bg-gradient-to-br from-primary/5 to-accent/5 flex items-center justify-center">
+                      <Image
+                        src={imgSrc}
+                        alt={product.name}
+                        fill
+                        className="object-contain p-2"
+                        onError={() => setImgError(prev => ({ ...prev, [product.id]: true }))}
+                      />
+
+                      {/* Tasarruf Etiketi */}
+                      {savings > 0 && (
+                        <Badge className="absolute top-2 right-2 mm-badge bg-green-100 text-green-800">
+                          <TrendingDown className="w-3 h-3" />
+                          %{Math.round(savings)}
+                        </Badge>
+                      )}
+
+                      {/* Sepet Durumu */}
+                      {cartItem && (
+                        <div className="absolute bottom-2 right-2 bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs font-black">
+                          {cartItem.quantity} adet
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Ürün Bilgisi */}
+                    <div className="p-3">
+                      <h3 className="font-black text-sm leading-tight line-clamp-2 mb-1">
+                        {product.name}
+                      </h3>
+
+                      <div className="flex items-baseline gap-1 mb-2">
+                        <span className="text-lg font-black text-foreground">
+                          {formatTRY(minPrice)}
+                        </span>
+                        {unitPrice > 0 && (
+                          <span className="text-xs text-muted-foreground flex items-center">
+                            <Scale className="w-3 h-3 mr-0.5" />
+                            {formatTRY(unitPrice)}/{product.unitType}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <Badge variant="secondary" className="text-[10px] font-black px-2 py-1">
+                          {bestMarket || 'En Uygun'}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={(e) => handleAddToCart(e, product)}
+                        >
+                          <ShoppingCart className="w-4 h-4 text-primary" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

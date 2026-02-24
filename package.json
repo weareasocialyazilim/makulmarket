@@ -7,7 +7,10 @@
     "build": "NODE_ENV=production next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json"
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "scrape:daily": "cd scraper-service && python main.py",
+    "scrape:sync": "cd scraper-service && python -c \"import asyncio; from main import sync_all_markets; asyncio.run(sync_all_markets())\"",
+    "seed": "node scripts/seed-db.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^4.1.3",

@@ -144,3 +144,75 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 CREATE OR REPLACE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- 7. Markets Table
+CREATE TABLE markets (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  brand TEXT NOT NULL CHECK (brand IN ('sok', 'migros', 'a101', 'carrefour')),
+  latitude DOUBLE PRECISION NOT NULL,
+  longitude DOUBLE PRECISION NOT NULL,
+  delivery_radius_km INTEGER NOT NULL,
+  min_order_amount INTEGER NOT NULL DEFAULT 0,
+  has_online_support BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 8. Products Table (master product data)
+CREATE TABLE products (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT,
+  image_url TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 9. Prices Table (each product's price at each market)
+CREATE TABLE prices (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  market_id TEXT NOT NULL REFERENCES markets(id) ON DELETE CASCADE,
+  price NUMERIC(10,2) NOT NULL,
+  unit_price TEXT,
+  in_stock BOOLEAN NOT NULL DEFAULT true,
+  delivery_time_min INTEGER,
+  scraped_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(product_id, market_id)
+);
+
+-- 10. User Baskets (optional)
+CREATE TABLE user_baskets (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  items JSONB NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Indexes for performance
+CREATE INDEX idx_prices_product_market ON prices(product_id, market_id);
+CREATE INDEX idx_prices_scraped_at ON prices(scraped_at DESC);
+CREATE INDEX idx_markets_location ON markets(latitude, longitude);
+
+-- Enable RLS
+ALTER TABLE markets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE prices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_baskets ENABLE ROW LEVEL SECURITY;
+
+-- Public read access for markets, products, prices
+CREATE POLICY "Public markets access" ON markets FOR SELECT USING (true);
+CREATE POLICY "Public products access" ON products FOR SELECT USING (true);
+CREATE POLICY "Public prices access" ON prices FOR SELECT USING (true);
+
+-- User baskets policies
+CREATE POLICY "Users can view own baskets" ON user_baskets FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own baskets" ON user_baskets FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update own baskets" ON user_baskets FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete own baskets" ON user_baskets FOR DELETE USING (auth.uid() = user_id);
+
+-- Trigger for updated_at in user_baskets
+CREATE TRIGGER set_user_baskets_updated_at
+BEFORE UPDATE ON user_baskets
+FOR EACH ROW
+EXECUTE FUNCTION handle_updated_at();

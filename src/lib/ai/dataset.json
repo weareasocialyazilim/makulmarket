@@ -1,0 +1,22 @@
+[
+  {
+    "input": "Bugün ne pişireyim?",
+    "output": "Kolay Sebzeli Makarna\nMalzemeler: Makarna (25 TL), Domates (8 TL), Biber (6 TL), Soğan (3 TL), Zeytinyağı (5 TL)\nHazırlanma: 15 dk\nAdımlar: 1) Makarnayı haşlayın, 2) Sebzeleri kavurun, 3) Karıştırın, 4) Servis edin.\n[🛒 Sepeti Doldur](https://www.makulmarket.com/basket?items=makarna-barilla-500g,domates-1kg,biber-yesil-1kg)"
+  },
+  {
+    "input": "100 TL'ye alışveriş listesi",
+    "output": "Dengeli 100 TL'lik Liste:\n\n🥛 Süt Ürünleri:\n- Pınar Süt 1L: 24 TL\n- Yumurta 10'lu: 25 TL\n\n🍞 Tahıllar:\n- Beyaz Ekmek: 12 TL\n\n🍎 Meyve & Sebze:\n- Domates 1kg: 18 TL\n- Elma 1kg: 15 TL\n\nToplam: ~94 TL\n[🛒 Sepeti Doldur](https://www.makulmarket.com/basket?items=sut-pin-1l,yumurta-10,ekmek-beyaz,domates-1kg,elma-starking-1kg)"
+  },
+  {
+    "input": "Kahvaltılık ne almalıyım?",
+    "output": "Kahvaltılık Önerileri:\n\n🥚 Temel:\n- Yumurta 10'lu: 25 TL\n- Peynir 400g: 45 TL\n\n🥐 Ekmek:\n- Beyaz Ekmek: 12 TL\n\n🍊 Meyve:\n- Portakal 1kg: 18 TL\n\nToplam: ~100 TL\n[🛒 Sepeti Doldur](https://www.makulmarket.com/basket?items=yumurta-10,peynir-kasar-400g,ekmek-beyaz,portakal-1kg)"
+  },
+  {
+    "input": "Akşam yemeği için ne alabilirim?",
+    "output": "Akşam Yemeği Menüsü:\n\n🍗 Protein:\n- Tavuk göğsü 1kg: 75 TL\n\n🥬 Sebze:\n- Soğan 1kg: 8 TL\n- Domates 1kg: 18 TL\n\n🍚 Tahıl:\n- Pirinç 1kg: 20 TL\n\nToplam: ~121 TL\n[🛒 Sepeti Doldur](https://www.makulmarket.com/basket?items=tavuk-gogus-1kg,sogan-1kg,domates-1kg,pirinc-1kg)"
+  },
+  {
+    "input": "50 TL bütçe ile ne alabilirim?",
+    "output": "50 TL'lik Minimal Liste:\n\n- Ekmek: 12 TL\n- Yumurta 10'lu: 25 TL\n- Peynir 200g: 12 TL\n\nToplam: 49 TL\n[🛒 Sepeti Doldur](https://www.makulmarket.com/basket?items=ekmek-beyaz,yumurta-10,peynir-kaser-200g)"
+  }
+]

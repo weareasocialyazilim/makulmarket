@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Makul Market Assistant",
+  "version": "1.0",
+  "description": "Makul Market sepetinizi otomatik olarak market sitelerine ekler",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://www.migros.com.tr/*",
+    "*://www.sokmarket.com.tr/*",
+    "*://www.a101.com.tr/*",
+    "*://www.carrefoursa.com.tr/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.migros.com.tr/*",
+        "*://www.sokmarket.com.tr/*",
+        "*://www.a101.com.tr/*",
+        "*://www.carrefoursa.com.tr/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "icons": {
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  }
+}
