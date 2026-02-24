@@ -17,8 +17,8 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(145deg, #9fd6b4 0%, #4f8b6a 100%)',
-          color: '#0f2e1f',
+          background: 'linear-gradient(145deg, #f7f6f2 0%, #8eb69b 100%)',
+          color: '#2f3b33',
           borderRadius: 96,
           fontSize: 220,
           fontWeight: 900,
@@ -31,4 +31,3 @@ export default function Icon() {
     { ...size }
   );
 }
-

@@ -18,8 +18,8 @@ export default function OpenGraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '56px 64px',
-          background: 'linear-gradient(135deg, #edf8ef 0%, #b8e0c5 45%, #79b690 100%)',
-          color: '#163829',
+          background: 'linear-gradient(135deg, #f7f6f2 0%, #edf6ef 45%, #8eb69b 100%)',
+          color: '#2f3b33',
           fontFamily: 'Arial, sans-serif',
         }}
       >
@@ -29,8 +29,8 @@ export default function OpenGraphImage() {
               width: 88,
               height: 88,
               borderRadius: 24,
-              background: '#2f6d4f',
-              color: 'white',
+              background: '#8eb69b',
+              color: '#2f3b33',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -49,7 +49,7 @@ export default function OpenGraphImage() {
             <br />
             Kâr Et
           </div>
-          <div style={{ fontSize: 34, opacity: 0.9 }}>
+          <div style={{ fontSize: 34, opacity: 0.92 }}>
             En uygun market sepeti ve yapay zeka destekli tarifler tek platformda.
           </div>
         </div>
@@ -62,4 +62,3 @@ export default function OpenGraphImage() {
     { ...size }
   );
 }
-
