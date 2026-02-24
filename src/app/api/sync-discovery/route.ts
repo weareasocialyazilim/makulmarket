@@ -1,92 +1,105 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabaseAdmin } from '@/lib/supabase-admin';
 
-// Reusing the interface from market-search
 interface UnifiedProductResult {
-    id: string;
-    title: string;
-    brand?: string;
-    market: string;
-    price: number;
-    volume?: string;
-    unitPrice?: string;
-    imageUrl?: string;
-    source: 'marketfiyati' | 'scraper';
+  id: string;
+  title: string;
+  brand?: string;
+  market: string;
+  price: number;
+  volume?: string;
+  unitPrice?: string;
+  imageUrl?: string;
+  source: 'marketfiyati' | 'scraper';
 }
 
 const DISCOVERY_KEYWORDS = ['Süt', 'Ekmek', 'Yumurta', 'Peynir', 'Patates', 'Domates', 'Sıvı Yağ', 'Şeker', 'Çay', 'Makarna'];
 
+async function runSync(request: Request) {
+  const requestUrl = new URL(request.url);
+  const secret = requestUrl.searchParams.get('secret');
+
+  if (process.env.NODE_ENV === 'production' && secret !== process.env.API_SECRET) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json(
+      { error: 'SUPABASE_SERVICE_ROLE_KEY eksik. Sync işlemi yazma yapamaz.' },
+      { status: 500 }
+    );
+  }
+
+  try {
+    const allDiscoveryProducts: UnifiedProductResult[] = [];
+    const apiBaseUrl = process.env.API_BASE_URL || requestUrl.origin;
+
+    for (const q of DISCOVERY_KEYWORDS) {
+      try {
+        const res = await fetch(`${apiBaseUrl}/api/market-search?q=${encodeURIComponent(q)}`, {
+          cache: 'no-store',
+        });
+
+        if (!res.ok) {
+          console.error(`Discovery keyword failed: ${q}, status=${res.status}`);
+          continue;
+        }
+
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          allDiscoveryProducts.push(...data.results.slice(0, 3));
+        }
+      } catch (err) {
+        console.error(`Error syncing keyword ${q}:`, err);
+      }
+    }
+
+    if (allDiscoveryProducts.length === 0) {
+      return NextResponse.json({
+        success: false,
+        message: 'No products found to sync',
+      });
+    }
+
+    const syncTime = new Date().toISOString();
+    const supabaseData = allDiscoveryProducts.map((p) => ({
+      id: p.id,
+      title: p.title,
+      brand: p.brand,
+      market: p.market,
+      price: p.price,
+      volume: p.volume,
+      unit_price: p.unitPrice,
+      image_url: p.imageUrl,
+      source: p.source,
+      synced_at: syncTime,
+    }));
+
+    const { error: upsertError } = await supabaseAdmin
+      .from('discovery_products')
+      .upsert(supabaseData, { onConflict: 'id' });
+
+    if (upsertError) {
+      throw upsertError;
+    }
+
+    return NextResponse.json({
+      success: true,
+      count: allDiscoveryProducts.length,
+      uniqueCount: new Set(allDiscoveryProducts.map((p) => p.id)).size,
+      syncedAt: syncTime,
+      apiBaseUrlUsed: apiBaseUrl,
+    });
+  } catch (error) {
+    console.error('Sync Discovery Error:', error);
+    return NextResponse.json({ error: 'Sync failed' }, { status: 500 });
+  }
+}
+
+export async function GET(request: Request) {
+  return runSync(request);
+}
+
 export async function POST(request: Request) {
-    // Basic security check
-    const { searchParams } = new URL(request.url);
-    const secret = searchParams.get('secret');
-    if (secret !== process.env.API_SECRET && process.env.NODE_ENV === 'production') {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    try {
-        console.log('Starting Daily Discovery Sync (Supabase)...');
-        const allDiscoveryProducts: UnifiedProductResult[] = [];
-
-        // Use environment variable for internal API calls in production
-        const apiBaseUrl = process.env.API_BASE_URL || 'http://127.0.0.1:9002';
-
-        // For each keyword, fetch top 3 results
-        for (const q of DISCOVERY_KEYWORDS) {
-            try {
-                // Call internal market-search logic
-                const res = await fetch(`${apiBaseUrl}/api/market-search?q=${encodeURIComponent(q)}`, {
-                    cache: 'no-store'
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.results && data.results.length > 0) {
-                        // Take top 3 for discovery
-                        allDiscoveryProducts.push(...data.results.slice(0, 3));
-                    }
-                }
-            } catch (err) {
-                console.error(`Error syncing keyword ${q}:`, err);
-            }
-        }
-
-        if (allDiscoveryProducts.length > 0) {
-            const syncTime = new Date().toISOString();
-
-            // Transform data for Supabase (naming conventions)
-            const supabaseData = allDiscoveryProducts.map(p => ({
-                id: p.id,
-                title: p.title,
-                brand: p.brand,
-                market: p.market,
-                price: p.price,
-                volume: p.volume,
-                unit_price: p.unitPrice,
-                image_url: p.imageUrl,
-                source: p.source,
-                synced_at: syncTime
-            }));
-
-            // Upsert into Supabase
-            const { error: upsertError } = await supabase
-                .from('discovery_products')
-                .upsert(supabaseData, { onConflict: 'id' });
-
-            if (upsertError) {
-                throw upsertError;
-            }
-
-            return NextResponse.json({
-                success: true,
-                count: allDiscoveryProducts.length,
-                syncedAt: syncTime
-            });
-        }
-
-        return NextResponse.json({ success: false, message: 'No products found to sync' });
-
-    } catch (error) {
-        console.error('Sync Discovery Error (Supabase):', error);
-        return NextResponse.json({ error: 'Sync failed' }, { status: 500 });
-    }
+  return runSync(request);
 }

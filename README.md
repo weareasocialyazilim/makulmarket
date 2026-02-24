@@ -67,6 +67,7 @@ Gerekli minimum değerler:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://obzraroqalbeeluxcuic.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 ```
 
 ### 6. GitHub Ayarları (Secrets/Variables)
@@ -74,6 +75,7 @@ GitHub Actions veya deploy pipeline kullanıyorsanız repository ayarlarında ş
 
 `Secrets`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
 - `API_SECRET`
 - `QWEN_API_KEY`
 
@@ -81,6 +83,19 @@ GitHub Actions veya deploy pipeline kullanıyorsanız repository ayarlarında ş
 - `NEXT_PUBLIC_SUPABASE_URL` = `https://obzraroqalbeeluxcuic.supabase.co`
 - `API_BASE_URL` = `http://127.0.0.1:9002` (veya production API URL)
 - `SCRAPER_SERVICE_URL` = `http://127.0.0.1:8000` (veya production scraper URL)
+
+### 7. Discovery Ürünlerini Doldurma (Sync)
+Canlıda ürün görünmesi için sync endpoint'ini en az bir kez çalıştırın:
+
+```bash
+curl -X POST "https://www.makulmarket.com/api/sync-discovery?secret=YOUR_API_SECRET"
+```
+
+Vercel Cron için aynı endpoint `GET` ile de çalışır:
+
+```bash
+https://www.makulmarket.com/api/sync-discovery?secret=YOUR_API_SECRET
+```
 
 ---
 
