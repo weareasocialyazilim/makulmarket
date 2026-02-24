@@ -119,6 +119,12 @@ const inferMarketCategory = (name: string) => {
   return 'Tüm Ürünler';
 };
 
+const isSuspiciousProductText = (value: string) => {
+  const v = normalizeText(value);
+  if (!v) return true;
+  return /(create table|drop table|alter table|insert into|delete from|select \*|grant |revoke )/.test(v);
+};
+
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
@@ -248,7 +254,9 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
         if (discoveryData && discoveryData.length > 0) {
           const productsFromDb: Product[] = [];
           discoveryData.forEach(item => {
+            if (isSuspiciousProductText(item.title || '')) return;
             const productName = buildDisplayName(item.brand, item.title);
+            if (isSuspiciousProductText(productName)) return;
             productsFromDb.push({
               id: item.id,
               name: productName,
@@ -672,7 +680,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       if (!response.ok) throw new Error('Arama yapılamadı');
 
       const data = await response.json();
-      const results = data.results || [];
+      const results = (data.results || []).filter((item: any) => !isSuspiciousProductText(item.title || ''));
 
       // Map unified results to our Product and PriceMatrix format
       const newLiveProducts: Product[] = [];
