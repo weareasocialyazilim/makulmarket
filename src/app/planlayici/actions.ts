@@ -117,36 +117,53 @@ Kurallar:
 
   let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
-    const controller = new AbortController();
-    timeout = setTimeout(() => controller.abort(), 12000);
+    const baseModel = process.env.QWEN_MODEL?.trim() || 'qwen-plus';
+    const modelsToTry = Array.from(new Set([baseModel, 'qwen-turbo']));
+    let data: any = null;
 
-    const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'qwen-plus',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.5,
-        response_format: { type: 'json_object' },
-      }),
-      signal: controller.signal,
-    });
+    for (const model of modelsToTry) {
+      const controller = new AbortController();
+      timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt },
+            ],
+            temperature: 0.4,
+            response_format: { type: 'json_object' },
+          }),
+          signal: controller.signal,
+        });
 
-    clearTimeout(timeout);
-    timeout = null;
+        clearTimeout(timeout);
+        timeout = null;
 
-    if (!response.ok) {
+        if (!response.ok) continue;
+        data = await response.json();
+        if (data?.choices?.[0]?.message?.content) break;
+      } catch {
+        // bir sonraki modeli dene
+      } finally {
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = null;
+        }
+      }
+    }
+
+    if (!data?.choices?.[0]?.message?.content) {
       const meals = fallbackMeals(planText);
       return { ok: false, error: 'Şef yanıtı alınamadı. Fallback plan kullanıldı.', meals, source: 'fallback' };
     }
 
-    const data = await response.json();
     const content = data?.choices?.[0]?.message?.content;
     const raw = typeof content === 'string' ? JSON.parse(content) : content;
     const meals = normalizeMeals(raw, planText);

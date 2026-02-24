@@ -15,6 +15,7 @@ type BasketLine = {
   amount: number;
   unit: string;
   product: Product | null;
+  packagesToBuy: number;
 };
 
 const ALIASES: Record<string, string[]> = {
@@ -43,6 +44,36 @@ const slug = (v: string) =>
 const STOP_WORDS = new Set([
   've', 'ile', 'icin', 'için', 'ya', 'da', 'tarif', 'tarifi', 'yemek', 'listesi', 'liste', 'ki',
 ]);
+
+const normalizeUnit = (unit: string) => {
+  const u = slug(unit);
+  if (u === 'lt') return 'l';
+  return u;
+};
+
+const estimatePackagesForLine = (line: { amount: number; unit: string; product: Product | null }) => {
+  if (!line.product) return 0;
+  const amount = Math.max(0, Number(line.amount) || 0);
+  if (!amount) return 1;
+
+  const reqUnit = normalizeUnit(line.unit || 'adet');
+  const product = line.product;
+
+  if (product.unitType === 'adet') return Math.max(1, Math.ceil(amount));
+
+  let requiredBaseAmount = amount;
+  if (product.unitType === 'kg') {
+    if (reqUnit === 'g') requiredBaseAmount = amount / 1000;
+    else if (reqUnit === 'kg') requiredBaseAmount = amount;
+    else return 1;
+  } else if (product.unitType === 'L') {
+    if (reqUnit === 'ml') requiredBaseAmount = amount / 1000;
+    else if (reqUnit === 'l') requiredBaseAmount = amount;
+    else return 1;
+  }
+
+  return Math.max(1, Math.ceil(requiredBaseAmount / Math.max(0.0001, product.baseAmount)));
+};
 
 const expandTokens = (v: string) => {
   const base = slug(v).split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
@@ -113,14 +144,24 @@ export default function PlannerView() {
 
       products.forEach((p) => {
         const n = slug(p.name);
+        const words = n.split(/[^a-z0-9]+/).filter(Boolean);
         const score = tokens.reduce((sum, t) => {
-          if (n === t) return sum + 4;
-          if (n.startsWith(t) || t.startsWith(n)) return sum + 3;
+          if (n === t) return sum + 7;
+          if (words.includes(t)) return sum + 5;
+          if (n.startsWith(t) || t.startsWith(n)) return sum + 4;
           if (n.includes(t)) return sum + 2;
           return sum;
         }, 0);
-        if (score > bestScore) {
-          bestScore = score;
+
+        const pilavBoost =
+          tokens.includes('pilav') && (n.includes('pirinc') || n.includes('baldo') || n.includes('pilavlik'))
+            ? 4
+            : 0;
+        const sutBoost = tokens.includes('sut') && n.includes('sut') ? 3 : 0;
+        const domatesBoost = tokens.includes('domates') && n.includes('domates') ? 3 : 0;
+        const totalScore = score + pilavBoost + sutBoost + domatesBoost;
+        if (totalScore > bestScore) {
+          bestScore = totalScore;
           best = p;
         }
       });
@@ -132,19 +173,24 @@ export default function PlannerView() {
       amount: it.amount,
       unit: it.unit,
       product: findBestProduct(it.name),
+      packagesToBuy: 1,
     }));
   }, [inputText, products]);
 
+  const linesWithQuantity = useMemo(() => {
+    return lines.map((line) => ({ ...line, packagesToBuy: estimatePackagesForLine(line) }));
+  }, [lines]);
+
   const totals = useMemo(() => {
-    const matched = lines.filter((l) => !!l.product);
-    const unmatched = lines.filter((l) => !l.product);
+    const matched = linesWithQuantity.filter((l) => !!l.product);
+    const unmatched = linesWithQuantity.filter((l) => !l.product);
     const estimatedTotal = matched.reduce((sum, l) => {
       if (!l.product) return sum;
       const { price } = getMinPriceData(l.product.id);
-      return sum + price;
+      return sum + (price * l.packagesToBuy);
     }, 0);
     return { matched, unmatched, estimatedTotal };
-  }, [lines, getMinPriceData]);
+  }, [linesWithQuantity, getMinPriceData]);
 
   const prepareSmartBasket = () => {
     if (!totals.matched.length) {
@@ -155,14 +201,20 @@ export default function PlannerView() {
     totals.matched.forEach((m) => {
       if (m.product) unique.set(m.product.id, m.product);
     });
-    unique.forEach((p) => addToCart(p, 1));
+    totals.matched.forEach((line) => {
+      if (!line.product) return;
+      addToCart(line.product, line.packagesToBuy);
+    });
     toast({ title: 'Akıllı Sepet Hazır', description: `${unique.size} ürün sepete eklendi.` });
   };
 
   const addSingleLineToCart = (line: BasketLine) => {
     if (!line.product) return;
-    addToCart(line.product, 1);
-    toast({ title: 'Ürün Eklendi', description: `${line.product.name} sepete eklendi.` });
+    addToCart(line.product, line.packagesToBuy);
+    toast({
+      title: 'Ürün Eklendi',
+      description: `${line.product.name} (${line.packagesToBuy} adet/paket) sepete eklendi.`,
+    });
   };
 
   const parseWithAi = async () => {
@@ -229,7 +281,7 @@ export default function PlannerView() {
         </div>
       </section>
 
-      {!!lines.length && (
+      {!!linesWithQuantity.length && (
         <section className="rounded-3xl border bg-card p-4 sm:p-6 shadow-sm space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-lg sm:text-xl font-black">Eşleşen Malzemeler</h2>
@@ -244,9 +296,14 @@ export default function PlannerView() {
               <div key={`m-${idx}`} className="flex items-center justify-between gap-3 rounded-xl border p-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold">{l.ingredientName} ({l.amount} {l.unit}) → {l.product?.name}</p>
+                  <p className="text-[11px] text-muted-foreground font-semibold mt-0.5">
+                    Önerilen alım: {l.packagesToBuy} adet/paket
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-black text-primary whitespace-nowrap">{l.product ? formatTRY(getMinPriceData(l.product.id).price) : '-'}</p>
+                  <p className="text-sm font-black text-primary whitespace-nowrap">
+                    {l.product ? formatTRY(getMinPriceData(l.product.id).price * l.packagesToBuy) : '-'}
+                  </p>
                   <Button
                     type="button"
                     size="sm"
