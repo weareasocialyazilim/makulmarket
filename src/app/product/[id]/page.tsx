@@ -1,87 +1,84 @@
-// src/app/product/[id]/page.tsx
 "use client";
 
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ShoppingCart, TrendingDown, Star, Truck, Shield } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import SmartCard from '@/components/ui/SmartCard';
-import { CONTENT_STRINGS } from '@/lib/content/strings';
-import { MetaGenerator } from '@/lib/seo/meta-generator';
-import SEOHead from '@/components/seo/SEOHead';
-import { useHaptic } from '@/hooks/useHaptic';
-import { withAudioFeedback } from '@/lib/audio-feedback';
-import { useRouter } from 'next/navigation';
+import { useMemo } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ShoppingCart, TrendingDown, Star, Truck, Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import SmartCard from "@/components/ui/SmartCard";
+import { CONTENT_STRINGS } from "@/lib/content/strings";
+import { MetaGenerator } from "@/lib/seo/meta-generator";
+import SEOHead from "@/components/seo/SEOHead";
+import { useHaptic } from "@/hooks/useHaptic";
+import { withAudioFeedback } from "@/lib/audio-feedback";
+import { useKilerContext } from "@/context/KilerContext";
+import { getProductImageUrl } from "@/lib/placeholder-images";
+import { formatTRY } from "@/lib/utils";
+import { MARKETS } from "@/lib/data";
 
-interface PriceInfo {
-  market: string;
-  price: number;
-  unitPrice?: string;
-  deliveryTime: string;
-  rating?: number;
-}
+type RouteParams = { id: string };
 
-interface ProductDetail {
-  id: string;
-  name: string;
-  description: string;
-  image?: string;
-  prices: PriceInfo[];
-  savings: number;
-  category?: string;
-}
-
-export default function ProductDetailPage({ params }: { params: { id: string } }) {
-  const [product, setProduct] = useState<ProductDetail | null>(null);
-  const [meta, setMeta] = useState(MetaGenerator.generateHomePage());
-  const { impactMedium, notificationSuccess } = useHaptic();
+export default function ProductDetailPage({ params }: { params: RouteParams }) {
   const router = useRouter();
+  const { impactMedium, notificationSuccess } = useHaptic();
+  const { products, priceMatrix, addToCart } = useKilerContext();
 
-  useEffect(() => {
-    // Mock product data - Gerçek veri API'den gelecek
-    const mockProduct: ProductDetail = {
-      id: params.id,
-      name: "Pınar Tam Yağlı Süt 1L",
-      description: "Her gün taze, her damlası lezzet. Pınar Tam Yağlı Süt, günlük beslenmenizin vazgeçilmezi. Yüksek kaliteli süt proteinleri ile enerjinizi destekler.",
-      image: "/products/sut.jpg",
-      category: "Süt ve Süt Ürünleri",
-      savings: 12,
-      prices: [
-        { market: "Migros", price: 24.50, unitPrice: "24.50 TL/L", deliveryTime: "45 dk", rating: 4.5 },
-        { market: "Şok", price: 22.90, unitPrice: "22.90 TL/L", deliveryTime: "60 dk", rating: 4.2 },
-        { market: "A101", price: 23.80, unitPrice: "23.80 TL/L", deliveryTime: "50 dk", rating: 4.3 },
-        { market: "Carrefour", price: 25.90, unitPrice: "25.90 TL/L", deliveryTime: "30 dk", rating: 4.7 }
-      ]
-    };
+  const product = useMemo(
+    () => products.find((p) => String(p.id) === String(params.id)),
+    [products, params.id]
+  );
 
-    setProduct(mockProduct);
+  const marketPrices = useMemo(() => {
+    if (!product) return [];
+    const byMarket = priceMatrix[product.id] || {};
 
-    // SEO meta oluştur
-    const minPrice = Math.min(...mockProduct.prices.map(p => p.price));
-    const maxPrice = Math.max(...mockProduct.prices.map(p => p.price));
-    const productMeta = MetaGenerator.generateProductPage(mockProduct.name, minPrice, maxPrice);
-    setMeta(productMeta);
-  }, [params.id]);
+    return Object.entries(byMarket)
+      .map(([marketId, data]) => {
+        const marketDef = MARKETS.find((m) => m.id === marketId);
+        return {
+          market: marketDef?.name || marketId,
+          price: Number(data.price) || 0,
+          unitPrice: product.baseAmount > 0 ? `${formatTRY((Number(data.price) || 0) / product.baseAmount)}/${product.unitType}` : undefined,
+          deliveryTime: "30-60 dk",
+          rating: 4.3,
+          url: data.url || marketDef?.url || "",
+        };
+      })
+      .filter((x) => x.price > 0)
+      .sort((a, b) => a.price - b.price);
+  }, [priceMatrix, product]);
+
+  const cheapestPrice = marketPrices.length ? marketPrices[0].price : 0;
+  const highestPrice = marketPrices.length ? marketPrices[marketPrices.length - 1].price : 0;
+  const savings = highestPrice > cheapestPrice ? highestPrice - cheapestPrice : 0;
+
+  const meta = useMemo(() => {
+    if (!product) return MetaGenerator.generateHomePage();
+    return MetaGenerator.generateProductPage(product.name, cheapestPrice, highestPrice || cheapestPrice);
+  }, [product, cheapestPrice, highestPrice]);
 
   const handleAddToBasket = withAudioFeedback(() => {
+    if (!product) return;
+    addToCart(product);
     notificationSuccess();
-    console.log('Sepete eklendi');
-  }, 'success');
+  }, "success");
 
   const handleBuy = withAudioFeedback(() => {
     impactMedium();
-    console.log('Satın al');
-  }, 'click');
+    const bestUrl = marketPrices[0]?.url;
+    if (bestUrl) window.open(bestUrl, "_blank", "noopener,noreferrer");
+  }, "click");
 
   if (!product) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Yükleniyor...</div>
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-muted-foreground font-bold mb-4">Ürün detayı bulunamadı.</p>
+          <Button onClick={() => router.push("/")}>Ana Sayfaya Dön</Button>
+        </div>
       </div>
     );
   }
-
-  const cheapestPrice = Math.min(...product.prices.map(p => p.price));
-  const cheapestMarket = product.prices.find(p => p.price === cheapestPrice);
 
   return (
     <>
@@ -91,76 +88,74 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         productData={{
           name: product.name,
           minPrice: cheapestPrice,
-          maxPrice: Math.max(...product.prices.map(p => p.price))
+          maxPrice: highestPrice || cheapestPrice,
         }}
       />
 
       <div className="min-h-screen bg-background">
         <div className="max-w-4xl mx-auto px-4 py-6">
-          {/* Geri Butonu */}
           <Button
             variant="ghost"
             className="mb-4 -ml-2"
             onClick={() => {
-              if (typeof window !== 'undefined' && window.history.length > 1) {
+              if (typeof window !== "undefined" && window.history.length > 1) {
                 router.back();
                 return;
               }
-              router.push('/');
+              router.push("/");
             }}
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Geri Dön
           </Button>
 
-          {/* Ürün Başlığı */}
-          <div className="mb-6">
-            {product.category && (
-              <span className="text-sm font-medium text-muted-foreground mb-2 block">
-                {product.category}
-              </span>
-            )}
-            <h1 className="text-3xl md:text-4xl font-black text-foreground mb-3">
-              {product.name}
-            </h1>
-            <p className="text-muted-foreground text-lg leading-relaxed">
-              {product.description}
-            </p>
+          <div className="grid gap-6 md:grid-cols-[300px_1fr] mb-6">
+            <div className="rounded-2xl border bg-card p-4 flex items-center justify-center">
+              <Image
+                src={getProductImageUrl(product.image)}
+                alt={product.name}
+                width={260}
+                height={260}
+                className="object-contain"
+              />
+            </div>
+            <div>
+              <span className="text-sm font-medium text-muted-foreground mb-2 block">{product.category}</span>
+              <h1 className="text-3xl md:text-4xl font-black text-foreground mb-3">{product.name}</h1>
+              <p className="text-muted-foreground text-lg leading-relaxed">{product.description}</p>
+            </div>
           </div>
 
-          {/* Tasarruf Badge */}
-          {product.savings > 0 && (
+          {savings > 0 && (
             <div className="inline-flex items-center gap-2 bg-success/10 text-success px-4 py-2 rounded-full mb-6">
               <TrendingDown className="w-5 h-5" />
-              <span className="font-black">
-                {CONTENT_STRINGS.productCard.savingsBadge(product.savings)} tasarruf
-              </span>
+              <span className="font-black">{CONTENT_STRINGS.productCard.savingsBadge(savings)} tasarruf</span>
             </div>
           )}
 
-          {/* Fiyat Karşılaştırması */}
           <SmartCard tilt={false} float={false} className="mb-6">
             <div className="p-5">
-              <h2 className="font-black text-lg mb-4 text-foreground">
-                Market Fiyatları
-              </h2>
+              <h2 className="font-black text-lg mb-4 text-foreground">Market Fiyatları</h2>
 
               <div className="space-y-3">
-                {product.prices
-                  .sort((a, b) => a.price - b.price)
-                  .map((price, index) => (
+                {marketPrices.length === 0 ? (
+                  <div className="p-4 rounded-xl bg-muted/40 text-sm text-muted-foreground">
+                    Bu ürün için henüz market fiyatı bulunamadı.
+                  </div>
+                ) : (
+                  marketPrices.map((price, index) => (
                     <div
-                      key={price.market}
+                      key={`${price.market}-${index}`}
                       className={`flex justify-between items-center p-4 rounded-xl transition-all ${
-                        index === 0
-                          ? 'bg-success/10 border-2 border-success/30'
-                          : 'bg-surface-1 hover:bg-surface-2'
+                        index === 0 ? "bg-success/10 border-2 border-success/30" : "bg-surface-1 hover:bg-surface-2"
                       }`}
                     >
                       <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-black ${
-                          index === 0 ? 'bg-success text-white' : 'bg-primary/10 text-primary'
-                        }`}>
+                        <div
+                          className={`w-12 h-12 rounded-full flex items-center justify-center font-black ${
+                            index === 0 ? "bg-success text-white" : "bg-primary/10 text-primary"
+                          }`}
+                        >
                           {price.market[0]}
                         </div>
                         <div>
@@ -170,36 +165,29 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                               <Truck className="w-3 h-3" />
                               {price.deliveryTime}
                             </span>
-                            {price.rating && (
-                              <span className="flex items-center gap-1">
-                                <Star className="w-3 h-3 fill-warning text-warning" />
-                                {price.rating}
-                              </span>
-                            )}
+                            <span className="flex items-center gap-1">
+                              <Star className="w-3 h-3 fill-warning text-warning" />
+                              {price.rating}
+                            </span>
                           </div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className={`font-black text-xl ${
-                          index === 0 ? 'text-success' : 'text-foreground'
-                        }`}>
+                        <div className={`font-black text-xl ${index === 0 ? "text-success" : "text-foreground"}`}>
                           {CONTENT_STRINGS.productCard.bestPrice(price.price)}
                         </div>
-                        {price.unitPrice && (
-                          <div className="text-xs text-muted-foreground">
-                            {price.unitPrice}
-                          </div>
-                        )}
+                        {price.unitPrice && <div className="text-xs text-muted-foreground">{price.unitPrice}</div>}
                       </div>
                     </div>
-                  ))}
+                  ))
+                )}
               </div>
 
-              {/* Action Buttons */}
               <div className="flex gap-3 mt-6">
                 <Button
                   onClick={handleAddToBasket}
                   className="flex-1 rounded-xl font-black bg-primary hover:bg-primary/90"
+                  disabled={!marketPrices.length}
                 >
                   <ShoppingCart className="w-4 h-4 mr-2" />
                   {CONTENT_STRINGS.basket.addToCart}
@@ -207,6 +195,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 <Button
                   onClick={handleBuy}
                   className="flex-1 rounded-xl font-black bg-gradient-to-r from-accent to-accent/80"
+                  disabled={!marketPrices.length}
                 >
                   {CONTENT_STRINGS.productCard.buyBest}
                 </Button>
@@ -214,7 +203,6 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
             </div>
           </SmartCard>
 
-          {/* Güvenceler */}
           <div className="grid grid-cols-2 gap-3">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-1">
               <Shield className="w-5 h-5 text-success" />
@@ -230,3 +218,4 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
     </>
   );
 }
+
