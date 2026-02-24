@@ -66,7 +66,19 @@ async function runSync(request: Request) {
     }
 
     const syncTime = new Date().toISOString();
-    const supabaseData = allDiscoveryProducts.map((p) => ({
+
+    // Prevent duplicate primary keys in the same upsert payload.
+    // Same product id can be collected under multiple keywords.
+    const dedupedById = new Map<string, UnifiedProductResult>();
+    for (const product of allDiscoveryProducts) {
+      const existing = dedupedById.get(product.id);
+      if (!existing || product.price < existing.price) {
+        dedupedById.set(product.id, product);
+      }
+    }
+
+    const dedupedProducts = Array.from(dedupedById.values());
+    const supabaseData = dedupedProducts.map((p) => ({
       id: p.id,
       title: p.title,
       brand: p.brand,
@@ -89,14 +101,16 @@ async function runSync(request: Request) {
 
     return NextResponse.json({
       success: true,
-      count: allDiscoveryProducts.length,
-      uniqueCount: new Set(allDiscoveryProducts.map((p) => p.id)).size,
+      count: dedupedProducts.length,
+      rawCount: allDiscoveryProducts.length,
+      uniqueCount: dedupedProducts.length,
       syncedAt: syncTime,
       apiBaseUrlUsed: apiBaseUrl,
     });
   } catch (error) {
     console.error('Sync Discovery Error:', error);
-    return NextResponse.json({ error: 'Sync failed' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: 'Sync failed', detail: message }, { status: 500 });
   }
 }
 
