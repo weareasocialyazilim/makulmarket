@@ -54,8 +54,8 @@ export default function Header() {
 
   const topTabs = [
     { name: 'Market', href: '/' },
-    { name: 'Tarifler', href: '/tarifler' },
     { name: 'Akıllı Sepet', href: '/planlayici' },
+    { name: 'Tarifler', href: '/tarifler' },
     { name: 'Profil', href: '/profil' },
   ];
 

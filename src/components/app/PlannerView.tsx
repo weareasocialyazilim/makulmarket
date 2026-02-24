@@ -43,7 +43,16 @@ const slug = (v: string) =>
 
 const STOP_WORDS = new Set([
   've', 'ile', 'icin', 'için', 'ya', 'da', 'tarif', 'tarifi', 'yemek', 'listesi', 'liste', 'ki',
+  'su', 'bardagi', 'bardağı', 'yemek', 'kasigi', 'kaşığı', 'tatli', 'tatlı', 'cay', 'çay', 'bas', 'baş',
 ]);
+
+const NON_FOOD_REGEX = /(deterjan|sabun|sampuan|şampuan|temizlik|deodorant|parfum|parfüm|krem|bakim|bakım|dis macunu|çamasir|çamaşır|yumusatici|yumuşatıcı|cop|çöp|bez)/;
+
+const stripLeadingMeasureWords = (input: string) => {
+  return input
+    .replace(/^\s*(su\s+barda[ğg][ıi]|yemek\s+kaş[ıi][ğg][ıi]|tatl[ıi]\s+kaş[ıi][ğg][ıi]|çay\s+kaş[ıi][ğg][ıi]|kase|paket|adet|baş|dilim)\s+/i, '')
+    .trim();
+};
 
 const normalizeUnit = (unit: string) => {
   const u = slug(unit);
@@ -111,14 +120,14 @@ const parseIngredients = (text: string): Array<{ name: string; amount: number; u
   });
 
   const parsed = expandedChunks.map((raw) => {
-    const amountMatch = raw.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|lt|l|ml|adet)?\s+(.+)$/i);
+    const amountMatch = raw.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|lt|l|ml|adet|su\s+barda[ğg][ıi]|yemek\s+kaş[ıi][ğg][ıi]|tatl[ıi]\s+kaş[ıi][ğg][ıi]|çay\s+kaş[ıi][ğg][ıi]|kase|paket|baş|dilim)?\s+(.+)$/i);
     if (!amountMatch) {
-      return { name: raw, amount: 1, unit: 'adet' };
+      return { name: stripLeadingMeasureWords(raw), amount: 1, unit: 'adet' };
     }
     const amount = Number(amountMatch[1].replace(',', '.')) || 1;
     const unitRaw = (amountMatch[2] || 'adet').toLowerCase();
     const unit = unitRaw === 'lt' ? 'l' : unitRaw;
-    const name = amountMatch[3];
+    const name = stripLeadingMeasureWords(amountMatch[3]);
     return { name, amount, unit };
   });
 
@@ -139,12 +148,15 @@ export default function PlannerView() {
 
     const findBestProduct = (name: string): Product | null => {
       const tokens = expandTokens(name);
+      const ingredientSlug = slug(name);
+      const ingredientLooksFood = !NON_FOOD_REGEX.test(ingredientSlug);
       let best: Product | null = null;
       let bestScore = -1;
 
       products.forEach((p) => {
         const n = slug(p.name);
         const words = n.split(/[^a-z0-9]+/).filter(Boolean);
+        const productLooksNonFood = NON_FOOD_REGEX.test(n);
         const score = tokens.reduce((sum, t) => {
           if (n === t) return sum + 7;
           if (words.includes(t)) return sum + 5;
@@ -159,13 +171,15 @@ export default function PlannerView() {
             : 0;
         const sutBoost = tokens.includes('sut') && n.includes('sut') ? 3 : 0;
         const domatesBoost = tokens.includes('domates') && n.includes('domates') ? 3 : 0;
-        const totalScore = score + pilavBoost + sutBoost + domatesBoost;
+        const nonFoodPenalty = ingredientLooksFood && productLooksNonFood ? -10 : 0;
+        const totalScore = score + pilavBoost + sutBoost + domatesBoost + nonFoodPenalty;
         if (totalScore > bestScore) {
           bestScore = totalScore;
           best = p;
         }
       });
-      return bestScore > 0 ? best : null;
+      const minScore = tokens.length <= 1 ? 3 : 4;
+      return bestScore >= minScore ? best : null;
     };
 
     return ingredients.map((it) => ({

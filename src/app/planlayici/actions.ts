@@ -114,6 +114,8 @@ function fallbackMeals(planText: string): PlannerMeal[] {
 function normalizeMeals(raw: any, planText: string): PlannerMeal[] {
   const base = Array.isArray(raw?.meals)
     ? raw.meals
+    : Array.isArray(raw?.items)
+      ? [{ name: 'Akıllı Alışveriş Listesi', items: raw.items }]
     : Array.isArray(raw)
       ? raw
       : [];
@@ -153,14 +155,14 @@ export async function generatePlannerAction(input: z.infer<typeof PlannerInputSc
     return { ok: false, error: 'Şef motoru ayarı eksik.', meals: fallbackMeals(planText), source: 'fallback' };
   }
 
-  const systemPrompt = `Sen Makul Market için planlama şefisin.
-Görevin: Kullanıcının yazdığı yemek hedefinden pratik bir plan çıkar.
+  const systemPrompt = `Sen Makul Market için akıllı alışveriş ayrıştırıcısın.
+Görevin: Kullanıcının yazdığı metni yalnızca alışveriş malzemelerine dönüştür.
 Sadece JSON döndür, ekstra metin yazma.
 JSON formatı:
 {
   "meals": [
     {
-      "name": "Yemek Adı",
+      "name": "Akıllı Alışveriş Listesi",
       "items": [
         { "name": "malzeme", "amount": 1, "unit": "adet", "note": "kısa açıklama" }
       ]
@@ -169,10 +171,11 @@ JSON formatı:
 }
 Kurallar:
 - Türkçe yaz.
-- 1-4 yemek üret.
-- Her yemekte 3-8 malzeme olsun.
-- Kullanıcı malzeme listesi girdiyse, buna uygun 1-2 anlamlı yemek oluştur.
-- Alakasız malzeme ekleme.`;
+- Tek bir liste üret (name: "Akıllı Alışveriş Listesi").
+- items içinde sadece kullanıcı metninden çıkan malzemeler olsun.
+- Tarif/menü/yemek adı uydurma, kullanıcı yazmadıysa ekleme yapma.
+- Alakasız, kozmetik/temizlik ürünleri veya sahte malzeme ekleme.
+- amount ve unit mümkünse kullanıcıya sadık kalsın, emin değilsen amount=1, unit="adet" kullan.`;
 
   const userPrompt = `Kullanıcı planı: ${planText}`;
 
