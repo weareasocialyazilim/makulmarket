@@ -100,16 +100,14 @@ function fallbackMeals(planText: string): PlannerMeal[] {
     ];
   }
 
-  const meals = (rawChunks.length ? rawChunks : [planText]).map((name) => ({
-    name: name.slice(0, 70),
-    items: [
-      { name: name.slice(0, 70), amount: 1, unit: 'adet', note: 'Ana malzeme' },
-      { name: 'soğan', amount: 1, unit: 'adet', note: 'Lezzet tabanı' },
-      { name: 'zeytinyağı', amount: 1, unit: 'adet', note: 'Pişirme için' },
-    ],
-  }));
-
-  return meals.slice(0, Math.max(1, Math.min(4, meals.length + (rawChunks.length < 2 ? 1 : 0))));
+  const single = normalizeText(rawChunks[0] || planText);
+  if (!single) return [];
+  return [
+    {
+      name: 'Akıllı Alışveriş Listesi',
+      items: [{ name: single.slice(0, 70), amount: 1, unit: 'adet', note: 'Kullanıcı girdisi' }],
+    },
+  ];
 }
 
 function normalizeMeals(raw: any, planText: string): PlannerMeal[] {
