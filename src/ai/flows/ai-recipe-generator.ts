@@ -263,6 +263,39 @@ function buildFallbackRecipe(prompt: string, availableProducts: AvailableProduct
   return RecipeSchema.parse(fallback);
 }
 
+function extractRecipeCandidates(raw: any): any[] {
+  if (!raw || typeof raw !== 'object') return [];
+  if (Array.isArray(raw?.candidates)) return raw.candidates;
+  if (Array.isArray(raw?.recipes)) return raw.recipes;
+  if (Array.isArray(raw)) return raw;
+  if (raw?.title || raw?.ingredients || raw?.steps) return [raw];
+  return [];
+}
+
+function scoreRecipeCandidate(
+  recipe: GenerateRecipeOutput,
+  userPrompt: string,
+  pantryProductIds: string[] | undefined
+): number {
+  const promptTokens = toSlug(userPrompt)
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 3);
+  const titleAndDesc = toSlug(`${recipe.title} ${recipe.description}`);
+  const tokenMatchScore = promptTokens.reduce((sum, t) => sum + (titleAndDesc.includes(t) ? 8 : 0), 0);
+
+  const pantrySet = new Set(pantryProductIds || []);
+  const pantryUsageScore = recipe.ingredients.reduce(
+    (sum, ing) => sum + (pantrySet.has(ing.productId) ? 5 : 0),
+    0
+  );
+
+  const stepQualityScore = clampNumber(recipe.steps.length, 3, 8) * 3;
+  const ingredientQualityScore = clampNumber(recipe.ingredients.length, 2, 10) * 2;
+  const difficultyBonus = recipe.difficulty === 'Kolay' || recipe.difficulty === 'Pratik' ? 8 : 3;
+
+  return tokenMatchScore + pantryUsageScore + stepQualityScore + ingredientQualityScore + difficultyBonus;
+}
+
 export async function generateRecipe(input: GenerateRecipeInput): Promise<GenerateRecipeOutput> {
   const validatedInput = GenerateRecipeInputSchema.parse(input);
   const availableProducts = parseAvailableProducts(validatedInput.productsJson);
@@ -291,7 +324,7 @@ export async function generateRecipe(input: GenerateRecipeInput): Promise<Genera
   const systemPrompt = `Sen Makul Market için çalışan uzman bir şef ve diyetisyen asistanısın.
 
 SADECE yemek tarifi üretirsin. Konu dışına çıkma.
-Yanıtın SADECE TEK bir JSON nesnesi olmalı, ekstra açıklama/metin ekleme.
+Yanıtın SADECE JSON olmalı, ekstra açıklama/metin ekleme.
 
 TÜRKÇE KALİTE KURALLARI:
 - Tüm metinler doğal, akıcı ve doğru Türkçe olmalı.
@@ -324,31 +357,42 @@ VERİ KURALLARI:
 - "isPremium" her zaman false.
 - "id" alanı "ai-" ile başlamalı.
 
-ÇIKTI ŞEMASI (zorunlu):
+CHEF ENGINE V1 ÇIKTI FORMATI (zorunlu):
 {
-  "id": "ai-unique-id",
-  "title": "Tarif Adı",
-  "prepTime": "15 dk",
-  "cookTime": "25 dk",
-  "baseServings": 2,
-  "difficulty": "Kolay",
-  "category": "ana-yemek",
-  "xpReward": 100,
-  "isPremium": false,
-  "image": "product-id",
-  "description": "Kısa tarif açıklaması.",
-  "ingredients": [
-    { "productId": "id", "reqAmount": 2, "reqUnit": "adet", "note": "isteğe bağlı kısa not" }
+  "candidates": [
+    {
+      "id": "ai-unique-id",
+      "title": "Tarif Adı",
+      "prepTime": "15 dk",
+      "cookTime": "25 dk",
+      "baseServings": 2,
+      "difficulty": "Kolay",
+      "category": "ana-yemek",
+      "xpReward": 100,
+      "isPremium": false,
+      "image": "product-id",
+      "description": "Kısa tarif açıklaması.",
+      "ingredients": [
+        { "productId": "id", "reqAmount": 2, "reqUnit": "adet", "note": "isteğe bağlı kısa not" }
+      ],
+      "steps": ["Adım 1", "Adım 2", "Adım 3"]
+    }
   ],
-  "steps": ["Adım 1", "Adım 2", "Adım 3"]
+  "engine": "chef-v1"
 }
+
+KURAL:
+- Mümkünse 3 farklı aday üret.
+- Kullanıcı birden fazla yemek niyeti yazdıysa (ör. "şnitzel pilav domates"), en az 2 aday üret.
+- Adaylar birbirinin aynısı olmasın.
 
 Available Products: ${validatedInput.productsJson}
 Available Categories: ${recipeCategoriesJson}
 User Pantry: ${pantryProductsList}`;
 
   const userPrompt = `Kullanıcı isteği: ${validatedInput.userPrompt}
-Türkçe, uygulanabilir ve kaliteli tek tarif JSON'u üret.`;
+Türkçe, uygulanabilir ve kaliteli şekilde 2-3 aday tarif üret.
+Yanıtı yalnızca JSON olarak ver.`;
 
   try {
     const response = await fetch('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', {
@@ -373,16 +417,47 @@ Türkçe, uygulanabilir ve kaliteli tek tarif JSON'u üret.`;
     }
 
     const data = await response.json();
-    const rawRecipe = extractJsonObject(data?.choices?.[0]?.message?.content);
-    try {
-      return normalizeRecipe(rawRecipe, validatedInput.userPrompt, availableProducts);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        console.error("Recipe normalization failed, using fallback:", error.issues);
+    const rawResponse = extractJsonObject(data?.choices?.[0]?.message?.content);
+    const rawCandidates = extractRecipeCandidates(rawResponse);
+
+    const normalizedCandidates = rawCandidates
+      .map((raw) => {
+        try {
+          return normalizeRecipe(raw, validatedInput.userPrompt, availableProducts);
+        } catch {
+          return null;
+        }
+      })
+      .filter((v): v is GenerateRecipeOutput => !!v);
+
+    // Eğer model candidates formatını bozarsa tek obje olarak da normalize etmeyi dene.
+    if (!normalizedCandidates.length) {
+      try {
+        const single = normalizeRecipe(rawResponse, validatedInput.userPrompt, availableProducts);
+        normalizedCandidates.push(single);
+      } catch {
         return buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
       }
-      throw error;
     }
+
+    const dedupedCandidates: GenerateRecipeOutput[] = [];
+    const titleSet = new Set<string>();
+    normalizedCandidates.forEach((candidate) => {
+      const key = toSlug(candidate.title);
+      if (!titleSet.has(key)) {
+        titleSet.add(key);
+        dedupedCandidates.push(candidate);
+      }
+    });
+
+    const best = dedupedCandidates
+      .map((candidate) => ({
+        candidate,
+        score: scoreRecipeCandidate(candidate, validatedInput.userPrompt, validatedInput.pantryProductIds),
+      }))
+      .sort((a, b) => b.score - a.score)[0]?.candidate;
+
+    return best || buildFallbackRecipe(validatedInput.userPrompt, availableProducts);
 
   } catch (error) {
     console.error("AI Generation Error:", error);
