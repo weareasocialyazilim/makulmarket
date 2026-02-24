@@ -17,6 +17,21 @@ type BasketLine = {
   product: Product | null;
   packagesToBuy: number;
 };
+type StreamMealItem = { name: string; amount?: number; unit?: string; note?: string };
+type StreamMeal = { name: string; items?: StreamMealItem[] };
+type PlannerStreamDoneEvent = {
+  type: 'done';
+  ok: boolean;
+  source: 'qwen' | 'fallback';
+  meals: StreamMeal[];
+  error?: string;
+};
+type PlannerStreamStageEvent = {
+  type: 'stage';
+  stage?: 'start' | 'normalize' | 'qwen_request' | 'qwen_response' | 'fallback' | 'done';
+  message?: string;
+};
+type PlannerStreamEvent = PlannerStreamDoneEvent | PlannerStreamStageEvent;
 
 const ALIASES: Record<string, string[]> = {
   pirinc: ['pirinc', 'pilavlik', 'baldo', 'basmati', 'yasmin'],
@@ -294,7 +309,7 @@ export default function PlannerView() {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
-      let donePayload: any = null;
+      let donePayload: PlannerStreamDoneEvent | null = null;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -312,7 +327,7 @@ export default function PlannerView() {
             .join('');
 
           if (dataLine) {
-            const event = JSON.parse(dataLine);
+            const event = JSON.parse(dataLine) as PlannerStreamEvent;
             if (event?.type === 'stage') {
               setParseStatus(event.message || 'Ayrıştırılıyor...');
               if (event?.stage) setParseStage(event.stage);
@@ -336,8 +351,8 @@ export default function PlannerView() {
         return;
       }
 
-      const lines = meals.flatMap((meal: any) =>
-        (meal.items || []).map((item: any) => `${item.amount || 1} ${item.unit || 'adet'} ${item.name}`.trim())
+      const lines = meals.flatMap((meal: StreamMeal) =>
+        (meal.items || []).map((item: StreamMealItem) => `${item.amount || 1} ${item.unit || 'adet'} ${item.name}`.trim())
       );
       const unique = Array.from(new Set(lines)).slice(0, 40);
       setInputText(unique.join('\n'));
