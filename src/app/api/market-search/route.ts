@@ -26,6 +26,8 @@ interface ScraperResult {
     volume?: string;
     unitPrice?: string;
     imageUrl?: string;
+    image_url?: string;
+    image?: string;
     url?: string;
 }
 
@@ -53,6 +55,11 @@ const normalizeImageUrl = (raw?: string) => {
     if (value.startsWith('/')) return `https://api.marketfiyati.org.tr${value}`;
     return '';
 };
+
+const pickImageUrl = (item: ScraperResult) =>
+    normalizeImageUrl(item.imageUrl) ||
+    normalizeImageUrl(item.image_url) ||
+    normalizeImageUrl(item.image);
 
 const toSafeNumber = (v: unknown) => {
     const n = Number(v);
@@ -134,7 +141,7 @@ export async function GET(request: Request) {
                     price,
                     volume: item.volume,
                     unitPrice: item.unitPrice,
-                    imageUrl: normalizeImageUrl(item.imageUrl),
+                    imageUrl: pickImageUrl(item),
                     url: item.url,
                     source: 'scraper'
                 });
