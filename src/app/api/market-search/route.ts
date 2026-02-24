@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getSearchCache, setSearchCache } from '@/lib/search-cache';
 
 // marketfiyati.org.tr'den gelecek raw data'nın tipi
 interface MarketFiyatiResponse {
@@ -64,6 +65,11 @@ export async function GET(request: Request) {
 
     if (!q || q.length < 2) {
         return NextResponse.json({ error: 'Geçersiz arama terimi' }, { status: 400 });
+    }
+
+    const cached = getSearchCache(q);
+    if (cached) {
+        return NextResponse.json({ results: cached.results, meta: { cached: true, cachedAt: cached.cachedAt } });
     }
 
     try {
@@ -146,7 +152,8 @@ export async function GET(request: Request) {
             .filter((item) => item.title?.trim().length >= 2)
             .sort((a, b) => a.price - b.price);
 
-        return NextResponse.json({ results: cleanedResults });
+        setSearchCache(q, cleanedResults);
+        return NextResponse.json({ results: cleanedResults, meta: { cached: false } });
 
     } catch (error) {
         console.error('Unified API Error:', error);

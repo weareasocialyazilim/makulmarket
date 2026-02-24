@@ -12,6 +12,8 @@ import { generateRecipeAction } from '@/app/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
 import { STATIC_PRODUCTS, STATIC_PRICE_MATRIX } from '@/lib/static-data';
 import { getClientIdentityKey } from '@/lib/client-identity';
+import { useCartStore } from '@/stores/cart-store';
+import { useUIStore } from '@/stores/ui-store';
 import {
   buildDisplayName,
   inferMarketCategory,
@@ -101,6 +103,24 @@ interface KilerContextType {
   findAlternatives: (product: Product) => Product[];
 }
 
+type UnifiedLiveSearchResult = {
+  id: string;
+  title: string;
+  market: string;
+  price: number;
+  brand?: string;
+  volume?: string;
+  unitPrice?: string;
+  imageUrl?: string;
+  url?: string;
+  source?: 'marketfiyati' | 'scraper';
+};
+type LiveSearchCacheEntry = {
+  expiresAt: number;
+  results: UnifiedLiveSearchResult[];
+};
+const LIVE_SEARCH_CACHE_TTL_MS = 5 * 60 * 1000;
+
 const KilerContext = createContext<KilerContextType | undefined>(undefined);
 
 export const KilerProvider = ({ children }: { children: ReactNode }) => {
@@ -139,7 +159,11 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   // Data State
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const cart = useCartStore((s) => s.cart);
+  const addToCartStore = useCartStore((s) => s.addToCart);
+  const updateCartQuantityStore = useCartStore((s) => s.updateCartQuantity);
+  const removeFromCartStore = useCartStore((s) => s.removeFromCart);
+  const resetCartStore = useCartStore((s) => s.resetCart);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isProfileLoading, setProfileLoading] = useState<boolean>(true);
   const [authLoading, setAuthLoading] = useState<false | 'email' | 'google'>(false);
@@ -158,11 +182,15 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [discoveryPriceMatrix, setDiscoveryPriceMatrix] = useState<PriceMatrix>({});
   const [isLiveSearching, setIsLiveSearching] = useState(false);
 
-  // Modal/Sheet State
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isCompareOpen, setIsCompareOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  // Modal/Sheet State (Zustand)
+  const isCartOpen = useUIStore((s) => s.isCartOpen);
+  const isCompareOpen = useUIStore((s) => s.isCompareOpen);
+  const selectedProduct = useUIStore((s) => s.selectedProduct);
+  const selectedRecipe = useUIStore((s) => s.selectedRecipe);
+  const setIsCartOpen = useUIStore((s) => s.setIsCartOpen);
+  const setIsCompareOpen = useUIStore((s) => s.setIsCompareOpen);
+  const setSelectedProduct = useUIStore((s) => s.setSelectedProduct);
+  const setSelectedRecipe = useUIStore((s) => s.setSelectedRecipe);
 
   // AI State
   const [aiPrompt, setAiPrompt] = useState('');
@@ -175,6 +203,8 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
   const [discoveryProducts, setDiscoveryProducts] = useState<Product[]>([]);
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
+  const liveSearchAbortRef = useRef<AbortController | null>(null);
+  const liveSearchCacheRef = useRef<Map<string, LiveSearchCacheEntry>>(new Map());
 
   const hydrateProductsWithNutritionCache = useCallback(async (baseProducts: Product[]) => {
     if (!baseProducts.length) return baseProducts;
@@ -208,6 +238,76 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       return baseProducts;
     }
   }, []);
+
+  const applyUnifiedSearchResults = useCallback(async (rawResults: UnifiedLiveSearchResult[]) => {
+    const results = (rawResults || []).filter((item) => !isSuspiciousProductText(item.title || ''));
+    const newLiveProducts: Product[] = [];
+    const newLivePriceMatrix: PriceMatrix = {};
+
+    const groupedByTitle: Record<string, UnifiedLiveSearchResult[]> = {};
+    results.forEach((item) => {
+      const titleKey = (item.title || '').toLowerCase().trim();
+      if (!titleKey) return;
+      if (!groupedByTitle[titleKey]) groupedByTitle[titleKey] = [];
+      groupedByTitle[titleKey].push(item);
+    });
+
+    const normalizeMarketKey = (marketName: string) =>
+      (marketName || '')
+        .toLowerCase()
+        .replaceAll('ı', 'i')
+        .replaceAll('ö', 'o')
+        .replaceAll('ü', 'u')
+        .replaceAll('ş', 's')
+        .replaceAll('ç', 'c')
+        .replaceAll('ğ', 'g')
+        .trim();
+
+    Object.entries(groupedByTitle).forEach(([_, items], idx) => {
+      const firstItem = items[0];
+      const bestImageCandidate =
+        items.find((it) => typeof it.imageUrl === 'string' && it.imageUrl.startsWith('http'))?.imageUrl
+        || firstItem.imageUrl;
+      const liveId = `live-${idx}-${Date.now()}`;
+
+      const displayName = buildDisplayName(firstItem.brand, firstItem.title);
+      const marketsFound = items.map((it) => it.market).join(', ');
+      const parsedVolume = parseVolumeInfo(firstItem.volume);
+
+      newLiveProducts.push({
+        id: liveId,
+        name: displayName,
+        volume: parsedVolume.volumeLabel,
+        baseAmount: parsedVolume.baseAmount,
+        unitType: parsedVolume.unitType,
+        category: inferMarketCategory(displayName),
+        image: bestImageCandidate || 'p1',
+        tag: 'Canlı Fiyat',
+        tagColor: 'bg-emerald-100 text-emerald-800',
+        description: `${firstItem.brand ? firstItem.brand + ' markalı bu ürün ' : ''}${marketsFound} marketlerinde bulundu. Anlık fiyat verisidir.`,
+        nutrition: inferNutritionFromName(displayName)
+      });
+
+      newLivePriceMatrix[liveId] = {};
+      items.forEach((item) => {
+        const marketMap: Record<string, string> = {
+          'getir': 'm1',
+          'migros': 'm2',
+          'sok': 'm3',
+          'şok': 'm3',
+          'a101': 'm4',
+          'carrefour': 'm5',
+          'carrefoursa': 'm5',
+        };
+        const mId = marketMap[normalizeMarketKey(item.market)] || item.market;
+        newLivePriceMatrix[liveId][mId] = { price: item.price, url: item.url };
+      });
+    });
+
+    const hydratedProducts = await hydrateProductsWithNutritionCache(newLiveProducts);
+    setLiveProducts(hydratedProducts);
+    setLivePriceMatrix(newLivePriceMatrix);
+  }, [hydrateProductsWithNutritionCache]);
 
   const getSupabaseConfigError = (): string | null => {
     const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -586,7 +686,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     if (!error) {
       if (typeof window !== 'undefined') localStorage.removeItem(pendingVerificationStorageKey);
       setPendingVerificationEmail(null);
-      setCart([]);
+      resetCartStore();
       setFavorites([]);
       setOrders([]);
       setGeneratedRecipes([]);
@@ -597,31 +697,20 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const addToCart = (product: Product, quantity = 1) => {
-    setCart(prev => {
-      const existing = prev.find(item => item.product.id === product.id);
-      if (existing) {
-        return prev.map(item => item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item);
-      }
-      return [...prev, { product, quantity }];
-    });
+    addToCartStore(product, quantity);
   };
 
   const updateCartQuantity = (productId: string, delta: number) => {
-    setCart(prev => prev.map(item => {
-      if (item.product.id === productId) {
-        return { ...item, quantity: Math.max(0, item.quantity + delta) };
-      }
-      return item;
-    }).filter(item => item.quantity > 0));
+    updateCartQuantityStore(productId, delta);
   };
 
   const removeFromCart = (productId: string) => {
-    setCart(prev => prev.filter(item => item.product.id !== productId));
+    removeFromCartStore(productId);
   };
 
   const clearCart = () => {
     if (cart.length > 0 && window.confirm('Tüm sepeti silmek istediğinize emin misiniz?')) {
-      setCart([]);
+      resetCartStore();
     }
   };
 
@@ -657,7 +746,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       return newPantry;
     });
     setChefScore(prev => prev + 50); // XP for completing order
-    setCart([]);
+    resetCartStore();
   };
 
   const addGeneratedRecipe = (recipe: Recipe) => {
@@ -775,74 +864,109 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
 
   const performLiveSearch = async (query: string) => {
     if (!query.trim() || query.length < 2) return;
+    const cacheKey = query.trim().toLocaleLowerCase('tr-TR');
+    const cached = liveSearchCacheRef.current.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      await applyUnifiedSearchResults(cached.results);
+      setIsLiveSearching(false);
+      return;
+    }
+
+    if (liveSearchAbortRef.current) {
+      liveSearchAbortRef.current.abort();
+    }
+    const abortController = new AbortController();
+    liveSearchAbortRef.current = abortController;
     setIsLiveSearching(true);
     try {
-      const response = await fetch(`/api/market-search?q=${encodeURIComponent(query)}`);
-      if (!response.ok) throw new Error('Arama yapılamadı');
-
-      const data = await response.json();
-      const results = (data.results || []).filter((item: any) => !isSuspiciousProductText(item.title || ''));
-
-      // Map unified results to our Product and PriceMatrix format
-      const newLiveProducts: Product[] = [];
-      const newLivePriceMatrix: PriceMatrix = {};
-
-      // We group results by Title to create "Unified Live Products"
-      // In a real production app, we would use a more robust fuzzy matching for grouping.
-      const groupedByTitle: Record<string, any[]> = {};
-      results.forEach((item: any) => {
-        const titleKey = item.title.toLowerCase().trim();
-        if (!groupedByTitle[titleKey]) groupedByTitle[titleKey] = [];
-        groupedByTitle[titleKey].push(item);
+      const response = await fetch(`/api/market-search-stream?q=${encodeURIComponent(query)}`, {
+        signal: abortController.signal,
+        cache: 'no-store',
+        headers: { Accept: 'text/event-stream' },
       });
+      if (!response.ok || !response.body) throw new Error('Stream arama başlatılamadı');
 
-      Object.entries(groupedByTitle).forEach(([title, items], idx) => {
-        const firstItem = items[0];
-        const bestImageCandidate = items.find((it) => typeof it.imageUrl === 'string' && it.imageUrl.startsWith('http'))?.imageUrl || firstItem.imageUrl;
-        const liveId = `live-${idx}-${Date.now()}`;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      const aggregateMap = new Map<string, UnifiedLiveSearchResult>();
 
-        // Construct a richer name and description
-        const displayName = buildDisplayName(firstItem.brand, firstItem.title);
-        const marketsFound = items.map(it => it.market).join(', ');
-        const parsedVolume = parseVolumeInfo(firstItem.volume);
+      const applyAggregate = async () => {
+        const values = Array.from(aggregateMap.values());
+        await applyUnifiedSearchResults(values);
+      };
 
-        newLiveProducts.push({
-          id: liveId,
-          name: displayName,
-          volume: parsedVolume.volumeLabel,
-          baseAmount: parsedVolume.baseAmount,
-          unitType: parsedVolume.unitType,
-          category: inferMarketCategory(displayName),
-          image: bestImageCandidate || 'p1',
-          tag: 'Canlı Fiyat',
-          tagColor: 'bg-emerald-100 text-emerald-800',
-          description: `${firstItem.brand ? firstItem.brand + ' markalı bu ürün ' : ''}${marketsFound} marketlerinde bulundu. Anlık fiyat verisidir.`,
-          nutrition: inferNutritionFromName(displayName)
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let sepIndex = buffer.indexOf('\n\n');
+        while (sepIndex !== -1) {
+          const rawEvent = buffer.slice(0, sepIndex);
+          buffer = buffer.slice(sepIndex + 2);
+          const dataLine = rawEvent
+            .split('\n')
+            .filter((line) => line.startsWith('data:'))
+            .map((line) => line.replace(/^data:\s*/, ''))
+            .join('');
+
+          if (dataLine) {
+            const event = JSON.parse(dataLine);
+            if (event?.type === 'source' && Array.isArray(event.results)) {
+              event.results.forEach((r: UnifiedLiveSearchResult) => {
+                if (!r?.id) return;
+                const existing = aggregateMap.get(r.id);
+                if (!existing || Number(r.price) < Number(existing.price)) {
+                  aggregateMap.set(r.id, r);
+                }
+              });
+              await applyAggregate();
+            }
+          }
+          sepIndex = buffer.indexOf('\n\n');
+        }
+      }
+
+      // Stream fallback: hiçbir sonuç gelmediyse legacy endpoint ile dene.
+      if (aggregateMap.size === 0) {
+        const fallbackRes = await fetch(`/api/market-search?q=${encodeURIComponent(query)}`, {
+          signal: abortController.signal,
+          cache: 'no-store',
         });
-
-        newLivePriceMatrix[liveId] = {};
-        items.forEach(item => {
-          // Map market names to our internal IDs (m1-m5)
-          const marketMap: Record<string, string> = {
-            'getir': 'm1', 'migros': 'm2', 'şok': 'm3', 'a101': 'm4', 'carrefour': 'm5'
-          };
-          const mId = marketMap[item.market.toLowerCase()] || item.market;
-          newLivePriceMatrix[liveId][mId] = { price: item.price, url: item.url };
+        if (!fallbackRes.ok) throw new Error('Arama yapılamadı');
+        const fallbackData = await fallbackRes.json();
+        const fallbackResults = (fallbackData.results || []) as UnifiedLiveSearchResult[];
+        liveSearchCacheRef.current.set(cacheKey, {
+          results: fallbackResults,
+          expiresAt: Date.now() + LIVE_SEARCH_CACHE_TTL_MS,
         });
-      });
-
-      const hydratedProducts = await hydrateProductsWithNutritionCache(newLiveProducts);
-      setLiveProducts(hydratedProducts);
-      setLivePriceMatrix(newLivePriceMatrix);
+        await applyUnifiedSearchResults(fallbackResults);
+      } else {
+        const finalResults = Array.from(aggregateMap.values());
+        liveSearchCacheRef.current.set(cacheKey, {
+          results: finalResults,
+          expiresAt: Date.now() + LIVE_SEARCH_CACHE_TTL_MS,
+        });
+      }
     } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
       console.error('Live search error:', error);
       toast({ variant: 'destructive', title: 'Arama Hatası', description: 'Canlı fiyatlar alınırken bir sorun oluştu.' });
     } finally {
+      if (liveSearchAbortRef.current === abortController) {
+        liveSearchAbortRef.current = null;
+      }
       setIsLiveSearching(false);
     }
   };
 
   const clearLiveSearch = () => {
+    if (liveSearchAbortRef.current) {
+      liveSearchAbortRef.current.abort();
+      liveSearchAbortRef.current = null;
+    }
+    setIsLiveSearching(false);
     setLiveProducts(discoveryProducts);
     setLivePriceMatrix(discoveryPriceMatrix);
   };
