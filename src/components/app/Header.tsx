@@ -55,12 +55,14 @@ export default function Header() {
   const topTabs = [
     { name: 'Market', href: '/' },
     { name: 'Tarifler', href: '/tarifler' },
+    { name: 'Akıllı Sepet', href: '/planlayici' },
     { name: 'Profil', href: '/profil' },
   ];
 
   const isTabActive = (href: string) => {
     if (href === '/') return pathname === '/';
     if (href === '/tarifler') return pathname.startsWith('/tarifler') || pathname.startsWith('/recipes');
+    if (href === '/planlayici') return pathname.startsWith('/planlayici');
     if (href === '/profil') {
       return pathname.startsWith('/profil')
         || pathname.startsWith('/profile')

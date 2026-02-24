@@ -7,6 +7,7 @@ import { useKilerContext } from '@/context/KilerContext';
 import { useSupabaseRecipeLikes } from '@/hooks/useSupabaseRecipeLikes';
 import { getSafeProduct, formatAmount, getScaledAmount } from '@/lib/data';
 import { getImageUrl } from '@/lib/placeholder-images';
+import { inferNutritionFromName } from '@/lib/product-utils';
 import type { RecipeIngredient } from '@/lib/types';
 import { cn, formatTRY } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -124,19 +125,27 @@ export default function RecipeDetailModal() {
       return amount * 10;
     };
 
+    const getEffectiveNutrition = (product: ReturnType<typeof getSafeProduct>) => {
+      const n = product.nutrition;
+      const hasDirectNutrition = !!n && ((n.kcal || 0) > 0 || (n.protein || 0) > 0 || (n.carbs || 0) > 0 || (n.fat || 0) > 0);
+      if (hasDirectNutrition && n) return n;
+      return inferNutritionFromName(product.name);
+    };
+
     selectedRecipe.ingredients.forEach(ing => {
       const activeProductId = swappedIngredients[ing.productId] || ing.productId;
       if (!recipeSelectedItems.includes(activeProductId)) return;
       const activeProduct = getSafeProduct(products, activeProductId);
-      if (!activeProduct.nutrition) return;
+      const nutrition = getEffectiveNutrition(activeProduct);
+      if (!nutrition) return;
 
       const scaledAmount = getScaledAmount(ing, multiplier);
       const nutritionMultiplier = getNutritionMultiplier(scaledAmount, ing.reqUnit, activeProduct.unitType);
 
-      totalKcal += (activeProduct.nutrition.kcal || 0) * nutritionMultiplier;
-      totalProtein += (activeProduct.nutrition.protein || 0) * nutritionMultiplier;
-      totalCarbs += (activeProduct.nutrition.carbs || 0) * nutritionMultiplier;
-      totalFat += (activeProduct.nutrition.fat || 0) * nutritionMultiplier;
+      totalKcal += (nutrition.kcal || 0) * nutritionMultiplier;
+      totalProtein += (nutrition.protein || 0) * nutritionMultiplier;
+      totalCarbs += (nutrition.carbs || 0) * nutritionMultiplier;
+      totalFat += (nutrition.fat || 0) * nutritionMultiplier;
     });
 
     const currentServings = Math.max(1, servingsCount || 1);

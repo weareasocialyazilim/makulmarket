@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Store, ChefHat, User } from "lucide-react";
+import { Store, ChefHat, User, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function BottomNav() {
@@ -11,6 +11,7 @@ export default function BottomNav() {
   const tabs = [
     { name: 'Market', href: '/', icon: Store },
     { name: 'Tarifler', href: '/tarifler', icon: ChefHat },
+    { name: 'Sepet', href: '/planlayici', icon: ListChecks },
     { name: 'Profil', href: '/profil', icon: User },
   ];
 
