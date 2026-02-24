@@ -164,6 +164,7 @@ export default function PlannerView() {
   const { toast } = useToast();
   const [inputText, setInputText] = useState('');
   const [isAiParsing, setIsAiParsing] = useState(false);
+  const [parseStatus, setParseStatus] = useState<string>('');
 
   const lines = useMemo<BasketLine[]>(() => {
     const ingredients = parseIngredients(inputText);
@@ -269,27 +270,98 @@ export default function PlannerView() {
     const planText = inputText.trim();
     if (planText.length < 2) return;
     setIsAiParsing(true);
+    setParseStatus('Hazırlanıyor...');
     try {
-      const result = await generatePlannerAction({ planText });
-      if (!result.meals.length) {
+      const response = await fetch('/api/planner-stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planText }),
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error('Streaming başlatılamadı');
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let donePayload: any = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let sepIndex = buffer.indexOf('\n\n');
+        while (sepIndex !== -1) {
+          const rawEvent = buffer.slice(0, sepIndex);
+          buffer = buffer.slice(sepIndex + 2);
+          const dataLine = rawEvent
+            .split('\n')
+            .filter((line) => line.startsWith('data:'))
+            .map((line) => line.replace(/^data:\s*/, ''))
+            .join('');
+
+          if (dataLine) {
+            const event = JSON.parse(dataLine);
+            if (event?.type === 'stage') {
+              setParseStatus(event.message || 'Ayrıştırılıyor...');
+            }
+            if (event?.type === 'done') {
+              donePayload = event;
+            }
+          }
+          sepIndex = buffer.indexOf('\n\n');
+        }
+      }
+
+      if (!donePayload) {
+        throw new Error('Ayrıştırma sonucu alınamadı');
+      }
+
+      const meals = Array.isArray(donePayload.meals) ? donePayload.meals : [];
+      if (!meals.length) {
         toast({ title: 'Makul Ayrıştırma Başarısız', description: 'Malzemeler çözümlenemedi.' });
         return;
       }
-      const lines = result.meals.flatMap((meal) =>
-        meal.items.map((item) => `${item.amount || 1} ${item.unit || 'adet'} ${item.name}`.trim())
+
+      const lines = meals.flatMap((meal: any) =>
+        (meal.items || []).map((item: any) => `${item.amount || 1} ${item.unit || 'adet'} ${item.name}`.trim())
       );
       const unique = Array.from(new Set(lines)).slice(0, 40);
       setInputText(unique.join('\n'));
       toast({
         title: 'Makul Ayrıştırma Tamam',
-        description: result.source === 'qwen'
+        description: donePayload.source === 'qwen'
           ? `${unique.length} malzeme satırı oluşturuldu.`
           : `Fallback ile ${unique.length} satır oluşturuldu.`,
       });
     } catch {
-      toast({ variant: 'destructive', title: 'Makul Ayrıştırma Hatası', description: 'Lütfen tekrar deneyin.' });
+      // streaming fail olursa mevcut server action ile güvenli fallback
+      try {
+        setParseStatus('Yedek ayrıştırma çalışıyor...');
+        const result = await generatePlannerAction({ planText });
+        const lines = result.meals.flatMap((meal) =>
+          meal.items.map((item) => `${item.amount || 1} ${item.unit || 'adet'} ${item.name}`.trim())
+        );
+        const unique = Array.from(new Set(lines)).slice(0, 40);
+        if (unique.length) {
+          setInputText(unique.join('\n'));
+          toast({
+            title: 'Makul Ayrıştırma Tamam',
+            description: result.source === 'qwen'
+              ? `${unique.length} malzeme satırı oluşturuldu.`
+              : `Fallback ile ${unique.length} satır oluşturuldu.`,
+          });
+        } else {
+          toast({ variant: 'destructive', title: 'Makul Ayrıştırma Hatası', description: 'Lütfen tekrar deneyin.' });
+        }
+      } catch {
+        toast({ variant: 'destructive', title: 'Makul Ayrıştırma Hatası', description: 'Lütfen tekrar deneyin.' });
+      }
     } finally {
       setIsAiParsing(false);
+      setParseStatus('');
     }
   };
 
@@ -326,6 +398,11 @@ export default function PlannerView() {
           >
             {isAiParsing ? 'Makul Çözümlüyor...' : 'Makul Ayrıştır'}
           </Button>
+          {isAiParsing && (
+            <span className="text-xs font-bold text-muted-foreground animate-pulse">
+              {parseStatus || 'Ayrıştırılıyor...'}
+            </span>
+          )}
         </div>
       </section>
 
