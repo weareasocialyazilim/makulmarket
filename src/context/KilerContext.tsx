@@ -14,6 +14,7 @@ import { STATIC_PRODUCTS, STATIC_PRICE_MATRIX } from '@/lib/static-data';
 import { getClientIdentityKey } from '@/lib/client-identity';
 import { useCartStore } from '@/stores/cart-store';
 import { useUIStore } from '@/stores/ui-store';
+import { useDataStore } from '@/stores/data-store';
 import {
   buildDisplayName,
   inferMarketCategory,
@@ -177,10 +178,14 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [areAddressesLoading, setAddressesLoading] = useState(false);
-  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
-  const [livePriceMatrix, setLivePriceMatrix] = useState<PriceMatrix>({});
-  const [discoveryPriceMatrix, setDiscoveryPriceMatrix] = useState<PriceMatrix>({});
-  const [isLiveSearching, setIsLiveSearching] = useState(false);
+  const liveProducts = useDataStore((s) => s.liveProducts);
+  const livePriceMatrix = useDataStore((s) => s.livePriceMatrix);
+  const discoveryPriceMatrix = useDataStore((s) => s.discoveryPriceMatrix);
+  const isLiveSearching = useDataStore((s) => s.isLiveSearching);
+  const setLiveProducts = useDataStore((s) => s.setLiveProducts);
+  const setLivePriceMatrix = useDataStore((s) => s.setLivePriceMatrix);
+  const setDiscoveryPriceMatrix = useDataStore((s) => s.setDiscoveryPriceMatrix);
+  const setIsLiveSearching = useDataStore((s) => s.setIsLiveSearching);
 
   // Modal/Sheet State (Zustand)
   const isCartOpen = useUIStore((s) => s.isCartOpen);
@@ -201,8 +206,10 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
   // Checkout State
   const [pendingCheckout, setPendingCheckout] = useState(false);
   const [transferState, setTransferState] = useState<TransferState>({ status: 'idle', markets: [], breakdown: {}, clickedLinks: [], totalPrice: 0, missingItemsList: [] });
-  const [discoveryProducts, setDiscoveryProducts] = useState<Product[]>([]);
-  const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
+  const discoveryProducts = useDataStore((s) => s.discoveryProducts);
+  const lastSyncTime = useDataStore((s) => s.lastSyncTime);
+  const setDiscoveryProducts = useDataStore((s) => s.setDiscoveryProducts);
+  const setLastSyncTime = useDataStore((s) => s.setLastSyncTime);
   const liveSearchAbortRef = useRef<AbortController | null>(null);
   const liveSearchCacheRef = useRef<Map<string, LiveSearchCacheEntry>>(new Map());
 
