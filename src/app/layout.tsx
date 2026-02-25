@@ -91,15 +91,22 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              // Temporary stabilization: clear legacy service workers/caches
+              // to prevent mixed old/new UI shells after frequent deploys.
               if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                  navigator.serviceWorker.register('/sw.js')
-                    .then((registration) => {
-                      console.log('SW registered:', registration.scope);
-                    })
-                    .catch((error) => {
-                      console.log('SW registration failed:', error);
-                    });
+                window.addEventListener('load', async () => {
+                  try {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map((r) => r.unregister()));
+                  } catch (_) {}
+                });
+              }
+              if ('caches' in window) {
+                window.addEventListener('load', async () => {
+                  try {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                  } catch (_) {}
                 });
               }
             `,
