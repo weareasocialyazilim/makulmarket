@@ -885,7 +885,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const performLiveSearch = async (query: string) => {
+  const performLiveSearch = useCallback(async (query: string) => {
     if (!query.trim() || query.length < 2) return;
     const cacheKey = query.trim().toLocaleLowerCase('tr-TR');
     const cached = liveSearchCacheRef.current.get(cacheKey);
@@ -982,9 +982,9 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
       }
       setIsLiveSearching(false);
     }
-  };
+  }, [applyUnifiedSearchResults, setIsLiveSearching, toast]);
 
-  const clearLiveSearch = () => {
+  const clearLiveSearch = useCallback(() => {
     if (liveSearchAbortRef.current) {
       liveSearchAbortRef.current.abort();
       liveSearchAbortRef.current = null;
@@ -992,7 +992,7 @@ export const KilerProvider = ({ children }: { children: ReactNode }) => {
     setIsLiveSearching(false);
     setLiveProducts(discoveryProducts);
     setLivePriceMatrix(discoveryPriceMatrix);
-  };
+  }, [discoveryPriceMatrix, discoveryProducts, setIsLiveSearching, setLivePriceMatrix, setLiveProducts]);
 
   const simulateVoiceTyping = () => {
     setIsListening(true);

@@ -26,7 +26,7 @@ export default function HomePage() {
     }, 300);
 
     return () => window.clearTimeout(timer);
-  }, [searchQuery, performLiveSearch, clearLiveSearch]);
+  }, [searchQuery]);
 
   const handleVoiceSearch = () => {
     // Placeholder: Web Speech API daha sonra entegre edilecek.
@@ -99,4 +99,3 @@ export default function HomePage() {
     </div>
   );
 }
-
