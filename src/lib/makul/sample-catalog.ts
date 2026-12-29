@@ -3,7 +3,7 @@ import type { Catalog, CategoryId, Market, Product } from './types';
 /*
  * ÖRNEK VERİ. Marketler, fiyatlar ve teslimat kuralları uydurmadır; hiçbir gerçek marketi anlatmaz.
  * Gerçek fiyatlara geçmek için aynı `Catalog` yapısını izinli bir kaynaktan doldurup
- * `src/lib/makul/index.ts` içinde bunun yerine verin.
+ * README "Gerçek fiyatlara geçiş" bölümündeki fiyat dosyasıyla verin.
  */
 
 const markets: (Market & { factor: number })[] = [
@@ -41,6 +41,11 @@ const rows: Row[] = [
   ['ispanak', 'Ispanak', 'sebze', 'kg', 0.25, '', 62, 2],
   ['pirasa', 'Pırasa', 'sebze', 'kg', 0.25, '', 44],
   ['salatalik', 'Salatalık', 'sebze', 'kg', 0.25, '', 52],
+  ['kabak', 'Kabak', 'sebze', 'kg', 0.25, '', 46],
+  ['tfasulye', 'Taze fasulye', 'sebze', 'kg', 0.25, '', 92],
+  ['lahana', 'Beyaz lahana', 'sebze', 'kg', 0.25, '', 26],
+  ['karnabahar', 'Karnabahar', 'sebze', 'kg', 0.25, '', 48],
+  ['mantar', 'Kültür mantarı', 'sebze', 'kg', 0.4, '400 g', 58],
   ['limon', 'Limon', 'sebze', 'kg', 0.25, '', 48],
   ['elma', 'Elma', 'sebze', 'kg', 0.25, '', 46],
   ['maydanoz', 'Maydanoz', 'sebze', 'demet', 1, '1 demet', 15],
@@ -58,9 +63,12 @@ const rows: Row[] = [
   ['ymercimek', 'Yeşil mercimek', 'bakliyat', 'kg', 1, '1 kg', 82],
   ['fasulye', 'Kuru fasulye', 'bakliyat', 'kg', 1, '1 kg', 108],
   ['nohut', 'Nohut', 'bakliyat', 'kg', 1, '1 kg', 96],
+  ['barbunya', 'Barbunya', 'bakliyat', 'kg', 1, '1 kg', 128],
   ['pirinc', 'Pirinç', 'bakliyat', 'kg', 1, '1 kg', 88],
   ['bulgur', 'Bulgur', 'bakliyat', 'kg', 1, '1 kg', 46],
   ['makarna', 'Makarna', 'bakliyat', 'kg', 0.5, '500 g', 24],
+  ['sehriye', 'Tel şehriye', 'bakliyat', 'kg', 0.5, '500 g', 22],
+  ['irmik', 'İrmik', 'bakliyat', 'kg', 0.5, '500 g', 26],
   ['un', 'Un', 'bakliyat', 'kg', 1, '1 kg', 36],
   ['salca', 'Domates salçası', 'temel', 'kg', 0.83, '830 g', 98],
   ['yag', 'Ayçiçek yağı', 'temel', 'L', 1, '1 L', 104],

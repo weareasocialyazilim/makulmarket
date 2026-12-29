@@ -4,8 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { catalog, tlRound } from '@/lib/makul';
+import { tlRound } from '@/lib/makul';
 import { useMakul } from './MakulProvider';
+import { DataNotice } from './PriceInfo';
 
 const icon = (d: ReactNode) => (
   <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -49,9 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
-      {catalog.isSample && (
-        <p className="note">Örnek veriler: marketler, fiyatlar ve teslimat kuralları gerçek değildir.</p>
-      )}
+      <DataNotice />
       <main id="icerik" tabIndex={-1}>{children}</main>
       <footer>
         <div className="w">
@@ -83,9 +82,9 @@ function Dock({ path }: { path: string }) {
       <div>
         <b>{cart.length} ürün</b>
         <small>
-          {best.status === 'below-min'
-            ? `Minimum sepete ${tlRound(best.delivery?.short ?? 0)} kaldı`
-            : `En uygun ${tlRound(best.comparable)}`}
+          {best.status === 'below-min' && best.delivery
+            ? `Minimum sepete ${tlRound(best.delivery.short)} kaldı`
+            : best.status === 'ok' ? `En uygun ${tlRound(best.comparable)}` : 'Marketleri gör'}
         </small>
       </div>
       <Link className="b" href="/karsilastir">Karşılaştır</Link>

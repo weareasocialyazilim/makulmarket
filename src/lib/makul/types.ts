@@ -16,8 +16,11 @@ export interface DeliveryOption {
 export interface Market {
   id: string;
   name: string;
+  /** Marketin kendi sitesi */
+  url?: string;
   /** Poşet ve hizmet bedeli gibi sipariş başına ek ücretler */
   extraFee: number;
+  /** Boşsa teslimat kuralı bilinmiyor */
   delivery: DeliveryOption[];
 }
 
@@ -30,13 +33,19 @@ export interface Product {
   pack: number;
   /** Paket etiketi. Boşsa ürün tartıyla satılır */
   packLabel: string;
-  /** `Catalog.markets` ile aynı sırada paket fiyatları. null: o markette yok */
+  /** `Catalog.markets` ile aynı sırada paket fiyatları. null: o markette yok ya da fiyatı bilinmiyor */
   prices: (number | null)[];
+  /** Fiyatın ait olduğu ürünün marketteki tam adı, `prices` ile aynı sırada */
+  titles?: (string | null)[];
 }
 
 export interface Catalog {
   /** true ise fiyatlar uydurmadır ve sitede örnek uyarısı görünür */
   isSample: boolean;
+  /** Gerçek veride kaynağın adı, teslimat bölgesi ve fiyatların tarihi (ISO 8601) */
+  source?: string;
+  area?: string;
+  pricedAt?: string;
   markets: Market[];
   products: Record<string, Product>;
 }

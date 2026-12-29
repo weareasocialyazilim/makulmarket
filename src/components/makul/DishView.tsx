@@ -80,7 +80,7 @@ function Dish({ meal, index }: { meal: Meal; index: number }) {
       <div className="row">
         <div className="g">
           <h2>{recipe.name}</h2>
-          <p className="sub">Kişi başı yaklaşık <b className="num">{tlRound(engine.costPerPerson(meal))}</b></p>
+          <p className="sub">Kişi başı yaklaşık <b className="num">{tlRound(engine.costPerPerson(meal))}</b>{!engine.isPriced(meal) && ', fiyatı bilinmeyen malzemeler hariç'}</p>
           <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />
         </div>
         <Stepper

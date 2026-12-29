@@ -25,7 +25,7 @@ export interface Order {
   total: number;
 }
 
-export type QuoteStatus = 'ok' | 'incomplete' | 'below-min';
+export type QuoteStatus = 'ok' | 'incomplete' | 'below-min' | 'no-delivery';
 
 export interface MarketQuote extends Order {
   info: Market;
@@ -52,7 +52,7 @@ export interface QuoteOptions {
 export type Allow = (meal: Meal) => boolean;
 
 const EPS = 1e-6;
-const STATUS_ORDER: Record<QuoteStatus, number> = { ok: 0, incomplete: 1, 'below-min': 2 };
+const STATUS_ORDER: Record<QuoteStatus, number> = { ok: 0, incomplete: 1, 'below-min': 2, 'no-delivery': 3 };
 
 export const clampServings = (n: number) => Math.min(MAX_SERVINGS, Math.max(1, Math.round(n) || 1));
 
@@ -81,6 +81,9 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     return known.length ? Math.min(...known) : 0;
   };
 
+  /** Hiçbir markette fiyatı bilinmeyen ürün. Maliyeti sıfır sanılmasın */
+  const hasPrice = (product: string) => products[product].prices.some((x) => x != null);
+
   const dishOf = (meal: Meal): { name: string; ingredients: Record<string, number> } => meal.own ?? recipes[meal.recipe];
 
   const ingredientsOf = (meal: Meal) =>
@@ -91,6 +94,9 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
         ? { product: swap.to, amount: amount * swap.ratio, insteadOf: product as string | null }
         : { product, amount, insteadOf: null as string | null };
     });
+
+  /** Bütün malzemelerinin fiyatı biliniyor mu? Bilinmiyorsa maliyeti olduğundan ucuz çıkar, önerilmez */
+  const isPriced = (meal: Meal) => ingredientsOf(meal).every((i) => hasPrice(i.product));
 
   /** Kişi başı maliyet: yemekte kullanılan miktarın en ucuz fiyatlarla karşılığı */
   const costPerPerson = (meal: Meal) =>
@@ -136,6 +142,8 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     const usable = options.filter((x) => x.ok).sort((a, b) => a.fee - b.fee);
     const delivery =
       usable.find((x) => x.index === pick) ?? usable[0] ?? [...options].sort((a, b) => a.short - b.short)[0];
+    // Teslimat kuralı bilinmiyorsa ücretsiz saymak yerine siparişi kapat
+    if (!delivery) return { ...base, ok: false, fee: 0, extraFee: 0, delivery: null, options, total: subtotal };
     return {
       ...base,
       ok: delivery.ok,
@@ -148,7 +156,8 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
   }
 
   /** Her market için ürün, teslimat, ek ücret ve eksikler dahil toplam. En uygunu başta */
-  function quote(cart: CartLine[], o: QuoteOptions): MarketQuote[] {
+  function quote(all: CartLine[], o: QuoteOptions): MarketQuote[] {
+    const cart = all.filter((x) => hasPrice(x.product));
     const has = (x: CartLine, m: number) => products[x.product].prices[m] != null;
     return markets
       .map((info, m): MarketQuote => {
@@ -164,14 +173,15 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
           : null;
         const gap = rest ? rest.total : missing.reduce((t, x) => t + lowest(x.product) * x.count, 0);
         const status: QuoteStatus =
-          !main.ok || !main.items.length ? 'below-min' : missing.length && !rest ? 'incomplete' : 'ok';
+          !main.ok || !main.items.length ? (o.delivery && !info.delivery.length ? 'no-delivery' : 'below-min') : missing.length && !rest ? 'incomplete' : 'ok';
         return { ...main, info, missing, rest, comparable: kurus(main.total + gap), status };
       })
       .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.comparable - b.comparable);
   }
 
   /** Sepeti iki markete böler. İki sipariş de kendi minimumunu geçmeli, iki teslimat da sayılır */
-  function split(cart: CartLine[], o: QuoteOptions): SplitQuote | null {
+  function split(all: CartLine[], o: QuoteOptions): SplitQuote | null {
+    const cart = all.filter((x) => hasPrice(x.product));
     let best: SplitQuote | null = null;
     const price = (x: CartLine, m: number) => products[x.product].prices[m];
 
@@ -220,6 +230,8 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     return best;
   }
 
+  const canSuggest = (meal: Meal, allow: Allow) => isPriced(meal) && allow(meal);
+
   const planCost = (plan: Pick<Plan, 'days' | 'servings' | 'swaps'>, atHome: string[], o: QuoteOptions) => {
     const cart = buildCart(planMeals(plan), {}, atHome);
     return cart.length ? quote(cart, o)[0].comparable : 0;
@@ -246,7 +258,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     };
     const swapMoves = (): Move[] =>
       Object.keys(swapTable)
-        .filter((p) => swapTable[p].reason === 'budget' && !swaps.includes(p) && !atHome.includes(p) && days.some((r) => r && recipes[r].ingredients[p]))
+        .filter((p) => swapTable[p].reason === 'budget' && !swaps.includes(p) && !atHome.includes(p) && hasPrice(swapTable[p].to) && days.some((r) => r && recipes[r].ingredients[p]))
         .map((p) => {
           const next = [...swaps, p];
           return {
@@ -260,7 +272,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
       days.flatMap((r, d) =>
         r
           ? Object.values(recipes)
-              .filter((x) => x.main && x.suggest && !days.includes(x.id) && allow({ recipe: x.id, servings: plan.servings, swaps }))
+              .filter((x) => x.main && x.suggest && !days.includes(x.id) && canSuggest({ recipe: x.id, servings: plan.servings, swaps }, allow))
               .map((x) => {
                 const next = [...days];
                 next[d] = x.id;
@@ -290,7 +302,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     days.forEach((r, d) => {
       if (r) return;
       const best = Object.values(recipes)
-        .filter((x) => x.main && x.suggest && !days.includes(x.id) && allow({ recipe: x.id, servings: plan.servings, swaps: plan.swaps }))
+        .filter((x) => x.main && x.suggest && !days.includes(x.id) && canSuggest({ recipe: x.id, servings: plan.servings, swaps: plan.swaps }, allow))
         .map((x) => {
           const next = [...days];
           next[d] = x.id;
@@ -334,7 +346,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
   }
 
   return {
-    catalog, recipes, swapTable, lowest, dishOf, ingredientsOf, costPerPerson, planMeals,
+    catalog, recipes, swapTable, lowest, hasPrice, isPriced, dishOf, ingredientsOf, costPerPerson, planMeals,
     buildCart, order, quote, split, planCost, fitBudget, fillEmptyDays, parseDishes, unknownDishes,
   };
 }

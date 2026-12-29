@@ -65,7 +65,7 @@ export function PlanView() {
               ? `Bütçeni ${tlRound(total - plan.budget)} aşıyor.`
               : `Bütçenden ${tlRound(plan.budget - total)} kalıyor.`}
           {meals.length > 0 &&
-            ` Kişi başı öğün ortalama ${tlRound(average(engine.costPerPerson))} ve yaklaşık ${Math.round(average((m) => nutritionPerPerson(engine, m).kcal) / 10) * 10} kcal.`}
+            `${meals.every(engine.isPriced) ? ` Kişi başı öğün ortalama ${tlRound(average(engine.costPerPerson))} ve` : ' Bazı malzemelerin fiyatını bilmediğimiz için toplam eksik. Kişi başı öğün'} yaklaşık ${Math.round(average((m) => nutritionPerPerson(engine, m).kcal) / 10) * 10} kcal.`}
           {best?.status === 'below-min' && ' Bu plan tek başına hiçbir marketin minimum sepetine ulaşmıyor.'}
         </p>
         {plan.log && (
@@ -125,7 +125,7 @@ export function PlanView() {
                   <>
                     {recipes[meal.recipe].name}
                     <small>
-                      Kişi başı {tlRound(engine.costPerPerson(meal))}, ~{nutritionPerPerson(engine, meal).kcal} kcal
+                      {engine.isPriced(meal) ? `Kişi başı ${tlRound(engine.costPerPerson(meal))}` : 'Fiyatı eksik'}, ~{nutritionPerPerson(engine, meal).kcal} kcal
                       {plan.swaps
                         .filter((p) => recipes[meal.recipe].ingredients[p])
                         .map((p) => `, ${lower(p)} yerine ${lower(swapTable[p].to)}`)}

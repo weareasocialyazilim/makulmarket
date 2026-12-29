@@ -3,13 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/prepare-price-feed.mjs",
     "dev": "next dev --turbopack -p 9002",
+    "prebuild": "node scripts/prepare-price-feed.mjs",
     "build": "NODE_ENV=production next build",
     "start": "next start",
     "lint": "next lint",
+    "pretypecheck": "node scripts/prepare-price-feed.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "scrape:daily": "cd scraper-service && python main.py",
     "scrape:sync": "cd scraper-service && python -c \"import asyncio; from main import sync_all_markets; asyncio.run(sync_all_markets())\"",
+    "pretest": "node scripts/prepare-price-feed.mjs",
     "test": "vitest run"
   },
   "dependencies": {

@@ -37,7 +37,7 @@ export function leftoverIdeas(
   return Object.values(engine.recipes)
     .filter((r) => r.main && r.suggest && !meals.some((m) => m.recipe === r.id))
     .map((r) => ({ recipe: r.id, servings, swaps }))
-    .filter(allow)
+    .filter((meal) => engine.isPriced(meal) && allow(meal))
     .map((meal) => {
       const uses = engine
         .ingredientsOf(meal)

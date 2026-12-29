@@ -7,6 +7,7 @@ import { productWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, WarningText } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { useMakul } from './MakulProvider';
+import { UnpricedNote } from './PriceInfo';
 
 const label = (x: CartLine) => `${catalog.products[x.product].name}: ${formatCount(catalog, x.product, x.count)}`;
 
@@ -71,6 +72,7 @@ export function ListView() {
         {canShare && <button type="button" className="b" onClick={share}>Listeyi paylaş</button>}
         <button type="button" className={canShare ? 'o' : 'b'} onClick={copy}>Listeyi kopyala</button>
       </div>
+      <UnpricedNote cart={cart} />
       <AllergenNotice />
       {choice.orders.map((o) => (
         <section key={o.market}>
@@ -80,6 +82,11 @@ export function ListView() {
               ? `${o.delivery.option.name}, ${o.delivery.option.time}. Teslimat ${o.fee ? tl(o.fee) : 'ücretsiz'}${o.extraFee ? `, poşet ve hizmet ${tl(o.extraFee)}` : ''}.`
               : 'Mağazadan alacaksın.'}
           </p>
+          {catalog.markets[o.market].url && (
+            <div className="row acts">
+              <a className="o" href={catalog.markets[o.market].url} target="_blank" rel="noopener noreferrer">{catalog.markets[o.market].name} sitesine git</a>
+            </div>
+          )}
           <ul className="li">
             {o.items.map((x) => {
               const done = state.ticked.includes(x.product);
@@ -89,7 +96,10 @@ export function ListView() {
                     <input type="checkbox" checked={done} onChange={() => update((s) => ({ ticked: done ? s.ticked.filter((p) => p !== x.product) : [...s.ticked, x.product] }))} />
                     <span>
                       {catalog.products[x.product].name}
-                      <small>{formatCount(catalog, x.product, x.count)}</small>
+                      <small>
+                        {formatCount(catalog, x.product, x.count)}
+                        {catalog.products[x.product].titles?.[o.market] && <><br />{catalog.products[x.product].titles?.[o.market]}</>}
+                      </small>
                       <WarningText warnings={productWarnings(x.product, state.allergens)} />
                     </span>
                   </label>

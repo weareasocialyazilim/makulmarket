@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { catalog, engine, formatCount, tl, tlRound, type MarketQuote, type SplitQuote } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
 import { useMakul } from './MakulProvider';
+import { UnpricedNote } from './PriceInfo';
 
 const nameOf = (q: MarketQuote) => (q.rest ? `${q.info.name} ve ${catalog.markets[q.rest.market].name}` : q.info.name);
 /** Bu tutarın altındaki kazanç için iki ayrı siparişe değmez */
@@ -23,6 +24,7 @@ export function CompareView() {
   const orderable = quotes.filter((q) => q.status === 'ok');
   const worst = orderable[orderable.length - 1];
   const wins = best.status === 'ok';
+  const allPriced = cart.every((x) => engine.hasPrice(x.product));
   const servings = meals.reduce((t, m) => t + m.servings, 0);
   const splitSaving = wins && split ? best.comparable - split.total : 0;
   /** Hiçbir market sepeti eksiksiz veremiyorsa bölünmüş sipariş tek seçenektir, kazanç aranmaz */
@@ -47,11 +49,11 @@ export function CompareView() {
             {wins
               ? orderable.length > 1
                 ? `Sipariş verebileceğin en pahalı seçenekten ${tlRound(worst.comparable - best.comparable)} daha az. `
-                : 'Bu sepeti eksiksiz teslim edebilen tek seçenek. '
+                : `${allPriced ? 'Bu sepeti' : 'Fiyatı bilinen ürünleri'} eksiksiz teslim edebilen tek seçenek. `
               : onlySplit
                 ? 'Hiçbir market hepsini tek siparişte veremiyor, ama ikiye bölünce eksiksiz geliyor. '
                 : 'Ürün ekleyerek bir marketin minimum sepetine ulaş ya da mağazadan al.'}
-            {wins && servings > 0 && !Object.keys(state.extra).length && `Porsiyon başı ${tlRound(best.comparable / servings)}.`}
+            {wins && allPriced && servings > 0 && !Object.keys(state.extra).length && `Porsiyon başı ${tlRound(best.comparable / servings)}.`}
           </p>
         </div>
         <label className="chk">
@@ -60,10 +62,11 @@ export function CompareView() {
         </label>
       </div>
 
+      <UnpricedNote cart={cart} />
       {onlySplit && <SplitOffer split={split} title={`İki siparişle toplam ${tl(split.total)}`} onChoose={() => choose('split')} />}
       {quotes.map((q, i) => (
         <div key={q.info.id}>
-          <MarketRow quote={q} best={i === 0 && wins} onChoose={() => choose(q.info.id)} />
+          <MarketRow allPriced={allPriced} quote={q} best={i === 0 && wins} onChoose={() => choose(q.info.id)} />
           {i === 0 && wins && split && splitSaving >= MIN_SPLIT_SAVING && (
             <SplitOffer split={split} title={`İki markete bölersen ${tlRound(splitSaving)} daha az`} onChoose={() => choose('split')} />
           )}
@@ -114,9 +117,10 @@ function SplitOffer({ split, title, onChoose }: { split: SplitQuote; title: stri
   );
 }
 
-function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: boolean; onChoose: () => void }) {
+function MarketRow({ quote: q, best, allPriced, onChoose }: { quote: MarketQuote; allPriced: boolean; best: boolean; onChoose: () => void }) {
   const { state, update } = useMakul();
-  const bad = q.status === 'below-min';
+  const noDelivery = q.status === 'no-delivery';
+  const bad = q.status === 'below-min' || noDelivery;
   return (
     <section className={`mk ${best ? 'best' : ''} ${bad ? 'bad' : ''}`}>
       <div>
@@ -125,7 +129,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: boo
           <div><dt>Ürünler</dt><dd>{tl(q.subtotal)}</dd></div>
           {state.delivery ? (
             <>
-              <div><dt>Teslimat</dt><dd>{q.fee ? tl(q.fee) : 'Ücretsiz'}</dd></div>
+              <div><dt>Teslimat</dt><dd>{noDelivery ? 'Bilinmiyor' : q.fee ? tl(q.fee) : 'Ücretsiz'}</dd></div>
               {q.extraFee > 0 && <div><dt>Poşet ve hizmet</dt><dd>{tl(q.extraFee)}</dd></div>}
             </>
           ) : (
@@ -135,6 +139,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: boo
         {bad && q.delivery && (
           <p className="miss">Minimum sepet {tlRound(q.delivery.option.min)}. Sipariş için {tl(q.delivery.short)} daha eklemelisin.</p>
         )}
+        {noDelivery && <p className="miss">Bu marketin teslimat kuralını bilmiyoruz. Yalnızca mağazadan alırsan karşılaştırabiliriz.</p>}
         {bad && !q.items.length && <p className="miss">Sepetindeki ürünlerin hiçbiri bu markette yok.</p>}
         {q.missing.length > 0 ? (
           <p className="miss">
@@ -144,7 +149,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: boo
               : 'Kalanı başka markette tek başına minimum sepete ulaşmıyor.'}
           </p>
         ) : (
-          <small>Sepetteki her ürün var</small>
+          <small>{allPriced ? 'Sepetteki her ürün var' : 'Fiyatı bilinen her ürün var'}</small>
         )}
       </div>
       <div className="r"><span className="tag">{tl(q.rest && !bad ? q.comparable : q.total)}</span></div>
@@ -174,7 +179,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: boo
         </ul>
       )}
       <div className="act">
-        {bad ? (
+        {noDelivery ? null : bad ? (
           <Link className="o" href="/alisveris">Ürün ekle</Link>
         ) : (
           <button type="button" className={best ? 'b' : 'o'} onClick={onChoose}>{nameOf(q)} seç</button>

@@ -9,7 +9,9 @@ import type { Catalog, Product } from './types';
 /** Ürünlerin listede geçebileceği yazımlar, `normalize` edilmiş hâlde */
 const ALIASES: Record<string, string> = {
   patlican: 'patlican', domates: 'domates', biber: 'sivri biber|yesil biber|carliston biber|biber', sogan: 'kuru sogan|sogan',
-  patates: 'patates', havuc: 'havuc', ispanak: 'ispanak', pirasa: 'pirasa', salatalik: 'salatalik|hiyar', limon: 'limon', elma: 'elma',
+  patates: 'patates', havuc: 'havuc', ispanak: 'ispanak', pirasa: 'pirasa', salatalik: 'salatalik|hiyar', kabak: 'kabak|sakiz kabagi',
+  tfasulye: 'taze fasulye|yesil fasulye', lahana: 'beyaz lahana|lahana', karnabahar: 'karnabahar', mantar: 'kultur mantari|mantar',
+  barbunya: 'barbunya', sehriye: 'tel sehriye|sehriye', irmik: 'irmik', limon: 'limon', elma: 'elma',
   maydanoz: 'maydanoz', sarimsak: 'sarimsak|sarmisak', kiyma: 'dana kiyma|kiyma', kusbasi: 'dana kusbasi|kusbasi',
   gogus: 'tavuk gogsu|tavuk gogus|tavuk bonfile', but: 'tavuk budu|tavuk but|tavuk baget', yumurta: 'yumurta', yogurt: 'yogurt', sut: 'sut',
   peynir: 'beyaz peynir', tereyag: 'tereyagi|tereyag', kmercimek: 'kirmizi mercimek', ymercimek: 'yesil mercimek', fasulye: 'kuru fasulye',
@@ -21,7 +23,7 @@ const SUFFIX = '(?:lar|ler|lari|leri|i|u|si|su)?';
 
 /** Tek tane yaklaşık kaç kg. Tartılı ürün taneyle yazılırsa kullanılır */
 const PIECE_KG: Record<string, number> = {
-  patlican: 0.25, domates: 0.12, biber: 0.03, sogan: 0.12, patates: 0.17, havuc: 0.08, salatalik: 0.12, limon: 0.1, elma: 0.17,
+  patlican: 0.25, domates: 0.12, biber: 0.03, sogan: 0.12, patates: 0.17, havuc: 0.08, salatalik: 0.12, kabak: 0.2, lahana: 2, karnabahar: 1.2, limon: 0.1, elma: 0.17,
 };
 
 const NUMBERS: Record<string, number> = {

@@ -44,6 +44,14 @@ const PER_100G: Record<string, [number, number, number, number]> = {
   pul: [318, 12, 56.6, 17.3], // 170932 Spices, pepper, red or cayenne
   seker: [387, 0, 100, 0], // 169655 Sugars, granulated
   ekmek: [272, 10.8, 51.9, 2.4], // 172675 Bread, french or vienna (includes sourdough)
+  kabak: [17, 1.2, 3.1, 0.3], // 169291 Squash, summer, zucchini, includes skin, raw
+  tfasulye: [31, 1.8, 7, 0.2], // 169961 Beans, snap, green, raw
+  lahana: [25, 1.3, 5.8, 0.1], // 169975 Cabbage, raw
+  karnabahar: [25, 1.9, 5, 0.3], // 169986 Cauliflower, raw
+  mantar: [22, 3.1, 3.3, 0.3], // 169251 Mushrooms, white, raw
+  barbunya: [335, 23, 60, 1.2], // 175189 Beans, cranberry (roman), mature seeds, raw
+  irmik: [360, 12.7, 72.8, 1.1], // 168933 Semolina, unenriched
+  sehriye: [371, 13, 74.7, 1.5], // 169736 Pasta, dry, enriched (en yakın kayıt)
   cay: [0, 0, 0, 0], // demlenmiş şekersiz çay yok sayılır
 };
 

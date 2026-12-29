@@ -42,6 +42,28 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 - `src/lib/makul/sample-catalog.ts` örnek veri. Gerçek veri, aynı `Catalog` tipini dolduran bir kaynakla bunun yerine geçer.
 - `scraper-service/` Python veri servisi. Site şu an kullanmıyor.
 
+## Gerçek fiyatlara geçiş
+
+Site fiyatları tek bir dosyadan alır. Dosya her derlemeden önce `scripts/prepare-price-feed.mjs` ile indirilir, `src/lib/makul/price-feed.ts` ile doğrulanır. Dosya bozuksa derleme durur, önceki sürüm yayında kalır.
+
+1. İzinli kaynağın verisini aşağıdaki biçime çevirip https adresinde ya da sunucudaki bir dosyada tutun.
+2. `MARKET_DATA_ENABLED=true` ile `PRICE_FEED_URL` (gerekirse `PRICE_FEED_TOKEN`) ya da `PRICE_FEED_FILE` tanımlayın.
+3. Siteyi her gün yeniden derleyin. Üç günden eski fiyat karşılaştırmaya girmez, eski dosyada kullanıcı uyarılır.
+
+```json
+{
+  "version": 1, "source": "Kaynak adı", "area": "Kadıköy, İstanbul", "generatedAt": "2027-01-15T06:00:00+03:00",
+  "markets": [{ "id": "x", "name": "X Market", "url": "https://example.com", "extraFee": 4.9,
+    "delivery": [{ "name": "Randevulu", "time": "yarın", "min": 400, "fee": 49.9, "freeOver": 900 }] }],
+  "offers": [{ "product": "sut", "market": "x", "title": "Marka Süt 1 L", "amount": 1, "price": 47.5, "seenAt": "2027-01-15T05:00:00+03:00" }]
+}
+```
+
+- Teslimat kuralı bilinmeyen markette `delivery` boş bırakılır. Ücretsiz sayılmaz, yalnızca mağazadan alımda karşılaştırılır.
+- Paketli üründe farklı boy atlanır: 830 g salçanın yerine 700 g'lık fiyat gelmez. Derleme çıktısı kaç teklifin neden atlandığını yazar.
+- Bir dosya tek teslimat bölgesi içindir.
+- Depo herkese açık olduğu için fiyat dosyası git'e girmez.
+
 ## Yayından önce
 
 1. **Fiyat verisi izni.** marketfiyati.org.tr verisi TÜBİTAK BİLGEM'in yazılı izni olmadan kullanılamaz. İzin gelene kadar `MARKET_DATA_ENABLED` boş kalmalı.

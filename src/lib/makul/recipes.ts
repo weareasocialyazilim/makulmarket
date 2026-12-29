@@ -93,6 +93,111 @@ const list: Recipe[] = [
     'Limonu sıkıp karıştır, bekletmeden servis et.',
   ], { main: false }),
 
+  dish('kabakdolma', 'Etli kabak dolması', 'kabak dolmasi|kabak dolma|dolma', { kabak: 1.4, kiyma: 0.25, pirinc: 0.12, sogan: 0.15, salca: 0.04, yogurt: 0.5, yag: 0.03, tuz: 0.01 }, [
+    'Kabakların içini oy.',
+    'Kıyma, yıkanmış pirinç, rendelenmiş soğan, salçanın yarısı ve tuzu karıştırıp kabakları doldur.',
+    'Kalan salçayı sulandırıp üzerine dök, kısık ateşte 40 dakika pişir ve yoğurtla servis et.',
+  ]),
+  dish('mucver', 'Mücver', 'mucver', { kabak: 0.8, yumurta: 3, un: 0.12, peynir: 0.15, sogan: 0.1, maydanoz: 1, yogurt: 0.4, yag: 0.08, tuz: 0.005 }, [
+    'Kabağı rendele, tuzlayıp 10 dakika beklet ve suyunu iyice sık.',
+    'Yumurta, un, ezilmiş peynir, soğan ve maydanozla karıştır.',
+    'Kaşıkla kızgın yağa döküp iki yüzünü de kızart, yoğurtla servis et.',
+  ]),
+  dish('kapuska', 'Kıymalı kapuska', 'kapuska|lahana yemegi|lahana', { lahana: 1.2, kiyma: 0.2, sogan: 0.15, pirinc: 0.06, salca: 0.04, yag: 0.04, pul: 0.003, tuz: 0.01, ekmek: 1 }, [
+    'Soğanı ve kıymayı yağda kavur, salçayı ve pul biberi ekle.',
+    'Doğranmış lahanayı ekleyip sönene kadar çevir.',
+    'Pirinci ve iki bardak sıcak suyu ekle, kısık ateşte 35 dakika pişir.',
+  ]),
+  dish('karnabahar', 'Fırında peynirli karnabahar', 'karnabahar', { karnabahar: 1.2, sut: 0.5, un: 0.04, tereyag: 0.04, peynir: 0.2, tuz: 0.005, ekmek: 1 }, [
+    'Karnabaharı çiçeklerine ayırıp 8 dakika haşla ve süz.',
+    'Unu tereyağında kavur, sütü yavaşça ekleyip koyulaşana kadar çırp.',
+    'Karnabaharın üzerine sosu ve peyniri dök, 200 derecede 25 dakika fırınla.',
+  ]),
+  dish('tazefasulye', 'Zeytinyağlı taze fasulye', 'taze fasulye|yesil fasulye', { tfasulye: 0.8, domates: 0.4, sogan: 0.2, zeytinyagi: 0.06, seker: 0.005, tuz: 0.005, ekmek: 1 }, [
+    'Soğanı zeytinyağında yumuşat, ayıklanmış fasulyeyi ekleyip 5 dakika çevir.',
+    'Domatesi, şekeri ve tuzu ekle.',
+    'Az suyla kısık ateşte 40 dakika pişir, ılık ya da soğuk servis et.',
+  ]),
+  dish('barbunya', 'Zeytinyağlı barbunya', 'barbunya', { barbunya: 0.35, havuc: 0.2, patates: 0.25, sogan: 0.2, salca: 0.03, zeytinyagi: 0.06, seker: 0.005, tuz: 0.01, ekmek: 1 }, [
+    'Barbunyayı akşamdan ıslat, ertesi gün yumuşayana kadar haşla.',
+    'Soğanı ve havucu zeytinyağında çevir, salçayı ekle.',
+    'Patatesi, barbunyayı, şekeri ve suyu ekleyip 25 dakika daha pişir.',
+  ]),
+  dish('mantar', 'Mantar sote', 'mantar sote|mantar', { mantar: 0.8, biber: 0.25, domates: 0.3, sogan: 0.15, yag: 0.04, tuz: 0.005, ekmek: 1 }, [
+    'Mantarı yüksek ateşte suyunu çekene kadar sotele.',
+    'Yağı, soğanı ve biberi ekleyip 5 dakika çevir.',
+    'Domatesi ve tuzu ekle, 10 dakika pişir.',
+  ]),
+  dish('imam', 'İmam bayıldı', 'imam bayildi', { patlican: 1.2, sogan: 0.4, domates: 0.5, biber: 0.15, sarimsak: 1, zeytinyagi: 0.08, seker: 0.005, tuz: 0.01, ekmek: 1 }, [
+    'Patlıcanları alacalı soy, fırında ya da tavada yumuşat.',
+    'Soğanı ve sarımsağı zeytinyağında kavur, biberi, domatesi, şekeri ve tuzu ekle.',
+    'Patlıcanların içini doldur, az suyla kısık ateşte 30 dakika pişir.',
+  ]),
+  dish('musakka', 'Patlıcan musakka', 'musakka', { patlican: 1, kiyma: 0.25, patates: 0.4, domates: 0.4, biber: 0.15, sogan: 0.15, salca: 0.03, yag: 0.08, tuz: 0.01 }, [
+    'Patlıcanı ve patatesi halka doğrayıp hafifçe kızart.',
+    'Soğanı ve kıymayı kavur, biberi, domatesi ve salçayı ekle.',
+    'Sebzeleri ve harcı kat kat diz, az suyla 25 dakika pişir.',
+  ]),
+  dish('sulukofte', 'Sulu köfte', 'sulu kofte|eksili kofte', { kiyma: 0.4, pirinc: 0.06, patates: 0.4, havuc: 0.2, sogan: 0.1, un: 0.03, salca: 0.03, yag: 0.03, tuz: 0.01 }, [
+    'Kıyma, pirinç, rendelenmiş soğan ve tuzu yoğur, küçük köfteler yapıp una bula.',
+    'Salçayı yağda çevir, 1,5 litre sıcak su, havuç ve patatesi ekle.',
+    'Kaynayınca köfteleri at, kısık ateşte 30 dakika pişir.',
+  ]),
+  dish('taskebabi', 'Tas kebabı', 'tas kebabi', { kusbasi: 0.6, patates: 0.6, havuc: 0.2, sogan: 0.25, salca: 0.03, tereyag: 0.03, tuz: 0.01 }, [
+    'Eti tereyağında suyunu çekene kadar kavur, soğanı ekle.',
+    'Salçayı ve sıcak suyu ekleyip et yumuşayana kadar pişir.',
+    'Patatesi ve havucu ekle, 20 dakika daha pişir.',
+  ]),
+  dish('tavuklupilav', 'Nohutlu tavuklu pilav', 'tavuklu pilav|nohutlu pilav|tavuk pilav', { but: 0.8, pirinc: 0.35, nohut: 0.1, tereyag: 0.04, tuz: 0.01 }, [
+    'Nohudu akşamdan ıslatıp haşla. Tavuğu ayrı haşla, etini didikle, suyunu sakla.',
+    'Yıkanmış pirinci tereyağında çevir, bir buçuk katı sıcak tavuk suyunu ekle.',
+    'Nohudu katıp suyunu çektir, tavuğu üzerine koyup demle.',
+  ]),
+  dish('ymercimek', 'Yeşil mercimek yemeği', 'yesil mercimek', { ymercimek: 0.35, sehriye: 0.05, sogan: 0.15, havuc: 0.15, salca: 0.03, yag: 0.04, tuz: 0.01, yogurt: 0.4 }, [
+    'Mercimeği 10 dakika haşlayıp süz.',
+    'Soğanı ve havucu yağda kavur, salçayı ekle.',
+    'Mercimeği, şehriyeyi ve sıcak suyu ekle, 25 dakika pişir ve yoğurtla servis et.',
+  ]),
+  dish('firinmakarna', 'Fırın makarna', 'firin makarna|firinda makarna', { makarna: 0.5, sut: 0.75, un: 0.05, tereyag: 0.05, yumurta: 2, peynir: 0.25, tuz: 0.005 }, [
+    'Makarnayı haşla. Unu tereyağında kavurup sütle koyu bir sos yap.',
+    'Sos ılıyınca yumurtaları ve peynirin yarısını kat, makarnayla karıştır.',
+    'Tepsiye dök, kalan peyniri serp, 190 derecede 35 dakika pişir.',
+  ]),
+  dish('ispanakyumurta', 'Yumurtalı ıspanak', 'yumurtali ispanak|ispanakli yumurta', { ispanak: 0.8, yumurta: 6, sogan: 0.15, yag: 0.04, pul: 0.002, tuz: 0.005, ekmek: 1 }, [
+    'Soğanı yağda kavur, yıkanıp doğranmış ıspanağı ekle ve suyunu çektir.',
+    'Çukurlar açıp yumurtaları kır, kapağı kapalı pişir. Pul biber serp.',
+  ]),
+  dish('mercimekkofte', 'Mercimek köftesi', 'mercimek koftesi|mercimek kofte', { kmercimek: 0.3, bulgur: 0.25, sogan: 0.2, salca: 0.05, maydanoz: 1, limon: 0.1, yag: 0.06, pul: 0.005, tuz: 0.01 }, [
+    'Mercimeği haşla, suyu azalınca bulguru ekleyip kapağı kapalı dinlendir.',
+    'Soğanı yağda kavur, salçayı ve pul biberi ekleyip mercimeğe kat.',
+    'Maydanozu ve limonu ekle, yoğur ve elinle şekil ver.',
+  ]),
+  dish('kisir', 'Kısır', 'kisir', { bulgur: 0.35, domates: 0.3, salatalik: 0.2, sogan: 0.1, maydanoz: 2, limon: 0.15, salca: 0.05, zeytinyagi: 0.05, pul: 0.003, tuz: 0.005 }, [
+    'Bulguru aynı ölçüde kaynar suyla ıslatıp 15 dakika beklet.',
+    'Salçayı zeytinyağında çevirip bulgura kat.',
+    'İnce doğranmış sebzeleri, maydanozu, limonu ve baharatı ekleyip karıştır.',
+  ], { main: false }),
+  dish('ezogelin', 'Ezogelin çorbası', 'ezogelin', { kmercimek: 0.2, bulgur: 0.05, pirinc: 0.04, sogan: 0.15, salca: 0.04, tereyag: 0.03, pul: 0.003, tuz: 0.01, ekmek: 1 }, [
+    'Mercimek, bulgur ve pirinci yıka, 1,5 litre suyla yumuşayana kadar kaynat.',
+    'Soğanı tereyağında kavur, salçayı ve pul biberi ekle.',
+    'Karışımı çorbaya kat, 10 dakika daha kaynat.',
+  ]),
+  dish('yayla', 'Yayla çorbası', 'yayla corbasi|yayla|yogurt corbasi', { yogurt: 0.5, pirinc: 0.08, yumurta: 1, un: 0.02, tereyag: 0.03, tuz: 0.005 }, [
+    'Pirinci bir litre suda yumuşayana kadar haşla.',
+    'Yoğurt, yumurta ve unu çırp, çorbanın sıcak suyuyla ılıştırıp karıştırarak ekle.',
+    'Kaynayana kadar karıştır, kızdırılmış tereyağını gezdir.',
+  ], { main: false }),
+  dish('sehriye', 'Şehriye çorbası', 'sehriye corbasi|sehriye', { sehriye: 0.12, domates: 0.2, salca: 0.02, tereyag: 0.03, limon: 0.1, tuz: 0.005 }, [
+    'Salçayı ve rendelenmiş domatesi tereyağında çevir.',
+    '1,2 litre sıcak su ve tuzu ekle, kaynayınca şehriyeyi at.',
+    '10 dakika pişir, limonla servis et.',
+  ], { main: false }),
+  dish('irmikhelva', 'İrmik helvası', 'irmik helvasi|helva', { irmik: 0.25, sut: 0.5, seker: 0.2, tereyag: 0.1 }, [
+    'İrmiği tereyağında kısık ateşte rengi dönene kadar kavur.',
+    'Sütü ve şekeri ısıt, dikkatle irmiğe ekle.',
+    'Suyunu çekince kapağını kapatıp 15 dakika demle.',
+  ], { main: false }),
+
   // Sitenin önceki sürümündeki dünya mutfağı tarifleri, 4 kişiliğe çevrildi
   dish('r1', 'İtalyan Arrabbiata Penne', 'arrabbiata|penne', { makarna: 0.5, salca: 0.12, sarimsak: 0.6, zeytinyagi: 0.04 }, [
     'Makarnayı tuzlu suda diri kıvamda haşlayın.',

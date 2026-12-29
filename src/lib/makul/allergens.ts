@@ -28,7 +28,7 @@ export const isAllergen = (x: unknown): x is AllergenId => typeof x === 'string'
 
 /** Ürünün kendisi gereği içerdiği alerjenler */
 const CONTAINS: Record<string, AllergenId[]> = {
-  bulgur: ['gluten'], makarna: ['gluten'], un: ['gluten'], ekmek: ['gluten'],
+  bulgur: ['gluten'], makarna: ['gluten'], un: ['gluten'], irmik: ['gluten'], sehriye: ['gluten'], ekmek: ['gluten'],
   yogurt: ['sut'], sut: ['sut'], peynir: ['sut'], tereyag: ['sut'],
   yumurta: ['yumurta'],
 };
@@ -38,8 +38,10 @@ const MAY_CONTAIN: Record<string, AllergenId[]> = {
   makarna: ['yumurta', 'soya', 'hardal'],
   ekmek: ['sut', 'yumurta', 'susam', 'soya', 'kuruyemis'],
   un: ['soya', 'hardal'],
+  irmik: ['soya', 'hardal'],
+  sehriye: ['yumurta', 'soya', 'hardal'],
   bulgur: ['soya', 'hardal'],
-  kmercimek: ['gluten'], ymercimek: ['gluten'], fasulye: ['gluten'], nohut: ['gluten'], pirinc: ['gluten'],
+  kmercimek: ['gluten'], ymercimek: ['gluten'], fasulye: ['gluten'], nohut: ['gluten'], barbunya: ['gluten'], pirinc: ['gluten'],
   pul: ['gluten', 'susam', 'hardal', 'yerfistigi'],
   kiyma: ['gluten', 'soya'],
 };

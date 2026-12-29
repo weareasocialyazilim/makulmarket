@@ -39,7 +39,7 @@ export function ShopView() {
       <AllergenNotice />
       <ul className="prods">
         {products.map((p) => {
-          const known = p.prices.filter((x) => x != null);
+          const known = p.prices.filter((x): x is number => x != null);
           const unit = p.packLabel ? 1 : 1 / p.pack;
           const count = cart.find((x) => x.product === p.id)?.count;
           return (
@@ -47,8 +47,13 @@ export function ShopView() {
               <div className="nm">
                 {p.name}
                 <small>
-                  {p.packLabel || 'Tartılı'}, {tl(Math.min(...known) * unit)}{!p.packLabel && ' / kg'}
-                  <br />en pahalısı {tl(Math.max(...known) * unit)}
+                  {p.packLabel || 'Tartılı'}
+                  {known.length ? (
+                    <>
+                      , {tl(Math.min(...known) * unit)}{!p.packLabel && ' / kg'}
+                      {known.length > 1 && <><br />en pahalısı {tl(Math.max(...known) * unit)}</>}
+                    </>
+                  ) : ', fiyatı bilinmiyor'}
                 </small>
                 <WarningText warnings={productWarnings(p.id, state.allergens)} />
               </div>

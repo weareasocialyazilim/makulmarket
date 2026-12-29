@@ -165,7 +165,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
       if (split) choice = { orders: split.orders, left: [] };
     } else if (state.choice) {
       const q = quotes.find((x) => x.info.id === state.choice);
-      if (q && q.status !== 'below-min') {
+      if (q && q.status !== 'below-min' && q.status !== 'no-delivery') {
         choice = q.rest ? { orders: [q, q.rest], left: [] } : { orders: [q], left: q.missing };
       }
     }
