@@ -11,7 +11,7 @@ import { useMakul } from './MakulProvider';
 const label = (x: CartLine) => `${catalog.products[x.product].name}: ${formatCount(catalog, x.product, x.count)}`;
 
 export function ListView() {
-  const { state, ready, update, cart, choice, notify } = useMakul();
+  const { state, ready, update, cart, meals, choice, notify } = useMakul();
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
 
@@ -27,10 +27,12 @@ export function ListView() {
     );
   }
 
+  const separate = [...new Set(meals.flatMap((m) => m.own?.missing ?? []))];
   const text = [
     `Makul Market alışveriş listesi${catalog.isSample ? ' (örnek)' : ''}`,
     ...choice.orders.flatMap((o) => ['', catalog.markets[o.market].name, ...o.items.map((x) => `- ${label(x)}`)]),
     ...(choice.left.length ? ['', 'Kalanlar', ...choice.left.map((x) => `- ${label(x)}`)] : []),
+    ...(separate.length ? ['', 'Ayrıca alınacaklar', ...separate.map((x) => `- ${x}`)] : []),
   ].join('\n');
   const copy = async () => {
     try {
@@ -98,6 +100,12 @@ export function ListView() {
           </ul>
         </section>
       ))}
+      {separate.length > 0 && (
+        <section>
+          <h2>Ayrıca alacakların</h2>
+          <p className="sub">{separate.join(', ')}. Bunların fiyatını bilmiyoruz, toplama eklenmedi.</p>
+        </section>
+      )}
       {choice.left.length > 0 && (
         <section>
           <h2>Listede kalanlar</h2>

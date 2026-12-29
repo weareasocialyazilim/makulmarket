@@ -81,8 +81,10 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     return known.length ? Math.min(...known) : 0;
   };
 
+  const dishOf = (meal: Meal): { name: string; ingredients: Record<string, number> } => meal.own ?? recipes[meal.recipe];
+
   const ingredientsOf = (meal: Meal) =>
-    Object.entries(recipes[meal.recipe].ingredients).map(([product, base]) => {
+    Object.entries(dishOf(meal).ingredients).map(([product, base]) => {
       const amount = (base * meal.servings) / 4;
       const swap = meal.swaps.includes(product) ? swapTable[product] : undefined;
       return swap
@@ -105,7 +107,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     for (const meal of meals) {
       for (const i of ingredientsOf(meal)) {
         need[i.product] = (need[i.product] || 0) + i.amount;
-        (why[i.product] ??= new Set()).add(recipes[meal.recipe].name);
+        (why[i.product] ??= new Set()).add(dishOf(meal).name);
       }
     }
     const lines: CartLine[] = [];
@@ -332,7 +334,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
   }
 
   return {
-    catalog, recipes, swapTable, lowest, ingredientsOf, costPerPerson, planMeals,
+    catalog, recipes, swapTable, lowest, dishOf, ingredientsOf, costPerPerson, planMeals,
     buildCart, order, quote, split, planCost, fitBudget, fillEmptyDays, parseDishes, unknownDishes,
   };
 }

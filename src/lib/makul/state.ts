@@ -1,6 +1,25 @@
 import { isAllergen, type AllergenId } from './allergens';
 import { clampServings } from './engine';
+import { restoreOwnDish } from './dish-draft';
 import type { Catalog, CategoryId, Meal, Plan, Recipe } from './types';
+
+/** Market seçildiği andaki sepet. Fiyat saklanmaz: geri gelince güncel fiyatla hesaplanır */
+export interface PastBasket {
+  at: number;
+  /** Haftalık plandaki yemekler de buradadır, geri getirmek yeni planı bozmaz */
+  meals: Meal[];
+  extra: Record<string, number>;
+  atHome: string[];
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+const MAX_PAST = 4;
+
+/** Sepeti geçmişe yazar. Aynı gün yeniden seçilen sepet öncekinin yerine geçer */
+export function remember(history: PastBasket[], basket: PastBasket): PastBasket[] {
+  const sameDay = (x: PastBasket) => new Date(x.at).toDateString() === new Date(basket.at).toDateString();
+  return [basket, ...history.filter((x) => !sameDay(x))].slice(0, MAX_PAST);
+}
 
 /** Tarayıcıda saklanan her şey: sepet, plan ve tercihler */
 export interface AppState {
@@ -22,6 +41,8 @@ export interface AppState {
   ticked: string[];
   /** Sağlık verisi sayılır: yalnızca bu cihazda kalır, sunucuya gönderilmez */
   allergens: AllergenId[];
+  /** Geçmiş sepetler, yenisi başta */
+  history: PastBasket[];
 }
 
 export const initialState = (): AppState => ({
@@ -45,6 +66,7 @@ export const initialState = (): AppState => ({
   choice: null,
   ticked: [],
   allergens: [],
+  history: [],
 });
 
 const obj = (x: unknown): Record<string, unknown> =>
@@ -59,10 +81,14 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
   const isRecipe = (x: unknown): x is string => typeof x === 'string' && Object.hasOwn(recipes, x);
   const productList = (x: unknown, fallback: string[]) => (Array.isArray(x) ? x.filter(isProduct) : fallback);
   const mealList = (x: unknown): Meal[] =>
-    arr(x).map(obj).flatMap((m) =>
-      isRecipe(m.recipe)
-        ? [{ recipe: m.recipe, servings: clampServings(Number(m.servings)), swaps: productList(m.swaps, []) }]
-        : [],
+    arr(x).map(obj).flatMap((m): Meal[] => {
+      const rest = { servings: clampServings(Number(m.servings)), swaps: productList(m.swaps, []) };
+      const own = m.own ? restoreOwnDish(m.own, catalog) : null;
+      return own ? [{ recipe: '', own, ...rest }] : isRecipe(m.recipe) ? [{ recipe: m.recipe, ...rest }] : [];
+    });
+  const extraOf = (x: unknown) =>
+    Object.fromEntries(
+      Object.entries(obj(x)).filter((e): e is [string, number] => isProduct(e[0]) && Number.isInteger(e[1]) && e[1] !== 0),
     );
   const p = obj(s.plan);
   const days = Array.isArray(p.days) && p.days.length === 7 ? p.days.map((d) => (isRecipe(d) ? d : null)) : base.plan.days;
@@ -82,9 +108,7 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
       swaps: productList(p.swaps, []),
       log: null,
     },
-    extra: Object.fromEntries(
-      Object.entries(obj(s.extra)).filter((e): e is [string, number] => isProduct(e[0]) && Number.isInteger(e[1]) && e[1] !== 0),
-    ),
+    extra: extraOf(s.extra),
     atHome: productList(s.atHome, base.atHome),
     category: ['sebze', 'et', 'sut', 'bakliyat', 'temel', 'ev'].includes(s.category as string)
       ? (s.category as CategoryId)
@@ -96,5 +120,11 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     choice: choice ? (s.choice as string) : null,
     ticked: productList(s.ticked, []),
     allergens: arr(s.allergens).filter(isAllergen),
+    history: arr(s.history)
+      .map(obj)
+      .filter((h) => Number.isFinite(h.at) && (h.at as number) > 0 && (h.at as number) < Date.now() + DAY)
+      .map((h) => ({ at: h.at as number, meals: mealList(h.meals), extra: extraOf(h.extra), atHome: productList(h.atHome, []) }))
+      .filter((h) => h.meals.length || Object.keys(h.extra).length)
+      .slice(0, MAX_PAST),
   };
 }

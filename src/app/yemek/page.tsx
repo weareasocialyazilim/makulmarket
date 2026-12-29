@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { dishProvider } from '@/lib/dish-ai';
 import { DishView } from '@/components/makul/DishView';
 
 export const metadata: Metadata = {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <DishView />;
+  return <DishView aiEnabled={dishProvider() !== null} />;
 }

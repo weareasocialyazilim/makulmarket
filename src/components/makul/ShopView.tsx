@@ -6,6 +6,7 @@ import { productWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, WarningText } from './Allergens';
 import { CATEGORIES } from './categories';
 import { useMakul } from './MakulProvider';
+import { PasteList } from './PasteList';
 import { Stepper } from './Stepper';
 
 export function ShopView() {
@@ -18,6 +19,7 @@ export function ShopView() {
   return (
     <div className="w page">
       <h1>Alışveriş</h1>
+      <PasteList />
       <input className="sr" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Ürün ara: süt, domates, çay" aria-label="Ürün ara" autoComplete="off" />
       <div className="cats" role="group" aria-label="Reyonlar">
         {([['hepsi', 'Hepsi'], ...CATEGORIES] as const).map(([id, name]) => (

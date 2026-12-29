@@ -85,6 +85,7 @@ export function AskForm() {
           go(text);
         }}
       >
+        <div className="field">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -102,7 +103,8 @@ export function AskForm() {
             </svg>
           </button>
         )}
-        <button type="submit" className="go">Malzemeleri çıkar</button>
+        </div>
+        <button type="submit" className="b go">Malzemeleri çıkar</button>
       </form>
       <p className="hint">
         {canListen ? 'Yaz ya da mikrofona söyle.' : 'Telefonda klavyenin mikrofonuyla da söyleyebilirsin.'} Dene:

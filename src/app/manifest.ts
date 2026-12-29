@@ -5,10 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Makul Market',
     short_name: 'Makul',
     description: 'Yemeğini planla, sepetini makul fiyata getir.',
+    id: '/',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#3d184b',
+    background_color: '#f5f1f8',
+    theme_color: '#f5f1f8',
     lang: 'tr',
     categories: ['shopping', 'food', 'lifestyle'],
     icons: [

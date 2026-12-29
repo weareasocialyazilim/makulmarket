@@ -7,14 +7,18 @@ import { useMakul } from './MakulProvider';
 const names = (list: AllergenWarning[]) => list.map((w) => ALLERGENS[w.allergen].toLocaleLowerCase('tr')).join(', ');
 
 /** Malzeme ya da yemek yanında kısa uyarı. Uyarı yoksa hiçbir şey yazmaz; "güvenli" demez */
-export function WarningText({ warnings }: { warnings: AllergenWarning[] }) {
+export function WarningText({ warnings, unverified }: { warnings: AllergenWarning[]; unverified?: boolean }) {
+  const { state } = useMakul();
   const sure = warnings.filter((w) => w.level === 'contains');
   const may = warnings.filter((w) => w.level === 'may');
-  if (!warnings.length) return null;
+  // Malzemesi bizim listemizden gelmeyen yemekte eşleşme olmaması hiçbir şey söylemez
+  const unknown = unverified && state.allergens.length > 0;
+  if (!warnings.length && !unknown) return null;
   return (
     <span className="alg">
       {sure.length > 0 && <b>Alerjen: {names(sure)} içerir</b>}
       {may.length > 0 && <span>{names(may)} içerebilir</span>}
+      {unknown && <span>Bu yemeğin alerjen bilgisi bilinmiyor, etiketleri kontrol et</span>}
     </span>
   );
 }

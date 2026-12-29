@@ -7,6 +7,7 @@ import { isKnownToContain, mealWarnings } from '@/lib/makul/allergens';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { AllergenNotice, WarningText } from './Allergens';
 import { DishList } from './DishList';
+import { Leftovers } from './Leftovers';
 import { useMakul } from './MakulProvider';
 import { Stepper } from './Stepper';
 
@@ -112,7 +113,7 @@ export function PlanView() {
         </div>
       </section>
 
-      <div>
+      <div className="days">
         {DAYS.map((day, d) => {
           const id = plan.days[d];
           const meal = id ? { recipe: id, servings: plan.servings, swaps: plan.swaps } : null;
@@ -167,6 +168,19 @@ export function PlanView() {
         </button>
       </div>
       <AllergenNotice />
+      {plan.days.some((x) => !x) && (
+        <Leftovers
+          meals={meals}
+          cart={cart}
+          extra={{}}
+          servings={plan.servings}
+          swaps={plan.swaps}
+          onAdd={({ recipe }) => {
+            const empty = plan.days.indexOf(null);
+            setPlan({ days: plan.days.map((x, i) => (i === empty ? recipe : x)) });
+          }}
+        />
+      )}
       <details>
         <summary>Haftanın alışveriş listesi ({cart.length} ürün)</summary>
         <ul className="li">
@@ -179,12 +193,12 @@ export function PlanView() {
         </ul>
       </details>
 
-      <dialog ref={dialog} onClose={() => setPicking(null)} aria-labelledby="gun">
+      <dialog ref={dialog} {...{ closedby: 'any' }} onClose={() => setPicking(null)} aria-labelledby="gun">
         {picking != null && (
           <>
-            <div className="row">
+            <div className="row bartop">
               <h2 className="g" id="gun">{DAYS[picking]} için yemek seç</h2>
-              <button type="button" className="t" onClick={() => setPicking(null)}>Kapat</button>
+              <button type="button" className="o" onClick={() => setPicking(null)}>Kapat</button>
             </div>
             <p className="sub">Tutarlar kişi başıdır.</p>
             {(['home', 'world'] as const).map((group) => (

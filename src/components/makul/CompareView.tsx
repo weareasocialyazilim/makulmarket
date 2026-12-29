@@ -12,7 +12,7 @@ const nameOf = (q: MarketQuote) => (q.rest ? `${q.info.name} ve ${catalog.market
 const MIN_SPLIT_SAVING = 15;
 
 export function CompareView() {
-  const { state, ready, update, cart, meals, quotes, quoteOptions } = useMakul();
+  const { state, ready, update, choose: chooseMarket, cart, meals, quotes, quoteOptions } = useMakul();
   const router = useRouter();
   const split = useMemo(() => (cart.length ? engine.split(cart, quoteOptions) : null), [cart, quoteOptions]);
 
@@ -28,7 +28,7 @@ export function CompareView() {
   /** Hiçbir market sepeti eksiksiz veremiyorsa bölünmüş sipariş tek seçenektir, kazanç aranmaz */
   const onlySplit = !wins && split != null;
   const choose = (choice: string) => {
-    update({ choice, ticked: [] });
+    chooseMarket(choice);
     router.push('/liste');
   };
 

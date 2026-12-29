@@ -55,13 +55,19 @@ export const metadata: Metadata = {
     description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
     images: ['/twitter-image'],
   },
+  // Ana Ekrana eklenince uygulama gibi açılır
+  appleWebApp: { capable: true, title: 'Makul Market', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
   icons: {
     icon: [{ url: '/icon.png' }, { url: '/brand-logo.png' }],
     apple: [{ url: '/apple-icon.png' }],
   },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#3d184b' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: [
+  { media: '(prefers-color-scheme: light)', color: '#f5f1f8' },
+  { media: '(prefers-color-scheme: dark)', color: '#110817' },
+] };
 
 // Sitenin önceki sürümünün bıraktığı service worker ve önbellekleri temizler
 const CLEAR_LEGACY_CACHE = `addEventListener('load',function(){

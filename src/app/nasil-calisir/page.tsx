@@ -17,6 +17,10 @@ export default function Page() {
         {catalog.isSample && <p className="algnote"><b>Şu an örnek verilerle çalışıyoruz.</b> Marketler, fiyatlar ve teslimat kuralları gerçek değildir.</p>}
         <h2>Market toplamı</h2>
         <p>Toplama ürünler, teslimat ücreti, poşet ve hizmet bedeli girer. Minimum sepetin altında kalan marketi önermeyiz. Bir ürün markette yoksa, onu başka marketten almanın bedelini de ekleriz.</p>
+        <h2>Artanı değerlendir</h2>
+        <p>Paketlerden artacak miktarı hesaplar, bunu en çok kullanan yemekleri öneririz. Yeni alman gereken paketlerin yaklaşık tutarını da yazarız.</p>
+        <h2>Listemizde olmayan yemek</h2>
+        <p>Malzemelerini kendin belirleyip sepete ekleyebilirsin. Böyle yemeklerde alerjen bilgisi bilinmiyor sayılır, etiketleri mutlaka kontrol et.</p>
         <h2>Kişi başı maliyet</h2>
         <p>Yemekte kullanılan miktarın yaklaşık karşılığıdır. Sepette ise paketin tamamını ödersin, kalan malzeme evde durur.</p>
         <h2>Bütçeme sığdır</h2>

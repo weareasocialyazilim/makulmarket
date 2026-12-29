@@ -65,8 +65,19 @@ export interface Swap {
 }
 export type Swaps = Record<string, Swap>;
 
+/** Tarif listesinde olmayan, kullanıcının onayladığı yemek */
+export interface OwnDish {
+  name: string;
+  /** 4 kişilik miktarlar */
+  ingredients: Record<string, number>;
+  /** Katalogda karşılığı olmayan, kullanıcının ayrıca alacağı malzemeler */
+  missing: string[];
+}
+
 export interface Meal {
+  /** Tarif kimliği. `own` varsa boştur */
   recipe: string;
+  own?: OwnDish;
   servings: number;
   /** Ucuzuyla değiştirilen malzemeler */
   swaps: string[];

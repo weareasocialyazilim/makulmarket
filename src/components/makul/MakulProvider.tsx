@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalog, engine, recipes, type CartLine, type MarketQuote, type Meal, type Order } from '@/lib/makul';
-import { initialState, restoreState, type AppState } from '@/lib/makul/state';
+import { initialState, remember, restoreState, type AppState, type PastBasket } from '@/lib/makul/state';
 
 const STORAGE_KEY = 'makulmarket-v1';
 
@@ -23,6 +23,10 @@ interface MakulContextValue {
   quoteOptions: { delivery: boolean; picked: Record<number, number> };
   changeCount: (product: string, delta: number) => void;
   search: (text: string) => boolean;
+  /** Marketi seçer ve sepeti geçmişe yazar */
+  choose: (choice: string) => void;
+  /** Geçmiş bir sepeti şimdikinin yerine koyar */
+  bringBack: (basket: PastBasket) => void;
   choice: Choice | null;
   notify: (text: string) => void;
   message: string;
@@ -130,6 +134,23 @@ export function MakulProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const choose = useCallback(
+    (choice: string) =>
+      update((s) => ({
+        choice,
+        ticked: [],
+        history: remember(s.history, { at: Date.now(), meals: mealsOf(s), extra: s.extra, atHome: s.atHome }),
+      })),
+    [update],
+  );
+
+  // `update` yemek değişince eksiltmeleri siler; geçmiş sepet ise olduğu gibi gelmeli
+  const bringBack = useCallback(
+    ({ meals, extra, atHome }: PastBasket) =>
+      setState((s) => ({ ...s, meals, extra, atHome, choice: null, ticked: [], plan: { ...s.plan, inCart: false, log: null } })),
+    [],
+  );
+
   const derived = useMemo(() => {
     const meals = mealsOf(state);
     const cart = engine.buildCart(meals, state.extra, state.atHome);
@@ -152,8 +173,8 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.picked, state.choice]);
 
   const value = useMemo(
-    () => ({ state, ready, update, changeCount, search, notify, message, ...derived }),
-    [state, ready, update, changeCount, search, notify, message, derived],
+    () => ({ state, ready, update, changeCount, search, choose, bringBack, notify, message, ...derived }),
+    [state, ready, update, changeCount, search, choose, bringBack, notify, message, derived],
   );
   return <MakulContext.Provider value={value}>{children}</MakulContext.Provider>;
 }

@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { catalog, engine, formatCount, recipes } from '@/lib/makul';
-import { productWarnings } from '@/lib/makul/allergens';
+import { catalog, engine, formatCount } from '@/lib/makul';
+import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, WarningText } from './Allergens';
 import { CATEGORIES } from './categories';
 import { EmptyCart } from './EmptyCart';
+import { Leftovers } from './Leftovers';
 import { useMakul } from './MakulProvider';
+import { PastBaskets } from './PastBaskets';
 import { Stepper } from './Stepper';
 
 export function CartView() {
@@ -36,8 +38,12 @@ export function CartView() {
           <ul className="li">
             {state.meals.map((m, i) => (
               <li key={`${m.recipe}-${i}`}>
-                <div className="nm">{recipes[m.recipe].name}<small>{m.servings} kişilik</small></div>
-                <button type="button" className="t" aria-label={`${recipes[m.recipe].name} yemeğini çıkar`} onClick={() => update((s) => ({ meals: s.meals.filter((_, j) => j !== i) }))}>
+                <div className="nm">
+                  {engine.dishOf(m).name}
+                  <small>{m.servings} kişilik{m.own && m.own.missing.length > 0 && `. Ayrıca alman gereken: ${m.own.missing.join(', ')}`}</small>
+                  <WarningText warnings={mealWarnings(engine, m, state.allergens)} unverified={Boolean(m.own)} />
+                </div>
+                <button type="button" className="t" aria-label={`${engine.dishOf(m).name} yemeğini çıkar`} onClick={() => update((s) => ({ meals: s.meals.filter((_, j) => j !== i) }))}>
                   Çıkar
                 </button>
               </li>
@@ -77,6 +83,12 @@ export function CartView() {
         );
       })}
       <AllergenNotice />
+      <Leftovers
+        meals={meals}
+        cart={cart}
+        servings={state.meals[0]?.servings ?? state.plan.servings}
+        onAdd={(meal) => update((s) => ({ meals: [...s.meals, meal] }))}
+      />
       {home.length > 0 && (
         <section>
           <h2>Evde var dediklerin</h2>
@@ -92,6 +104,7 @@ export function CartView() {
           </ul>
         </section>
       )}
+      <PastBaskets />
     </div>
   );
 }

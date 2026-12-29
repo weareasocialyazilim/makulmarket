@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { PastBaskets } from './PastBaskets';
 
 export function EmptyCart() {
   return (
@@ -10,6 +13,7 @@ export function EmptyCart() {
         <Link className="o" href="/plan">Haftalık plan</Link>
         <Link className="o" href="/alisveris">Alışveriş</Link>
       </div>
+      <PastBaskets />
     </div>
   );
 }

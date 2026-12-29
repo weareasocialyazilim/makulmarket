@@ -4,42 +4,51 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { catalog, clampServings, engine, formatAmount, recipes, swapTable, tlRound, type Meal } from '@/lib/makul';
 import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
+import { cleanDishName } from '@/lib/makul/dish-draft';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { AllergenNotice, WarningText } from './Allergens';
 import { AskForm } from './AskForm';
 import { DishList, type DishSort } from './DishList';
 import { useMakul } from './MakulProvider';
 import { NutritionLine } from './NutritionLine';
+import { OwnDishEditor } from './OwnDishEditor';
 import { Stepper } from './Stepper';
 
 const lower = (product: string) => catalog.products[product].name.toLocaleLowerCase('tr');
 
-export function DishView() {
+const asDishName = (x: string) => {
+  const name = cleanDishName(x);
+  return name && name[0].toLocaleUpperCase('tr') + name.slice(1);
+};
+
+export function DishView({ aiEnabled }: { aiEnabled: boolean }) {
   const { state, update, ready } = useMakul();
   const [sort, setSort] = useState<DishSort>('cost');
   const found = engine.parseDishes(state.query).recipes.length > 0;
-  const missing = found
-    ? engine.unknownDishes(state.query).map((x) => `“${x}”`).join(', ')
-    : state.query && `“${state.query}”`;
+  const unknown = engine.unknownDishes(state.query);
+  const missing = (unknown.length || found ? unknown : [state.query].filter(Boolean)).map((x) => `“${x}”`).join(', ');
+  const own = unknown.map(asDishName).filter((x): x is string => x !== null);
   const pick = (recipe: string) => {
     update((s) => ({ query: '', draft: [{ recipe, servings: s.servings, swaps: [] }] }));
     window.scrollTo(0, 0);
   };
   return (
-    <>
-      <div className="hero">
-        <div className="w">
+      <div className="w page">
+        <div className="hero">
           <h1>Ne yemek istiyorsun?</h1>
           <AskForm />
         </div>
-      </div>
-      <div className="w page">
+        <div className="gap" />
         {ready && missing && (
           <div className="say" role="alert">
             <b>{missing} listemizde henüz yok.</b>
-            <p>Şu an {Object.keys(recipes).length} yemek tanıyoruz. Aşağıdan birini seçebilirsin.</p>
+            <p>
+              Şu an {Object.keys(recipes).length} yemek tanıyoruz. {own.length ? 'Malzemelerini belirleyip yine de sepete ekleyebilir ya da a' : 'A'}şağıdan
+              birini seçebilirsin.
+            </p>
           </div>
         )}
+        {ready && own.map((name) => <OwnDishEditor key={name} name={name} aiEnabled={aiEnabled} />)}
         {ready && state.draft.map((meal, i) => <Dish key={`${meal.recipe}-${i}`} meal={meal} index={i} />)}
         {ready && state.draft.length > 0 && <AllergenNotice />}
         <h2 className="gap">Ev yemekleri, kişi başı</h2>
@@ -54,7 +63,6 @@ export function DishView() {
         <h2 className="gap">Dünya mutfağından</h2>
         <DishList group="world" sort={sort} onPick={pick} />
       </div>
-    </>
   );
 }
 

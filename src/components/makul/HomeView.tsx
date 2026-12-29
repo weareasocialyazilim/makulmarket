@@ -1,18 +1,16 @@
 import Link from 'next/link';
 import { AskForm } from './AskForm';
 import { Crate } from './Crate';
+import { PastBaskets } from './PastBaskets';
 
 export function HomeView() {
   return (
-    <>
-      <div className="hero">
-        <div className="w">
+      <div className="w page">
+        <div className="hero">
           <h1>Bu hafta ne yiyelim?</h1>
           <AskForm />
         </div>
-      </div>
-      <div className="w page">
-        <div className="doors">
+        <div className="doors acts">
           <Link className="door" href="/yemek">
             <Crate kind="eggplant" />
             <span className="tag">Yemek söyle</span>
@@ -29,11 +27,11 @@ export function HomeView() {
             <p>Ürünleri tek tek ara ve sepete ekle.</p>
           </Link>
         </div>
+        <PastBaskets />
         <p className="sub lead">
           Üçü de aynı sepeti doldurur. Sonunda her marketin toplamını teslimat ücreti, minimum sepeti ve eksik ürünleriyle
           birlikte görürsün.
         </p>
       </div>
-    </>
   );
 }

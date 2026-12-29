@@ -31,12 +31,12 @@ export function AccountView() {
       </section>
       <section>
         <h2>Bu cihazdaki bilgiler</h2>
-        <p className="sub">Sepetin, haftalık planın, evde var dediklerin ve alerjen seçimin yalnızca bu tarayıcıda saklanır.</p>
+        <p className="sub">Sepetin, son sepetlerin, haftalık planın, evde var dediklerin ve alerjen seçimin yalnızca bu tarayıcıda saklanır.</p>
         <button
           type="button"
           className="o"
           onClick={() => {
-            if (!window.confirm('Bu cihazdaki sepet, plan ve alerjen seçimi silinsin mi?')) return;
+            if (!window.confirm('Bu cihazdaki sepetler, plan ve alerjen seçimi silinsin mi?')) return;
             update(initialState());
             notify('Bu cihazdaki bilgiler silindi');
           }}
