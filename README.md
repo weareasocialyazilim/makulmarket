@@ -44,7 +44,9 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 
 ## İZMAR deneme sayfası
 
-`/izmar`, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışan ayrı bir denemedir. Yalnızca site örnek veriyle çalışırken açılır, arama motorlarına kapalıdır ve örnek marketlerle karşılaştırılmaz. Tarif malzemeleri listedeki ürünlere `src/lib/makul/izmar-recipes.ts` içindeki ad kurallarıyla bağlanır; karşılığı olmayan malzeme sayfada "listede yok" diye yazar ve toplama girmez.
+`/izmar`, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışan ayrı bir denemedir. Yalnızca site örnek veriyle çalışırken açılır, arama motorlarına kapalıdır ve örnek marketlerle karşılaştırılmaz. Tarif malzemeleri listedeki ürünlere `src/lib/makul/izmar-recipes.ts` içindeki ad kurallarıyla bağlanır; karşılığı olmayan malzeme sayfada adıyla yazar ve toplama girmez.
+
+İZMAR listesinde olmayan sebzeler İzmir sebze halinin günlük bülteninden (`openapi.izmir.bel.tr`, aynı lisans) "hal fiyatı" adıyla ayrıca gösterilir. Bunlar toptan fiyattır ve İZMAR toplamına eklenmez (`src/lib/makul/hal.ts`, `src/lib/server/hal.ts`, yedek `src/content/hal.json`).
 
 Liste en çok günde bir, sayfa açıldığında portaldan yenilenir (`src/lib/server/izmar.ts`). Portala ulaşılamazsa ya da dosyanın biçimi değişirse son sağlam liste kendi tarihiyle kalır. Derleme sırasında ulaşılamazsa repodaki yedek (`src/content/izmar.json`) kullanılır. Yedeği yenilemek için CSV'yi portaldan indirip `node scripts/izmar-list.mjs liste.csv YYYY-AA-GG` çalıştırın.
 

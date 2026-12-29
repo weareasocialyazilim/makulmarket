@@ -3,9 +3,10 @@ import { notFound } from 'next/navigation';
 import { IzmarView } from '@/components/makul/IzmarView';
 import { catalog } from '@/lib/makul';
 import { themeColor } from '@/lib/sections';
+import { loadHal } from '@/lib/server/hal';
 import { loadIzmar } from '@/lib/server/izmar';
 
-/** Liste en çok günde bir, sayfa açıldığında yenilenir */
+/** Listeler en çok günde bir, sayfa açıldığında yenilenir */
 export const revalidate = 86400;
 /** Portalın istediği 10 saniyelik bekleme sığsın */
 export const maxDuration = 60;
@@ -20,6 +21,6 @@ export const metadata: Metadata = {
 /** Yalnızca örnek verili deneme sitesinde açılır */
 export default async function Page() {
   if (!catalog.isSample) notFound();
-  const { updatedAt, items } = await loadIzmar();
-  return <IzmarView rows={items} updatedAt={updatedAt} />;
+  const [{ updatedAt, items }, hal] = await Promise.all([loadIzmar(), loadHal()]);
+  return <IzmarView rows={items} updatedAt={updatedAt} hal={hal} />;
 }

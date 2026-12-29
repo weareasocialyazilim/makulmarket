@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { catalog, clampServings, recipes, tl } from '@/lib/makul';
+import { catalog, clampServings, formatAmount, recipes, tl } from '@/lib/makul';
+import { HAL_SOURCE, halPart, halPrices, type HalFile } from '@/lib/makul/hal';
 import { IZMAR_SOURCE, amountLabel, bought, izmarExample, izmarItems, izmarTotals, lineTotal, lineUsed, searchIzmar, usedUnit, type IzmarItem, type IzmarLine, type IzmarRow } from '@/lib/makul/izmar';
 import { izmarDish, izmarStaples } from '@/lib/makul/izmar-recipes';
 import { DishWarnings } from './DishActions';
@@ -15,7 +16,9 @@ const FIRST = 20;
 const nameOf = (id: string) => catalog.products[id].name.toLocaleLowerCase('tr');
 const byName = Object.values(recipes).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
-export function IzmarView({ rows, updatedAt }: { rows: IzmarRow[]; updatedAt: string }) {
+const dayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' });
+
+export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedAt: string; hal: HalFile }) {
   const items = useMemo(() => izmarItems(rows), [rows]);
   const [lines, setLines] = useState<IzmarLine[]>(() => izmarExample(items));
   const staples = useMemo(() => izmarStaples(items), [items]);
@@ -26,10 +29,14 @@ export function IzmarView({ rows, updatedAt }: { rows: IzmarRow[]; updatedAt: st
   const [limit, setLimit] = useState(FIRST);
   const found = useMemo(() => searchIzmar(items, find), [items, find]);
   const totals = izmarTotals(lines);
-  const date = new Date(`${updatedAt}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' });
+  const date = dayOf(updatedAt);
 
-  const missingOf = useMemo(() => new Map(byName.map((r) => [r.id, izmarDish(r, 4, staples).missing])), [staples]);
-  const missing = dish ? missingOf.get(dish.id)! : [];
+  /** İZMAR'da olmayan malzemeler: hal fiyatı olanlar ve hiç bulunmayanlar */
+  const prices = useMemo(() => halPrices(hal.items), [hal]);
+  const partOf = useMemo(() => new Map(byName.map((r) => [r.id, halPart(r, 4, izmarDish(r, 4, staples).missing, prices)])), [staples, prices]);
+  const veg = dish ? halPart(recipes[dish.id], dish.servings, partOf.get(dish.id)!.rows.map((x) => x.id), prices) : null;
+  const missing = dish ? partOf.get(dish.id)!.missing : [];
+  const group = (keep: (veg: number, missing: number) => boolean) => byName.filter((r) => keep(partOf.get(r.id)!.rows.length, partOf.get(r.id)!.missing.length));
   const choose = (id: string, servings: number) => {
     const next = izmarDish(recipes[id], servings, staples).lines;
     const ids = new Set(next.map((l) => l.item.id));
@@ -62,10 +69,15 @@ export function IzmarView({ rows, updatedAt }: { rows: IzmarRow[]; updatedAt: st
         <div className="w">
           <h1>{dish ? recipes[dish.id].name : 'İZMAR sepeti'}</h1>
           {lines.length > 0 && <p className="big"><Money value={totals.packs} /></p>}
-          {lines.length > 0 && <p>{missing.length > 0 ? 'Bulunan ürünlerin paket tutarı' : 'Paketlerin tutarı'}. Kullanacağın miktarın karşılığı {tl(totals.used)}.</p>}
+          {lines.length > 0 && <p>{missing.length || veg?.rows.length ? 'İZMAR’da bulunan ürünlerin paket tutarı' : 'Paketlerin tutarı'}. Kullanacağın miktarın karşılığı {tl(totals.used)}.</p>}
           {missing.length > 0 && (
             <p className="gapnote" role="status">
-              <b>{lines.length > 0 ? 'Bu toplam eksik.' : 'Bu yemeğin fiyatı hesaplanamıyor.'}</b> İZMAR listesinde olmayan {missing.length} malzeme{lines.length > 0 && ' eklenmedi'}: {missing.map(nameOf).join(', ')}.
+              <b>{lines.length > 0 ? 'Bu toplam eksik.' : 'Bu yemeğin fiyatı hesaplanamıyor.'}</b> Fiyatını bulamadığımız {missing.length} malzeme: {missing.map(nameOf).join(', ')}.
+            </p>
+          )}
+          {veg && veg.rows.length > 0 && (
+            <p className="gapnote" role="status">
+              <b>{lines.length > 0 ? 'Sebzeler bu tutarda yok.' : 'İZMAR listesinde bu yemeğin malzemesi yok.'}</b> Hal fiyatıyla yaklaşık {tl(veg.total)}: {veg.rows.map((x) => nameOf(x.id)).join(', ')}. Hal fiyatı toptandır, markette genelde daha pahalıdır.
             </p>
           )}
           <label className="area">
@@ -73,11 +85,14 @@ export function IzmarView({ rows, updatedAt }: { rows: IzmarRow[]; updatedAt: st
             <span>
               <select value={dish?.id ?? ''} onChange={(e) => choose(e.target.value, dish?.servings ?? 4)}>
                 <option value="" disabled>Yemek seç</option>
-                <optgroup label="Bütün malzemeleri listede olanlar">
-                  {byName.filter((r) => !missingOf.get(r.id)!.length).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                <optgroup label="Hepsi İZMAR fiyatıyla">
+                  {group((v, m) => !v && !m).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </optgroup>
+                <optgroup label="Sebzesi hal fiyatıyla">
+                  {group((v, m) => v > 0 && !m).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </optgroup>
                 <optgroup label="Eksik malzemesi olanlar">
-                  {byName.filter((r) => missingOf.get(r.id)!.length).map((r) => <option key={r.id} value={r.id}>{r.name} ({missingOf.get(r.id)!.length} eksik)</option>)}
+                  {group((_, m) => m > 0).map((r) => <option key={r.id} value={r.id}>{r.name} ({partOf.get(r.id)!.missing.length} eksik)</option>)}
                 </optgroup>
               </select>
             </span>
@@ -123,6 +138,20 @@ export function IzmarView({ rows, updatedAt }: { rows: IzmarRow[]; updatedAt: st
             })}
           </ul>
         </section>
+        {veg && veg.rows.length > 0 && (
+          <section>
+            <h2>Sebzeler, hal fiyatıyla</h2>
+            <p className="sub">İzmir sebze halinin {dayOf(hal.date)} bültenindeki ortalama toptan fiyat. Market fiyatı değildir, sepet tutarına eklenmez.</p>
+            <ul className="li">
+              {veg.rows.map((x) => (
+                <li key={x.id}>
+                  <div className="nm">{catalog.products[x.id].name}<small>{formatAmount(catalog, x.id, x.amount)}, bültendeki adı {x.name}</small></div>
+                  <span className="num">~{tl(x.cost)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section>
           <h2>Ürün ekle</h2>
           <input className="sr line" type="search" value={find} onChange={(e) => { setFind(e.target.value); setLimit(FIRST); }} placeholder="İZMAR’da ara: pirinç, süt" aria-label="İZMAR’da ürün ara" autoComplete="off" maxLength={80} />
@@ -142,7 +171,7 @@ export function IzmarView({ rows, updatedAt }: { rows: IzmarRow[]; updatedAt: st
           {found.length > limit && <button type="button" className="o" onClick={() => setLimit(limit + FIRST)}>Daha fazla göster</button>}
         </section>
         <p className="sub credit">
-          Kaynak: <a href={IZMAR_SOURCE.page} target="_blank" rel="noopener noreferrer">İzmir Büyükşehir Belediyesi Açık Veri Portalı, İZMAR Ürünler ve Fiyat Bilgileri</a>. Lisans: <a href={IZMAR_SOURCE.licence} target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adlardaki fazla boşluklar düzeltildi. Bu sayfa belediyenin ya da İZMAR’ın resmî sayfası değildir.
+          Kaynak: <a href={IZMAR_SOURCE.page} target="_blank" rel="noopener noreferrer">İzmir Büyükşehir Belediyesi Açık Veri Portalı, İZMAR Ürünler ve Fiyat Bilgileri</a> ve <a href={HAL_SOURCE} target="_blank" rel="noopener noreferrer">Sebze ve Meyve Hal Fiyatları</a>. Lisans: <a href={IZMAR_SOURCE.licence} target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adlardaki fazla boşluklar düzeltildi. Bu sayfa belediyenin ya da İZMAR’ın resmî sayfası değildir.
         </p>
       </div>
     </>
