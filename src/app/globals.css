@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --background: 280 27% 96%;
     --foreground: 282 47% 13%;
     --primary: 284 52% 19%;
@@ -30,25 +30,8 @@
     --radius: 0.875rem;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --background: 280 48% 6%;
-      --foreground: 282 62% 96%;
-      --primary: 48 100% 56%;
-      --primary-foreground: 282 47% 13%;
-      --card: 281 41% 12%;
-      --card-foreground: 282 62% 96%;
-      --popover: 281 40% 14%;
-      --popover-foreground: 282 62% 96%;
-      --secondary: 281 40% 14%;
-      --secondary-foreground: 282 62% 96%;
-      --muted: 281 40% 14%;
-      --muted-foreground: 281 22% 75%;
-      --destructive: 7 100% 75%;
-      --destructive-foreground: 282 47% 13%;
-      --border: 286 24% 25%;
-      --input: 286 24% 40%;
-    }
+  :root[data-theme=dark] {
+    color-scheme: dark;
   }
 
   * {

@@ -1,21 +1,15 @@
-import type { Viewport } from 'next';
-
 export type Section = 'domates' | 'marul' | 'kayisi' | 'buz';
 
 const PATHS: Record<string, Section> = {
-  '/': 'domates', '/yemek': 'domates', '/plan': 'marul', '/alisveris': 'kayisi', '/sepet': 'buz', '/karsilastir': 'buz', '/liste': 'buz',
+  '/': 'domates', '/yemek': 'domates', '/plan': 'marul', '/alisveris': 'kayisi', '/urun': 'kayisi', '/sepet': 'buz', '/karsilastir': 'buz', '/liste': 'buz',
 };
 /** Hesap, hukuk ve hata sayfalarının bölüm rengi yoktur */
 export const sectionOf = (path: string): Section | undefined => PATHS[path];
 
 /** makul.css'teki bölüm zeminleriyle aynıdır: [açık, koyu] */
 const COLORS: Record<Section, [string, string]> = {
-  domates: ['#c5351d', '#8e2513'], marul: ['#cde59a', '#3e5216'], kayisi: ['#ffc592', '#71401a'], buz: ['#c3e1f3', '#1c4a66'],
+  domates: ['#c5351d', '#b3301a'], marul: ['#cde59a', '#46601a'], kayisi: ['#ffc592', '#f0a868'], buz: ['#c3e1f3', '#194c6b'],
 };
-export const themeColor = (section?: Section): Viewport['themeColor'] => {
-  const [light, dark] = section ? COLORS[section] : ['#ffffff', '#160d0c'];
-  return [
-    { media: '(prefers-color-scheme: light)', color: light },
-    { media: '(prefers-color-scheme: dark)', color: dark },
-  ];
-};
+/** Tarayıcı çubuğunun rengi. Koyu temayı kullanıcı açtığı için onu Shell sonradan yazar */
+export const barColor = (section: Section | undefined, dark: boolean) => (section ? COLORS[section] : ['#ffffff', '#17181a'])[dark ? 1 : 0];
+export const themeColor = (section?: Section) => barColor(section, false);

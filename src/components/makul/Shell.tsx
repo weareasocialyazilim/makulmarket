@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { tlRound } from '@/lib/makul';
-import { sectionOf } from '@/lib/sections';
+import { barColor, sectionOf } from '@/lib/sections';
+import { isDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
 import { BackIcon, BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
 import { useMakul } from './MakulProvider';
@@ -20,15 +21,24 @@ const SECTIONS = [
 const BACK: Record<string, { href: string; name: string } | undefined> = {
   '/karsilastir': { href: '/sepet', name: 'Sepet' },
   '/liste': { href: '/karsilastir', name: 'Marketler' },
+  '/urun': { href: '/alisveris', name: 'Alışveriş' },
 };
 /** Karşılaştırma ve liste sepetin devamıdır */
 const isCurrent = (href: string, path: string) =>
-  path === href || (href === '/sepet' && (path === '/karsilastir' || path === '/liste'));
+  path === href || (href === '/alisveris' && path === '/urun') || (href === '/sepet' && (path === '/karsilastir' || path === '/liste'));
 
 export function Shell({ children }: { children: ReactNode }) {
-  const path = usePathname();
-  const { message, cart, ready } = useMakul();
+  const full = usePathname();
+  // Bütün ürün sayfaları tek sayfa sayılır
+  const path = full.startsWith('/urun/') ? '/urun' : full;
+  const { message, cart, ready, unloaded, retryItems } = useMakul();
   const account = useAccount();
+  useEffect(() => {
+    const paint = () => document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.setAttribute('content', barColor(sectionOf(path), isDark())));
+    paint();
+    addEventListener('makul-tema', paint);
+    return () => removeEventListener('makul-tema', paint);
+  }, [path]);
   const back = BACK[path];
   const count = ready && cart.length > 0 ? cart.length : 0;
   const links = (list: typeof SECTIONS, icons: boolean) =>
@@ -54,6 +64,9 @@ export function Shell({ children }: { children: ReactNode }) {
         {account?.sync === 'ask' && path !== '/profil' && (
           <p className="w clash" role="status">Hesabındaki sepet bu cihazdakinden farklı. <Link href="/profil">Hangisi kalsın?</Link></p>
         )}
+        {unloaded > 0 && (
+          <p className="w clash" role="status">Sepetindeki {unloaded} ürünün bilgisi alınamadı, toplamlara girmiyor. <button type="button" className="t" onClick={retryItems}>Tekrar dene</button></p>
+        )}
         {children}
       </main>
       <footer>
@@ -75,7 +88,7 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 /** Özet yalnızca sepet dolarken durur; sepet, karşılaştırma ve listede kendi düğmeleri var */
-const DOCK_PAGES = ['/', '/yemek', '/plan', '/alisveris'];
+const DOCK_PAGES = ['/', '/yemek', '/plan', '/alisveris', '/urun'];
 
 function Dock({ path }: { path: string }) {
   const { cart, quotes, ready } = useMakul();

@@ -17,24 +17,26 @@
 .mm[data-s=marul] { --z: var(--marul); --zi: var(--maruli); --b: var(--maruli); --bi: #fff; }
 .mm[data-s=kayisi] { --z: var(--kayisi); --zi: var(--kayisii); --b: var(--kayisii); --bi: #fff; }
 .mm[data-s=buz] { --z: var(--buz); --zi: var(--buzi); --b: var(--buzi); --bi: #fff; }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #160d0c; --fill: #271a18; --ink: #fbf1ef; --soft: #c6afab; --line: #3b2a27; --edge: #fbf1ef2e; --glass: #271a18e6;
-    --hot: #ff8b70; --hoti: #38100a; --warn: #ffa08a;
-    --domates: #8e2513; --marul: #3e5216; --maruli: #eef9d2; --kayisi: #71401a; --kayisii: #ffecdb; --buz: #1c4a66; --buzi: #e4f4fe;
-  }
-  .mm { --zc: #0000004d; }
-  .mm:is([data-s=marul], [data-s=kayisi], [data-s=buz]) { --bi: var(--z); }
+/* Koyu tema yalnızca kullanıcı Hesabım sayfasından açarsa gelir, cihaz ayarına bakılmaz. Zemin nötr gridir */
+:root[data-theme=dark] {
+  --bg: #17181a; --fill: #26282b; --ink: #f4f5f6; --soft: #b7bbc0; --line: #3a3d41; --edge: #f4f5f62e;
+  --hot: #ff9379; --hoti: #2b0d07; --warn: #ffa58f;
+  --domates: #b3301a; --marul: #46601a; --maruli: #f1fad9; --kayisi: #f0a868; --kayisii: #2b1606; --buz: #194c6b; --buzi: #e9f6fe;
 }
+[data-theme=dark] .mm { --zc: #0003; }
+[data-theme=dark] .mm:is([data-s=marul], [data-s=buz]) { --bi: var(--z); }
+/* Koyu turuncu kahverengiye döner, bu yüzden kayısı koyu temada da parlak kalır */
+[data-theme=dark] .mm[data-s=kayisi] { --zc: #ffffff8c; --b: var(--kayisi); --bi: var(--kayisii); }
+[data-theme=dark] .mm[data-s=kayisi] .zone { --b: var(--kayisii); --bi: var(--kayisi); }
 .mm[data-s=domates] .zone { --b: #fff; --bi: var(--domates); }
 @media (prefers-contrast: more) {
-  :root { --soft: var(--ink); --line: #8c7370; --edge: currentColor; --glass: var(--bg); }
+  :root, :root[data-theme=dark] { --soft: var(--ink); --line: #8c7370; --edge: currentColor; --glass: var(--bg); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root { --glass: var(--bg); }
+  :root, :root[data-theme=dark] { --glass: var(--bg); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --glass: var(--bg); }
+  :root, :root[data-theme=dark] { --glass: var(--bg); }
 }
 
 html { font-size: 106.25%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: 1rem 0 12rem; }
@@ -354,13 +356,8 @@ body { margin: 0; background: var(--bg); }
 .mm[data-s=marul] { --tint: var(--t-marul); }
 .mm[data-s=kayisi] { --tint: var(--t-kayisi); }
 .mm[data-s=buz] { --tint: var(--t-buz); }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --glass: #271a18b8; --shine: #ffffff24;
-    --t-domates: #2a1512; --t-marul: #1d2410; --t-kayisi: #2b1c11; --t-buz: #11212c;
-  }
-  .mm { --clear: 84%; }
-}
+:root[data-theme=dark] { --glass: #26282bb8; --shine: #ffffff24; --t-domates: #222427; --t-marul: #222427; --t-kayisi: #222427; --t-buz: #222427; }
+[data-theme=dark] .mm { --clear: 84%; }
 
 /* Üst satır: yapışkan cam. ::before sayfanın en üstünde aynı rengi verir, ek yeri görünmez */
 .mm { position: relative; }
@@ -391,14 +388,27 @@ html { scroll-padding-top: 5.5rem; }
 
 /* Cam kapalıyken düz zemin */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root { --glass: var(--bg); --shine: transparent; }
+  :root, :root[data-theme=dark] { --glass: var(--bg); --shine: transparent; }
   .mm { --clear: 100% !important; }
   .mm header, .mm .tabs { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --glass: var(--bg); }
+  :root, :root[data-theme=dark] { --glass: var(--bg); }
   .mm { --clear: 100% !important; }
 }
+
+/* Çok ürün ve çok market */
+.mm h1.prod { font-size: clamp(1.9rem, 9vw, 3rem); line-height: 1; overflow-wrap: anywhere; }
+.mm .area { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.mm .area select { flex: 0 1 auto; min-height: 44px; max-width: 70%; border: 0; border-radius: 14px; padding: 0 .8rem; background: var(--fill); font-weight: 600; text-overflow: ellipsis; }
+.mm .page section > .o { margin-top: .3rem; }
+.mm .nm a { display: inline-block; padding: .3rem 0; }
+.mm .nm a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.mm .offers .pr { font-size: 1.6rem; }
+.mm .go-out { font-size: .885rem; }
+.mm .away { margin: .8rem 0; }
+.mm .more { border: 0; }
+.mm .scroll :is(th, td):first-child { position: sticky; left: 0; background: var(--bg); }
 
 /* Karşılaştırmada bulunan küçük düzeltmeler */
 .mm .chg li > :first-child { flex: 1; }

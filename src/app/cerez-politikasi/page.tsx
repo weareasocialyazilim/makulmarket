@@ -10,7 +10,8 @@ export default function Page() {
       <p>Reklam, analiz ya da izleme çerezi kullanmıyoruz.</p>
       <h2>Tarayıcıda sakladıklarımız</h2>
       <ul>
-        <li><b>makulmarket-v1:</b> sepetin, market seçtiğin son dört sepet, planın, bütçen, evde var dediklerin ve alerjen seçimin. Sen silene kadar kalır.</li>
+        <li><b>makulmarket-v1:</b> sepetin, market seçtiğin son dört sepet, planın, bütçen, evde var dediklerin, bölgen ve alerjen seçimin. Sen silene kadar kalır.</li>
+        <li><b>makulmarket-tema:</b> yalnızca koyu temayı açarsan tutulur, açık temaya dönünce silinir.</li>
         {accountsEnabled && (
           <>
             <li><b>makulmarket-oturum:</b> yalnızca hesabına girersen tutulur, çıkış yapınca silinir.</li>

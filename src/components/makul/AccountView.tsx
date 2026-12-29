@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { initialState } from '@/lib/makul/state';
+import { isDark, setDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
 import { AllergenPicker } from './Allergens';
+import { AreaPicker } from './PriceInfo';
 import { GoogleIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
@@ -28,6 +30,8 @@ export function AccountView() {
           <SignIn />
         )}
       </section>
+      <AreaPicker />
+      <DarkSwitch />
       <AllergenPicker />
       <section>
         <h2>Bu cihazdaki bilgiler</h2>
@@ -52,6 +56,25 @@ export function AccountView() {
         </button>
       </section>
     </Page>
+  );
+}
+
+function DarkSwitch() {
+  const [dark, set] = useState(false);
+  useEffect(() => set(isDark()), []);
+  return (
+    <label className="sw">
+      Koyu tema
+      <input
+        type="checkbox"
+        role="switch"
+        checked={dark}
+        onChange={(e) => {
+          setDark(e.target.checked);
+          set(e.target.checked);
+        }}
+      />
+    </label>
   );
 }
 
