@@ -2,6 +2,7 @@
 
 import { useLinkStatus } from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Journey } from './Journey';
 import { Page } from './Page';
 
 /** Süre dolunca true olur; bekleme uzarsa ne olduğunu söylemek için */
@@ -30,12 +31,13 @@ export function BoneRows({ count, className = 'li' }: { count: number; className
 }
 
 /** Kayıtlı sepet okunana kadar sayfanın kendi düzeni durur. `children`: arama motorlarının da görmesi gereken bağlantılar */
-export function WaitingPage({ title, plan, children }: { title: string; plan?: boolean; children?: ReactNode }) {
+export function WaitingPage({ title, plan, step, children }: { title: string; plan?: boolean; step?: 1 | 2; children?: ReactNode }) {
   return (
     <Page
       zoneClass={`wait ${plan ? 'plan' : ''}`}
       zone={
         <>
+          {step && <Journey step={step} />}
           {plan ? <div className="plantop"><h1>{title}</h1></div> : <h1>{title}</h1>}
           <div className="bones" aria-hidden="true"><i className="bone-big" /><i style={{ width: '80%' }} /><i className="bone-b" /></div>
           <p className="vh" role="status">Yükleniyor</p>

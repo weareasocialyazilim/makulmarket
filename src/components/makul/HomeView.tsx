@@ -11,6 +11,7 @@ import { DishList } from './DishList';
 import { CalendarIcon, SearchIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
+import { Journey } from './Journey';
 import { Money } from './Money';
 import { Page } from './Page';
 import { PastBaskets } from './PastBaskets';
@@ -70,7 +71,7 @@ function Steps() {
 
 /** Sitenin ne işe yaradığını tek bakışta gösterir: kendi sepetin, yoksa bir hazır menünün sepeti */
 function Gap() {
-  const { ready, cart, quotes, state, choice } = useMakul();
+  const { ready, cart, quotes, state, choice, orderedAt } = useMakul();
   const mine = ready && cart.length > 0;
   const sample = useMemo(() => {
     if (mine) return null;
@@ -87,6 +88,16 @@ function Gap() {
   // Yarım kalan listeye dönüş, karşılaştırmadan önce gelir
   const total = choice?.orders.reduce((t, o) => t + o.items.length, 0) ?? 0;
   const got = choice?.orders.flatMap((o) => o.items).filter((x) => state.ticked.includes(x.product)).length ?? 0;
+  if (mine && orderedAt) {
+    return (
+      <section className="gapcard">
+        <Journey step={3} />
+        <h2>Siparişi verdin</h2>
+        <p>Gelince sepeti kapat, istersen sonra yeniden kullan.</p>
+        <Link className="b" href="/liste">Siparişe dön</Link>
+      </section>
+    );
+  }
   if (mine && got > 0) {
     return (
       <section className="gapcard">

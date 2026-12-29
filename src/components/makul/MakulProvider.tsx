@@ -34,6 +34,10 @@ interface MakulContextValue {
   /** Hesaptan gelen kaydı olduğu gibi yazar */
   replace: (next: AppState) => void;
   choice: Choice | null;
+  /** Bu sepet ve bu market için sipariş verildiyse zamanı */
+  orderedAt: number | null;
+  /** Siparişi verdim ya da vermedim */
+  setOrdered: (done: boolean) => void;
   /** Sepette olup bilgisi alınamayan ürün sayısı. Bunlar toplamlara girmez */
   unloaded: number;
   retryItems: () => void;
@@ -192,7 +196,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
 
   const undoable = useCallback<MakulContextValue['undoable']>(
     (change, text) => {
-      const { meals, extra, atHome, plan, choice, picked, ticked } = latest.current;
+      const { meals, extra, atHome, plan, choice, picked, ticked, ordered } = latest.current;
       update(change);
       clearTimeout(timer.current);
       const clear = () => {
@@ -201,7 +205,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
       };
       setMessage(text);
       setUndo(() => () => {
-        setState((s) => ({ ...s, meals, extra, atHome, plan, choice, picked, ticked }));
+        setState((s) => ({ ...s, meals, extra, atHome, plan, choice, picked, ticked, ordered }));
         clear();
       });
       timer.current = setTimeout(clear, 7000);
@@ -245,6 +249,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
       update((s) => ({
         choice,
         ticked: [],
+        ordered: null,
         history: remember(s.history, { at: Date.now(), meals: mealsOf(s), extra: s.extra, atHome: s.atHome }),
       })),
     [update],
@@ -277,13 +282,19 @@ export function MakulProvider({ children }: { children: ReactNode }) {
         choice = q.rest ? { orders: [q, q.rest], left: [] } : { orders: [q], left: q.missing };
       }
     }
-    return { meals, cart, quoteOptions, quotes, choice };
+    const orderKey = `${state.choice}|${state.delivery}|${cart.map((x) => `${x.product}:${x.count}`).join()}`;
+    return { meals, cart, quoteOptions, quotes, choice, orderKey };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.area, state.picked, state.choice, loads]);
 
+  const { orderKey, ...shared } = derived;
+  const orderedAt = derived.choice && state.ordered?.key === orderKey ? state.ordered.at : null;
+  const setOrdered = useCallback((done: boolean) => update({ ordered: done ? { key: orderKey, at: Date.now() } : null }), [update, orderKey]);
+
   const value = useMemo(
-    () => ({ state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, ...derived }),
-    [state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, derived],
+    () => ({ orderedAt, setOrdered, state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, ...shared }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [orderedAt, setOrdered, state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, derived],
   );
   return <MakulContext.Provider value={value}>{children}</MakulContext.Provider>;
 }

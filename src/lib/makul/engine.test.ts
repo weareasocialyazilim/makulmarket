@@ -206,10 +206,10 @@ describe('alerjen uyarıları', () => {
 
 describe('kayıtlı durumu geri yükleme', () => {
   it('kaydı aynen geri verir', () => {
-    const s = { ...initialState(), extra: { cay: 1 }, choice: 'a' };
+    const s = { ...initialState(), extra: { cay: 1 }, choice: 'a', ordered: { key: 'a|cay:1', at: 1 } };
     expect(restoreState(JSON.parse(JSON.stringify(s)), catalog, recipes)).toEqual(s);
   });
-  it.each([null, 5, 'x', [], { plan: 1, meals: 'a', extra: { yok: 1, toString: 2 }, draft: [{ recipe: 'yok' }] }])(
+  it.each([null, 5, 'x', [], { ordered: { key: 1, at: 'x' } }, { plan: 1, meals: 'a', extra: { yok: 1, toString: 2 }, draft: [{ recipe: 'yok' }] }])(
     'bozuk kayıtta varsayılana döner: %j',
     (raw) => expect(restoreState(raw, catalog, recipes)).toEqual(initialState()),
   );

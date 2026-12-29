@@ -9,6 +9,7 @@ import { BackLink } from './BackLink';
 import { pointsOf } from './HomeView';
 import { CheckIcon } from './icons';
 import { useMakul } from './MakulProvider';
+import { Journey } from './Journey';
 import { Money } from './Money';
 import { WaitingPage } from './Waiting';
 import { Page } from './Page';
@@ -28,7 +29,7 @@ export function CompareView() {
   const [wide, setWide] = useState(false);
   const split = useMemo(() => (cart.length ? engine.split(cart, quoteOptions) : null), [cart, quoteOptions]);
 
-  if (!ready) return <WaitingPage title="Marketler" />;
+  if (!ready) return <WaitingPage title="Marketler" step={2} />;
   if (!cart.length) return <EmptyCart />;
 
   const best = quotes[0];
@@ -56,6 +57,7 @@ export function CompareView() {
       zone={
         <>
           <BackLink href="/sepet" name="Sepet" />
+          <Journey step={2} />
           {wins ? (
             <>
               <h1>{best.rest ? 'En uygunu ikisi birlikte: ' : 'En uygunu '}{nameOf(best).replace(' ', '\u00a0')}</h1>

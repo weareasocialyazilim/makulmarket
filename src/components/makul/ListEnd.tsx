@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { catalog, tlRound } from '@/lib/makul';
+import { catalog, tlRound, unbroken } from '@/lib/makul';
 import { pointsOf } from './HomeView';
 import { useMakul } from './MakulProvider';
 
@@ -23,9 +23,9 @@ const forget = () => {
   }
 };
 
-/** Alışverişin sonu: hepsi işaretlenince ya da marketin sitesinden dönünce görünür */
+/** Listedeki sıradaki adım: siparişi ver, teslimatı bekle, bitir */
 export function ListEnd({ done }: { done: boolean }) {
-  const { state, choice, quotes, undoable } = useMakul();
+  const { state, choice, quotes, undoable, orderedAt, setOrdered } = useMakul();
   const router = useRouter();
   const [from, setFrom] = useState<string | null>(null);
   useEffect(() => {
@@ -60,27 +60,72 @@ export function ListEnd({ done }: { done: boolean }) {
   const finish = () => {
     forget();
     // Market seçilirken sepet geçmişe yazıldı, ana sayfadan geri getirilebilir
-    undoable((s) => ({ meals: [], extra: {}, choice: null, picked: {}, ticked: [], plan: { ...s.plan, inCart: false } }), 'Alışveriş tamamlandı');
+    undoable((s) => ({ meals: [], extra: {}, choice: null, picked: {}, ticked: [], ordered: null, plan: { ...s.plan, inCart: false } }), 'Alışveriş tamamlandı');
     router.push('/');
   };
 
   // Sonradan başka market seçildiyse eski ziyaret sorulmaz
   const market = choice?.orders.map((o) => catalog.markets[o.market]).find((m) => m.id === from)?.name;
-  if (!done && !market) return null;
-  if (!done) {
+  if (!choice) return null;
+  const answer = (yes: boolean) => {
+    forget();
+    setFrom(null);
+    setOrdered(yes);
+  };
+  const names = choice.orders.map((o) => catalog.markets[o.market].name).join(' ve ');
+  if (!done && orderedAt) {
+    // "Yarın" gibi saatler yalnızca siparişin verildiği gün doğrudur
+    const today = new Date(orderedAt).toDateString() === new Date().toDateString();
+    const times = choice.orders.flatMap((o) => (o.delivery ? [`${choice.orders.length > 1 ? `${catalog.markets[o.market].name}: ` : ''}${unbroken(o.delivery.option.time)}`] : []));
+    return (
+      <section className="end" role="status">
+        <small>Sıradaki adım</small>
+        <h2>{state.delivery ? 'Teslimatı bekle' : 'Mağazadan al'}</h2>
+        <p>
+          {today && times.length > 0 && `Listede seçtiğin zaman ${times.join(', ')}. `}
+          {state.delivery ? 'Kesin saat, marketin sana gönderdiği sipariş bilgisindedir.' : 'Hazır olunca market haber verir.'}
+        </p>
+        <div className="row">
+          <button type="button" className="b" onClick={finish}>Geldi, sepeti kapat</button>
+          <button type="button" className="o" onClick={() => answer(false)}>Sipariş vermedim</button>
+        </div>
+      </section>
+    );
+  }
+  if (!done && market) {
     return (
       <section className="end" role="status">
         <h2>Siparişi verdin mi?</h2>
-        <p>{market} sitesinden döndün. Verdiysen bu sepeti kapatalım.</p>
+        <p>{market} sitesinden döndün.</p>
         <div className="row">
-          <button type="button" className="b" onClick={finish}>Evet, verdim</button>
-          <button type="button" className="o" onClick={() => { forget(); setFrom(null); }}>Henüz değil</button>
+          <button type="button" className="b" onClick={() => answer(true)}>Evet, verdim</button>
+          <button type="button" className="o" onClick={() => answer(false)}>Henüz değil</button>
+        </div>
+      </section>
+    );
+  }
+  if (!done) {
+    const only = choice.orders.length === 1 ? catalog.markets[choice.orders[0].market] : null;
+    return (
+      <section className="end">
+        <small>Sıradaki adım</small>
+        <h2>{state.delivery ? `Siparişi ver: ${names}` : `Mağazaya git: ${names}`}</h2>
+        <p>
+          <b>Burada sipariş verilmedi, ödeme alınmadı.</b>{' '}
+          {catalog.isSample
+            ? 'Buradaki marketler örnek. Gerçek marketler eklendiğinde buradan seçtiğin marketin sitesine geçeceksin.'
+            : state.delivery ? 'Ürünleri marketin sitesinde sepete kendin eklersin.' : 'Aldıklarını listede işaretle.'}{' '}
+          {state.delivery ? 'Teslimat saatini, minimum sepeti ve son ücreti market belirler.' : 'Son fiyat, mağazadaki fiyattır.'}
+        </p>
+        <div className="row">
+          {only?.url && <a className="b" href={only.url} target="_blank" rel="noopener noreferrer" onClick={() => leaveFor(only.id)}>{only.name} sitesine git</a>}
+          {state.delivery && <button type="button" className={only?.url ? 'o' : 'b'} onClick={() => answer(true)}>Siparişi verdim</button>}
         </div>
       </section>
     );
   }
   const points = pointsOf(quotes);
-  const mine = choice?.orders.length === 1 ? points.find((p) => p.name === catalog.markets[choice.orders[0].market].name) : undefined;
+  const mine = choice.orders.length === 1 ? points.find((p) => p.name === catalog.markets[choice.orders[0].market].name) : undefined;
   const gap = mine && points.length > 1 ? Math.round(Math.max(...points.map((p) => p.value))) - Math.round(mine.value) : 0;
   return (
     <section className="end" role="status" ref={card}>

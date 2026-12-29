@@ -9,6 +9,7 @@ import { Leftovers } from './Leftovers';
 import { pointsOf } from './HomeView';
 import { TrashIcon } from './icons';
 import { useMakul } from './MakulProvider';
+import { Journey } from './Journey';
 import { Money } from './Money';
 import { WaitingPage } from './Waiting';
 import { Page } from './Page';
@@ -18,8 +19,8 @@ import { keepSize } from './ProductRow';
 import { Stepper } from './Stepper';
 
 export function CartView() {
-  const { state, ready, update, undoable, remove, cart, meals, quotes, changeCount } = useMakul();
-  if (!ready) return <WaitingPage title="Sepetin" />;
+  const { state, ready, update, undoable, remove, cart, meals, quotes, changeCount, choice, orderedAt } = useMakul();
+  if (!ready) return <WaitingPage title="Sepetin" step={1} />;
   const home = state.atHome.filter((p) => meals.some((m) => engine.ingredientsOf(m).some((i) => i.product === p)));
   if (!cart.length && !home.length) return <EmptyCart />;
 
@@ -28,6 +29,7 @@ export function CartView() {
     <Page
       zone={
         <>
+          {cart.length > 0 && <Journey step={orderedAt ? 3 : choice ? 2 : 1} />}
           <h1>Sepetin</h1>
           {best && best.status === 'ok' && <div className="big"><Money value={best.comparable} /></div>}
           <p>

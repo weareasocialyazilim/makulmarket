@@ -42,6 +42,8 @@ export interface AppState {
   /** Seçilen market kimliği, 'split' ya da hiçbiri */
   choice: string | null;
   ticked: string[];
+  /** Kullanıcının "siparişi verdim" dediği an. `key` seçilen marketi, teslim şeklini ve sepeti anlatır: biri değişirse geçersiz olur */
+  ordered: { key: string; at: number } | null;
   /** Sağlık verisi sayılır: yalnızca bu cihazda kalır, sunucuya gönderilmez */
   allergens: AllergenId[];
   /** Geçmiş sepetler, yenisi başta */
@@ -69,6 +71,7 @@ export const initialState = (): AppState => ({
   picked: {},
   choice: null,
   ticked: [],
+  ordered: null,
   allergens: [],
   history: [],
 });
@@ -97,6 +100,7 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
       Object.entries(obj(x)).filter((e): e is [string, number] => isItem(e[0]) && Number.isInteger(e[1]) && e[1] !== 0),
     );
   const p = obj(s.plan);
+  const o = obj(s.ordered);
   const days = Array.isArray(p.days) && p.days.length === 7 ? p.days.map((d) => (isRecipe(d) ? d : null)) : base.plan.days;
   const budget = Number(p.budget);
   const choice = typeof s.choice === 'string' && (s.choice === 'split' || catalog.markets.some((m) => m.id === s.choice));
@@ -124,6 +128,7 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     ),
     choice: choice ? (s.choice as string) : null,
     ticked: arr(s.ticked).filter(isItem),
+    ordered: typeof o.key === 'string' && Number.isFinite(o.at) ? { key: o.key, at: o.at as number } : null,
     allergens: arr(s.allergens).filter(isAllergen),
     history: arr(s.history)
       .map(obj)
