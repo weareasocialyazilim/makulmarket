@@ -1,8 +1,8 @@
 import type { Catalog } from './types';
 
 export const tl = (x: number) =>
-  `${x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
-export const tlRound = (x: number) => `${Math.round(x).toLocaleString('tr-TR')} TL`;
+  `${x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0TL`;
+export const tlRound = (x: number) => `${Math.round(x).toLocaleString('tr-TR')}\u00a0TL`;
 
 const number = (x: number) => x.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
 

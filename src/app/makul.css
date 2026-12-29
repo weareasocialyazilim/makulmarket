@@ -154,6 +154,7 @@ body { margin: 0; background: var(--bg); }
 .mm .li > li { display: flex; align-items: center; gap: .3rem .8rem; padding: .8rem 0; min-height: 68px; flex-wrap: wrap; }
 .mm .li > li + li, .mm .day + .day { border-top: 1px solid var(--line); }
 .mm .nm { flex: 1 1 8.5rem; font-size: 1.06rem; line-height: 1.28; font-weight: 700; }
+.mm .pair { display: inline-flex; gap: .8rem; margin-left: auto; }
 .mm .nm.chk { font-weight: 600; }
 .mm .off .nm { color: var(--soft); text-decoration: line-through; }
 .mm .off small { text-decoration: none; display: table; }
@@ -340,4 +341,69 @@ body { margin: 0; background: var(--bg); }
   @starting-style {
     .mm dialog[open] { translate: 0 60px; opacity: 0; }
   }
+}
+
+/* ---- Cam ve açık renk. Yukarıdaki kuralların üstüne yazar, sırası önemlidir ---- */
+:root {
+  --glass: #ffffffb8; --shine: #ffffffd9;
+  --t-domates: #fdf1ed; --t-marul: #f2f9e2; --t-kayisi: #fff2e6; --t-buz: #ecf6fc;
+}
+.mm { --tint: var(--fill); --bar: var(--bg); --clear: 78%; }
+.mm[data-s] { --bar: var(--z); }
+.mm[data-s=domates] { --tint: var(--t-domates); --clear: 90%; }
+.mm[data-s=marul] { --tint: var(--t-marul); }
+.mm[data-s=kayisi] { --tint: var(--t-kayisi); }
+.mm[data-s=buz] { --tint: var(--t-buz); }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass: #271a18b8; --shine: #ffffff24;
+    --t-domates: #2a1512; --t-marul: #1d2410; --t-kayisi: #2b1c11; --t-buz: #11212c;
+  }
+  .mm { --clear: 84%; }
+}
+
+/* Üst satır: yapışkan cam. ::before sayfanın en üstünde aynı rengi verir, ek yeri görünmez */
+.mm { position: relative; }
+.mm[data-s]::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(env(safe-area-inset-top) + 68px); background: var(--z); }
+.mm header, .mm:not([data-s]) header {
+  position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bar) var(--clear), transparent);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+.mm main { position: relative; }
+html { scroll-padding-top: 5.5rem; }
+@media (max-width: 760px) {
+  .mm header .w { min-height: 56px; }
+  .mm[data-s]::before { height: calc(env(safe-area-inset-top) + 56px); }
+  .mm .tabs {
+    box-shadow: 0 8px 28px #00000024, inset 0 1px 0 var(--shine);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  }
+}
+
+/* Açık renkli kartlar. Zemin dolu, cam değil: fiyat hep düz renk üstünde okunur */
+.mm .page :is(.li, .prods, .picks, .days, .mk) {
+  --line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --tick: var(--tint); background: var(--tint); border-radius: 24px; padding: 0 14px; margin-inline: -6px;
+}
+.mm .page :is(.li, .prods, .picks, .days) { margin-block: .6rem; }
+.mm .page .mk { border: 0; margin-block: .5rem; }
+.mm .page :is(.li, .prods, .picks, .days, .mk) .step { background: var(--bg); }
+
+/* Cam kapalıyken düz zemin */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --glass: var(--bg); --shine: transparent; }
+  .mm { --clear: 100% !important; }
+  .mm header, .mm .tabs { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: var(--bg); }
+  .mm { --clear: 100% !important; }
+}
+
+/* Karşılaştırmada bulunan küçük düzeltmeler */
+.mm .chg li > :first-child { flex: 1; }
+.mm .chg li > :last-child { flex: none; white-space: nowrap; }
+.mm .page .cats { width: calc(100% + 32px); margin-inline: -16px; padding-inline: 16px; }
+@media (max-width: 350px) {
+  .mm .tabs a { letter-spacing: -.03em; }
 }

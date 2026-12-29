@@ -53,8 +53,10 @@ export function CartView() {
             {state.plan.inCart && (
               <li>
                 <div className="nm">Haftalık plan<small>{engine.planMeals(state.plan).length} yemek, {state.plan.servings} kişi</small></div>
-                <Link className="t" href="/plan">Düzenle</Link>
-                <button type="button" className="t" aria-label="Haftalık planı çıkar" onClick={() => update((s) => ({ plan: { ...s.plan, inCart: false } }))}>Çıkar</button>
+                <span className="pair">
+                  <Link className="t" href="/plan">Düzenle</Link>
+                  <button type="button" className="t" aria-label="Haftalık planı çıkar" onClick={() => update((s) => ({ plan: { ...s.plan, inCart: false } }))}>Çıkar</button>
+                </span>
               </li>
             )}
           </ul>
