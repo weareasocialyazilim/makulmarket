@@ -1,5 +1,6 @@
-import type { Engine } from './engine';
-import type { Meal } from './types';
+import { normalize, type Engine } from './engine';
+import { isShelfId } from './matching';
+import { isFood, type Meal, type Product } from './types';
 
 /*
  * Bu modül yalnızca UYARIR. Bir ürün ya da yemek için asla "alerjensiz" ya da "güvenli" sonucu üretmez:
@@ -60,6 +61,34 @@ export const productWarnings = (product: string, selected: AllergenId[]): Allerg
         ? [{ allergen, level: 'may' }]
         : [],
   );
+
+/** Markalı ürünün adındaki ipuçları. İçindekiler listesi değildir, bu yüzden yalnızca "içerebilir" der */
+const IN_TITLE: [AllergenId, RegExp][] = [
+  ['gluten', / (un|unu|bugday|makarna|eriste|manti|ekmek|ekmegi|biskuvi|kraker|gofret|kek|pizza|borek|yufka|milfoy|irmik|bulgur|sehriye|yulaf|gevregi|kroket|corba)/],
+  ['sut', / (sut|yogurt|peynir|kasar|labne|tereyag|ayran|kefir|dondurma|cikolata|gofret|borek|pizza|puding)/],
+  ['yumurta', / (yumurta|mayonez|kek|eriste|manti)/],
+  ['yerfistigi', / (yer fistig|fistikli)/],
+  ['kuruyemis', / (findik|ceviz|badem|fistik|kaju|cikolata)/],
+  ['susam', / (susam|tahin)/],
+  ['soya', / (soya|sucuk|salam|sosis|cikolata)/],
+  ['balik', / (balik|baligi|somon|levrek|hamsi)/],
+  ['kabuklu', / (karides|yengec)/],
+  ['yumusakca', / (midye|kalamar)/],
+  ['hardal', / (hardal|mayonez|sosis)/],
+  ['kereviz', / kereviz/],
+];
+
+/** Raftaki ürün: temel ürünün bilinen uyarıları ve adındaki ipuçları */
+export function shelfWarnings(p: Product, selected: AllergenId[]): AllergenWarning[] {
+  if (!isShelfId(p.id)) return productWarnings(p.id, selected);
+  if (!isFood(p.category)) return [];
+  const known = productWarnings(p.staple ?? p.id, selected);
+  const title = ` ${normalize(p.name).replace(/[^a-z0-9]+/g, ' ')}`;
+  const hinted = selected.filter((a) => !known.some((w) => w.allergen === a) && IN_TITLE.some(([id, re]) => id === a && re.test(title)));
+  return [...known, ...hinted.map((allergen): AllergenWarning => ({ allergen, level: 'may' }))];
+}
+/** Temel üründe malzeme bellidir. Marketten gelen üründe ise içindekiler listesi elimizde yoktur */
+export const isShelfFood = (p: Product) => isShelfId(p.id) && isFood(p.category);
 
 /** Yemeğin (değiştirilen malzemeler dahil) bilinen uyarıları; aynı alerjende kesin olan öne geçer */
 export function mealWarnings(engine: Engine, meal: Meal, selected: AllergenId[]): AllergenWarning[] {

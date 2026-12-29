@@ -2,7 +2,7 @@
 
 Ne pişireceğini söyle, malzemeler sepete gelsin, hangi markette toplam ne tuttuğunu gör.
 
-> **Fiyatlar örnektir.** Marketlerin adı A, B, C ve D; ürün fiyatları ve teslimat kuralları uydurmadır.
+> **Fiyatlar örnektir.** 12 marketin adı A'dan L'ye harflerdir; markalar, ürün fiyatları ve teslimat kuralları uydurmadır.
 > Site bu veriyle açıkken arama motorlarına kapalıdır (`noindex`).
 
 ## Üç yol, tek sepet
@@ -44,25 +44,33 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 
 ## Gerçek fiyatlara geçiş
 
-Site fiyatları tek bir dosyadan alır. Dosya her derlemeden önce `scripts/prepare-price-feed.mjs` ile indirilir, `src/lib/makul/price-feed.ts` ile doğrulanır. Dosya bozuksa derleme durur, önceki sürüm yayında kalır.
+Her marketin kendi dosyası vardır. İzni gelen market tek başına açılır, birinin dosyası bozulursa yalnızca o market düşer ve sitede "fiyatını alamadığımız" diye yazılır. Dosyaları her derlemeden önce `scripts/prepare-price-feed.mjs` okur, `src/lib/makul/price-feed.ts` doğrular. Hiçbir dosya kullanılamıyorsa derleme durur, önceki sürüm yayında kalır.
 
 1. İzinli kaynağın verisini aşağıdaki biçime çevirip https adresinde ya da sunucudaki bir dosyada tutun.
-2. `MARKET_DATA_ENABLED=true` ile `PRICE_FEED_URL` (gerekirse `PRICE_FEED_TOKEN`) ya da `PRICE_FEED_FILE` tanımlayın.
-3. Siteyi her gün yeniden derleyin. Üç günden eski fiyat karşılaştırmaya girmez, eski dosyada kullanıcı uyarılır.
+2. `MARKET_DATA_ENABLED=true` ve `MARKET_FEEDS="x=https://ornek.com/x.json,y=/srv/y.json"` tanımlayın. Eşittirden önceki, marketin dosyadaki `id` değeridir. Dosya anahtar istiyorsa `MARKET_FEED_TOKEN_X` ekleyin.
+3. Siteyi her gün yeniden derleyin (Node 22.18 ya da üstü). Üç günden eski fiyat karşılaştırmaya girmez.
 
 ```json
 {
-  "version": 1, "source": "Kaynak adı", "area": "Kadıköy, İstanbul", "generatedAt": "2027-01-15T06:00:00+03:00",
-  "markets": [{ "id": "x", "name": "X Market", "url": "https://example.com", "extraFee": 4.9,
-    "delivery": [{ "name": "Randevulu", "time": "yarın", "min": 400, "fee": 49.9, "freeOver": 900 }] }],
-  "offers": [{ "product": "sut", "market": "x", "title": "Marka Süt 1 L", "amount": 1, "price": 47.5, "seenAt": "2027-01-15T05:00:00+03:00" }]
+  "version": 2, "source": "Kaynak adı", "generatedAt": "2027-01-15T06:00:00+03:00",
+  "market": {
+    "id": "x", "name": "X Market", "url": "https://example.com", "extraFee": 4.9, "areas": ["Kadıköy, İstanbul"],
+    "delivery": [{ "name": "Randevulu", "time": "yarın", "min": 400, "fee": 49.9, "freeOver": 900 }]
+  },
+  "listings": [
+    { "sku": "123", "title": "Marka Tam Yağlı Süt 1 L", "brand": "Marka", "gtin": "barkod", "category": "sut", "price": 47.5,
+      "url": "https://example.com/p/123", "staple": "sut", "seenAt": "2027-01-15T05:00:00+03:00" },
+    { "sku": "77", "title": "Muz", "category": "sebze", "price": 92, "weighed": true, "size": { "amount": 1, "unit": "kg" }, "seenAt": "2027-01-15T05:00:00+03:00" }
+  ]
 }
 ```
 
-- Teslimat kuralı bilinmeyen markette `delivery` boş bırakılır. Ücretsiz sayılmaz, yalnızca mağazadan alımda karşılaştırılır.
-- Paketli üründe farklı boy atlanır: 830 g salçanın yerine 700 g'lık fiyat gelmez. Derleme çıktısı kaç teklifin neden atlandığını yazar.
-- Bir dosya tek teslimat bölgesi içindir.
-- Depo herkese açık olduğu için fiyat dosyası git'e girmez.
+- **Bölge:** `areas` fiyatların geçerli olduğu bölgelerdir. Bölgeye göre değişen teslimat kuralına kendi `areas` listesi yazılır. Aynı market bölgeye göre farklı fiyat uyguluyorsa her fiyat bölgesi ayrı bir market kimliğiyle verilir.
+- **Teslimat kuralı bilinmiyorsa** `delivery` boş bırakılır. Ücretsiz sayılmaz, yalnızca mağazadan alımda karşılaştırılır.
+- **Reyon:** `category`, `src/lib/makul/types.ts` içindeki `CATEGORIES` kimliklerinden biridir.
+- **Temel ürün:** `staple`, tariflerin kullandığı ürünün kimliğidir (`sample-catalog.ts`). Boyu aynı en ucuz marka "marka fark etmez" fiyatı olur. 830 g salçanın yerine 700 g'lık fiyat gelmez.
+- **Eşleştirme:** Aynı ürün önce barkodla, barkod yoksa marka, ad ve boyun hepsi aynıysa birleştirilir. Emin olunmayan ürün ayrı kalır. Derleme çıktısı kaç ürünün eşleştiğini ve neyin neden atlandığını yazar.
+- Depo herkese açık olduğu için fiyat dosyaları git'e girmez. Ürünlerin tamamı tarayıcıya inmez, `/api/products` arama sonucunu parça parça verir.
 
 ## Yayından önce
 
@@ -72,7 +80,7 @@ Site fiyatları tek bir dosyadan alır. Dosya her derlemeden önce `scripts/prep
 4. **Üyelik.** Kapalı. Açmak için aşağıdaki "Üyeliği açma" adımları izlenir.
 5. **Yayınlama.** `main`'e birleştirmek siteyi yayınlamaz. Actions sekmesinden "Trigger Vercel Production Deploy" elle çalıştırılır.
 
-`/api` altındaki uçlar anahtarsız çağrıları reddeder. Tek istisna `/api/dish-draft`: yalnızca `AI_DISH_PROVIDER` ve anahtarı tanımlıysa açılır, yalnızca sitenin kendisinden gelen isteği kabul eder ve günlük sınırı vardır.
+`/api` altındaki uçlar anahtarsız çağrıları reddeder. İki istisna vardır. `/api/products` yalnızca ürün arar, herkese açıktır. `/api/dish-draft` yalnızca `AI_DISH_PROVIDER` ve anahtarı tanımlıysa açılır, yalnızca sitenin kendisinden gelen isteği kabul eder ve günlük sınırı vardır.
 Bu sınır her sunucu örneğinde ayrı sayılır, kesin bir harcama tavanı değildir. Açmadan önce sağlayıcının panelinden aylık harcama sınırı koyun.
 
 ## Üyeliği açma

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { accountsEnabled, getClient, googleEnabled, SESSION_KEY } from '@/lib/account/client';
 import { fingerprint, nextStep, syncedPart, withAccountData, type Link } from '@/lib/account/sync';
-import { catalog, recipes } from '@/lib/makul';
+import { fullCatalog, recipes } from '@/lib/makul';
 import { useMakul } from './MakulProvider';
 
 const LINK_KEY = 'makulmarket-esitleme';
@@ -148,7 +148,7 @@ function Enabled({ children }: { children: ReactNode }) {
         if (active.current !== id) return;
         const local = latest.current;
         const mine = syncedPart(local);
-        const remoteState = row && withAccountData(local, row.data, catalog, recipes);
+        const remoteState = row && withAccountData(local, row.data, fullCatalog, recipes);
         const remote = remoteState && { rev: row.rev as number, data: syncedPart(remoteState) };
         const step = nextStep(id, readLink(), mine, remote);
 
@@ -230,7 +230,7 @@ function Enabled({ children }: { children: ReactNode }) {
           if (error) throw error;
           if (row) {
             // Seçilen taraf son hâl sayılır, eşitleme gerisini yapar
-            const theirs = withAccountData(latest.current, row.data, catalog, recipes);
+            const theirs = withAccountData(latest.current, row.data, fullCatalog, recipes);
             writeLink({ user: userId, rev: row.rev, data: side === 'device' ? '' : fingerprint(syncedPart(theirs)) });
             if (side === 'account') replace(theirs);
           }

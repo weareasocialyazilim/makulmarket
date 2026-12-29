@@ -2,21 +2,25 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
-import { catalog, engine, formatCount, tl, tlRound, type MarketQuote, type SplitQuote } from '@/lib/makul';
+import { useMemo, useState } from 'react';
+import { catalog, engine, formatCount, fullCatalog, tl, tlRound, type MarketQuote, type SplitQuote } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
 import { BackIcon, CheckIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
-import { UnpricedNote } from './PriceInfo';
+import { AreaPicker, UnpricedNote } from './PriceInfo';
 
 const nameOf = (q: MarketQuote) => (q.rest ? `${q.info.name} ve ${catalog.markets[q.rest.market].name}` : q.info.name);
 /** Bu tutarın altındaki kazanç için iki ayrı siparişe değmez */
 const MIN_SPLIT_SAVING = 15;
+/** Bu kadar market satırı açık durur, kalanı tek dokunuşla açılır */
+const SHOWN = 5;
+const TABLE = 4;
 
 export function CompareView() {
   const { state, ready, update, choose: chooseMarket, cart, meals, quotes, quoteOptions } = useMakul();
   const router = useRouter();
+  const [wide, setWide] = useState(false);
   const split = useMemo(() => (cart.length ? engine.split(cart, quoteOptions) : null), [cart, quoteOptions]);
 
   if (!ready) return <Page zoneClass="wait" zone={<h1>Marketler</h1>} />;
@@ -30,6 +34,13 @@ export function CompareView() {
   const splitSaving = wins && split ? best.comparable - split.total : 0;
   /** Hiçbir market sepeti eksiksiz veremiyorsa bölünmüş sipariş tek seçenektir, kazanç aranmaz */
   const onlySplit = !wins && split != null;
+  const others = quotes.slice(wins ? 1 : 0);
+  // Tek market fazla kaldıysa onu ayrıca saklamanın anlamı yok
+  const shown = others.length > SHOWN + 1 ? others.slice(0, SHOWN) : others;
+  const rest = others.slice(shown.length);
+  const row = (q: MarketQuote) => <MarketRow key={q.info.id} quote={q} best={wins ? best.comparable : null} onChoose={() => choose(q.info.id)} />;
+  const columns = quotes.slice(0, wide || quotes.length <= TABLE + 1 ? undefined : TABLE).map((q) => q.market);
+  const away = fullCatalog.markets.filter((m) => !catalog.markets.some((x) => x.id === m.id)).map((m) => m.name);
   const choose = (choice: string) => {
     chooseMarket(choice);
     router.push('/liste');
@@ -72,6 +83,7 @@ export function CompareView() {
         </>
       }
     >
+      <AreaPicker />
       <label className="sw">
         Eve teslim edilsin
         <input type="checkbox" role="switch" checked={state.delivery} onChange={(e) => update((s) => ({ delivery: e.target.checked, plan: { ...s.plan, log: null } }))} />
@@ -84,29 +96,39 @@ export function CompareView() {
           <button type="button" className="o" onClick={() => choose('split')}>İki listeyi gör</button>
         </section>
       )}
-      {quotes.slice(wins ? 1 : 0).map((q) => (
-        <MarketRow key={q.info.id} quote={q} best={wins ? best.comparable : null} onChoose={() => choose(q.info.id)} />
-      ))}
+      {shown.map(row)}
+      {rest.length > 0 && (
+        <details className="more">
+          <summary>Diğer {rest.length} market</summary>
+          {rest.map(row)}
+        </details>
+      )}
+      {away.length > 0 && <p className="sub away">Bu bölgeye hizmet vermeyen: {away.join(', ')}.</p>}
+      {!!catalog.unavailable?.length && <p className="miss away">Bugün fiyatını alamadığımız: {catalog.unavailable.join(', ')}. Karşılaştırmaya girmiyor.</p>}
 
       <details>
         <summary>Ürün ürün fiyatlar</summary>
-        <p className="sub">Her satırdaki en düşük fiyat koyu yazılır.</p>
+        <p className="sub">Her satırdaki en düşük fiyat koyu yazılır.{!wide && columns.length < quotes.length && ` En uygun ${columns.length} market görünüyor.`}</p>
+        {quotes.length > TABLE + 1 && (
+          <button type="button" className="t" onClick={() => setWide(!wide)}>{wide ? `En uygun ${TABLE} marketi göster` : `${quotes.length} marketin hepsini göster`}</button>
+        )}
         <div className="scroll" tabIndex={0} role="region" aria-label="Ürün fiyat tablosu">
           <table>
             <thead>
-              <tr><th scope="col">Ürün</th>{catalog.markets.map((m) => <th scope="col" key={m.id}>{m.name}</th>)}</tr>
+              <tr><th scope="col">Ürün</th>{columns.map((m) => <th scope="col" key={m}>{catalog.markets[m].name}</th>)}</tr>
             </thead>
             <tbody>
               {cart.map((x) => (
                 <tr key={x.product}>
                   <th scope="row">{catalog.products[x.product].name}<small>{formatCount(catalog, x.product, x.count)}</small></th>
-                  {catalog.products[x.product].prices.map((price, m) =>
-                    price == null ? (
+                  {columns.map((m) => {
+                    const price = catalog.products[x.product].prices[m];
+                    return price == null ? (
                       <td className="miss" key={m}>Yok</td>
                     ) : (
-                      <td className={price === engine.lowest(x.product) ? 'lo' : ''} key={m}>{tl(price * x.count).replace(' TL', '')}</td>
-                    ),
-                  )}
+                      <td className={price === engine.lowest(x.product) ? 'lo' : ''} key={m}>{tl(price * x.count).replace('\u00a0TL', '')}</td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

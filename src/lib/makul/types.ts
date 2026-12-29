@@ -1,6 +1,23 @@
 /** Sepetin ve karşılaştırmanın çalıştığı veri modeli. Fiyat kaynağı değişse de bu yapı değişmez. */
 
-export type CategoryId = 'sebze' | 'et' | 'sut' | 'bakliyat' | 'temel' | 'ev';
+export const CATEGORIES = [
+  ['sebze', 'Sebze ve meyve'],
+  ['et', 'Et, tavuk ve balık'],
+  ['sut', 'Süt ve kahvaltı'],
+  ['bakliyat', 'Bakliyat ve makarna'],
+  ['temel', 'Temel gıda'],
+  ['atistirmalik', 'Atıştırmalık'],
+  ['icecek', 'İçecek'],
+  ['donuk', 'Dondurulmuş'],
+  ['ev', 'Ev ve temizlik'],
+  ['kisisel', 'Kişisel bakım'],
+  ['bebek', 'Bebek'],
+  ['evcil', 'Evcil hayvan'],
+] as const;
+export type CategoryId = (typeof CATEGORIES)[number][0];
+export const isCategory = (x: unknown): x is CategoryId => CATEGORIES.some(([id]) => id === x);
+/** Yenilip içilen reyonlar: yalnızca bunlarda alerjen bilgisi aranır */
+export const isFood = (c: CategoryId) => !['ev', 'kisisel', 'evcil'].includes(c);
 
 export interface DeliveryOption {
   name: string;
@@ -11,6 +28,8 @@ export interface DeliveryOption {
   fee: number;
   /** Bu tutarın üstünde teslimat ücretsiz. 0: ücretsiz sınırı yok */
   freeOver: number;
+  /** Bu kuralın geçerli olduğu teslimat bölgeleri. Yoksa marketin her yerinde geçerlidir */
+  areas?: string[];
 }
 
 export interface Market {
@@ -22,6 +41,11 @@ export interface Market {
   extraFee: number;
   /** Boşsa teslimat kuralı bilinmiyor */
   delivery: DeliveryOption[];
+  /** Fiyatların geçerli olduğu bölgeler. Bölge dışındaki kullanıcıya bu market gösterilmez */
+  areas: string[];
+  /** Gerçek veride fiyatın kaynağı ve tarihi (ISO 8601) */
+  source?: string;
+  pricedAt?: string;
 }
 
 export interface Product {
@@ -37,15 +61,21 @@ export interface Product {
   prices: (number | null)[];
   /** Fiyatın ait olduğu ürünün marketteki tam adı, `prices` ile aynı sırada */
   titles?: (string | null)[];
+  /** Ürünün marketteki sayfası, `prices` ile aynı sırada */
+  links?: (string | null)[];
+  /** Markalı ürünlerde dolu. Boşsa "en ucuz marka" anlamına gelen temel üründür */
+  brand?: string;
+  /** Bu markalı ürün hangi temel ürünün yerine geçer */
+  staple?: string;
 }
 
 export interface Catalog {
   /** true ise fiyatlar uydurmadır ve sitede örnek uyarısı görünür */
   isSample: boolean;
-  /** Gerçek veride kaynağın adı, teslimat bölgesi ve fiyatların tarihi (ISO 8601) */
-  source?: string;
-  area?: string;
-  pricedAt?: string;
+  /** Kullanıcının seçebileceği teslimat bölgeleri */
+  areas: string[];
+  /** Fiyat dosyası alınamadığı için bugün karşılaştırmaya girmeyen marketler */
+  unavailable?: string[];
   markets: Market[];
   products: Record<string, Product>;
 }

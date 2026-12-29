@@ -1,7 +1,8 @@
 import { isAllergen, type AllergenId } from './allergens';
 import { clampServings } from './engine';
 import { restoreOwnDish } from './dish-draft';
-import type { Catalog, CategoryId, Meal, Plan, Recipe } from './types';
+import { isCategory, type Catalog, type CategoryId, type Meal, type Plan, type Recipe } from './types';
+import { isShelfId } from './matching';
 
 /** Market seçildiği andaki sepet. Fiyat saklanmaz: geri gelince güncel fiyatla hesaplanır */
 export interface PastBasket {
@@ -34,6 +35,8 @@ export interface AppState {
   atHome: string[];
   category: CategoryId | 'hepsi';
   delivery: boolean;
+  /** Teslimat bölgesi. null: henüz seçilmedi, ilk bölge kullanılır */
+  area: string | null;
   /** Market kimliğine göre seçilen teslimat seçeneği */
   picked: Record<string, number>;
   /** Seçilen market kimliği, 'split' ya da hiçbiri */
@@ -62,6 +65,7 @@ export const initialState = (): AppState => ({
   atHome: ['yag', 'tuz', 'pul'],
   category: 'hepsi',
   delivery: true,
+  area: null,
   picked: {},
   choice: null,
   ticked: [],
@@ -78,6 +82,8 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
   const base = initialState();
   const s = obj(raw);
   const isProduct = (x: unknown): x is string => typeof x === 'string' && Object.hasOwn(catalog.products, x);
+  /** Markalı ürünler sayfayla gelmez, sonradan yüklenir. Bu yüzden kimliği tutulur, yoksa sepetten sessizce düşerdi */
+  const isItem = (x: unknown): x is string => isProduct(x) || isShelfId(x);
   const isRecipe = (x: unknown): x is string => typeof x === 'string' && Object.hasOwn(recipes, x);
   const productList = (x: unknown, fallback: string[]) => (Array.isArray(x) ? x.filter(isProduct) : fallback);
   const mealList = (x: unknown): Meal[] =>
@@ -88,7 +94,7 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     });
   const extraOf = (x: unknown) =>
     Object.fromEntries(
-      Object.entries(obj(x)).filter((e): e is [string, number] => isProduct(e[0]) && Number.isInteger(e[1]) && e[1] !== 0),
+      Object.entries(obj(x)).filter((e): e is [string, number] => isItem(e[0]) && Number.isInteger(e[1]) && e[1] !== 0),
     );
   const p = obj(s.plan);
   const days = Array.isArray(p.days) && p.days.length === 7 ? p.days.map((d) => (isRecipe(d) ? d : null)) : base.plan.days;
@@ -110,15 +116,14 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     },
     extra: extraOf(s.extra),
     atHome: productList(s.atHome, base.atHome),
-    category: ['sebze', 'et', 'sut', 'bakliyat', 'temel', 'ev'].includes(s.category as string)
-      ? (s.category as CategoryId)
-      : 'hepsi',
+    category: isCategory(s.category) ? s.category : 'hepsi',
     delivery: s.delivery !== false,
+    area: typeof s.area === 'string' && catalog.areas.includes(s.area) ? s.area : null,
     picked: Object.fromEntries(
       Object.entries(obj(s.picked)).filter((e): e is [string, number] => Number.isInteger(e[1])),
     ),
     choice: choice ? (s.choice as string) : null,
-    ticked: productList(s.ticked, []),
+    ticked: arr(s.ticked).filter(isItem),
     allergens: arr(s.allergens).filter(isAllergen),
     history: arr(s.history)
       .map(obj)

@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { catalog, formatCount, tl, type CartLine } from '@/lib/makul';
-import { productWarnings } from '@/lib/makul/allergens';
-import { AllergenNotice, WarningText } from './Allergens';
+import { AllergenNotice, ProductWarning } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { BackIcon } from './icons';
 import { useMakul } from './MakulProvider';
@@ -109,9 +108,12 @@ export function ListView() {
                         {formatCount(catalog, x.product, x.count)}
                         {catalog.products[x.product].titles?.[o.market] && <><br />{catalog.products[x.product].titles?.[o.market]}</>}
                       </small>
-                      <WarningText warnings={productWarnings(x.product, state.allergens)} />
+                      <ProductWarning id={x.product} />
                     </span>
                   </label>
+                  {catalog.products[x.product].links?.[o.market] && (
+                    <a className="t go-out" href={catalog.products[x.product].links![o.market]!} target="_blank" rel="noopener noreferrer" aria-label={`${catalog.products[x.product].name}, ${catalog.markets[o.market].name} sayfasını aç`}>Markette aç</a>
+                  )}
                   <span className="num">{tl((catalog.products[x.product].prices[o.market] ?? 0) * x.count)}</span>
                 </li>
               );

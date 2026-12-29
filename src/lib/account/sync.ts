@@ -5,7 +5,7 @@ import type { Catalog, Recipe } from '../makul/types';
  * Hesaba giden alanlar tek tek yazılır: yeni bir alan kendiliğinden sunucuya gitmesin.
  * Alerjen seçimi sağlık verisidir, bu listeye eklenmez.
  */
-const FIELDS = ['servings', 'meals', 'plan', 'extra', 'atHome', 'delivery', 'picked', 'choice', 'ticked', 'history'] as const;
+const FIELDS = ['servings', 'meals', 'plan', 'extra', 'atHome', 'delivery', 'area', 'picked', 'choice', 'ticked', 'history'] as const;
 export type SyncedState = Pick<AppState, (typeof FIELDS)[number]>;
 
 export const syncedPart = (s: AppState): SyncedState => ({

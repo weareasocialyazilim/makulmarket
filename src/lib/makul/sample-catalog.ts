@@ -6,26 +6,27 @@ import type { Catalog, CategoryId, Market, Product } from './types';
  * README "Gerçek fiyatlara geçiş" bölümündeki fiyat dosyasıyla verin.
  */
 
+const AREAS = ['Örnek Bölge 1', 'Örnek Bölge 2', 'Örnek Bölge 3'];
+const own = (time: string, min: number, fee: number, freeOver: number, areas?: string[]) => ({ name: 'Randevulu, kendi aracıyla', time, min, fee, freeOver, ...(areas && { areas }) });
+const fast = (time: string, min: number, fee: number, freeOver: number, areas?: string[]) => ({ name: 'Hızlı kurye', time, min, fee, freeOver, ...(areas && { areas }) });
+const cargo = (time: string, min: number, fee: number, freeOver: number) => ({ name: 'Kargo firmasıyla', time, min, fee, freeOver });
+
 const markets: (Market & { factor: number })[] = [
-  {
-    id: 'a', name: 'A Market', factor: 1, extraFee: 4.9,
-    delivery: [
-      { name: 'Randevulu, kendi aracıyla', time: 'yarın 10.00-12.00', min: 400, fee: 49.9, freeOver: 900 },
-      { name: 'Hızlı kurye', time: 'yaklaşık 45 dk', min: 250, fee: 79.9, freeOver: 0 },
-    ],
-  },
-  {
-    id: 'b', name: 'B Market', factor: 0.94, extraFee: 0,
-    delivery: [{ name: 'Randevulu, kendi aracıyla', time: 'yarın 14.00-18.00', min: 750, fee: 69.9, freeOver: 1500 }],
-  },
-  {
-    id: 'c', name: 'C Market', factor: 0.9, extraFee: 7.5,
-    delivery: [{ name: 'Kargo firmasıyla', time: '1-2 gün içinde', min: 1250, fee: 89.9, freeOver: 0 }],
-  },
-  {
-    id: 'd', name: 'D Market', factor: 1.07, extraFee: 9.9,
-    delivery: [{ name: 'Hızlı kurye', time: 'yaklaşık 30 dk', min: 200, fee: 39.9, freeOver: 1000 }],
-  },
+  { id: 'a', name: 'A Market', factor: 1, extraFee: 4.9, areas: AREAS, delivery: [own('yarın 10.00-12.00', 400, 49.9, 900), fast('yaklaşık 45 dk', 250, 79.9, 0)] },
+  { id: 'b', name: 'B Market', factor: 0.94, extraFee: 0, areas: AREAS, delivery: [own('yarın 14.00-18.00', 750, 69.9, 1500)] },
+  { id: 'c', name: 'C Market', factor: 0.9, extraFee: 7.5, areas: AREAS, delivery: [cargo('1-2 gün içinde', 1250, 89.9, 0)] },
+  { id: 'd', name: 'D Market', factor: 1.07, extraFee: 9.9, areas: AREAS, delivery: [fast('yaklaşık 30 dk', 200, 39.9, 1000)] },
+  { id: 'e', name: 'E Market', factor: 1.03, extraFee: 0, areas: AREAS, delivery: [own('bugün 18.00-20.00', 500, 59.9, 1200)] },
+  { id: 'f', name: 'F Market', factor: 1.1, extraFee: 12.9, areas: AREAS, delivery: [fast('yaklaşık 20 dk', 150, 34.9, 750)] },
+  // Teslimat kuralı bilinmeyen market örneği
+  { id: 'g', name: 'G Market', factor: 0.97, extraFee: 0, areas: AREAS, delivery: [] },
+  { id: 'h', name: 'H Market', factor: 1.05, extraFee: 5, areas: ['Örnek Bölge 1', 'Örnek Bölge 2'], delivery: [own('yarın 09.00-13.00', 600, 44.9, 1000)] },
+  // Yalnızca bir bölgede çalışan market örneği
+  { id: 'i', name: 'I Market', factor: 0.95, extraFee: 3.5, areas: ['Örnek Bölge 2'], delivery: [own('yarın 12.00-16.00', 350, 29.9, 800)] },
+  { id: 'j', name: 'J Market', factor: 0.96, extraFee: 0, areas: AREAS, delivery: [cargo('2-3 gün içinde', 1500, 99.9, 2500)] },
+  // Kuralı bölgeye göre değişen market örneği
+  { id: 'k', name: 'K Market', factor: 1.02, extraFee: 6.9, areas: ['Örnek Bölge 1', 'Örnek Bölge 3'], delivery: [own('yarın 10.00-14.00', 450, 39.9, 950, ['Örnek Bölge 1']), own('yarın 16.00-20.00', 900, 79.9, 0, ['Örnek Bölge 3'])] },
+  { id: 'l', name: 'L Market', factor: 1.08, extraFee: 0, areas: AREAS, delivery: [fast('yaklaşık 60 dk', 300, 49.9, 0)] },
 ];
 
 type Row = [id: string, name: string, category: CategoryId, unit: Product['unit'], pack: number, packLabel: string, price: number, missingAt?: number];
@@ -91,7 +92,7 @@ function toProduct([id, name, category, unit, pack, packLabel, price, missingAt]
   return {
     id, name, category, unit, pack, packLabel,
     prices: markets.map((m, i) =>
-      i === missingAt
+      i === missingAt || (i > 3 && (hash * (i + 5)) % 11 === 0)
         ? null
         : Math.max(1, Math.round(packPrice * m.factor * (0.92 + ((hash * (i + 3) * 7) % 17) / 100) * 10) / 10),
     ),
@@ -100,6 +101,7 @@ function toProduct([id, name, category, unit, pack, packLabel, price, missingAt]
 
 export const sampleCatalog: Catalog = {
   isSample: true,
+  areas: AREAS,
   markets: markets.map(({ factor: _factor, ...m }) => m),
   products: Object.fromEntries(rows.map((r) => [r[0], toProduct(r)])),
 };

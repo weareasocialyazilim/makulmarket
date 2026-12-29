@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { catalog, formatCount, parseShoppingList } from '@/lib/makul';
 import type { ParsedList } from '@/lib/makul/shopping-list';
-import { productWarnings } from '@/lib/makul/allergens';
-import { WarningText } from './Allergens';
+import { ProductWarning } from './Allergens';
 import { useMakul } from './MakulProvider';
 
 /** Yazılı listeyi ürünlere çevirir, kullanıcı onaylayınca sepete ekler */
@@ -65,7 +64,7 @@ export function PasteList() {
                         “{x.text}” yazmışsın.{!x.sure && ' Bu ürün mü? Doğruysa işaretle.'}
                         {x.guessed && ' Miktarı tahmin ettik.'}
                       </small>
-                      <WarningText warnings={productWarnings(x.product, state.allergens)} />
+                      <ProductWarning id={x.product} />
                     </span>
                   </label>
                   <span className="num">{formatCount(catalog, x.product, x.count)}</span>

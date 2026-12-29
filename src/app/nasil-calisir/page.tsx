@@ -18,6 +18,10 @@ export default function Page() {
         {catalog.isSample && <p className="algnote"><b>Şu an örnek verilerle çalışıyoruz.</b> Marketler, fiyatlar ve teslimat kuralları gerçek değildir.</p>}
         <h2>Market toplamı</h2>
         <p>Toplama ürünler, teslimat ücreti, poşet ve hizmet bedeli girer. Minimum sepetin altında kalan marketi önermeyiz. Bir ürün markette yoksa, onu başka marketten almanın bedelini de ekleriz.</p>
+        <h2>Bölgen</h2>
+        <p>Yalnızca seçtiğin bölgeye hizmet veren marketleri, o bölgenin fiyat ve teslimat kurallarıyla karşılaştırırız. Bölgeni Alışveriş, Marketler ya da Hesabım sayfasından değiştirebilirsin.</p>
+        <h2>Marka fark etmez mi, eder mi?</h2>
+        <p>Temel üründe her marketin aynı boydaki en ucuz markasını sayarız. Belirli bir marka istersen onu ayrıca arayıp ekleyebilirsin. Aynı ürünü marketler arasında barkoduyla, barkod yoksa marka, ad ve boyuyla eşleştiririz. Emin olamadığımızı ayrı ürün olarak bırakırız.</p>
         <h2>Artanı değerlendir</h2>
         <p>Paketlerden artacak miktarı hesaplar, bunu en çok kullanan yemekleri öneririz. Yeni alman gereken paketlerin yaklaşık tutarını da yazarız.</p>
         <h2>Listemizde olmayan yemek</h2>

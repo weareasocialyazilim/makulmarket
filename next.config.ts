@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     unoptimized: true,
     formats: ['image/avif', 'image/webp'],
   },
+  // Bütün ürünler yalnızca sunucuda okunur, bu yüzden sunucu paketine açıkça eklenir
+  outputFileTracingIncludes: { '/api/products': ['./src/generated/shelf.json'], '/urun/[id]': ['./src/generated/shelf.json'] },
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },

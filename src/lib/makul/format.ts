@@ -1,4 +1,4 @@
-import type { Catalog } from './types';
+import type { Catalog, Product } from './types';
 
 export const tl = (x: number) =>
   `${x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0TL`;
@@ -21,3 +21,11 @@ export function formatCount(catalog: Catalog, product: string, count: number) {
   if (!p.packLabel) return formatAmount(catalog, product, count * p.pack);
   return count > 1 ? `${count} × ${p.packLabel}` : p.packLabel;
 }
+
+/** Farklı boyları karşılaştırmak için: "kilosu 148,00 TL". Etiketteki fiyat zaten bir birimin fiyatıysa boş */
+export function unitPrice(p: Product, price: number) {
+  const name = { kg: 'kilosu', L: 'litresi', adet: 'tanesi', demet: '', baş: '', paket: '' }[p.unit];
+  return name && p.packLabel && p.pack !== 1 ? `${name} ${tl(price / p.pack)}` : '';
+}
+/** Ekrandaki fiyat: tartılı üründe kilosu, ötekilerde paketi */
+export const shelfPrice = (p: Product, price: number) => (p.packLabel ? price : price / p.pack);

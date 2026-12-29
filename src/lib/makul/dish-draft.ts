@@ -31,7 +31,7 @@ const cleanMissing = (x: unknown) => [
 
 const maxAmount = (catalog: Catalog, product: string) => MAX_AMOUNT[catalog.products[product].unit] ?? MAX_PIECES;
 /** Yemekte kullanılabilecek ürünler: temizlik ve kâğıt ürünleri değil */
-export const edible = (catalog: Catalog) => Object.values(catalog.products).filter((p) => p.category !== 'ev');
+export const edible = (catalog: Catalog) => Object.values(catalog.products).filter((p) => p.category !== 'ev' && !p.brand);
 
 function cleanIngredients(entries: [unknown, unknown][], catalog: Catalog): Record<string, number> {
   const allowed = new Set(edible(catalog).map((p) => p.id));

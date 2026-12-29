@@ -1,15 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { catalog, engine, formatCount, tl, tlRound } from '@/lib/makul';
-import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
-import { AllergenNotice, WarningText } from './Allergens';
-import { CATEGORIES } from './categories';
+import { CATEGORIES, catalog, engine, formatCount, tl, tlRound } from '@/lib/makul';
+import { mealWarnings } from '@/lib/makul/allergens';
+import { AllergenNotice, ProductWarning, WarningText } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { Leftovers } from './Leftovers';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { PastBaskets } from './PastBaskets';
+import { keepSize } from './ProductRow';
 import { Stepper } from './Stepper';
 
 export function CartView() {
@@ -74,9 +74,9 @@ export function CartView() {
                 return (
                   <li key={x.product}>
                     <div className="nm">
-                      {p.name}
+                      <Link href={`/urun/${p.id}`}>{keepSize(p.name)}</Link>
                       <small>{x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>
-                      <WarningText warnings={productWarnings(p.id, state.allergens)} />
+                      <ProductWarning id={p.id} />
                     </div>
                     <Stepper label={p.name} value={formatCount(catalog, p.id, x.count)} onChange={(d) => changeCount(p.id, d)} />
                   </li>

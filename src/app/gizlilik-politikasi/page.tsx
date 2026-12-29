@@ -11,7 +11,9 @@ export default function Page() {
       <h2>Veri sorumlusu</h2>
       <p>Kemal Tekşal (bireysel girişimci).</p>
       <h2>Yalnızca senin cihazında kalanlar</h2>
-      <p>Sepetin, market seçtiğin son dört sepet, haftalık planın, bütçen, evde var dediğin ürünler ve alerjen seçimin tarayıcında saklanır. {accountsEnabled ? 'Hesap açmazsan bunları sunucumuza göndermeyiz ve göremeyiz.' : 'Bunları sunucumuza göndermeyiz ve göremeyiz.'} Hesabım sayfasından hepsini silebilirsin.</p>
+      <p>Sepetin, market seçtiğin son dört sepet, haftalık planın, bütçen, evde var dediğin ürünler, bölgen ve alerjen seçimin tarayıcında saklanır. {accountsEnabled ? 'Hesap açmazsan bunları sunucumuzda saklamayız.' : 'Bunları sunucumuzda saklamayız.'} Hesabım sayfasından hepsini silebilirsin.</p>
+      <h2>Ürün ararken</h2>
+      <p>Aradığın söz, reyon ve bölge ile sepetindeki markalı ürünlerin kodları, fiyatlarını getirebilmek için sunucumuza gider. Bunları sana ait bir kayda bağlamayız. Aşağıdaki teknik kayıtlarda isteğin adresi içinde kalabilir. Alerjen seçimin bu isteklere eklenmez.</p>
       <h2>Alerjen seçimi</h2>
       <p>Alerji bilgisi sağlık verisi sayılır. Bu yüzden seçimin hesabına kaydedilmez, yalnızca uyarı göstermek için kendi cihazında kullanılır.</p>
       <h2>Sesle arama</h2>
@@ -25,7 +27,7 @@ export default function Page() {
       {accountsEnabled && (
         <>
           <h2>Hesap açarsan</h2>
-          <p>E-posta adresin ile sepetin, son dört sepetin, haftalık planın, bütçen, evde var dediğin ürünler ve teslimat tercihlerin hesabında saklanır. Amacımız bunları bütün cihazlarında aynı göstermektir. Google ile girersen Google bize adını, e-posta adresini ve profil fotoğrafının bağlantısını iletir. Telefon numarası, adres ya da şifre istemeyiz.</p>
+          <p>E-posta adresin ile sepetin, son dört sepetin, haftalık planın, bütçen, evde var dediğin ürünler bölgen ve teslimat tercihlerin hesabında saklanır. Amacımız bunları bütün cihazlarında aynı göstermektir. Google ile girersen Google bize adını, e-posta adresini ve profil fotoğrafının bağlantısını iletir. Telefon numarası, adres ya da şifre istemeyiz.</p>
           <p>Bu bilgiler Supabase altyapısında tutulur; sunucular ve hizmet sağlayıcı yurt dışında olabilir. Alerjen seçimin hesabına hiçbir zaman gönderilmez.</p>
           <p>Hesabım sayfasındaki “Hesabımı sil” düğmesi hesabını ve ona bağlı bütün kayıtları siler. Yedeklerdeki kopyalar, yedek süresi dolunca silinir.</p>
         </>

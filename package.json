@@ -2,6 +2,9 @@
   "name": "nextn",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "predev": "node scripts/prepare-price-feed.mjs",
     "dev": "next dev --turbopack -p 9002",

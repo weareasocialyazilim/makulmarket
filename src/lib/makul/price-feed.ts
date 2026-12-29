@@ -1,39 +1,32 @@
-import type { Catalog, DeliveryOption, Market, Product } from './types';
+import { matchListings, sizeLabel, type Listing } from './matching.ts';
+import { isCategory, type Catalog, type DeliveryOption, type Market, type Product } from './types.ts';
 
 /**
- * Gerçek fiyatların siteye girdiği tek kapı. İzinli kaynak hangisi olursa olsun verisi önce bu biçime çevrilir.
- * Örnek dosya: README, "Gerçek fiyatlara geçiş".
+ * Gerçek fiyatların siteye girdiği tek kapı. Her marketin kendi dosyası vardır: izni gelen market tek başına açılır,
+ * birinin dosyası bozulunca ötekiler etkilenmez. Örnek dosya: README, "Gerçek fiyatlara geçiş".
  */
-export interface PriceFeed {
-  version: 1;
+export interface MarketFeed {
+  version: 2;
   /** Ekranda gösterilen kaynak adı */
   source: string;
-  /** Teslimat kurallarının geçerli olduğu yer, örneğin "Kadıköy, İstanbul" */
-  area: string;
   /** ISO 8601 */
   generatedAt: string;
-  markets: {
+  market: {
     id: string;
     name: string;
     /** Marketin kendi sitesi, https */
     url?: string;
     /** Sipariş başına ek ücretler */
     extraFee: number;
+    /** Dosyadaki fiyatların geçerli olduğu bölgeler, örneğin "Kadıköy, İstanbul" */
+    areas: string[];
     /** Kuralı bilinmeyen market için boş bırakılır: ücretsiz sayılmaz, teslimat karşılaştırmasına girmez */
     delivery: DeliveryOption[];
-  }[];
-  offers: {
-    /** Sitedeki ürün kimliği */
-    product: string;
-    market: string;
-    /** Marketteki tam ürün adı, marka dahil */
-    title: string;
-    /** Fiyatın karşılığı olan miktar, ürünün biriminde (kg, L, adet) */
-    amount: number;
-    price: number;
+  };
+  listings: (Omit<Listing, 'market'> & {
     /** Fiyatın görüldüğü an, ISO 8601 */
     seenAt: string;
-  }[];
+  })[];
 }
 
 /** Bundan eski fiyat karşılaştırmaya girmez */
@@ -41,99 +34,161 @@ const MAX_AGE_DAYS = 3;
 const DAY = 86_400_000;
 
 export interface FeedReport {
-  used: number;
-  /** Neden -> kaç teklif kullanılmadı */
+  /** Market kimliği -> dosyanın neden kullanılamadığı */
+  failed: Record<string, string>;
+  /** Neden -> kaç ürün kullanılmadı */
   skipped: Record<string, number>;
+  listings: number;
+  products: number;
+  /** Birden çok markette bulunan ürünler, eşleşme yoluna göre */
+  matched: { barkod: number; ad: number };
+  /** Hiçbir markette fiyatı bulunamayan temel ürünler */
+  emptyStaples: string[];
 }
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const text = (x: unknown): x is string => typeof x === 'string' && x.trim() !== '';
 const money = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
-const isHttps = (x: unknown) => {
+const textList = (x: unknown): x is string[] => Array.isArray(x) && x.length > 0 && x.every(text);
+const isHttps = (x: unknown): x is string => {
   try {
     return typeof x === 'string' && new URL(x).protocol === 'https:';
   } catch {
     return false;
   }
 };
+const kurus = (x: number) => Math.round(x * 100) / 100;
 
 function check(ok: unknown, what: string): asserts ok {
-  if (!ok) throw new Error(`Fiyat dosyası geçersiz: ${what}`);
+  if (!ok) throw new Error(what);
 }
 
-/** Dosyanın iskeleti bozuksa derleme durur: yanlış kuralla yayına çıkmaktansa eski sürüm yayında kalsın */
-function readFeed(raw: unknown): PriceFeed {
-  check(isObj(raw) && raw.version === 1, 'version 1 değil');
-  check(text(raw.source) && text(raw.area), 'source ya da area yok');
-  check(text(raw.generatedAt) && Number.isFinite(Date.parse(raw.generatedAt)), 'generatedAt tarih değil');
-  check(Array.isArray(raw.markets) && raw.markets.length > 0, 'market yok');
-  for (const m of raw.markets as unknown[]) {
-    check(isObj(m) && text(m.id) && text(m.name) && m.id !== 'split', 'marketin id ya da adı yok');
-    check(money(m.extraFee), `${m.id} ek ücreti`);
-    check(m.url === undefined || isHttps(m.url), `${m.id} adresi https değil`);
-    check(Array.isArray(m.delivery), `${m.id} teslimat listesi`);
-    for (const d of m.delivery as unknown[]) {
-      check(isObj(d) && text(d.name) && text(d.time) && money(d.min) && money(d.fee) && money(d.freeOver), `${m.id} teslimat kuralı`);
-    }
+function readFeed(raw: unknown, id: string, now: number): MarketFeed {
+  check(isObj(raw) && raw.version === 2, 'version 2 değil');
+  check(text(raw.source), 'source yok');
+  const made = Date.parse(String(raw.generatedAt));
+  check(Number.isFinite(made), 'generatedAt tarih değil');
+  check(now - made <= MAX_AGE_DAYS * DAY && made - now <= DAY, 'dosya eski ya da tarihi ileride');
+  const m = raw.market;
+  check(isObj(m) && text(m.id) && text(m.name), 'marketin id ya da adı yok');
+  check(m.id === id && /^[a-z0-9-]{1,30}$/.test(id) && id !== 'split', 'market kimliği tanımdakiyle aynı değil');
+  check(money(m.extraFee), 'ek ücret');
+  check(m.url === undefined || isHttps(m.url), 'market adresi https değil');
+  check(textList(m.areas), 'bölge yok');
+  check(Array.isArray(m.delivery), 'teslimat listesi');
+  for (const d of m.delivery as unknown[]) {
+    check(isObj(d) && text(d.name) && text(d.time) && money(d.min) && money(d.fee) && money(d.freeOver), 'teslimat kuralı');
+    check(d.areas === undefined || (textList(d.areas) && d.areas.every((a) => (m.areas as string[]).includes(a))), 'teslimat bölgesi');
   }
-  const ids = (raw.markets as { id: string }[]).map((m) => m.id);
-  check(new Set(ids).size === ids.length, 'aynı market iki kez var');
-  check(Array.isArray(raw.offers), 'offers yok');
-  return raw as unknown as PriceFeed;
+  check(Array.isArray(raw.listings), 'listings yok');
+  return raw as unknown as MarketFeed;
 }
 
-/** Ürün listesini korur, fiyatları ve marketleri dosyadan alır. Kullanılamayan teklifler sayılıp atlanır */
-export function catalogFromFeed(raw: unknown, base: Catalog): { catalog: Catalog; report: FeedReport } {
-  const feed = readFeed(raw);
-  const made = Date.parse(feed.generatedAt);
-  const report: FeedReport = { used: 0, skipped: {} };
-  const skip = (why: string) => void (report.skipped[why] = (report.skipped[why] ?? 0) + 1);
-
-  const best = new Map<string, { price: number; title: string }>();
-  for (const o of feed.offers as unknown[]) {
-    if (!isObj(o) || !text(o.title) || !money(o.price) || o.price === 0 || typeof o.amount !== 'number' || !(o.amount > 0)) {
-      skip('bozuk kayıt');
-      continue;
+/** Eşleşen ürünleri site ürününe çevirir. Aynı markette birden çok kayıt varsa en ucuzu alınır */
+export function toShelf(all: Listing[], markets: Pick<Market, 'id'>[], o?: { allowInternalGtin?: boolean }) {
+  const at = new Map(markets.map((m, i) => [m.id, i]));
+  const { groups, skipped } = matchListings(all, o);
+  const products = groups.map((g): Product => {
+    const best: (Listing | null)[] = markets.map(() => null);
+    const weighed = Boolean(g.listings[0].weighed);
+    const pack = weighed ? 0.25 : g.size.amount;
+    const priceOf = (l: Listing) => kurus(weighed ? (l.price / (l.size?.amount ?? g.size.amount)) * pack : l.price);
+    for (const l of g.listings) {
+      const m = at.get(l.market)!;
+      if (!best[m] || priceOf(l) < priceOf(best[m])) best[m] = l;
     }
-    const p = typeof o.product === 'string' && Object.hasOwn(base.products, o.product) ? base.products[o.product] : null;
-    const market = feed.markets.findIndex((m) => m.id === o.market);
-    if (!p || market < 0) {
-      skip('tanınmayan ürün ya da market');
-      continue;
-    }
-    const age = made - Date.parse(String(o.seenAt));
-    if (!(age <= MAX_AGE_DAYS * DAY && age >= -DAY)) {
-      skip('eski ya da tarihsiz fiyat');
-      continue;
-    }
-    // Tartılı ürün kendi birimine çevrilir. Paketli üründe farklı boyu orantılamak yanlış toplam verir
-    if (p.packLabel && Math.abs(o.amount - p.pack) / p.pack > 0.02) {
-      skip('farklı paket boyu');
-      continue;
-    }
-    const price = Math.round((p.packLabel ? o.price : (o.price / o.amount) * p.pack) * 100) / 100;
-    if (!(price > 0)) {
-      skip('bozuk kayıt');
-      continue;
-    }
-    report.used++;
-    const key = `${p.id} ${market}`;
-    const old = best.get(key);
-    if (!old || price < old.price) best.set(key, { price, title: o.title.trim() });
-  }
-  check(best.size > 0, 'kullanılabilir fiyat yok');
-
-  const markets: Market[] = feed.markets.map(({ id, name, url, extraFee, delivery }) => ({ id, name, url, extraFee, delivery }));
-  const products = Object.fromEntries(
-    Object.values(base.products).map((p): [string, Product] => {
-      const offers = markets.map((_, m) => best.get(`${p.id} ${m}`) ?? null);
-      return [p.id, { ...p, prices: offers.map((o) => o?.price ?? null), titles: offers.map((o) => o?.title ?? null) }];
-    }),
-  );
+    // Ad olarak büyük harfle yazılmamış ilk başlığı göster
+    const shown = g.listings.find((l) => l.title !== l.title.toLocaleUpperCase('tr')) ?? g.listings[0];
+    return {
+      id: g.id, name: shown.title.trim(), category: shown.category, unit: g.size.unit,
+      pack, packLabel: weighed ? '' : sizeLabel(g.size),
+      prices: best.map((l) => (l ? priceOf(l) : null)),
+      titles: best.map((l) => l?.title.trim() ?? null),
+      links: best.map((l) => l?.url ?? null),
+      brand: shown.brand?.trim() || undefined,
+      staple: g.listings.find((l) => l.staple)?.staple,
+    };
+  });
   return {
-    catalog: { isSample: false, source: feed.source, area: feed.area, pricedAt: feed.generatedAt, markets, products },
-    report,
+    products,
+    skipped,
+    matched: { barkod: groups.filter((g) => g.by === 'barkod').length, ad: groups.filter((g) => g.by === 'ad').length },
   };
+}
+
+/** Bütün market dosyalarından kataloğu ve ürün rafını kurar. Hiçbir dosya kullanılamıyorsa hata verir */
+export function buildCatalog(files: { id: string; raw: unknown }[], base: Catalog, now = Date.now()): { catalog: Catalog; shelf: Product[]; report: FeedReport } {
+  const report: FeedReport = { failed: {}, skipped: {}, listings: 0, products: 0, matched: { barkod: 0, ad: 0 }, emptyStaples: [] };
+  const skip = (why: string, n = 1) => void (report.skipped[why] = (report.skipped[why] ?? 0) + n);
+  const markets: Market[] = [];
+  const unavailable: string[] = [];
+  const all: Listing[] = [];
+
+  for (const { id, raw } of files) {
+    try {
+      check(!markets.some((m) => m.id === id), 'aynı market iki kez var');
+      const feed = readFeed(raw, id, now);
+      const usable = (feed.listings as unknown[]).flatMap((l): Listing[] => {
+        const size = isObj(l) ? l.size : undefined;
+        if (
+          !isObj(l) || !text(l.title) || !text(l.sku) || !money(l.price) || l.price === 0 || !isCategory(l.category) ||
+          (size !== undefined && !(isObj(size) && typeof size.amount === 'number' && size.amount > 0 && ['kg', 'L', 'adet'].includes(size.unit as string))) ||
+          (l.weighed === true && !size)
+        ) {
+          skip('bozuk kayıt');
+          return [];
+        }
+        const age = now - Date.parse(String(l.seenAt));
+        if (!(age <= MAX_AGE_DAYS * DAY && age >= -DAY)) {
+          skip('eski ya da tarihsiz fiyat');
+          return [];
+        }
+        return [{
+          market: id, sku: l.sku, title: l.title, price: l.price, category: l.category,
+          brand: text(l.brand) ? l.brand : undefined,
+          gtin: typeof l.gtin === 'string' || typeof l.gtin === 'number' ? String(l.gtin) : undefined,
+          size: size as Listing['size'], weighed: l.weighed === true,
+          url: isHttps(l.url) ? l.url : undefined,
+          staple: typeof l.staple === 'string' && Object.hasOwn(base.products, l.staple) ? l.staple : undefined,
+        }];
+      });
+      check(usable.length > 0, 'kullanılabilir fiyat yok');
+      const { name, url, extraFee, areas, delivery } = feed.market;
+      markets.push({ id, name, url, extraFee, areas, delivery, source: feed.source, pricedAt: feed.generatedAt });
+      all.push(...usable);
+    } catch (e) {
+      report.failed[id] = (e as Error).message;
+      const m = isObj(raw) && isObj(raw.market) ? raw.market : {};
+      unavailable.push(text(m.name) ? m.name : id);
+    }
+  }
+  if (!markets.length) throw new Error(`Hiçbir fiyat dosyası kullanılamadı: ${JSON.stringify(report.failed)}`);
+
+  const shelf = toShelf(all, markets);
+  for (const [why, n] of Object.entries(shelf.skipped)) skip(why, n);
+
+  // Temel ürünün fiyatı, aynı boydaki en ucuz markanın fiyatıdır
+  const products: Record<string, Product> = {};
+  for (const p of Object.values(base.products)) {
+    const options = shelf.products.filter((x) => x.staple === p.id && x.unit === p.unit && (!p.packLabel ? !x.packLabel : x.packLabel && Math.abs(x.pack - p.pack) / p.pack <= 0.02));
+    const best = markets.map((_, m) =>
+      options.filter((x) => x.prices[m] != null).sort((a, b) => a.prices[m]! - b.prices[m]!)[0] ?? null,
+    );
+    products[p.id] = {
+      ...p,
+      prices: best.map((x, m) => (x ? kurus((x.prices[m]! / x.pack) * (p.packLabel ? x.pack : p.pack)) : null)),
+      titles: best.map((x, m) => x?.titles![m] ?? null),
+      links: best.map((x, m) => x?.links![m] ?? null),
+    };
+    if (best.every((x) => !x)) report.emptyStaples.push(p.id);
+  }
+  // Tartılı temel ürün rafta ikinci kez görünmesin
+  const visible = shelf.products.filter((p) => !(p.staple && !p.packLabel));
+  report.listings = all.length;
+  report.products = visible.length;
+  report.matched = shelf.matched;
+  const areas = [...new Set(markets.flatMap((m) => m.areas))].sort((a, b) => a.localeCompare(b, 'tr'));
+  return { catalog: { isSample: false, areas, unavailable, markets, products }, shelf: visible, report };
 }
 
 /** Fiyat dosyası günler önce üretildiyse kullanıcı uyarılır */

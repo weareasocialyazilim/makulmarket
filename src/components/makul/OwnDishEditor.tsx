@@ -2,13 +2,12 @@
 
 import { useState } from 'react';
 import { catalog, engine, formatAmount, tlRound, type Meal, type OwnDish } from '@/lib/makul';
-import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
+import { mealWarnings } from '@/lib/makul/allergens';
 import { edible, restoreOwnDish } from '@/lib/makul/dish-draft';
-import { AllergenNotice, WarningText } from './Allergens';
+import { AllergenNotice, ProductWarning, WarningText } from './Allergens';
 import { useMakul } from './MakulProvider';
 import { Stepper } from './Stepper';
 
-const PRODUCTS = [...edible(catalog)].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 const weighed = (product: string) => ['kg', 'L'].includes(catalog.products[product].unit);
 const stepOf = (product: string, amount: number) => (!weighed(product) ? 1 : amount < 0.05 ? 0.01 : amount < 0.5 ? 0.05 : 0.1);
 
@@ -57,6 +56,7 @@ export function OwnDishEditor({ name, aiEnabled }: { name: string; aiEnabled: bo
     );
   }
 
+  const products = [...edible(catalog)].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   const meal: Meal = { recipe: '', own: dish, servings: state.servings, swaps: [] };
   const rows = Object.entries(dish.ingredients);
   const setAmount = (product: string, amount: number) => {
@@ -78,7 +78,7 @@ export function OwnDishEditor({ name, aiEnabled }: { name: string; aiEnabled: bo
             <li key={product}>
               <div className="nm">
                 {catalog.products[product].name}
-                <WarningText warnings={productWarnings(product, state.allergens)} />
+                <ProductWarning id={product} />
               </div>
               <Stepper
                 label={catalog.products[product].name}
@@ -102,7 +102,7 @@ export function OwnDishEditor({ name, aiEnabled }: { name: string; aiEnabled: bo
           }}
         >
           <option value="">Ürün seç</option>
-          {PRODUCTS.filter((p) => !(p.id in dish.ingredients)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          {products.filter((p) => !(p.id in dish.ingredients)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </label>
       <WarningText warnings={mealWarnings(engine, meal, state.allergens)} unverified />

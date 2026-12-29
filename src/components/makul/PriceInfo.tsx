@@ -1,20 +1,42 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { catalog, engine, type CartLine } from '@/lib/makul';
+import { catalog, currentArea, engine, fullCatalog, type CartLine } from '@/lib/makul';
 import { isStale } from '@/lib/makul/price-feed';
+import { useMakul } from './MakulProvider';
 
 /** Hangi veriyle çalıştığımızı her sayfada söyler: örnek mi, gerçekse kimin, ne zamanın ve nerenin */
 export function DataNotice() {
-  const [stale, setStale] = useState(false);
-  useEffect(() => setStale(Boolean(catalog.pricedAt && isStale(catalog.pricedAt))), []);
-  if (catalog.isSample) return <p className="note">Örnek veri: marketler ve fiyatlar gerçek değil</p>;
-  if (!catalog.pricedAt) return null;
-  const date = new Date(catalog.pricedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+  const { state } = useMakul();
+  const [now, setNow] = useState(0);
+  useEffect(() => setNow(Date.now()), []);
+  if (catalog.isSample) return <p className="note">Örnek veri: marketler, ürünler ve fiyatlar gerçek değil</p>;
+  const dates = catalog.markets.flatMap((m) => m.pricedAt ?? []).sort();
+  if (!dates.length) return null;
+  // Marketlerin fiyatı ayrı günlerde gelebilir: en eskisi yazılır
+  const date = new Date(dates[0]).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+  const sources = [...new Set(catalog.markets.flatMap((m) => m.source ?? []))];
   return (
     <p className="note">
-      {stale ? `Fiyatlar güncel değil, ${date} tarihli.` : `Fiyatlar ${date} tarihli.`} Kaynak: {catalog.source}. Teslimat bölgesi: {catalog.area}. Son fiyatı market belirler.
+      {now && isStale(dates[0], now) ? `Bazı fiyatlar güncel değil, en eskisi ${date} tarihli.` : `Fiyatlar ${date} ve sonrası.`} Kaynak: {sources.join(', ')}. Bölge: {state.area ?? currentArea()}. Son fiyatı market belirler.
     </p>
+  );
+}
+
+/** Birden çok bölge varsa görünür. Bölge değişince marketler, fiyatlar ve teslimat kuralları değişir */
+export function AreaPicker() {
+  const { state, update } = useMakul();
+  if (fullCatalog.areas.length < 2) return null;
+  return (
+    <label className="area">
+      Bölgen
+      <select
+        value={state.area ?? fullCatalog.areas[0]}
+        onChange={(e) => update((s) => ({ area: e.target.value, picked: {}, choice: null, ticked: [], plan: { ...s.plan, log: null } }))}
+      >
+        {fullCatalog.areas.map((a) => <option key={a}>{a}</option>)}
+      </select>
+    </label>
   );
 }
 

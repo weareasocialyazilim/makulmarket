@@ -12,9 +12,10 @@ const product = (id: string, prices: (number | null)[], pack = 1): Product => ({
 const door = { name: 'Kurye', time: 'bugün' };
 const small: Catalog = {
   isSample: true,
+  areas: ['a'],
   markets: [
-    { id: 'x', name: 'X', extraFee: 5, delivery: [{ ...door, min: 100, fee: 30, freeOver: 300 }] },
-    { id: 'y', name: 'Y', extraFee: 0, delivery: [{ ...door, min: 200, fee: 10, freeOver: 0 }, { ...door, min: 50, fee: 60, freeOver: 0 }] },
+    { id: 'x', name: 'X', areas: ['a'], extraFee: 5, delivery: [{ ...door, min: 100, fee: 30, freeOver: 300 }] },
+    { id: 'y', name: 'Y', areas: ['a'], extraFee: 0, delivery: [{ ...door, min: 200, fee: 10, freeOver: 0 }, { ...door, min: 50, fee: 60, freeOver: 0 }] },
   ],
   products: { un: product('un', [50, 40]), et: product('et', [100, 200]), su: product('su', [10, null]) },
 };
@@ -75,6 +76,9 @@ describe('market karşılaştırması', () => {
 
 describe('hiçbir market sepeti eksiksiz veremeyince', () => {
   it('iki marketli sipariş yine bulunur', () => {
+    const cut = <T,>(x: T[]) => x.slice(0, 4);
+    const four: Catalog = { ...catalog, markets: cut(catalog.markets), products: Object.fromEntries(Object.values(catalog.products).map((p) => [p.id, { ...p, prices: cut(p.prices) }])) };
+    const engine = createEngine(four, recipes, swapTable);
     const cart = [line('kagit', 1), line('pul', 1), line('ispanak', 1), line('deterjan', 3)];
     expect(engine.quote(cart, on).some((q) => q.status === 'ok')).toBe(false);
     const s = engine.split(cart, on)!;

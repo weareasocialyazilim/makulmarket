@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+const OPEN = ['/api/dish-draft', '/api/products'];
+
 /**
  * Uçlar veri toplama ve bakım içindir, bu yüzden /api altı anahtarsız kapalıdır. Anahtar tanımlı değilse de kapalı kalır.
- * Tek istisna tarayıcının çağırdığı /api/dish-draft: kendi sınırlarını kendi denetler ve varsayılan olarak kapalıdır.
+ * İki istisnayı tarayıcı çağırır: /api/products yalnızca ürün okur, /api/dish-draft kendi sınırlarını denetler ve varsayılan olarak kapalıdır.
  */
 export function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname === '/api/dish-draft') return NextResponse.next();
+  if (OPEN.includes(request.nextUrl.pathname)) return NextResponse.next();
   const secrets = [process.env.CRON_SECRET, process.env.API_SECRET, process.env.SCRAPER_SECRET]
     .map((s) => (s ?? '').trim())
     .filter(Boolean);

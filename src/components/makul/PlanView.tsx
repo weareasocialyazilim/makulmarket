@@ -28,7 +28,7 @@ export function PlanView() {
   const { cart, best } = useMemo(() => {
     const cart = engine.buildCart(engine.planMeals(plan), {}, atHome);
     return { cart, best: cart.length ? engine.quote(cart, { delivery })[0] : null };
-  }, [plan, atHome, delivery]);
+  }, [plan, atHome, delivery, state.area]);
   const total = best?.comparable ?? 0;
   const over = total > plan.budget;
   const average = (f: (m: Meal) => number) => meals.reduce((t, m) => t + f(m), 0) / Math.max(1, meals.length);
