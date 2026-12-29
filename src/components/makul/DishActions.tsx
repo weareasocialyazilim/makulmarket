@@ -52,7 +52,7 @@ export function IngredientWarning({ id }: { id: string }) {
 export function DishCost({ id }: { id: string }) {
   const { state } = useMakul();
   if (catalog.isSample || !engine.isPriced(mealOf(id))) return null;
-  return <p>Kişi başı yaklaşık {tlRound(engine.costPerPerson(mealOf(id)))}{state.area ? `, ${state.area}` : ''}.</p>;
+  return <p>Kişi başı yaklaşık {tlRound(engine.costPerPerson(mealOf(id)))}{state.area ? ` (${state.area})` : ''}.</p>;
 }
 
 /** Haftalık menü ve iftar menüsü */

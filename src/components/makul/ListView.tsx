@@ -7,6 +7,9 @@ import { AllergenNotice, ProductWarning } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { BackLink } from './BackLink';
 import { useMakul } from './MakulProvider';
+import { Money } from './Money';
+import { ListEnd, leaveFor } from './ListEnd';
+import { WaitingPage } from './Waiting';
 import { Page } from './Page';
 import { UnpricedNote } from './PriceInfo';
 
@@ -17,7 +20,7 @@ export function ListView() {
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
 
-  if (!ready) return <Page zoneClass="wait" zone={<h1>Listen</h1>} />;
+  if (!ready) return <WaitingPage title="Listen" />;
   if (!cart.length) return <EmptyCart />;
   if (!choice) {
     return (
@@ -64,7 +67,7 @@ export function ListView() {
         <>
           <BackLink href="/karsilastir" name="Marketler" />
           <h1>{choice.orders.map((o) => catalog.markets[o.market].name.replace(' ', '\u00a0')).join(' ve ')} listen</h1>
-          <div className="big">{tl(choice.orders.reduce((t, o) => t + o.total, 0))}</div>
+          <div className="big"><Money value={choice.orders.reduce((t, o) => t + o.total, 0)} /></div>
           {state.delivery && <p>Teslimat ve ek ücretler dahil.</p>}
           <div className="row">
             {canShare && <button type="button" className="b" onClick={share}>Listeyi paylaş</button>}
@@ -86,11 +89,12 @@ export function ListView() {
         <b role="status">{got === items.length ? 'Hepsi alındı' : `${got}/${items.length} alındı`}</b>
         <div className="bar" aria-hidden="true"><i style={{ width: `${(got / items.length) * 100}%` }} /></div>
       </div>
+      <ListEnd done={items.length > 0 && got === items.length} />
       <UnpricedNote cart={cart} />
       <AllergenNotice />
       {choice.orders.map((o) => (
         <section key={o.market}>
-          <h2>{catalog.markets[o.market].name}, {tl(o.total)}</h2>
+          <div className="head"><h2>{catalog.markets[o.market].name}</h2>{choice.orders.length > 1 && <span className="pr"><Money value={o.total} /></span>}</div>
           <p className="sub">
             {o.delivery
               ? `${o.delivery.option.name}, ${unbroken(o.delivery.option.time)}. Teslimat ${o.fee ? tl(o.fee) : 'ücretsiz'}${o.extraFee ? `, poşet ve hizmet ${tl(o.extraFee)}` : ''}.`
@@ -98,7 +102,7 @@ export function ListView() {
           </p>
           {catalog.markets[o.market].url && (
             <div className="row acts">
-              <a className="o" href={catalog.markets[o.market].url} target="_blank" rel="noopener noreferrer">{catalog.markets[o.market].name} sitesine git</a>
+              <a className="o" href={catalog.markets[o.market].url} target="_blank" rel="noopener noreferrer" onClick={() => leaveFor(catalog.markets[o.market].id)}>{catalog.markets[o.market].name} sitesine git</a>
             </div>
           )}
           <ul className="li">
@@ -118,7 +122,7 @@ export function ListView() {
                     </span>
                   </label>
                   {catalog.products[x.product].links?.[o.market] && (
-                    <a className="t go-out" href={catalog.products[x.product].links![o.market]!} target="_blank" rel="noopener noreferrer" aria-label={`${catalog.products[x.product].name}, ${catalog.markets[o.market].name} sayfasını aç`}>Markette aç</a>
+                    <a className="t go-out" href={catalog.products[x.product].links![o.market]!} target="_blank" rel="noopener noreferrer" onClick={() => leaveFor(catalog.markets[o.market].id)} aria-label={`${catalog.products[x.product].name}, ${catalog.markets[o.market].name} sayfasını aç`}>Markette aç</a>
                   )}
                   <span className="num">{tl((catalog.products[x.product].prices[o.market] ?? 0) * x.count)}</span>
                 </li>

@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { useMemo, type ReactNode } from 'react';
-import { engine, recipes, tlRound, type Meal } from '@/lib/makul';
+import { engine, recipes, type Meal } from '@/lib/makul';
 import { mealWarnings } from '@/lib/makul/allergens';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { WarningText } from './Allergens';
+import { Money } from './Money';
 import { useMakul } from './MakulProvider';
 
 export type DishSort = 'cost' | 'protein';
@@ -37,7 +38,7 @@ export function DishList({ onPick, links, mainOnly, group, limit, sort = 'cost' 
             </small>
             <WarningText warnings={mealWarnings(engine, d.meal, state.allergens)} />
           </span>
-          <span className={`pr ${d.priced ? 'hot' : 'none'}`}>{d.priced ? tlRound(d.cost) : 'Fiyatı eksik'}</span>
+          <span className={`pr ${d.priced ? 'hot' : 'none'}`}>{d.priced ? <Money round value={d.cost} /> : 'Fiyatı eksik'}</span>
         </Pick>
       ))}
     </div>

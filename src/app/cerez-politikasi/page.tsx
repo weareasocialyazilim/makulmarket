@@ -12,6 +12,8 @@ export default function Page() {
       <ul>
         <li><b>makulmarket-v1:</b> sepetin, market seçtiğin son dört sepet, planın, bütçen, evde var dediklerin, bölgen ve alerjen seçimin. Sen silene kadar kalır.</li>
         <li><b>makulmarket-tema:</b> yalnızca koyu temayı açarsan tutulur, açık temaya dönünce silinir.</li>
+        <li><b>makul-acildi:</b> logo açılışı yeniden oynamasın diye tutulur, sekmeyi kapatınca silinir.</li>
+        <li><b>makul-markete-gitti:</b> bir marketin sitesine geçersen, dönünce siparişini sorabilmek için o marketi tutar. Cevap verince ya da sekmeyi kapatınca silinir.</li>
         {accountsEnabled && (
           <>
             <li><b>makulmarket-oturum:</b> yalnızca hesabına girersen tutulur, çıkış yapınca silinir.</li>

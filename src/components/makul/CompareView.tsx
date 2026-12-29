@@ -9,6 +9,8 @@ import { BackLink } from './BackLink';
 import { pointsOf } from './HomeView';
 import { CheckIcon } from './icons';
 import { useMakul } from './MakulProvider';
+import { Money } from './Money';
+import { WaitingPage } from './Waiting';
 import { Page } from './Page';
 import { PriceLine } from './PriceLine';
 import { AreaPicker, UnpricedNote } from './PriceInfo';
@@ -26,7 +28,7 @@ export function CompareView() {
   const [wide, setWide] = useState(false);
   const split = useMemo(() => (cart.length ? engine.split(cart, quoteOptions) : null), [cart, quoteOptions]);
 
-  if (!ready) return <Page zoneClass="wait" zone={<h1>Marketler</h1>} />;
+  if (!ready) return <WaitingPage title="Marketler" />;
   if (!cart.length) return <EmptyCart />;
 
   const best = quotes[0];
@@ -57,7 +59,7 @@ export function CompareView() {
           {wins ? (
             <>
               <h1>{best.rest ? 'En uygunu ikisi birlikte: ' : 'En uygunu '}{nameOf(best).replace(' ', '\u00a0')}</h1>
-              <div className="big">{tl(best.comparable)}</div>
+              <div className="big"><Money value={best.comparable} /></div>
               {!best.missing.length && (
                 <p className="ok">
                   <CheckIcon size={19} />
@@ -70,7 +72,7 @@ export function CompareView() {
           ) : onlySplit ? (
             <>
               <h1>Bu sepet iki marketten tamamlanıyor</h1>
-              <div className="big">{tl(split.total)}</div>
+              <div className="big"><Money value={split.total} /></div>
               <p>Hiçbir market hepsini tek siparişte veremiyor, ama ikiye bölünce eksiksiz geliyor. {splitText(split, state.delivery)}</p>
               <button type="button" className="b" onClick={() => choose('split')}>İki listeyi gör</button>
             </>
@@ -87,7 +89,7 @@ export function CompareView() {
         <>
           <MarketDetails quote={best} />
           {orderable.length === 1 && <p>{allPriced ? 'Bu sepeti' : 'Fiyatı bilinen ürünleri'} eksiksiz teslim edebilen tek seçenek.</p>}
-          <button type="button" className="b" onClick={() => choose(best.info.id)}>{nameOf(best)} seç</button>
+          <button type="button" className="b" onClick={() => choose(best.info.id)}>{nameOf(best)} ile listemi hazırla</button>
         </>
       )}
     >
@@ -148,8 +150,8 @@ export function CompareView() {
 }
 
 const splitText = (split: SplitQuote, delivery: boolean) =>
-  `${split.orders.map((x) => `${catalog.markets[x.market].name}: ${x.items.length} ürün, ${tl(x.total)}`).join('. ')}. Toplam ${tl(split.total)}${
-    delivery ? ', iki teslimatın ücretleri dahil. İkisi de minimum sepeti geçiyor' : ''
+  `${split.orders.map((x) => `${catalog.markets[x.market].name}: ${x.items.length} ürün ${tl(x.total)}`).join('. ')}. Toplam ${tl(split.total)}${
+    delivery ? '. İki teslimatın ücretleri dahil, ikisi de minimum sepeti geçiyor' : ''
   }.`;
 
 const isBad = (q: MarketQuote) => q.status === 'below-min' || q.status === 'no-delivery';
@@ -176,7 +178,7 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
         <p className="miss">
           Eksik {q.missing.length} ürün: {q.missing.map((x) => catalog.products[x.product].name).join(', ')}.{' '}
           {q.rest
-            ? `${catalog.markets[q.rest.market].name} üzerinden ${tl(q.rest.total)}${state.delivery ? ', teslimatı dahil' : ''}. ${isBad(q) ? '' : 'Toplama eklendi.'}`
+            ? `${catalog.markets[q.rest.market].name} üzerinden ${tl(q.rest.total)}${state.delivery ? ' (teslimatı dahil)' : ''}. ${isBad(q) ? '' : 'Toplama eklendi.'}`
             : 'Kalanı başka markette tek başına minimum sepete ulaşmıyor.'}
         </p>
       )}
@@ -197,8 +199,8 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
                   <span>
                     {x.option.name}, {unbroken(x.option.time)}
                     <small>
-                      Minimum {tlRound(x.option.min)}, ücret {tl(x.option.fee)}
-                      {x.option.freeOver > 0 && `, ${tlRound(x.option.freeOver)} üstü ücretsiz`}
+                      Minimum sepet {tlRound(x.option.min)}<br />Ücret {tl(x.option.fee)}
+                      {x.option.freeOver > 0 && <><br />{tlRound(x.option.freeOver)} üstü ücretsiz</>}
                       {x.option.freeOver > 0 && x.ok && x.fee > 0 && ` (${tlRound(x.option.freeOver - q.subtotal)} kaldı)`}
                     </small>
                   </span>
@@ -233,7 +235,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: num
           </small>
         </span>
         <span className="r">
-          <span className="pr">{tl(shown)}</span>
+          <span className="pr"><Money value={shown} /></span>
           {problem ? <span className="miss">{problem}</span> : best != null && <small>{tlRound(q.comparable - best)} fazla</small>}
         </span>
       </summary>
@@ -241,7 +243,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: num
       {q.status === 'no-delivery' ? null : bad ? (
         <Link className="b" href="/alisveris">Ürün ekle</Link>
       ) : (
-        <button type="button" className="b" onClick={onChoose}>{nameOf(q)} seç</button>
+        <button type="button" className="b" onClick={onChoose}>{nameOf(q)} ile listemi hazırla</button>
       )}
     </details>
   );

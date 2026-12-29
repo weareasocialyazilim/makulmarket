@@ -3,8 +3,8 @@ export function Logo() {
   return (
     <svg viewBox="45 -690 5190 706" width="206" height="28" aria-hidden="true" focusable="false">
       <g transform="translate(-118 -835) scale(9.6)">
-      <path d="M25.5 78V38L50 67L74.5 38V78" fill="none" stroke="currentColor" strokeWidth="17" strokeLinejoin="round" strokeLinecap="round"/>
-      <circle cx="50" cy="30" r="12.5" fill="var(--ball)"/>
+      <path className="vadi" pathLength="1" d="M25.5 78V38L50 67L74.5 38V78" fill="none" stroke="currentColor" strokeWidth="17" strokeLinejoin="round" strokeLinecap="round"/>
+      <circle className="top" cx="50" cy="30" r="12.5" fill="var(--ball)"/>
       </g>
       <g transform="translate(760 0)">
       <path transform="translate(0.0 0)" fill="currentColor" d="M21.0 0.0V-304.4V-528.0H153.6V-340.3H161.6Q162.5 -414.6 176.8 -458.0Q191.2 -501.4 217.3 -520.8Q243.4 -540.2 278.2 -540.2Q315.9 -540.2 339.0 -520.1Q362.1 -500.0 372.2 -456.1Q382.4 -412.2 378.8 -340.3H386.8Q390.2 -415.4 405.2 -458.8Q420.2 -502.2 446.5 -521.2Q472.8 -540.2 508.6 -540.2Q540.8 -540.2 563.8 -527.0Q586.7 -513.8 601.9 -487.7Q617.2 -461.7 624.5 -421.9Q631.9 -382.1 631.9 -328.2V0.0H476.0V-287.8Q476.0 -324.9 473.5 -348.6Q471.0 -372.4 464.1 -383.5Q457.3 -394.7 444.3 -394.7Q426.2 -394.7 417.0 -374.7Q407.8 -354.8 404.8 -320.5Q401.9 -286.3 401.9 -244.2V0.0H250.0V-290.0Q250.0 -326.2 247.5 -349.4Q245.0 -372.5 238.1 -383.6Q231.2 -394.7 218.2 -394.7Q200.2 -394.7 191.1 -374.2Q181.9 -353.7 178.9 -318.2Q176.0 -282.6 176.0 -237.2V0.0Z"/>

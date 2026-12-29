@@ -11,6 +11,8 @@ import { Leftovers } from './Leftovers';
 import { PlusIcon, SwapIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
+import { Money } from './Money';
+import { WaitingPage } from './Waiting';
 import { Page } from './Page';
 import { Stepper } from './Stepper';
 
@@ -41,7 +43,7 @@ export function PlanView() {
     else dialog.current?.close();
   }, [picking]);
 
-  if (!ready) return <Page zoneClass="plan wait" zone={<div className="plantop"><h1>Haftalık plan</h1></div>}>{READY_MENUS}</Page>;
+  if (!ready) return <WaitingPage title="Haftalık plan" plan>{READY_MENUS}</WaitingPage>;
 
   return (
     <Page
@@ -52,7 +54,7 @@ export function PlanView() {
           <h1>Haftalık plan</h1>
           <Stepper label="Kişi sayısını" value={`${plan.servings} kişi`} onChange={(d) => setPlan({ servings: clampServings(plan.servings + d) })} />
         </div>
-        <div className="big" aria-live="polite"><span className="roll" key={Math.round(total)}>{tlRound(total)}</span></div>
+        <div className="big" aria-live="polite"><span className="roll" key={Math.round(total)}><Money round value={total} /></span></div>
         <div className="bar"><i style={{ width: `${Math.min(100, (total / plan.budget) * 100)}%` }} /></div>
         <div className="row">
           <BudgetInput value={plan.budget} onChange={(budget) => setPlan({ budget })} />
@@ -136,7 +138,7 @@ export function PlanView() {
                 )}
               </div>
               {meal && (
-                <span className={`pr ${engine.isPriced(meal) ? '' : 'none'}`}>{engine.isPriced(meal) ? tlRound(engine.costPerPerson(meal)) : 'Fiyatı eksik'}</span>
+                <span className={`pr ${engine.isPriced(meal) ? '' : 'none'}`}>{engine.isPriced(meal) ? <Money round value={engine.costPerPerson(meal)} /> : 'Fiyatı eksik'}</span>
               )}
               <button type="button" className="ib" onClick={() => setPicking(d)} aria-label={`${day} yemeğini ${id ? 'değiştir' : 'seç'}`}>
                 {id ? <SwapIcon /> : <PlusIcon />}

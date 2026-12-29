@@ -11,6 +11,7 @@ import { Page } from './Page';
 import { PasteList } from './PasteList';
 import { AreaPicker } from './PriceInfo';
 import { ProductRow } from './ProductRow';
+import { BoneRows, SlowNote } from './Waiting';
 
 const SORTS: [ShelfSort, string][] = [['onerilen', 'Önerilen'], ['fiyat', 'En ucuz'], ['birim', 'Birim fiyatı']];
 /** Reyon seçilmemişken önce bu kadar temel ürün görünür */
@@ -103,7 +104,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
           {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{name}</button>)}
         </div>
         {/* Kayıtlı reyon ve bölge okunmadan arama yapılmaz, yoksa ilk sonuç hemen değişirdi */}
-        {ready && <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} />}
+        {!ready ? <BoneRows count={6} className="prods" /> : <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} />}
       </section>
     </Page>
   );
@@ -118,6 +119,11 @@ function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[nu
   useEffect(() => {
     if (status !== 'busy') return;
     const stop = new AbortController();
+    let late = false;
+    const limit = setTimeout(() => {
+      late = true;
+      stop.abort();
+    }, 20_000);
     // Yazarken her harfte istek atma
     const timer = setTimeout(async () => {
       try {
@@ -129,14 +135,22 @@ function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[nu
         setFound(next);
         setStatus('ok');
       } catch {
-        if (!stop.signal.aborted) setStatus('failed');
+        if (late || !stop.signal.aborted) setStatus('failed');
       }
     }, page || !text ? 0 : 250);
     return () => {
       clearTimeout(timer);
+      clearTimeout(limit);
       stop.abort();
     };
   }, [status, page, id, text, category, sort, area]);
+  // Bağlantı gelince kullanıcı dokunmadan yeniden dener
+  useEffect(() => {
+    if (status !== 'failed') return;
+    const again = () => setStatus('busy');
+    addEventListener('online', again);
+    return () => removeEventListener('online', again);
+  }, [status]);
 
   return (
     <div aria-busy={status === 'busy'}>
@@ -144,6 +158,8 @@ function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[nu
         {found ? (found.total ? `${found.total.toLocaleString('tr-TR')} ürün` : `“${text}” bulunamadı. Daha kısa yaz ya da reyonlara bak.`) : status === 'busy' ? 'Ürünler geliyor' : ''}
       </p>
       {found && found.ids.length > 0 && <ul className="prods">{found.ids.map((id) => <ProductRow key={id} id={id} />)}</ul>}
+      {status === 'busy' && <SlowNote key={page} />}
+      {status === 'busy' && !found && <BoneRows count={6} className="prods" />}
       {status === 'failed' && (
         <p className="miss">Ürünler alınamadı, bağlantını kontrol et. <button type="button" className="t" onClick={() => setStatus('busy')}>Tekrar dene</button></p>
       )}
@@ -157,7 +173,7 @@ function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[nu
             setStatus('busy');
           }}
         >
-          {status === 'busy' ? 'Geliyor' : 'Daha fazla göster'}
+          {status === 'busy' ? 'Ürünler geliyor' : 'Daha fazla göster'}
         </button>
       )}
     </div>

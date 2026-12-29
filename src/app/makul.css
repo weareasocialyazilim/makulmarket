@@ -65,7 +65,7 @@ body { margin: 0; background: var(--bg); }
 .mm small { display: block; font-size: .885rem; line-height: 1.34; color: var(--soft); font-weight: 400; }
 .mm .sub { color: var(--soft); max-width: 62ch; }
 .mm .num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
-.mm .pr { font-size: 2.12rem; line-height: 1; letter-spacing: -.022em; white-space: nowrap; }
+.mm .pr { font-size: 2.12rem; line-height: 1; letter-spacing: 0; white-space: nowrap; }
 .mm .pr.none { font: 600 .885rem/1.3 "Figtree Variable", system-ui, sans-serif; letter-spacing: 0; color: var(--soft); }
 .mm .hot { color: var(--hot); }
 .mm a { color: inherit; text-decoration: none; }
@@ -107,7 +107,7 @@ body { margin: 0; background: var(--bg); }
 .mm .gap { margin: 1.9rem 0 .3rem; }
 .mm .acts { margin-top: 1rem; }
 .mm .zone .acts { margin-top: .3rem; }
-.mm .note { display: table; padding: .3rem .65rem; border-radius: 14px; background: var(--fill); font-size: .765rem; line-height: 1.38; font-weight: 600; margin-bottom: .9rem; }
+.mm .note { display: table; padding: .3rem .65rem; border-radius: 14px; background: var(--fill); font-size: .8rem; line-height: 1.38; font-weight: 600; margin-bottom: .9rem; }
 .mm .skip { position: absolute; left: -999px; top: 0; background: var(--bg); color: var(--ink); padding: 10px; z-index: 20; }
 .mm .skip:focus { left: 0; }
 
@@ -181,7 +181,6 @@ body { margin: 0; background: var(--bg); }
 .mm .day { display: flex; align-items: center; gap: .75rem; min-height: 80px; padding: .7rem 0; }
 .mm .day > div { flex: 1; font-size: 1.06rem; line-height: 1.28; font-weight: 700; }
 .mm .day .dl { display: flex; align-items: center; width: fit-content; min-height: 44px; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
-.mm .day .dl + .dl { min-height: 36px; }
 .mm .day .none { color: var(--soft); font-weight: 500; }
 
 .mm .step { display: inline-flex; align-items: center; border-radius: 22px; background: var(--fill); }
@@ -218,7 +217,7 @@ body { margin: 0; background: var(--bg); }
 /* Haftalık plan özeti */
 .mm .plantop { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .mm .plantop h1 { font: 700 1.3rem/1.2 "Figtree Variable", system-ui, sans-serif; letter-spacing: -.01em; }
-.mm .big { font-size: clamp(3.4rem, 22vw, 6.4rem); line-height: .9; letter-spacing: -.032em; white-space: nowrap; }
+.mm .big { font-size: clamp(3.4rem, 22vw, 6.4rem); line-height: .9; letter-spacing: -.004em; white-space: nowrap; }
 .mm .plan .big { font-size: clamp(4rem, 26.6vw, 7.6rem); line-height: .85; }
 .mm .bar { height: 14px; background: color-mix(in srgb, var(--zi) 18%, transparent); }
 .mm .bar i { display: block; height: 100%; background: var(--zi); }
@@ -276,7 +275,7 @@ body { margin: 0; background: var(--bg); }
 .mm .cost { display: flex; align-items: baseline; gap: .6rem; margin: .5rem 0 0; }
 .mm .nut { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-block: 1px solid var(--line); padding: .8rem 0; margin: .9rem 0; }
 .mm .nut div { display: flex; flex-direction: column-reverse; }
-.mm .nut dt { color: var(--soft); font-size: .765rem; }
+.mm .nut dt { color: var(--soft); font-size: .83rem; }
 .mm .nut dd { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mm .alg { display: block; font-size: .885rem; line-height: 1.35; color: var(--warn); }
 .mm .alg b, .mm .alg span { display: block; font-size: inherit; font-weight: 700; }
@@ -324,7 +323,7 @@ body { margin: 0; background: var(--bg); }
     max-width: 30rem; margin-inline: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 64px; padding: 4px; border-radius: 32px; background: var(--glass); border: 1px solid var(--edge); box-shadow: 0 8px 28px #00000024;
     -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
   }
-  .mm .tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 28px; font-size: 11px; line-height: 14px; font-weight: 600; }
+  .mm .tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 28px; font-size: 12px; line-height: 14px; font-weight: 600; }
   .mm .tabs[data-on]::before {
     content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 5); border-radius: 28px;
     background: var(--z); transform: translateX(calc(var(--at) * 100%)); transition: transform .35s cubic-bezier(.3, 1.2, .4, 1), background-color .25s;
@@ -425,7 +424,7 @@ html { scroll-padding-top: 5.5rem; }
 .mm .area > span::after { content: ""; position: absolute; right: 16px; top: calc(50% - .36rem); width: .42rem; height: .42rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 .mm .area select { appearance: none; -webkit-appearance: none; display: block; width: 100%; min-height: 44px; border: 0; border-radius: 14px; padding: 0 2.4rem 0 .9rem; background: var(--fill); font-weight: 600; text-overflow: ellipsis; }
 .mm .page section > .o { margin-top: .3rem; }
-.mm .nm a { display: inline-block; padding: .3rem 0; }
+.mm .nm a { display: inline-block; padding: .62rem 0; margin-block: -.32rem; }
 .mm .nm a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .mm .offers .pr { font-size: 1.6rem; }
 .mm .go-out { font-size: .885rem; }
@@ -548,3 +547,62 @@ html { scroll-padding-top: 5.5rem; }
 .mm .got { display: grid; gap: .5rem; margin-block: 1rem; }
 .mm .got .bar { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .mm .tabs::before { transition: none !important; } }
+
+/* ---- Üçüncü tur: okunaklı rakam, açılış, bekleme, bitiş ---- */
+.mm .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Fiyat: rakamlar birbirine değmez, kuruş ve TL küçük durur */
+.mm .money { position: relative; white-space: nowrap; font-stretch: 86%; font-variant-numeric: lining-nums; }
+.mm .money i { font-style: normal; margin-inline: .035em .045em; }
+.mm .money small { display: inline; margin-left: .06em; font: 700 .46em/1 "Figtree Variable", system-ui, sans-serif; letter-spacing: 0; color: inherit; font-variant-numeric: tabular-nums; }
+.mm h2 .money small { font-size: .62em; }
+.mm .pr .money small { font-size: .5em; }
+.mm .ends b, .mm .num, .mm .sums dd { letter-spacing: .005em; }
+
+/* Açılış: M çizilir, top vadiye düşer. Sayfa bu sırada hazırdır */
+@media (prefers-reduced-motion: no-preference) {
+  [data-acilis] .mm .logo .vadi { stroke-dasharray: 1; animation: ciz .55s cubic-bezier(.5, 0, .2, 1) backwards; }
+  [data-acilis] .mm .logo .top { animation: dus .75s .35s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+}
+@keyframes ciz { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes dus { from { opacity: 0; translate: 0 -42px; } 30% { opacity: 1; } }
+
+/* Bekleme: gelecek içeriğin yeri. Çabuk gelirse hiç görünmez */
+.mm .bones { animation: gorun .25s .2s ease-out backwards; }
+.mm .bones i { display: block; height: .95rem; border-radius: 8px; background: color-mix(in srgb, currentColor 13%, transparent); }
+.mm div.bones { display: grid; gap: .9rem; }
+.mm .bones .bone-big { width: 68%; height: clamp(3rem, 19vw, 5.4rem); border-radius: 16px; }
+.mm .bones .bone-b { height: 54px; border-radius: 18px; }
+.mm .bones .nm { display: grid; gap: .5rem; }
+.mm .bones .bone-pr { width: 5rem; height: 1.9rem; }
+.mm .zone.wait { min-height: 0; }
+.mm .gapcard.wait > * { visibility: hidden; }
+.mm .slow { font-weight: 600; margin-top: .6rem; }
+.mm .linkwait { display: inline-block; width: .6rem; height: .6rem; margin-left: .45rem; border-radius: 50%; background: #ff6a4a; animation: gorun .2s .15s backwards; }
+@keyframes gorun { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mm .bones i { animation: nefes 1.6s ease-in-out infinite; }
+  .mm .linkwait { animation: gorun .2s .15s backwards, zip .5s .15s ease-in-out infinite alternate; }
+}
+@keyframes nefes { 50% { opacity: .5; } }
+@keyframes zip { to { translate: 0 -5px; } }
+.mm .offline { padding: .7rem max(16px, calc((100vw - 1100px) / 2 + 16px)); background: var(--ink); color: var(--bg); font-size: .94rem; }
+
+/* Alışverişin sonu */
+.mm .end { position: relative; display: grid; gap: .6rem; padding: 1.4rem 20px 20px; margin-inline: -6px; border-radius: 28px; background: var(--buz); color: var(--buzi); }
+.mm .end h2 { font-size: 2.3rem; line-height: 1; }
+.mm .end .ball { width: 26px; height: 26px; border-radius: 50%; background: #ff6a4a; box-shadow: 0 0 0 3px #0e2b3f; margin: 3px; }
+.mm .end .b { flex: 1 1 12rem; background: var(--buzi); color: var(--buz); }
+.mm .end .o { background: var(--zc); color: inherit; min-height: 54px; border-radius: 18px; }
+@media (prefers-reduced-motion: no-preference) { .mm .end .ball { animation: top .7s .1s cubic-bezier(.3, 1.5, .5, 1) backwards; } }
+
+/* İlk ziyaret: gerçek bir sıra olduğu için numaralı */
+.mm .how { list-style: none; counter-reset: adim; margin: .7rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.mm .how li { counter-increment: adim; position: relative; padding-left: 3rem; min-height: 2.6rem; color: var(--soft); }
+.mm .how li::before { content: counter(adim); position: absolute; left: 0; top: .1rem; font: 800 2.6rem/1 var(--display); font-stretch: 78%; color: var(--hot); }
+.mm .how b { display: block; color: var(--ink); font-size: 1.06rem; }
+@media (min-width: 761px) { .mm .how { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
+@media (max-width: 350px) { .mm .tabs a { font-size: 11px; } }
+
+/* İşaretlenen kutu onay işareti gösterir */
+.mm input[type=checkbox]:not(.sw input):checked { display: inline-grid; place-content: center; box-shadow: none; }
+.mm input[type=checkbox]:not(.sw input):checked::before { content: ""; width: .42rem; height: .78rem; margin-top: -.18rem; border: solid var(--tick, var(--bg)); border-width: 0 .17rem .17rem 0; transform: rotate(45deg); }

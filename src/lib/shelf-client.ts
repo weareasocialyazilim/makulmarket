@@ -26,6 +26,9 @@ export const searchShelf = (
 export async function fetchByIds(ids: string[]): Promise<Pick<ShelfPage, 'markets' | 'products'>> {
   const parts: string[][] = [];
   for (let i = 0; i < ids.length; i += MAX_IDS) parts.push(ids.slice(i, i + MAX_IDS));
-  const pages = await Promise.all(parts.map((p) => get({ ids: p.join() })));
+  // Yavaş bağlantı sepeti sonsuza dek bekletmesin
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(), 20_000);
+  const pages = await Promise.all(parts.map((p) => get({ ids: p.join() }, stop.signal))).finally(() => clearTimeout(limit));
   return { markets: pages[0].markets, products: pages.flatMap((p) => p.products) };
 }

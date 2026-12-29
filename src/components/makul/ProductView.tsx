@@ -6,6 +6,7 @@ import { isShelfFood } from '@/lib/makul/allergens';
 import { AllergenNotice, ProductWarning } from './Allergens';
 import { BackLink } from './BackLink';
 import { useMakul } from './MakulProvider';
+import { Money } from './Money';
 import { Page } from './Page';
 import { PriceLine } from './PriceLine';
 import { AreaPicker } from './PriceInfo';
@@ -29,7 +30,7 @@ export function ProductView({ product, similar, markets }: { product: Product; s
         <>
           <BackLink href="/alisveris" name="Alışveriş" />
           <h1 className="prod">{keepSize(p.name)}</h1>
-          {best ? <div className="big">{tl(shelfPrice(p, best.price))}</div> : <p>Bu bölgede fiyatını bilmiyoruz.</p>}
+          {best ? <div className="big"><Money value={shelfPrice(p, best.price)} /></div> : <p>Bu bölgede fiyatını bilmiyoruz.</p>}
           <p>
             {best && `${p.packLabel || 'Kilosu'}, en ucuzu ${catalog.markets[best.m].name}.`}
             {unit && ` ${unit[0].toLocaleUpperCase('tr')}${unit.slice(1)}.`}
@@ -56,7 +57,7 @@ export function ProductView({ product, similar, markets }: { product: Product; s
                   <small>{price > best.price ? `${tl(shelfPrice(p, price) - shelfPrice(p, best.price))} fazla` : 'En ucuzu'}</small>
                 </div>
                 {p.links?.[m] && <a className="t" href={p.links[m]!} target="_blank" rel="noopener noreferrer" aria-label={`${catalog.markets[m].name} sayfasını aç`}>Markette aç</a>}
-                <span className="pr">{tl(shelfPrice(p, price))}</span>
+                <span className="pr"><Money value={shelfPrice(p, price)} /></span>
               </li>
             ))}
           </ul>

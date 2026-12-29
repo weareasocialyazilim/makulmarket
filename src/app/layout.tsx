@@ -9,7 +9,7 @@ import { Shell } from '@/components/makul/Shell';
 import { catalog } from '@/lib/makul';
 import { SITE } from '@/lib/seo';
 import { themeColor } from '@/lib/sections';
-import { THEME_SCRIPT } from '@/lib/theme';
+import { OPENING_SCRIPT, THEME_SCRIPT } from '@/lib/theme';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="tr" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${CLEAR_LEGACY_CACHE}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${OPENING_SCRIPT};${CLEAR_LEGACY_CACHE}` }} />
         <MakulProvider>
           <AccountProvider>
             <Shell>{children}</Shell>

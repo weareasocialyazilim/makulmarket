@@ -9,6 +9,8 @@ import { Leftovers } from './Leftovers';
 import { pointsOf } from './HomeView';
 import { TrashIcon } from './icons';
 import { useMakul } from './MakulProvider';
+import { Money } from './Money';
+import { WaitingPage } from './Waiting';
 import { Page } from './Page';
 import { PastBaskets } from './PastBaskets';
 import { PriceLine } from './PriceLine';
@@ -17,7 +19,7 @@ import { Stepper } from './Stepper';
 
 export function CartView() {
   const { state, ready, update, undoable, remove, cart, meals, quotes, changeCount } = useMakul();
-  if (!ready) return <Page zoneClass="wait" zone={<h1>Sepetin</h1>} />;
+  if (!ready) return <WaitingPage title="Sepetin" />;
   const home = state.atHome.filter((p) => meals.some((m) => engine.ingredientsOf(m).some((i) => i.product === p)));
   if (!cart.length && !home.length) return <EmptyCart />;
 
@@ -27,7 +29,7 @@ export function CartView() {
       zone={
         <>
           <h1>Sepetin</h1>
-          {best && best.status === 'ok' && <div className="big">{tl(best.comparable)}</div>}
+          {best && best.status === 'ok' && <div className="big"><Money value={best.comparable} /></div>}
           <p>
             {cart.length} ürün.{' '}
             {best?.status === 'ok' && `En uygunu ${best.info.name}${state.delivery ? ', teslimat ve ek ücretler dahil' : ''}.`}

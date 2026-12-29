@@ -13,6 +13,7 @@ import { collections } from '@/lib/makul/pages';
 import { useMakul } from './MakulProvider';
 import { PageLinks } from './PageLinks';
 import { NutritionLine } from './NutritionLine';
+import { Money } from './Money';
 import { Page } from './Page';
 import { OwnDishEditor } from './OwnDishEditor';
 import { Stepper } from './Stepper';
@@ -88,7 +89,7 @@ function Dish({ meal, index }: { meal: Meal; index: number }) {
         />
       </div>
       <p className="cost">
-        <span className="pr hot">{tlRound(engine.costPerPerson(meal))}</span>
+        <span className="pr hot"><Money round value={engine.costPerPerson(meal)} /></span>
         <span className="sub">kişi başı yaklaşık{!engine.isPriced(meal) && ', fiyatı bilinmeyen malzemeler hariç'}</span>
       </p>
       <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />

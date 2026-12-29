@@ -5,6 +5,8 @@ import { catalog, formatCount, shelfPrice, tl, unitPrice } from '@/lib/makul';
 import { isShelfId } from '@/lib/makul/matching';
 import { ProductWarning } from './Allergens';
 import { PlusIcon } from './icons';
+import { Money } from './Money';
+import { LinkWait } from './Waiting';
 import { useMakul } from './MakulProvider';
 import { Stepper } from './Stepper';
 
@@ -34,16 +36,16 @@ export function ProductRow({ id }: { id: string }) {
     !p.packLabel ? 'Kilosu' : !isShelfId(p.id) && p.packLabel,
     known.length > 0 && unitPrice(p, low),
   ].filter(Boolean);
-  const spread = known.length > 1 ? `En çok\u00a0${tl(shelfPrice(p, Math.max(...known)))}` : known.length === 1 && `Yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`;
+  const spread = known.length > 1 ? `En pahalısı ${tl(shelfPrice(p, Math.max(...known)))}` : known.length === 1 && `Yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`;
   return (
     <li>
       <div className="nm">
-        <Link href={`/urun/${id}`}>{keepSize(p.name)}</Link>
+        <Link href={`/urun/${id}`}>{keepSize(p.name)}<LinkWait /></Link>
         {facts.length > 0 && <small>{sentence(facts.join(', '))}</small>}
         {spread && <small>{spread}</small>}
         <ProductWarning id={id} />
       </div>
-      <span className={`pr ${known.length ? '' : 'none'}`}>{known.length ? tl(shelfPrice(p, low)) : 'Fiyatı bilinmiyor'}</span>
+      <span className={`pr ${known.length ? '' : 'none'}`}>{known.length ? <Money value={shelfPrice(p, low)} /> : 'Fiyatı bilinmiyor'}</span>
       <AddButton id={id} />
     </li>
   );

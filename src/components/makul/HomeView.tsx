@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
-import { catalog, engine, tlRound, type MarketQuote } from '@/lib/makul';
+import { catalog, engine, type MarketQuote } from '@/lib/makul';
 import { mealOf, menus } from '@/lib/makul/pages';
 import { AllergenNotice } from './Allergens';
 import { AskForm } from './AskForm';
@@ -11,6 +11,7 @@ import { DishList } from './DishList';
 import { CalendarIcon, SearchIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
+import { Money } from './Money';
 import { Page } from './Page';
 import { PastBaskets } from './PastBaskets';
 import { PriceLine } from './PriceLine';
@@ -34,11 +35,12 @@ export function HomeView() {
       front={
         <div className="tiles">
           <Link className="tile" href="/plan"><CalendarIcon size={28} /><span><b>Haftalık plan</b>Yedi gün, bütçene göre</span></Link>
-          <Link className="tile" href="/alisveris"><SearchIcon size={28} /><span><b>Normal alışveriş</b>Ürünleri tek tek ekle</span></Link>
+          <Link className="tile" href="/alisveris"><SearchIcon size={28} /><span><b>Alışveriş</b>Ürünleri tek tek ekle</span></Link>
         </div>
       }
     >
       <Gap />
+      <Steps />
       <section>
         <div className="head"><h2>Uygun ev yemekleri</h2><Link className="t" href="/yemek">Hepsi</Link></div>
         <DishList group="home" links mainOnly limit={6} onPick={(id) => { draftDish(id); router.push('/yemek'); }} />
@@ -50,9 +52,25 @@ export function HomeView() {
   );
 }
 
+/** İlk gelene üç adımda ne olacağını anlatır; sepeti ya da geçmişi olana görünmez */
+function Steps() {
+  const { ready, cart, state } = useMakul();
+  if (ready && (cart.length > 0 || state.history.length > 0)) return null;
+  return (
+    <section>
+      <h2>Nasıl çalışır?</h2>
+      <ol className="how">
+        <li><b>Ne pişireceğini söyle</b>Yaz, konuş ya da haftanı planla.</li>
+        <li><b>Marketleri karşılaştır</b>Teslimat ve ek ücretler toplama dahil.</li>
+        <li><b>Listeni al</b>Siparişi seçtiğin markette kendin verirsin. Burada ödeme yok.</li>
+      </ol>
+    </section>
+  );
+}
+
 /** Sitenin ne işe yaradığını tek bakışta gösterir: kendi sepetin, yoksa bir hazır menünün sepeti */
 function Gap() {
-  const { ready, cart, quotes, state } = useMakul();
+  const { ready, cart, quotes, state, choice } = useMakul();
   const mine = ready && cart.length > 0;
   const sample = useMemo(() => {
     if (mine) return null;
@@ -66,6 +84,18 @@ function Gap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mine, state.area]);
   const points = mine ? pointsOf(quotes) : (sample?.points ?? []);
+  // Yarım kalan listeye dönüş, karşılaştırmadan önce gelir
+  const total = choice?.orders.reduce((t, o) => t + o.items.length, 0) ?? 0;
+  const got = choice?.orders.flatMap((o) => o.items).filter((x) => state.ticked.includes(x.product)).length ?? 0;
+  if (mine && got > 0) {
+    return (
+      <section className="gapcard">
+        <h2>{got === total ? 'Listen tamam' : 'Listen yarım kaldı'}</h2>
+        <p>{got}/{total} ürün alındı.</p>
+        <Link className="b" href="/liste">Listeye dön</Link>
+      </section>
+    );
+  }
   // Karşılaştıracak kadar market yoksa da dolu sepete ana sayfadan ulaşılsın
   if (mine && points.length < 3) {
     return (
@@ -79,8 +109,8 @@ function Gap() {
   const values = points.map((p) => p.value);
   // Yazılan iki tutarın farkıyla aynı çıksın diye önce yuvarlanır
   return (
-    <section className="gapcard" style={ready ? undefined : { visibility: 'hidden' }}>
-      <h2>{mine ? 'Sepetinde' : 'Aynı sepette'} {tlRound(Math.round(Math.max(...values)) - Math.round(Math.min(...values)))} fark var</h2>
+    <section className={`gapcard ${ready ? '' : 'wait'}`} aria-busy={!ready}>
+      <h2>{mine ? 'Sepetinde' : 'Aynı sepette'} <Money round value={Math.round(Math.max(...values)) - Math.round(Math.min(...values))} /> fark var</h2>
       <p>{mine ? `${cart.length} ürünün` : `${sample!.menu.title}: malzemelerin`} hepsi olan {points.length} market{!mine || state.delivery ? ', teslimat dahil' : ''}.</p>
       <PriceLine points={points} />
       {mine

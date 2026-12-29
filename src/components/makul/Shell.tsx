@@ -11,6 +11,7 @@ import { BackLink, visit } from './BackLink';
 import { BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
 import { Logo } from './Logo';
 import { useMakul } from './MakulProvider';
+import { useOnline } from './Waiting';
 
 const HOME = { href: '/', name: 'Ana sayfa', icon: <HomeIcon /> };
 const SECTIONS = [
@@ -32,8 +33,9 @@ const isCurrent = (href: string, path: string) =>
 export function Shell({ children }: { children: ReactNode }) {
   const full = usePathname();
   const path = parentOf(full);
-  const { message, undo, cart, ready, unloaded, retryItems } = useMakul();
+  const { notify, message, undo, cart, ready, unloaded, retryItems } = useMakul();
   const account = useAccount();
+  const online = useOnline();
   useEffect(() => {
     const paint = () => document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.setAttribute('content', barColor(sectionOf(path), isDark())));
     paint();
@@ -53,7 +55,17 @@ export function Shell({ children }: { children: ReactNode }) {
       </Link>
     ));
   return (
-    <div className="mm" data-s={sectionOf(path)}>
+    <div
+      className="mm"
+      data-s={sectionOf(path)}
+      onClickCapture={(e) => {
+        // Ürün sayfası sunucudan gelir; bağlantı yokken tarayıcının hata sayfasına düşülmesin
+        if (navigator.onLine || !(e.target as Element).closest('a[href^="/urun/"]')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        notify('Bu ürün sayfası için internet gerekiyor');
+      }}
+    >
       <a className="skip" href="#icerik">İçeriğe geç</a>
       <header>
         <div className="w">
@@ -67,6 +79,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {account?.sync === 'ask' && path !== '/profil' && (
           <p className="w clash" role="status">Hesabındaki sepet bu cihazdakinden farklı. <Link href="/profil">Hangisi kalsın?</Link></p>
         )}
+        {!online && <p className="offline" role="status"><b>İnternet bağlantın yok.</b> Sepetin ve listen bu cihazda duruyor.</p>}
         {unloaded > 0 && (
           <p className="w clash" role="status">Sepetindeki {unloaded} ürünün bilgisi alınamadı, toplamlara girmiyor. <button type="button" className="t" onClick={retryItems}>Tekrar dene</button></p>
         )}
