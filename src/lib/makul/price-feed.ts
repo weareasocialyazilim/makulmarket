@@ -193,3 +193,20 @@ export function buildCatalog(files: { id: string; raw: unknown }[], base: Catalo
 
 /** Fiyat dosyası günler önce üretildiyse kullanıcı uyarılır */
 export const isStale = (pricedAt: string, now = Date.now()) => now - Date.parse(pricedAt) > MAX_AGE_DAYS * DAY;
+
+const ISTANBUL = 'Europe/Istanbul';
+const dayOf = (at: number) => new Date(at).toLocaleDateString('en-CA', { timeZone: ISTANBUL });
+/** Bir marketin fiyatlarının tarihi ve kaynağı. Dosyada olmayan bilgi uydurulmaz, yazılmaz */
+export function priceDateText({ pricedAt, source }: Pick<Market, 'pricedAt' | 'source'>, isSample: boolean, now = Date.now()) {
+  if (isSample) return 'Örnek fiyat';
+  const from = source ? ` Kaynak: ${source}` : '';
+  if (!pricedAt) return `Fiyat tarihi bilinmiyor.${from}`;
+  const at = Date.parse(pricedAt);
+  const date = new Date(at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: ISTANBUL });
+  if (isStale(pricedAt, now)) return `Fiyatlar eski olabilir, ${date} tarihli.${from}`;
+  // Türkiye'de yaz saati yok, bir önceki gün her zaman 24 saat geridedir
+  const near = dayOf(at) === dayOf(now) ? 'bugün' : dayOf(at) === dayOf(now - DAY) ? 'dün' : null;
+  if (!near) return `Fiyatlar ${date} tarihli.${from}`;
+  const time = new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: ISTANBUL }).replace(':', '.');
+  return `Fiyatlar ${near} ${time}.${from}`;
+}

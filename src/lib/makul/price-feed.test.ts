@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { shelfWarnings } from './allergens';
 import { createEngine } from './engine';
-import { buildCatalog, isStale, type MarketFeed } from './price-feed';
+import { buildCatalog, isStale, priceDateText, type MarketFeed } from './price-feed';
 import { recipes, swapTable } from './recipes';
 import { sampleCatalog } from './sample-catalog';
 import { createShelf } from './shelf';
@@ -135,5 +135,22 @@ describe('markalı üründe alerjen', () => {
     expect(shelfWarnings(wafer, ['kuruyemis', 'balik'])).toEqual([{ allergen: 'kuruyemis', level: 'may' }]);
     expect(shelfWarnings(milkItem, ['sut'])).toEqual([{ allergen: 'sut', level: 'contains' }]);
     expect(shelfWarnings(shampoo, ['sut'])).toEqual([]);
+  });
+});
+
+describe('marketin yanındaki fiyat tarihi', () => {
+  const now = Date.parse('2027-01-15T10:00:00+03:00');
+  const text = (pricedAt?: string, source: string | undefined = 'X Market') => priceDateText({ pricedAt, source }, false, now);
+  it('bugün, dün ve daha eskiyi Türkiye saatine göre yazar', () => {
+    expect(text('2027-01-15T06:00:00+03:00')).toBe('Fiyatlar bugün 06.00. Kaynak: X Market');
+    expect(text('2027-01-14T06:00:00+03:00')).toBe('Fiyatlar dün 06.00. Kaynak: X Market');
+    expect(text('2027-01-13T06:00:00+03:00')).toBe('Fiyatlar 13 Ocak tarihli. Kaynak: X Market');
+    // UTC'de hâlâ bir önceki gün
+    expect(text('2027-01-14T21:30:00Z')).toBe('Fiyatlar bugün 00.30. Kaynak: X Market');
+  });
+  it('bayat fiyatı söyler, bilinmeyeni uydurmaz', () => {
+    expect(text('2027-01-10T06:00:00+03:00')).toBe('Fiyatlar eski olabilir, 10 Ocak tarihli. Kaynak: X Market');
+    expect(text(undefined)).toBe('Fiyat tarihi bilinmiyor. Kaynak: X Market');
+    expect(priceDateText({ pricedAt: '2027-01-15T06:00:00+03:00', source: 'X' }, true, now)).toBe('Örnek fiyat');
   });
 });

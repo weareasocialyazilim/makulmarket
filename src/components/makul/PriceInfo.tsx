@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { catalog, currentArea, engine, fullCatalog, type CartLine } from '@/lib/makul';
-import { isStale } from '@/lib/makul/price-feed';
+import { catalog, currentArea, engine, fullCatalog, type CartLine, type Market } from '@/lib/makul';
+import { isStale, priceDateText } from '@/lib/makul/price-feed';
 import { useMakul } from './MakulProvider';
 
 /** Hangi veriyle çalıştığımızı her sayfada söyler: örnek mi, gerçekse kimin, ne zamanın ve nerenin */
@@ -21,6 +21,11 @@ export function DataNotice() {
       {now && isStale(dates[0], now) ? `Bazı fiyatlar güncel değil, en eskisi ${date} tarihli.` : `Fiyatlar ${date} ve sonrası.`} Kaynak: {sources.join(', ')}. Bölge: {state.area ?? currentArea()}. Son fiyatı market belirler.
     </p>
   );
+}
+
+/** Marketin kendi fiyat tarihi ve kaynağı. Yalnızca kayıtlı sepet okunduktan sonra çizilir, saat farkı oluşmaz */
+export function PriceDate({ market, named }: { market: Market; named?: boolean }) {
+  return <small className="pdate">{named && `${market.name}: `}{priceDateText(market, catalog.isSample)}</small>;
 }
 
 /** Birden çok bölge varsa görünür. Bölge değişince marketler, fiyatlar ve teslimat kuralları değişir */

@@ -13,7 +13,7 @@ import { Money } from './Money';
 import { WaitingPage } from './Waiting';
 import { Page } from './Page';
 import { PriceLine } from './PriceLine';
-import { AreaPicker, UnpricedNote } from './PriceInfo';
+import { AreaPicker, PriceDate, UnpricedNote } from './PriceInfo';
 
 const nameOf = (q: MarketQuote) => (q.rest ? `${q.info.name} ve ${catalog.markets[q.rest.market].name}` : q.info.name);
 /** Bu tutarın altındaki kazanç için iki ayrı siparişe değmez */
@@ -60,6 +60,7 @@ export function CompareView() {
             <>
               <h1>{best.rest ? 'En uygunu ikisi birlikte: ' : 'En uygunu '}{nameOf(best).replace(' ', '\u00a0')}</h1>
               <div className="big"><Money value={best.comparable} /></div>
+              <PriceDate market={best.info} />
               {!best.missing.length && (
                 <p className="ok">
                   <CheckIcon size={19} />
@@ -182,6 +183,7 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
             : 'Kalanı başka markette tek başına minimum sepete ulaşmıyor.'}
         </p>
       )}
+      {q.rest && <PriceDate market={catalog.markets[q.rest.market]} named />}
       {q.options.length > 0 && (
         <details className="opts">
           <summary>Teslimat zamanı<b>{time ? time[0].toLocaleUpperCase('tr') + time.slice(1) : 'Seçenekler'}</b></summary>
@@ -230,6 +232,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: num
       <summary>
         <span>
           <b>{q.info.name}</b>
+          <PriceDate market={q.info} />
           <small>
             {!state.delivery ? 'Mağazadan alacaksın' : q.delivery ? <>Teslimat {q.fee ? tl(q.fee) : 'ücretsiz'}<br />{q.delivery.option.time[0].toLocaleUpperCase('tr') + unbroken(q.delivery.option.time.slice(1))}</> : null}
           </small>
