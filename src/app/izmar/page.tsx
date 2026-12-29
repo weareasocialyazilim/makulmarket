@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { IzmarView } from '@/components/makul/IzmarView';
-import data from '@/content/izmar.json';
 import { catalog } from '@/lib/makul';
-import type { IzmarRow } from '@/lib/makul/izmar';
 import { themeColor } from '@/lib/sections';
+import { loadIzmar } from '@/lib/server/izmar';
+
+/** Liste en çok günde bir, sayfa açıldığında yenilenir */
+export const revalidate = 86400;
+/** Portalın istediği 10 saniyelik bekleme sığsın */
+export const maxDuration = 60;
 
 export const viewport: Viewport = { themeColor: themeColor('kayisi') };
 export const metadata: Metadata = {
@@ -14,7 +18,8 @@ export const metadata: Metadata = {
 };
 
 /** Yalnızca örnek verili deneme sitesinde açılır */
-export default function Page() {
+export default async function Page() {
   if (!catalog.isSample) notFound();
-  return <IzmarView rows={data.items as IzmarRow[]} updatedAt={data.updatedAt} />;
+  const { updatedAt, items } = await loadIzmar();
+  return <IzmarView rows={items} updatedAt={updatedAt} />;
 }

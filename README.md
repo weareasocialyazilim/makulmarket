@@ -44,7 +44,9 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 
 ## İZMAR deneme sayfası
 
-`/izmar`, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışan ayrı bir denemedir. Yalnızca site örnek veriyle çalışırken açılır, arama motorlarına kapalıdır ve örnek marketlerle karşılaştırılmaz. Liste kendiliğinden yenilenmez: CSV'yi portaldan indirip `node scripts/izmar-list.mjs liste.csv YYYY-AA-GG` çalıştırın. Tarih, portalın gösterdiği son güncelleme günüdür.
+`/izmar`, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışan ayrı bir denemedir. Yalnızca site örnek veriyle çalışırken açılır, arama motorlarına kapalıdır ve örnek marketlerle karşılaştırılmaz. Tarif malzemeleri listedeki ürünlere `src/lib/makul/izmar-recipes.ts` içindeki ad kurallarıyla bağlanır; karşılığı olmayan malzeme sayfada "listede yok" diye yazar ve toplama girmez.
+
+Liste en çok günde bir, sayfa açıldığında portaldan yenilenir (`src/lib/server/izmar.ts`). Portala ulaşılamazsa ya da dosyanın biçimi değişirse son sağlam liste kendi tarihiyle kalır. Derleme sırasında ulaşılamazsa repodaki yedek (`src/content/izmar.json`) kullanılır. Yedeği yenilemek için CSV'yi portaldan indirip `node scripts/izmar-list.mjs liste.csv YYYY-AA-GG` çalıştırın.
 
 ## Gerçek fiyatlara geçiş
 

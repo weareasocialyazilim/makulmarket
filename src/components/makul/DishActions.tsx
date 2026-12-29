@@ -32,6 +32,7 @@ export function OpenDish({ id }: { id: string }) {
         ? <Link className="b" href="/sepet">Sepete git</Link>
         : <button type="button" className="b" onClick={() => { update((s) => ({ meals: [...s.meals, mealOf(id, servings)] })); notify(`${recipes[id].name} sepete eklendi`); }}>Sepete ekle</button>}
       <button type="button" className="t" onClick={() => { draftDish(id); router.push('/yemek'); }}>Evde olanları işaretle</button>
+      {catalog.isSample && <Link className="t" href={`/izmar?yemek=${recipes[id].slug}`}>İZMAR fiyatıyla dene</Link>}
     </>
   );
 }

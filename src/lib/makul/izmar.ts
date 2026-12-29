@@ -27,11 +27,14 @@ export interface IzmarItem {
 const WEIGHED_STEP = 0.25;
 
 export const izmarItems = (rows: IzmarRow[]): IzmarItem[] =>
-  rows.map(([name, price, kg], id) => ({
-    id, name, price, weighed: kg === 1,
-    size: kg === 1 ? { amount: WEIGHED_STEP, unit: 'kg', pieces: 1 } : (parseSize(name)?.size ?? null),
-    key: normalize(name),
-  }));
+  rows
+    .map(([name, price, kg], id): IzmarItem => ({
+      id, name, price, weighed: kg === 1,
+      size: kg === 1 ? { amount: WEIGHED_STEP, unit: 'kg', pieces: 1 } : (parseSize(name)?.size ?? null),
+      key: normalize(name),
+    }))
+    // Listede duran ama satılmayan ürünler
+    .filter((x) => !x.key.includes('satisa kapali'));
 
 /** Yazılan her sözcük, sırası fark etmeden adda geçmeli. Sözcük başındaki eşleşme önce gelir */
 export function searchIzmar(items: IzmarItem[], text: string): IzmarItem[] {
