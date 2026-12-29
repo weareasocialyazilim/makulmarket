@@ -28,7 +28,7 @@ export function HomeView() {
       zone={
         <>
           <h1 className="ask-title">Bu hafta ne yiyelim?</h1>
-          <p className="lead">Yemeği söyle, sepetini {catalog.markets.length} markette karşılaştıralım.</p>
+          <p className="lead">Yalnızca market alışverişi. Yemeğini söyle, teslimat dahil hangi markette kaça geldiğini gör.</p>
           <AskForm />
         </>
       }
