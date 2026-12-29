@@ -230,11 +230,20 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
     return best;
   }
 
+  /** Sepetin tamamı için ödenecek en düşük tutar. Tek market yetmiyorsa iki markete bölünmüş siparişe bakar; o da yoksa null */
+  function bestTotal(cart: CartLine[], o: QuoteOptions, quotes = quote(cart, o)): { total: number; split: SplitQuote | null } | null {
+    if (quotes[0]?.status === 'ok') return { total: quotes[0].comparable, split: null };
+    const two = cart.length ? split(cart, o) : null;
+    return two && { total: two.total, split: two };
+  }
+
   const canSuggest = (meal: Meal, allow: Allow) => isPriced(meal) && allow(meal);
 
   const planCost = (plan: Pick<Plan, 'days' | 'servings' | 'swaps'>, atHome: string[], o: QuoteOptions) => {
     const cart = buildCart(planMeals(plan), {}, atHome);
-    return cart.length ? quote(cart, o)[0].comparable : 0;
+    if (!cart.length) return 0;
+    const quotes = quote(cart, o);
+    return bestTotal(cart, o, quotes)?.total ?? quotes[0].comparable;
   };
 
   /** Önce pahalı malzemeyi, yetmezse yemeği ucuzuyla değiştirerek planı bütçeye yaklaştırır */
@@ -347,6 +356,6 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
 
   return {
     catalog, recipes, swapTable, lowest, hasPrice, isPriced, dishOf, ingredientsOf, costPerPerson, planMeals,
-    buildCart, order, quote, split, planCost, fitBudget, fillEmptyDays, parseDishes, unknownDishes,
+    buildCart, order, quote, split, bestTotal, planCost, fitBudget, fillEmptyDays, parseDishes, unknownDishes,
   };
 }

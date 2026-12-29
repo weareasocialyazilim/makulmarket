@@ -19,23 +19,25 @@ import { keepSize } from './ProductRow';
 import { Stepper } from './Stepper';
 
 export function CartView() {
-  const { state, ready, update, undoable, remove, cart, meals, quotes, changeCount, choice, orderedAt } = useMakul();
+  const { state, ready, update, undoable, remove, cart, meals, quotes, quoteOptions, changeCount, choice, orderedAt } = useMakul();
   if (!ready) return <WaitingPage title="Sepetin" step={1} />;
   const home = state.atHome.filter((p) => meals.some((m) => engine.ingredientsOf(m).some((i) => i.product === p)));
   if (!cart.length && !home.length) return <EmptyCart />;
 
   const best = quotes[0];
+  const whole = engine.bestTotal(cart, quoteOptions, quotes);
   return (
     <Page
       zone={
         <>
           {cart.length > 0 && <Journey step={orderedAt ? 3 : choice ? 2 : 1} />}
           <h1>Sepetin</h1>
-          {best && best.status === 'ok' && <div className="big"><Money value={best.comparable} /></div>}
+          {whole && <div className="big"><Money value={whole.total} /></div>}
           <p>
             {cart.length} ürün.{' '}
             {best?.status === 'ok' && `En uygunu ${best.info.name}${state.delivery ? ', teslimat ve ek ücretler dahil' : ''}.`}
-            {best?.status === 'below-min' && best.delivery && `En yakın marketin minimum sepetine ${tlRound(best.delivery.short)} kaldı.`}
+            {whole?.split && `Hepsi tek markette yok, ${whole.split.orders.map((x) => catalog.markets[x.market].name).join(' ve ')} birlikte tamamlıyor${state.delivery ? '. Teslimat ve ek ücretler dahil' : ''}.`}
+            {!whole && best?.status === 'below-min' && best.delivery && `En yakın marketin minimum sepetine ${tlRound(best.delivery.short)} kaldı.`}
           </p>
         </>
       }

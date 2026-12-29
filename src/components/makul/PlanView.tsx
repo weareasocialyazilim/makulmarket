@@ -30,11 +30,12 @@ export function PlanView() {
   const allow = (m: Meal) => !isKnownToContain(engine, m, state.allergens);
   const setPlan = (change: Partial<Plan>) => update((s) => ({ plan: { ...s.plan, log: null, ...change } }));
   const meals = engine.planMeals(plan);
-  const { cart, best } = useMemo(() => {
+  const { cart, best, whole } = useMemo(() => {
     const cart = engine.buildCart(engine.planMeals(plan), {}, atHome);
-    return { cart, best: cart.length ? engine.quote(cart, { delivery })[0] : null };
+    const quotes = cart.length ? engine.quote(cart, { delivery }) : [];
+    return { cart, best: quotes[0] ?? null, whole: engine.bestTotal(cart, { delivery }, quotes) };
   }, [plan, atHome, delivery, state.area]);
-  const total = best?.comparable ?? 0;
+  const total = whole?.total ?? best?.comparable ?? 0;
   const over = total > plan.budget;
   const average = (f: (m: Meal) => number) => meals.reduce((t, m) => t + f(m), 0) / Math.max(1, meals.length);
 
@@ -68,7 +69,8 @@ export function PlanView() {
           {!meals.length && 'Plan boş. Bir güne yemek ekle.'}
           {meals.length > 0 &&
             `${meals.every(engine.isPriced) ? `Kişi başı öğün ortalama ${tlRound(average(engine.costPerPerson))} ve` : 'Bazı malzemelerin fiyatını bilmediğimiz için toplam eksik. Kişi başı öğün'} yaklaşık ${Math.round(average((m) => nutritionPerPerson(engine, m).kcal) / 10) * 10} kcal.${delivery ? ' Teslimat ve ek ücretler dahil.' : ''}`}
-          {best?.status === 'below-min' && ' Bu plan tek başına hiçbir marketin minimum sepetine ulaşmıyor.'}
+          {whole?.split && ` Hepsi tek markette yok: ${whole.split.orders.map((x) => catalog.markets[x.market].name).join(' ve ')} birlikte tamamlıyor.`}
+          {!whole && best?.status === 'below-min' && ' Bu plan tek başına hiçbir marketin minimum sepetine ulaşmıyor.'}
         </p>
         {plan.log && (
           <>

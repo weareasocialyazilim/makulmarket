@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
-import { tlRound } from '@/lib/makul';
+import { engine, tlRound } from '@/lib/makul';
 import { barColor, parentOf, sectionOf } from '@/lib/sections';
 import { isDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
@@ -113,17 +113,18 @@ export function Shell({ children }: { children: ReactNode }) {
 const DOCK_PAGES = ['/yemek', '/plan', '/alisveris', '/urun'];
 
 function Dock({ path }: { path: string }) {
-  const { cart, quotes, ready } = useMakul();
+  const { cart, quotes, quoteOptions, ready } = useMakul();
   if (!ready || !cart.length || !DOCK_PAGES.includes(path)) return null;
   const best = quotes[0];
+  const whole = engine.bestTotal(cart, quoteOptions, quotes);
   return (
     <aside className="dock" aria-label="Sepet özeti">
       <div>
         <b>{cart.length} ürün</b>
         <small>
-          {best.status === 'below-min' && best.delivery
-            ? `Minimum sepete ${tlRound(best.delivery.short)} kaldı`
-            : best.status === 'ok' ? `En uygun ${tlRound(best.comparable)}` : 'Marketleri gör'}
+          {whole
+            ? `${whole.split ? 'İki marketten' : 'En uygun'} ${tlRound(whole.total)}`
+            : best.status === 'below-min' && best.delivery ? `Minimum sepete ${tlRound(best.delivery.short)} kaldı` : 'Marketleri gör'}
         </small>
       </div>
       <Link className="b" href="/karsilastir">Karşılaştır</Link>

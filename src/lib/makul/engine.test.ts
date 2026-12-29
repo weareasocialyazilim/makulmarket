@@ -85,6 +85,16 @@ describe('hiçbir market sepeti eksiksiz veremeyince', () => {
     expect(s.orders.every((o) => o.ok)).toBe(true);
     expect(s.orders.flatMap((o) => o.items)).toHaveLength(4);
     expect(s.total).toBe(600.9);
+    // Toplam 0 ya da eksik tutar değil, iki siparişin toplamıdır
+    expect(engine.bestTotal(cart, on)).toMatchObject({ total: 600.9, split: { total: 600.9 } });
+  });
+  it('sepeti kimse tamamlayamıyorsa toplam uydurmaz', () => {
+    expect(e.bestTotal([line('su', 1)], on)).toBeNull();
+    expect(e.bestTotal([], on)).toBeNull();
+  });
+  it('tek market yetiyorsa onun toplamını verir', () => {
+    const cart = [line('un', 5), line('su', 10)];
+    expect(e.bestTotal(cart, on)).toEqual({ total: e.quote(cart, on)[0].comparable, split: null });
   });
 });
 
