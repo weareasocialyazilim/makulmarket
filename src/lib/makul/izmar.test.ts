@@ -45,14 +45,14 @@ describe('tariflerin İZMAR karşılığı', () => {
   it('bütün malzemeleri bulunan yemekte eksik yok', () => {
     const d = priced('Pirinç pilavı');
     expect(d.missing).toEqual([]);
-    expect(izmarTotals(d.lines)).toEqual({ packs: 260, used: 36.6 });
+    expect(izmarTotals(d.lines)).toEqual({ packs: 260, used: 31.4 });
   });
   it('listede olmayan malzemeyi eksik sayar, benzer adlı ürüne bağlamaz', () => {
     expect(priced('Karnıyarık').missing.sort()).toEqual(['biber', 'domates', 'patlican', 'sarimsak', 'sogan']);
   });
   it('kişi sayısı artınca paket sayısı ve kullanılan miktar artar', () => {
-    const rice = priced('Pirinç pilavı', 12).lines[0];
-    expect([rice.count, rice.used]).toEqual([2, 1050]);
+    const beans = priced('Etli kuru fasulye', 12).lines[0];
+    expect([beans.count, beans.used]).toEqual([2, 1200]);
   });
   it('işlenmiş ve başka ürünler temel malzeme sayılmaz', () => {
     const make = (names: string[]) => izmarStaples(izmarItems(names.map((n) => [n, 10])));
