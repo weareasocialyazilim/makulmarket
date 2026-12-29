@@ -650,5 +650,5 @@ html { scroll-padding-top: 5.5rem; }
 .mm .credit a { padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; }
 .mm .zone .gapnote { border: 2px solid currentColor; border-radius: 18px; padding: 8px 16px; max-width: 44rem; }
 .mm .zone .area { max-width: 32rem; border: 0; }
-.mm .zone .area > span { flex: 1; max-width: none; }
+.mm .zone .area > span { flex: 1; max-width: none; color: var(--ink); }
 .mm .zone .area select { width: 100%; color: var(--ink); }
