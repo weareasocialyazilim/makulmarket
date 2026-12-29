@@ -42,6 +42,10 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 - `src/lib/makul/sample-catalog.ts` örnek veri. Gerçek veri, aynı `Catalog` tipini dolduran bir kaynakla bunun yerine geçer.
 - `scraper-service/` Python veri servisi. Site şu an kullanmıyor.
 
+## İZMAR deneme sayfası
+
+`/izmar`, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışan ayrı bir denemedir. Yalnızca site örnek veriyle çalışırken açılır, arama motorlarına kapalıdır ve örnek marketlerle karşılaştırılmaz. Liste kendiliğinden yenilenmez: CSV'yi portaldan indirip `node scripts/izmar-list.mjs liste.csv YYYY-AA-GG` çalıştırın. Tarih, portalın gösterdiği son güncelleme günüdür.
+
 ## Gerçek fiyatlara geçiş
 
 Her marketin kendi dosyası vardır. İzni gelen market tek başına açılır, birinin dosyası bozulursa yalnızca o market düşer ve sitede "fiyatını alamadığımız" diye yazılır. Dosyaları her derlemeden önce `scripts/prepare-price-feed.mjs` okur, `src/lib/makul/price-feed.ts` doğrular. Hiçbir dosya kullanılamıyorsa derleme durur, önceki sürüm yayında kalır.

@@ -1,7 +1,7 @@
 export type Section = 'lacivert' | 'marul' | 'kayisi' | 'buz';
 
 const PATHS: Record<string, Section> = {
-  '/': 'lacivert', '/yemek': 'lacivert', '/plan': 'marul', '/alisveris': 'kayisi', '/urun': 'kayisi', '/sepet': 'buz', '/karsilastir': 'buz', '/liste': 'buz',
+  '/': 'lacivert', '/yemek': 'lacivert', '/plan': 'marul', '/alisveris': 'kayisi', '/urun': 'kayisi', '/izmar': 'kayisi', '/sepet': 'buz', '/karsilastir': 'buz', '/liste': 'buz',
 };
 /** Hesap, hukuk ve hata sayfalarının bölüm rengi yoktur */
 export const sectionOf = (path: string): Section | undefined => PATHS[parentOf(path)];

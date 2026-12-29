@@ -640,3 +640,11 @@ html { scroll-padding-top: 5.5rem; }
 }
 @keyframes ilerle { from { translate: -48px 0; } }
 @media (min-width: 761px) { .mm .end .b { flex: 0 1 auto; } }
+
+/* İZMAR deneme sayfası */
+.mm .use { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--t1); font-weight: 500; }
+.mm .prods .nm:has(.use) { flex: 1 1 13rem; }
+.mm .use input { flex: none; width: 5.5rem; min-height: 44px; border: 1px solid var(--soft); border-radius: 14px; padding: 0 8px; background: var(--bg); color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+.mm .sr.line { width: 100%; background: var(--fill); color: var(--ink); }
+.mm .credit { margin-top: 32px; }
+.mm .credit a { padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; }

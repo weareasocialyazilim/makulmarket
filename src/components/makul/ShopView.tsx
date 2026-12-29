@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { CATEGORIES, addProducts, currentArea, normalize, staples } from '@/lib/makul';
+import { CATEGORIES, addProducts, catalog, currentArea, normalize, staples } from '@/lib/makul';
 import type { ShelfSort } from '@/lib/makul/shelf';
 import { searchShelf } from '@/lib/shelf-client';
 import { AllergenNotice } from './Allergens';
@@ -89,6 +90,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
       }
     >
       {!query && <div className="tools"><AreaPicker /><PasteList /></div>}
+      {!query && catalog.isSample && <p className="sub"><Link className="t" href="/izmar">Gerçek fiyat denemesi: İZMAR listesi</Link></p>}
       <AllergenNotice />
       {basics.length > 0 && (
         <section>
