@@ -11,6 +11,7 @@ import { BackLink, visit } from './BackLink';
 import { BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
 import { Logo } from './Logo';
 import { useMakul } from './MakulProvider';
+import { OWNER } from '@/lib/contact';
 import { useOnline } from './Waiting';
 
 const HOME = { href: '/', name: 'Ana sayfa', icon: <HomeIcon /> };
@@ -87,12 +88,13 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
       <footer>
         <div className="w">
-          <span className="say-foot">Makul Market satış yapmaz. Siparişi, seçtiğin marketten sen verirsin.</span>
+          <span className="say-foot">Makul Market satış yapmaz. Siparişi, seçtiğin marketten sen verirsin. Bir {OWNER} projesidir.</span>
           <span className="links">
             <Link href="/menu/4-kisilik-haftalik-yemek-menusu">Haftalık menü</Link>
             <Link href="/yemekler/etsiz-yemekler">Etsiz yemekler</Link>
             <Link href="/menu/7-gunluk-iftar-menusu">İftar menüsü</Link>
             <Link href="/nasil-calisir">Nasıl çalışır?</Link>
+            <Link href="/iletisim">İletişim</Link>
             <Link href="/gizlilik-politikasi">Gizlilik ve KVKK</Link>
             <Link href="/cerez-politikasi">Çerezler</Link>
             <Link href="/uyelik-sozlesmesi">Kullanım koşulları</Link>

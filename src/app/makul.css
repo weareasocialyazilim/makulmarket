@@ -606,3 +606,8 @@ html { scroll-padding-top: 5.5rem; }
 /* İşaretlenen kutu onay işareti gösterir */
 .mm input[type=checkbox]:not(.sw input):checked { display: inline-grid; place-content: center; box-shadow: none; }
 .mm input[type=checkbox]:not(.sw input):checked::before { content: ""; width: .42rem; height: .78rem; margin-top: -.18rem; border: solid var(--tick, var(--bg)); border-width: 0 .17rem .17rem 0; transform: rotate(45deg); }
+
+/* Hata sayfalarında düğmenin altındaki iletişim satırı */
+.mm .acts + .sub { margin-top: 1rem; }
+/* Metin içindeki bağlantı satır aralığını açmaz */
+.mm .prose p .t { display: inline; }

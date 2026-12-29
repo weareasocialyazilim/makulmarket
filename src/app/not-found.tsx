@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ContactLink } from '@/components/makul/ContactLink';
 import { Page as Frame } from '@/components/makul/Page';
 
 export default function NotFound() {
@@ -7,6 +8,7 @@ export default function NotFound() {
       <h1>Bu sayfa yok</h1>
       <p className="sub">Bağlantı eski olabilir. Ana sayfadan devam edebilirsin.</p>
       <div className="row acts"><Link className="b" href="/">Ana sayfaya dön</Link></div>
+      <p className="sub">Bir bağlantımız bozuksa bize yaz: <ContactLink /></p>
     </Frame>
   );
 }

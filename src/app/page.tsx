@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '@/lib/contact';
 import type { Metadata, Viewport } from 'next';
 import { HomeView } from '@/components/makul/HomeView';
 import { JsonLd } from '@/components/JsonLd';
@@ -14,7 +15,7 @@ export default function Page() {
       <JsonLd
         data={[
           { '@type': 'WebSite', name: 'Makul Market', url: SITE, inLanguage: 'tr' },
-          { '@type': 'Organization', name: 'Makul Market', url: SITE, logo: `${SITE}/icon.png` },
+          { '@type': 'Organization', name: 'Makul Market', url: SITE, logo: `${SITE}/icon.png`, email: CONTACT_EMAIL },
         ]}
       />
       <HomeView />

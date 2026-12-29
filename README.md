@@ -76,7 +76,7 @@ Her marketin kendi dosyası vardır. İzni gelen market tek başına açılır, 
 
 1. **Fiyat verisi izni.** Fiyatlar yalnızca izin veren marketlerden, market market gelir. Market Fiyatı (marketfiyati.org.tr) verisi kullanılmaz, kodda bu kaynağa istek yoktur. İlk izinli dosya hazır olana kadar `MARKET_DATA_ENABLED` boş kalmalı.
 2. **Hukuk kontrolü.** Gizlilik, çerez ve kullanım koşulları sayfaları taslaktır.
-3. **İletişim adresi.** `NEXT_PUBLIC_CONTACT_EMAIL` tanımlanmalı.
+3. **Şirket bilgisi.** Gizlilik ve kullanım koşullarında "Yayından önce doldurulacak" yazan yerlere resmî unvan, adres, vergi ve sicil bilgileri girilir. İletişim adresi `src/lib/contact.ts` içindedir.
 4. **Üyelik.** Kapalı. Açmak için aşağıdaki "Üyeliği açma" adımları izlenir.
 5. **Yayınlama.** `main`'e birleştirmek siteyi yayınlamaz. Actions sekmesinden "Trigger Vercel Production Deploy" elle çalıştırılır.
 

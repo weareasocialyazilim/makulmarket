@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { accountsEnabled } from '@/lib/account/client';
 import { dishProvider } from '@/lib/dish-ai';
+import { OWNER } from '@/lib/contact';
+import { ContactLink } from '@/components/makul/ContactLink';
 import { LegalPage } from '@/components/makul/LegalPage';
 
 export const metadata: Metadata = { title: 'Gizlilik ve KVKK', alternates: { canonical: '/gizlilik-politikasi' } };
@@ -9,7 +11,8 @@ export default function Page() {
   return (
     <LegalPage title="Gizlilik ve KVKK aydınlatma metni">
       <h2>Veri sorumlusu</h2>
-      <p>Kemal Tekşal (bireysel girişimci).</p>
+      <p>Makul Market, {OWNER} çatısı altında yürütülür.</p>
+      <p className="algnote"><b>Yayından önce doldurulacak:</b> veri sorumlusunun resmî unvanı, açık adresi, vergi ve sicil bilgileri.</p>
       <h2>Yalnızca senin cihazında kalanlar</h2>
       <p>Sepetin, market seçtiğin son dört sepet, haftalık planın, bütçen, evde var dediğin ürünler, bölgen ve alerjen seçimin tarayıcında saklanır. {accountsEnabled ? 'Hesap açmazsan bunları sunucumuzda saklamayız.' : 'Bunları sunucumuzda saklamayız.'} Hesabım sayfasından hepsini silebilirsin.</p>
       <h2>Ürün ararken</h2>
@@ -35,7 +38,7 @@ export default function Page() {
       <h2>Teknik kayıtlar</h2>
       <p>Barındırma hizmeti, siteyi sunmak ve kötüye kullanımı önlemek için IP adresi ve tarayıcı bilgisi içeren kayıtlar tutabilir. Reklam ya da izleme aracı kullanmıyoruz.</p>
       <h2>Haklarınız</h2>
-      <p>6698 sayılı Kanun’un 11. maddesine göre verinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini veya silinmesini isteyebilir ve işlemeye itiraz edebilirsiniz.</p>
+      <p>6698 sayılı Kanun’un 11. maddesine göre verinizin işlenip işlenmediğini öğrenebilir, düzeltilmesini veya silinmesini isteyebilir ve işlemeye itiraz edebilirsiniz. Talebinizi <ContactLink /> adresine yazabilirsiniz.</p>
     </LegalPage>
   );
 }
