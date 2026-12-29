@@ -32,6 +32,7 @@ const CONTAINS: Record<string, AllergenId[]> = {
   bulgur: ['gluten'], makarna: ['gluten'], un: ['gluten'], irmik: ['gluten'], sehriye: ['gluten'], ekmek: ['gluten'],
   yogurt: ['sut'], sut: ['sut'], peynir: ['sut'], tereyag: ['sut'],
   yumurta: ['yumurta'],
+  soya: ['soya', 'gluten'], // soya sosu çoğunlukla buğdayla yapılır
 };
 
 /** Sık görülen içerik ya da bulaşma ihtimali. Liste tam değildir */
@@ -64,7 +65,7 @@ export const productWarnings = (product: string, selected: AllergenId[]): Allerg
 
 /** Markalı ürünün adındaki ipuçları. İçindekiler listesi değildir, bu yüzden yalnızca "içerebilir" der */
 const IN_TITLE: [AllergenId, RegExp][] = [
-  ['gluten', / (un|unu|bugday|makarna|eriste|manti|ekmek|ekmegi|biskuvi|kraker|gofret|kek|pizza|borek|yufka|milfoy|irmik|bulgur|sehriye|yulaf|gevregi|kroket|corba)/],
+  ['gluten', / (soya sosu|un|unu|bugday|makarna|eriste|manti|ekmek|ekmegi|biskuvi|kraker|gofret|kek|pizza|borek|yufka|milfoy|irmik|bulgur|sehriye|yulaf|gevregi|kroket|corba)/],
   ['sut', / (sut|yogurt|peynir|kasar|labne|tereyag|ayran|kefir|dondurma|cikolata|gofret|borek|pizza|puding)/],
   ['yumurta', / (yumurta|mayonez|kek|eriste|manti)/],
   ['yerfistigi', / (yer fistig|fistikli)/],

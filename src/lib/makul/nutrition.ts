@@ -42,6 +42,7 @@ const PER_100G: Record<string, [number, number, number, number]> = {
   zeytinyagi: [884, 0, 0, 100], // 171413 Oil, olive, salad or cooking
   tuz: [0, 0, 0, 0], // 173468 Salt, table
   pul: [318, 12, 56.6, 17.3], // 170932 Spices, pepper, red or cayenne
+  soya: [53, 8.1, 4.9, 0.6], // 174277 Soy sauce made from soy and wheat (shoyu)
   seker: [387, 0, 100, 0], // 169655 Sugars, granulated
   ekmek: [272, 10.8, 51.9, 2.4], // 172675 Bread, french or vienna (includes sourdough)
   kabak: [17, 1.2, 3.1, 0.3], // 169291 Squash, summer, zucchini, includes skin, raw
@@ -59,7 +60,7 @@ const PER_100G: Record<string, [number, number, number, number]> = {
  * Bir birimin (kg, L, adet, baş, demet) yenen kısmının yaklaşık gramı. Yazmayanlar 1000 gramdır.
  * Bunlar USDA değeri değil, bizim varsayımımız. Tavuk butta kemik payı düşülür.
  */
-const GRAMS_PER_UNIT: Record<string, number> = { yumurta: 50, ekmek: 200, sarimsak: 50, maydanoz: 50, but: 730, sut: 1030, yag: 920, zeytinyagi: 915 };
+const GRAMS_PER_UNIT: Record<string, number> = { yumurta: 50, ekmek: 200, sarimsak: 50, maydanoz: 50, but: 730, sut: 1030, yag: 920, zeytinyagi: 915, soya: 1080 };
 
 export interface Nutrition {
   kcal: number;

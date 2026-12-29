@@ -17,7 +17,7 @@ const ALIASES: Record<string, string> = {
   peynir: 'beyaz peynir', tereyag: 'tereyagi|tereyag', kmercimek: 'kirmizi mercimek', ymercimek: 'yesil mercimek', fasulye: 'kuru fasulye',
   nohut: 'nohut', pirinc: 'pirinc', bulgur: 'bulgur', makarna: 'makarna|spagetti', un: 'bugday unu|un', salca: 'domates salcasi|salca',
   yag: 'aycicek yagi|sivi yag', zeytinyagi: 'zeytinyagi|zeytin yagi', tuz: 'tuz', pul: 'pul biber', cay: 'siyah cay|cay',
-  seker: 'toz seker|seker', ekmek: 'ekmek', deterjan: 'bulasik deterjani', kagit: 'tuvalet kagidi', sabun: 'sivi sabun',
+  soya: 'soya sosu', seker: 'toz seker|seker', ekmek: 'ekmek', deterjan: 'bulasik deterjani', kagit: 'tuvalet kagidi', sabun: 'sivi sabun',
 };
 const SUFFIX = '(?:lar|ler|lari|leri|i|u|si|su)?';
 

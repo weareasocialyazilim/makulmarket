@@ -55,6 +55,7 @@ const RULES: Record<string, Rule> = {
   sehriye: kg(/\btel sehriye\b|\bsehriye tel\b/, undefined, 0.3, 1),
   seker: kg(/\btoz seker\b/, /pudra|vanilin/),
   sogan: fresh('sogan|kuru sogan'),
+  soya: { is: /\bsoya sosu?\b/, not: /wok|noodle|tatli|teriyaki/, size: ['L', 0.1, 1] },
   sut: {
     is: /\bsut(u)?\b/,
     not: /laktoz|cikolata|cilek|muz|kakao|kido|protein|badem|yulaf|vanilya|ayran|yagsiz|\bari\b|kahve|hindistan|soya|pirinc|kefir|yogurt|krema|misir/,

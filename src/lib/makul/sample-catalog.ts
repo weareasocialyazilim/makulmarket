@@ -76,6 +76,7 @@ const rows: Row[] = [
   ['zeytinyagi', 'Zeytinyağı', 'temel', 'L', 1, '1 L', 390],
   ['tuz', 'Tuz', 'temel', 'kg', 0.75, '750 g', 19],
   ['pul', 'Pul biber', 'temel', 'kg', 0.1, '100 g', 44, 3],
+  ['soya', 'Soya sosu', 'temel', 'L', 0.15, '150 ml', 48],
   ['cay', 'Çay', 'temel', 'kg', 0.5, '500 g', 148],
   ['seker', 'Şeker', 'temel', 'kg', 1, '1 kg', 49],
   ['ekmek', 'Ekmek', 'temel', 'adet', 1, '1 adet', 15],

@@ -262,10 +262,10 @@ const list: Recipe[] = [
     'Rendelenmiş domatesi, salçayı ve tuzu ekleyip koyulaşana kadar pişirin.',
     'Makarnayı sosla birleştirip sıcak servis edin.',
   ], { suggest: false }),
-  dish('r2', 'Japon Teriyaki Tavuk Pirinç Bowl', 'teriyaki', { gogus: 0.7, pirinc: 0.36, sogan: 0.16, zeytinyagi: 0.03, seker: 0.03, tuz: 0.005 }, [
+  dish('r2', 'Japon Teriyaki Tavuk Pirinç Bowl', 'teriyaki', { gogus: 0.7, pirinc: 0.36, sogan: 0.16, zeytinyagi: 0.03, soya: 0.06, seker: 0.04 }, [
     'Pirinci ayrı tencerede yumuşak kıvamda pişirin.',
     'Soğanı yağda çevirip tavukları ekleyin.',
-    'Az su, şeker ve tuzla parlak bir sos oluşturun.',
+    'Soya sosunu, şekeri ve biraz suyu ekleyip sos parlayana kadar pişirin.',
     'Pirincin üzerine tavuğu alıp kâse şeklinde servis edin.',
   ], { suggest: false }),
   dish('r3', 'Tay Stili Kremalı Sebzeli Noodle', 'noodle|tay stili', { makarna: 0.35, sut: 0.4, domates: 0.4, sogan: 0.16, sarimsak: 0.1, yag: 0.02, tuz: 0.005 }, [

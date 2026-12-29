@@ -109,3 +109,14 @@ describe('günlük sınır', () => {
     expect(take('a')).toBe(true);
   });
 });
+
+describe('soya sosu', () => {
+  it('teriyakide soya ve gluten uyarısı verir, listeden okunur', () => {
+    const meal: Meal = { recipe: 'r2', servings: 4, swaps: [] };
+    expect(mealWarnings(engine, meal, ['soya', 'gluten'])).toEqual([
+      { allergen: 'soya', level: 'contains' },
+      { allergen: 'gluten', level: 'contains' },
+    ]);
+    expect(engine.buildCart([meal], {}, []).find((x) => x.product === 'soya')?.count).toBe(1);
+  });
+});

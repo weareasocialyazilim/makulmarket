@@ -95,6 +95,7 @@ Küp şeker||750 g:54
 Ekmek|Beyaz,Kepekli|1 adet:15|ekmek
 Tost ekmeği|Beyaz,Tam buğday|500 g:48
 Sirke|Üzüm,Elma|1 L:42
+Soya sosu||150 ml:48|soya
 Ketçap|Tatlı,Acı|400 g:56,750 g:92
 Mayonez|Klasik,Light|350 g:74,600 g:116
 Hazır çorba|Mercimek,Ezogelin,Domates|65 g:22
