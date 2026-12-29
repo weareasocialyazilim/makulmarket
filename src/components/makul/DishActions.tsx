@@ -1,0 +1,106 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { DAYS, catalog, clampServings, engine, formatAmount, recipes, tlRound } from '@/lib/makul';
+import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
+import { nutritionPerPerson } from '@/lib/makul/nutrition';
+import { mealOf, totalAmounts, type Menu } from '@/lib/makul/pages';
+import { AllergenNotice, WarningText } from './Allergens';
+import { useMakul } from './MakulProvider';
+import { Page } from './Page';
+import { Stepper } from './Stepper';
+import type { ReactNode } from 'react';
+
+export function OpenDish({ id }: { id: string }) {
+  const { draftDish } = useMakul();
+  const router = useRouter();
+  return <button type="button" className="b" onClick={() => { draftDish(id); router.push('/yemek'); }}>Sepete eklemek için aç</button>;
+}
+
+/** Seçili alerjenlere göre uyarı; seçim yoksa hiçbir şey yazmaz */
+export function DishWarnings({ ids }: { ids: string[] }) {
+  const { state } = useMakul();
+  const all = ids.flatMap((id) => mealWarnings(engine, mealOf(id), state.allergens));
+  const unique = all.filter((w, i) => all.findIndex((x) => x.allergen === w.allergen && x.level === w.level) === i);
+  return <WarningText warnings={unique} />;
+}
+export function IngredientWarning({ id }: { id: string }) {
+  const { state } = useMakul();
+  return <WarningText warnings={productWarnings(id, state.allergens)} />;
+}
+
+/** Fiyat yalnızca gerçek veriyle yazılır */
+export function DishCost({ id }: { id: string }) {
+  const { state } = useMakul();
+  if (catalog.isSample || !engine.isPriced(mealOf(id))) return null;
+  return <p>Kişi başı yaklaşık {tlRound(engine.costPerPerson(mealOf(id)))}{state.area ? `, ${state.area}` : ''}.</p>;
+}
+
+/** Haftalık menü ve iftar menüsü */
+export function MenuView({ menu, crumbs }: { menu: Menu; crumbs: ReactNode }) {
+  const { undoable, notify, update } = useMakul();
+  const router = useRouter();
+  const [servings, setServings] = useState(menu.servings);
+  const meals = menu.days.flat().map((id) => mealOf(id, servings));
+  const usePlan = () => {
+    undoable((s) => ({ plan: { ...s.plan, days: menu.days.map(([id]) => id), servings, swaps: [], log: null } }), 'Haftalık planın bu menüyle değişti');
+    router.push('/plan');
+  };
+  return (
+    <Page
+      zone={
+        <>
+          {crumbs}
+          <h1 className="prod">{menu.title}</h1>
+          <p>{menu.intro}</p>
+          {menu.iftar
+            ? <div className="row"><Stepper label="Kişi sayısını" value={`${servings} kişi`} onChange={(d) => setServings(clampServings(servings + d))} /></div>
+            : <div className="row"><button type="button" className="b" onClick={usePlan}>Bu planı kullan</button></div>}
+        </>
+      }
+    >
+      <p className="sub">Değerler kişi başı ve yaklaşıktır.</p>
+      <div className="days">
+        {menu.days.map((ids, d) => {
+          const total = ids.map((id) => nutritionPerPerson(engine, mealOf(id)));
+          const name = menu.iftar ? `${d + 1}. akşam` : DAYS[d];
+          return (
+            <div className="day" key={d}>
+              <div>
+                <small>{name}</small>
+                {ids.map((id) => <Link className="dl" key={id} href={`/yemek/${recipes[id].slug}`}>{recipes[id].name}</Link>)}
+                <small>~{total.reduce((t, n) => t + n.kcal, 0)} kcal, {total.reduce((t, n) => t + n.protein, 0)} g protein</small>
+                <DishWarnings ids={ids} />
+              </div>
+              {menu.iftar && (
+                <button
+                  type="button"
+                  className="o"
+                  aria-label={`${name} yemeklerini sepete ekle`}
+                  onClick={() => {
+                    update((s) => ({ meals: [...s.meals, ...ids.map((id) => mealOf(id, servings))] }));
+                    notify(`${name} sepete eklendi`);
+                  }}
+                >
+                  Sepete ekle
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <AllergenNotice />
+      <section>
+        <h2>Alışveriş listesi</h2>
+        <p className="sub">{menu.days.length} akşam için, {servings} kişilik.</p>
+        <ul className="li">
+          {totalAmounts(engine, meals).map(([p, amount]) => (
+            <li key={p}><div className="nm">{catalog.products[p].name}</div><span className="num">{formatAmount(catalog, p, amount)}</span></li>
+          ))}
+        </ul>
+      </section>
+    </Page>
+  );
+}

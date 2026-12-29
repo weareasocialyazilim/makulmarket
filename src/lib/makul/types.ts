@@ -82,6 +82,8 @@ export interface Catalog {
 
 export interface Recipe {
   id: string;
+  /** Yemek sayfasının adresi */
+  slug: string;
   name: string;
   /** Aranırken eşleşen yazımlar (Türkçe karaktersiz, küçük harf) */
   aliases: string[];
@@ -92,6 +94,8 @@ export interface Recipe {
   /** 4 kişilik miktarlar */
   ingredients: Record<string, number>;
   steps: string[];
+  /** Yemeğin kendi fotoğrafının adresi. Google'a tarif bilgisi yalnızca bu varsa verilir */
+  image?: string;
 }
 
 /** Malzeme -> yerine geçebilecek malzeme */

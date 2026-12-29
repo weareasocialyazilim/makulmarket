@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { AccountView } from '@/components/makul/AccountView';
+import { PERSONAL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Hesabım',
-  description: 'Alerjenlerini seç, hesabını ve adreslerini yönet.',
+  description: 'Alerjenlerini, bölgeni, temanı ve hesabını yönet.',
   alternates: { canonical: '/profil' },
+  robots: PERSONAL,
 };
 
 export default function Page() {

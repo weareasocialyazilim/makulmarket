@@ -4,7 +4,11 @@ const PATHS: Record<string, Section> = {
   '/': 'lacivert', '/yemek': 'lacivert', '/plan': 'marul', '/alisveris': 'kayisi', '/urun': 'kayisi', '/sepet': 'buz', '/karsilastir': 'buz', '/liste': 'buz',
 };
 /** Hesap, hukuk ve hata sayfalarının bölüm rengi yoktur */
-export const sectionOf = (path: string): Section | undefined => PATHS[path];
+export const sectionOf = (path: string): Section | undefined => PATHS[parentOf(path)];
+
+const PARENTS: [string, string][] = [['/yemek/', '/yemek'], ['/yemekler/', '/yemek'], ['/menu/', '/plan'], ['/urun/', '/urun']];
+/** Tek tek yemek, menü ve ürün sayfaları bağlı oldukları bölüm sayılır */
+export const parentOf = (path: string) => PARENTS.find(([p]) => path.startsWith(p))?.[1] ?? path;
 
 /** makul.css'teki bölüm zeminleriyle aynıdır: [açık, koyu] */
 const COLORS: Record<Section, [string, string]> = {

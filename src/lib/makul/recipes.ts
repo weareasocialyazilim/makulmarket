@@ -1,5 +1,62 @@
 import type { Recipe, Swaps } from './types';
 
+/** Yemek sayfalarının adresleri. Yemeğin adı değişse de adres değişmez, eski bağlantılar çalışsın */
+const SLUGS: Record<string, string> = {
+  karniyarik: 'karniyarik',
+  menemen: 'menemen',
+  mercimek: 'mercimek-corbasi',
+  fasulye: 'etli-kuru-fasulye',
+  nohut: 'etli-nohut',
+  sote: 'tavuk-sote',
+  firin: 'firinda-tavuk-ve-patates',
+  izmir: 'izmir-kofte',
+  makarna: 'kiymali-makarna',
+  ispanak: 'yogurtlu-ispanak',
+  pirasa: 'zeytinyagli-pirasa',
+  patates: 'kiymali-patates-yemegi',
+  kavurma: 'et-sote',
+  bulgur: 'domatesli-bulgur-pilavi',
+  pilav: 'pirinc-pilavi',
+  cacik: 'cacik',
+  salata: 'coban-salata',
+  kabakdolma: 'etli-kabak-dolmasi',
+  mucver: 'mucver',
+  kapuska: 'kiymali-kapuska',
+  karnabahar: 'firinda-peynirli-karnabahar',
+  tazefasulye: 'zeytinyagli-taze-fasulye',
+  barbunya: 'zeytinyagli-barbunya',
+  mantar: 'mantar-sote',
+  imam: 'imam-bayildi',
+  musakka: 'patlican-musakka',
+  sulukofte: 'sulu-kofte',
+  taskebabi: 'tas-kebabi',
+  tavuklupilav: 'nohutlu-tavuklu-pilav',
+  ymercimek: 'yesil-mercimek-yemegi',
+  firinmakarna: 'firin-makarna',
+  ispanakyumurta: 'yumurtali-ispanak',
+  mercimekkofte: 'mercimek-koftesi',
+  kisir: 'kisir',
+  ezogelin: 'ezogelin-corbasi',
+  yayla: 'yayla-corbasi',
+  sehriye: 'sehriye-corbasi',
+  irmikhelva: 'irmik-helvasi',
+  r1: 'italyan-arrabbiata-penne',
+  r2: 'japon-teriyaki-tavuk-pirinc-bowl',
+  r3: 'tay-stili-kremali-sebzeli-noodle',
+  r4: 'meksika-fajita-tavuk-bowl',
+  r5: 'hint-tikka-masala-pirinc-tabagi',
+  r6: 'cin-usulu-wok-makarna',
+  r7: 'kore-bulgogi-stili-tavuk',
+  r8: 'ispanyol-patatas-bravas-yumurta',
+  r9: 'fransiz-kremali-patates-graten',
+  r10: 'yunan-limonlu-tavuk-salata-bowl',
+  r11: 'lubnan-esintili-serin-yogurtlu-bowl',
+  r12: 'fas-baharatli-tavuk-pirinc-pilaf',
+  r13: 'amerikan-mac-and-cheese-fusion',
+  r14: 'vietnam-esintili-taze-tavuklu-bowl',
+  r15: 'brezilya-tropik-sutlu-pirinc-tatlisi',
+};
+
 /** Miktarlar 4 kişiliktir. Sarımsak baş, maydanoz demet, yumurta ve ekmek adet; diğerleri kg ya da litredir */
 const dish = (
   id: string,
@@ -8,7 +65,7 @@ const dish = (
   ingredients: Record<string, number>,
   steps: string[],
   o: { main?: boolean; suggest?: boolean } = {},
-): Recipe => ({ id, name, aliases: aliases.split('|'), ingredients, steps, main: o.main ?? true, suggest: o.suggest ?? true });
+): Recipe => ({ id, slug: SLUGS[id], name, aliases: aliases.split('|'), ingredients, steps, main: o.main ?? true, suggest: o.suggest ?? true });
 
 const list: Recipe[] = [
   dish('karniyarik', 'Karnıyarık', 'karniyarik', { patlican: 1.2, kiyma: 0.3, domates: 0.4, biber: 0.2, sogan: 0.2, sarimsak: 1, salca: 0.03, yag: 0.1, tuz: 0.01 }, [

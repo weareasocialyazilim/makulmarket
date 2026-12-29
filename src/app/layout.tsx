@@ -7,11 +7,12 @@ import { AccountProvider } from '@/components/makul/AccountProvider';
 import { MakulProvider } from '@/components/makul/MakulProvider';
 import { Shell } from '@/components/makul/Shell';
 import { catalog } from '@/lib/makul';
+import { SITE } from '@/lib/seo';
 import { themeColor } from '@/lib/sections';
 import { THEME_SCRIPT } from '@/lib/theme';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.makulmarket.com'),
+  metadataBase: new URL(SITE),
   applicationName: 'Makul Market',
   category: 'Shopping',
   creator: 'Makul Market',
@@ -19,37 +20,22 @@ export const metadata: Metadata = {
   authors: [{ name: 'Makul Market' }],
   title: {
     template: '%s | Makul Market',
-    default: 'Makul Market: Yemeğini planla, sepetini makul fiyata getir',
+    default: 'Market fiyat karşılaştırma ve haftalık yemek planı | Makul Market',
   },
   description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
-  keywords: [
-    'market fiyat karşılaştırma',
-    'market fiyatları',
-    'en ucuz market',
-    'en ucuz sepet',
-    'online market fiyatları',
-    'alışveriş sepeti karşılaştırma',
-    'akıllı sepet',
-    'tarif malzeme arama',
-    'türkiye market karşılaştırma',
-    'makulmarket',
-    'makul market',
-  ],
   // Örnek fiyatlarla arama motorlarına girmeyelim; gerçek veriye geçince kendiliğinden açılır
   robots: catalog.isSample ? { index: false, follow: false } : { index: true, follow: true },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   openGraph: {
     type: 'website',
     locale: 'tr_TR',
-    url: 'https://www.makulmarket.com',
+    url: SITE,
     title: 'Makul Market: Yemeğini planla, sepetini makul fiyata getir',
     description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
     siteName: 'Makul Market',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Makul Market: Yemeğini planla, sepetini makul fiyata getir',
-    description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
-  },
+  // Başlık ve açıklama sayfanınkinden gelir
+  twitter: { card: 'summary_large_image' },
   // Ana Ekrana eklenince uygulama gibi açılır
   appleWebApp: { capable: true, title: 'Makul Market', statusBarStyle: 'default' },
   formatDetection: { telephone: false },

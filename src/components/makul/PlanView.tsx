@@ -9,11 +9,15 @@ import { AllergenNotice, WarningText } from './Allergens';
 import { DishList } from './DishList';
 import { Leftovers } from './Leftovers';
 import { PlusIcon, SwapIcon } from './icons';
+import { menus } from '@/lib/makul/pages';
 import { useMakul } from './MakulProvider';
+import { PageLinks } from './PageLinks';
 import { Page } from './Page';
 import { Stepper } from './Stepper';
 
 const lower = (p: string) => catalog.products[p].name.toLocaleLowerCase('tr');
+
+const READY_MENUS = <PageLinks title="Hazır menüler" list={menus.map((x) => ({ href: `/menu/${x.slug}`, name: x.title }))} />;
 
 export function PlanView() {
   const { state, update, undoable, notify, ready } = useMakul();
@@ -38,7 +42,7 @@ export function PlanView() {
     else dialog.current?.close();
   }, [picking]);
 
-  if (!ready) return <Page zoneClass="plan wait" zone={<div className="plantop"><h1>Haftalık plan</h1></div>} />;
+  if (!ready) return <Page zoneClass="plan wait" zone={<div className="plantop"><h1>Haftalık plan</h1></div>}>{READY_MENUS}</Page>;
 
   return (
     <Page
@@ -180,6 +184,8 @@ export function PlanView() {
           ))}
         </ul>
       </details>
+
+      {READY_MENUS}
 
       <dialog ref={dialog} {...{ closedby: 'any' }} onClose={() => setPicking(null)} aria-labelledby="gun">
         {picking != null && (

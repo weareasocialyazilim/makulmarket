@@ -180,6 +180,8 @@ body { margin: 0; background: var(--bg); }
 .mm .algs { margin: .8rem 0; }
 .mm .day { display: flex; align-items: center; gap: .75rem; min-height: 80px; padding: .7rem 0; }
 .mm .day > div { flex: 1; font-size: 1.06rem; line-height: 1.28; font-weight: 700; }
+.mm .day .dl { display: flex; align-items: center; width: fit-content; min-height: 44px; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
+.mm .day .dl + .dl { min-height: 36px; }
 .mm .day .none { color: var(--soft); font-weight: 500; }
 
 .mm .step { display: inline-flex; align-items: center; border-radius: 22px; background: var(--fill); }
@@ -299,6 +301,12 @@ body { margin: 0; background: var(--bg); }
 
 .mm footer { color: var(--soft); font-size: .885rem; padding-bottom: 6.5rem; }
 .mm footer .w { padding-block: 1rem; display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; align-items: center; justify-content: space-between; }
+.mm .crumbs ol { display: flex; flex-wrap: wrap; list-style: none; font-size: .885rem; }
+.mm .crumbs li { display: inline-flex; align-items: center; min-height: 44px; }
+.mm .crumbs li + li::before { content: "/"; padding: 0 .5rem; opacity: .6; }
+.mm .crumbs a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .22em; }
+.mm .golist { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.mm .golist a { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem 1rem; border-radius: 22px; background: var(--fill); font-weight: 600; line-height: 1.25; }
 .mm .links { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
 .mm .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .mm .toast { position: fixed; z-index: 9; left: 50%; bottom: 6.5rem; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .7rem 1.2rem; border-radius: 18px; font-weight: 600; font-size: .94rem; width: max-content; max-width: 90vw; text-align: center; box-shadow: 0 6px 24px #0000003d; }

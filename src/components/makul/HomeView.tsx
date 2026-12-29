@@ -25,7 +25,7 @@ export function HomeView() {
     >
       <section>
         <h2>Uygun ev yemekleri</h2>
-        <DishList group="home" mainOnly limit={3} onPick={(id) => { draftDish(id); router.push('/yemek'); }} />
+        <DishList group="home" links mainOnly limit={3} onPick={(id) => { draftDish(id); router.push('/yemek'); }} />
         <AllergenNotice />
         <p><Link className="t" href="/yemek">Bütün yemekleri gör</Link></p>
       </section>

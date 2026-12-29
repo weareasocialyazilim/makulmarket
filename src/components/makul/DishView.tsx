@@ -9,7 +9,9 @@ import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { AllergenNotice, WarningText } from './Allergens';
 import { AskForm } from './AskForm';
 import { DishList, type DishSort } from './DishList';
+import { collections } from '@/lib/makul/pages';
 import { useMakul } from './MakulProvider';
+import { PageLinks } from './PageLinks';
 import { NutritionLine } from './NutritionLine';
 import { Page } from './Page';
 import { OwnDishEditor } from './OwnDishEditor';
@@ -55,9 +57,10 @@ export function DishView({ aiEnabled }: { aiEnabled: boolean }) {
         {!state.allergens.length && (
           <p className="sub">Alerjin mi var? <Link href="/profil#alerjen">Alerjenlerini seç</Link>, uyarı gösterelim.</p>
         )}
-        <DishList group="home" sort={sort} onPick={pick} />
+        <DishList group="home" links sort={sort} onPick={pick} />
         <h2 className="gap">Dünya mutfağından</h2>
-        <DishList group="world" sort={sort} onPick={pick} />
+        <DishList group="world" links sort={sort} onPick={pick} />
+        <PageLinks title="Konuya göre yemekler" list={collections.map((x) => ({ href: `/yemekler/${x.slug}`, name: x.title }))} />
       </Page>
   );
 }

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { tlRound } from '@/lib/makul';
-import { barColor, sectionOf } from '@/lib/sections';
+import { barColor, parentOf, sectionOf } from '@/lib/sections';
 import { isDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
 import { BackLink, visit } from './BackLink';
@@ -31,8 +31,7 @@ const isCurrent = (href: string, path: string) =>
 
 export function Shell({ children }: { children: ReactNode }) {
   const full = usePathname();
-  // Bütün ürün sayfaları tek sayfa sayılır
-  const path = full.startsWith('/urun/') ? '/urun' : full;
+  const path = parentOf(full);
   const { message, undo, cart, ready, unloaded, retryItems } = useMakul();
   const account = useAccount();
   useEffect(() => {
@@ -42,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => removeEventListener('makul-tema', paint);
   }, [path]);
   useEffect(() => visit(full), [full]);
-  const back = BACK[path];
+  const back = BACK[path] ?? (path !== full ? { href: path, name: SECTIONS.find((x) => x.href === path)!.name } : undefined);
   const count = ready && cart.length > 0 ? cart.length : 0;
   const links = (list: typeof SECTIONS, icons: boolean) =>
     list.map((x) => (
@@ -76,6 +75,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="w">
           <span>Makul Market satış yapmaz. Siparişi, seçtiğin marketten sen verirsin.</span>
           <span className="links">
+            <Link href="/menu/4-kisilik-haftalik-yemek-menusu">Haftalık menü</Link>
+            <Link href="/yemekler/etsiz-yemekler">Etsiz yemekler</Link>
+            <Link href="/menu/7-gunluk-iftar-menusu">İftar menüsü</Link>
             <Link href="/nasil-calisir">Nasıl çalışır?</Link>
             <Link href="/gizlilik-politikasi">Gizlilik ve KVKK</Link>
             <Link href="/cerez-politikasi">Çerezler</Link>

@@ -41,6 +41,8 @@ export function createShelf(products: Product[], { markets, areas }: Pick<Catalo
   return {
     size: products.length,
     get: (id: string) => byId.get(id),
+    /** En az iki markette fiyatı bilinen, yani karşılaştırılabilen ürünler */
+    comparable: () => products.filter((p) => prices(p).length > 1).map((p) => p.id),
     byIds: (ids: string[]) => ids.slice(0, MAX_IDS).flatMap((id) => byId.get(id) ?? []),
     /** Yerine alınabilecekler: aynı temel ürünün markaları, yoksa aynı reyonda adı en çok benzeyenler */
     similar(p: Product, limit = 6): Product[] {

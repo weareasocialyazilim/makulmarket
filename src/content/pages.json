@@ -1,0 +1,186 @@
+{
+  "collections": [
+    {
+      "slug": "corbalar",
+      "title": "Çorba tarifleri",
+      "ids": [
+        "mercimek",
+        "ezogelin",
+        "yayla",
+        "sehriye"
+      ],
+      "intro": "Evde sık bulunan malzemelerle dört çorba. Mercimek ve ezogelin ekmekle tek başına öğün olur, yayla ve şehriye ana yemeğin yanına yakışır."
+    },
+    {
+      "slug": "etsiz-yemekler",
+      "title": "Etsiz ana yemekler",
+      "rule": {
+        "main": true,
+        "suggest": true,
+        "without": [
+          "kiyma",
+          "kusbasi",
+          "gogus",
+          "but"
+        ]
+      },
+      "intro": "Et, kıyma ve tavuk girmeyen ana yemekler. Proteinini mercimek, fasulye, yumurta, yoğurt ve peynirden alanları kişi başı değerleriyle görebilirsin."
+    },
+    {
+      "slug": "bakliyat-yemekleri",
+      "title": "Bakliyat yemekleri",
+      "ids": [
+        "fasulye",
+        "nohut",
+        "barbunya",
+        "ymercimek",
+        "mercimek",
+        "ezogelin",
+        "mercimekkofte",
+        "tavuklupilav"
+      ],
+      "intro": "Kuru fasulye, nohut, barbunya ve mercimekle yapılan yemekler. Kuru baklagil uzun süre dayanır; fasulye ve nohudu akşamdan ıslatmayı unutma."
+    },
+    {
+      "slug": "kiymali-yemekler",
+      "title": "Kıymalı yemekler",
+      "rule": {
+        "main": true,
+        "suggest": true,
+        "with": [
+          "kiyma"
+        ]
+      },
+      "intro": "Kıymayı sebze, patates, pirinç ya da makarnayla çoğaltan ev yemekleri. İstersen tarif içinde kıymanın yerine yeşil mercimek seçebilirsin."
+    },
+    {
+      "slug": "tavuklu-yemekler",
+      "title": "Tavuklu yemekler",
+      "rule": {
+        "main": true,
+        "with": [
+          "gogus",
+          "but"
+        ]
+      },
+      "intro": "Tavuk göğsü ve butla yapılan ev yemekleri ve dünya mutfağından tabaklar. Kalori ve protein değerleri kişi başı ve yaklaşıktır."
+    },
+    {
+      "slug": "protein-orani-yuksek-yemekler",
+      "title": "Kişi başı 30 gram ve üzeri protein veren yemekler",
+      "rule": {
+        "main": true,
+        "minProtein": 30
+      },
+      "intro": "Bir porsiyonunda, hesabımıza göre yaklaşık 30 gram ya da daha fazla protein olan ana yemekler. Değerler çiğ malzemelerden hesaplanan tahminlerdir."
+    }
+  ],
+  "weeklyMenus": [
+    {
+      "slug": "4-kisilik-haftalik-yemek-menusu",
+      "title": "4 kişilik haftalık yemek menüsü",
+      "servings": 4,
+      "days": [
+        "mercimek",
+        "sote",
+        "ispanak",
+        "fasulye",
+        "makarna",
+        "tazefasulye",
+        "firin"
+      ],
+      "intro": "Yedi akşam, yedi farklı yemek: çorba, sebze, bakliyat, makarna ve tavuk sırayla gelir. Kuru fasulye perşembeye denk gelir, çarşamba akşamı ıslat."
+    },
+    {
+      "slug": "etsiz-haftalik-yemek-menusu",
+      "title": "Etsiz haftalık yemek menüsü",
+      "servings": 4,
+      "days": [
+        "ezogelin",
+        "menemen",
+        "ymercimek",
+        "karnabahar",
+        "barbunya",
+        "bulgur",
+        "mucver"
+      ],
+      "intro": "Et, kıyma ve tavuk girmeyen yedi akşam. Mercimek, barbunya, yumurta, yoğurt ve peynir haftaya yayılır."
+    },
+    {
+      "slug": "protein-agirlikli-haftalik-menu",
+      "title": "Protein ağırlıklı haftalık yemek menüsü",
+      "servings": 4,
+      "days": [
+        "sote",
+        "fasulye",
+        "firin",
+        "nohut",
+        "kavurma",
+        "tavuklupilav",
+        "taskebabi"
+      ],
+      "intro": "Hesabımıza göre her akşam kişi başı yaklaşık 30 gram ve üzeri protein. Fasulye ve nohudu bir gece önceden ıslat."
+    },
+    {
+      "slug": "2-kisilik-haftalik-yemek-menusu",
+      "title": "2 kişilik haftalık yemek menüsü",
+      "servings": 2,
+      "days": [
+        "menemen",
+        "mercimek",
+        "makarna",
+        "ispanakyumurta",
+        "sote",
+        "bulgur",
+        "mantar"
+      ],
+      "intro": "İki kişilik ev için yedi akşam. Paketlerden artan malzemeyi haftanın sonunda sepetinde görebilirsin."
+    }
+  ],
+  "iftarMenus": {
+    "slug": "7-gunluk-iftar-menusu",
+    "title": "7 günlük iftar menüsü",
+    "servings": 4,
+    "days": [
+      [
+        "mercimek",
+        "karniyarik",
+        "pilav",
+        "cacik"
+      ],
+      [
+        "ezogelin",
+        "firin",
+        "salata"
+      ],
+      [
+        "yayla",
+        "fasulye",
+        "pilav"
+      ],
+      [
+        "sehriye",
+        "izmir",
+        "salata"
+      ],
+      [
+        "mercimek",
+        "sote",
+        "pilav",
+        "cacik"
+      ],
+      [
+        "yayla",
+        "taskebabi",
+        "salata"
+      ],
+      [
+        "sehriye",
+        "tavuklupilav",
+        "salata",
+        "irmikhelva"
+      ]
+    ],
+    "intro": "Her akşam bir çorba, bir ana yemek ve yanına uygun eşlikçiler. Kişi sayısını değiştir, o akşamın malzemelerini tek dokunuşla sepetine ekle."
+  }
+}
