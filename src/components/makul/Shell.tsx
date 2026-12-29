@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { tlRound } from '@/lib/makul';
 import { barColor, parentOf, sectionOf } from '@/lib/sections';
 import { isDark } from '@/lib/theme';
@@ -43,12 +43,13 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => visit(full), [full]);
   const back = BACK[path] ?? (path !== full ? { href: path, name: SECTIONS.find((x) => x.href === path)!.name } : undefined);
   const count = ready && cart.length > 0 ? cart.length : 0;
+  const tab = [HOME, ...SECTIONS].findIndex((x) => isCurrent(x.href, path));
   const links = (list: typeof SECTIONS, icons: boolean) =>
     list.map((x) => (
       <Link key={x.href} href={x.href} aria-current={isCurrent(x.href, path) ? 'page' : undefined}>
         {icons && x.icon}
         {x.name}
-        {x.href === '/sepet' && count > 0 && <> <i className="count" style={{ fontStyle: 'normal' }} aria-label={`${count} ürün`}>{count}</i></>}
+        {x.href === '/sepet' && count > 0 && <> <i className="count" style={{ fontStyle: 'normal' }} key={count} aria-label={`${count} ürün`}>{count}</i></>}
       </Link>
     ));
   return (
@@ -73,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
       <footer>
         <div className="w">
-          <span>Makul Market satış yapmaz. Siparişi, seçtiğin marketten sen verirsin.</span>
+          <span className="say-foot">Makul Market satış yapmaz. Siparişi, seçtiğin marketten sen verirsin.</span>
           <span className="links">
             <Link href="/menu/4-kisilik-haftalik-yemek-menusu">Haftalık menü</Link>
             <Link href="/yemekler/etsiz-yemekler">Etsiz yemekler</Link>
@@ -86,14 +87,14 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </footer>
       <Dock path={path} />
-      <nav className="tabs" aria-label="Bölümler">{links([HOME, ...SECTIONS], true)}</nav>
+      <nav className="tabs" aria-label="Bölümler" style={{ '--at': tab } as CSSProperties} data-on={tab >= 0 || undefined}>{links([HOME, ...SECTIONS], true)}</nav>
       <div className={`toast ${undo ? 'undo' : ''}`} role="status">{message}{undo && <button type="button" onClick={undo}>Geri al</button>}</div>
     </div>
   );
 }
 
 /** Özet yalnızca sepet dolarken durur; sepet, karşılaştırma ve listede kendi düğmeleri var */
-const DOCK_PAGES = ['/', '/yemek', '/plan', '/alisveris', '/urun'];
+const DOCK_PAGES = ['/yemek', '/plan', '/alisveris', '/urun'];
 
 function Dock({ path }: { path: string }) {
   const { cart, quotes, ready } = useMakul();

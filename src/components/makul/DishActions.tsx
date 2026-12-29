@@ -14,9 +14,26 @@ import { Stepper } from './Stepper';
 import type { ReactNode } from 'react';
 
 export function OpenDish({ id }: { id: string }) {
-  const { draftDish } = useMakul();
+  const { draftDish, update, notify, state } = useMakul();
   const router = useRouter();
-  return <button type="button" className="b" onClick={() => { draftDish(id); router.push('/yemek'); }}>Sepete eklemek için aç</button>;
+  const [picked, setPicked] = useState(4);
+  const added = state.meals.find((m) => m.recipe === id);
+  // Yemek sepetteyse sayaç sepettekini değiştirir
+  const servings = added?.servings ?? picked;
+  const change = (d: number) => {
+    const next = clampServings(servings + d);
+    setPicked(next);
+    if (added) update((s) => ({ meals: s.meals.map((m) => (m.recipe === id ? { ...m, servings: next } : m)) }));
+  };
+  return (
+    <>
+      <Stepper label="Kişi sayısını" value={`${servings} kişi`} onChange={change} />
+      {added
+        ? <Link className="b" href="/sepet">Sepete git</Link>
+        : <button type="button" className="b" onClick={() => { update((s) => ({ meals: [...s.meals, mealOf(id, servings)] })); notify(`${recipes[id].name} sepete eklendi`); }}>Sepete ekle</button>}
+      <button type="button" className="t" onClick={() => { draftDish(id); router.push('/yemek'); }}>Evde olanları işaretle</button>
+    </>
+  );
 }
 
 /** Seçili alerjenlere göre uyarı; seçim yoksa hiçbir şey yazmaz */

@@ -35,7 +35,7 @@ export function PasteList() {
 
   return (
     <details className="paste">
-      <summary>Yazılı listeni yapıştır</summary>
+      <summary>Liste yapıştır</summary>
       <label className="f">
         Alışveriş listen
         <textarea

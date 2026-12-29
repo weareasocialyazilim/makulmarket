@@ -40,6 +40,8 @@ export function ListView() {
     ...(choice.left.length ? ['', 'Kalanlar', ...choice.left.map((x) => `- ${label(x)}`)] : []),
     ...(separate.length ? ['', 'Ayrıca alınacaklar', ...separate.map((x) => `- ${x}`)] : []),
   ].join('\n');
+  const items = choice.orders.flatMap((o) => o.items);
+  const got = items.filter((x) => state.ticked.includes(x.product)).length;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -79,6 +81,10 @@ export function ListView() {
             : 'Ürünleri seçtiğin marketin sitesinde sepete kendin eklersin.'}{' '}
           Teslimat saatini, minimum sepeti ve son ücreti market belirler.
         </p>
+      </div>
+      <div className="got">
+        <b role="status">{got === items.length ? 'Hepsi alındı' : `${got}/${items.length} alındı`}</b>
+        <div className="bar" aria-hidden="true"><i style={{ width: `${(got / items.length) * 100}%` }} /></div>
       </div>
       <UnpricedNote cart={cart} />
       <AllergenNotice />

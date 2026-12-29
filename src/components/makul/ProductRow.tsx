@@ -33,13 +33,14 @@ export function ProductRow({ id }: { id: string }) {
     // Marketten gelen adda boy zaten yazar
     !p.packLabel ? 'Kilosu' : !isShelfId(p.id) && p.packLabel,
     known.length > 0 && unitPrice(p, low),
-    known.length > 1 ? `${known.length} markette, en\u00a0pahalısı\u00a0${tl(shelfPrice(p, Math.max(...known)))}` : known.length === 1 && `yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`,
   ].filter(Boolean);
+  const spread = known.length > 1 ? `En çok\u00a0${tl(shelfPrice(p, Math.max(...known)))}` : known.length === 1 && `Yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`;
   return (
     <li>
       <div className="nm">
         <Link href={`/urun/${id}`}>{keepSize(p.name)}</Link>
-        <small>{sentence(facts.join(', '))}</small>
+        {facts.length > 0 && <small>{sentence(facts.join(', '))}</small>}
+        {spread && <small>{spread}</small>}
         <ProductWarning id={id} />
       </div>
       <span className={`pr ${known.length ? '' : 'none'}`}>{known.length ? tl(shelfPrice(p, low)) : 'Fiyatı bilinmiyor'}</span>

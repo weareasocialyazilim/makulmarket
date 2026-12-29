@@ -7,6 +7,7 @@ import { AllergenNotice, ProductWarning } from './Allergens';
 import { BackLink } from './BackLink';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
+import { PriceLine } from './PriceLine';
 import { AreaPicker } from './PriceInfo';
 import { AddButton, ProductRow, keepSize } from './ProductRow';
 
@@ -37,6 +38,7 @@ export function ProductView({ product, similar, markets }: { product: Product; s
           <div className="row"><AddButton id={p.id} big /></div>
         </>
       }
+      side={offers.length > 2 && <PriceLine exact points={offers.map((o) => ({ name: catalog.markets[o.m].name, value: shelfPrice(p, o.price) }))} />}
     >
       <AreaPicker />
       {isShelfFood(p) && !state.allergens.length && <p className="algnote" role="note">Bu ürünün içindekiler ve alerjen bilgisi bizde yok. Etiketini kontrol et.</p>}
@@ -51,16 +53,19 @@ export function ProductView({ product, similar, markets }: { product: Product; s
               <li key={m}>
                 <div className="nm">
                   {catalog.markets[m].name}
-                  <small>
-                    {p.titles?.[m]}
-                    {price > best.price && `${p.titles?.[m] ? ', ' : ''}${tl(shelfPrice(p, price) - shelfPrice(p, best.price))} fazla`}
-                  </small>
+                  <small>{price > best.price ? `${tl(shelfPrice(p, price) - shelfPrice(p, best.price))} fazla` : 'En ucuzu'}</small>
                 </div>
                 {p.links?.[m] && <a className="t" href={p.links[m]!} target="_blank" rel="noopener noreferrer" aria-label={`${catalog.markets[m].name} sayfasını aç`}>Markette aç</a>}
                 <span className="pr">{tl(shelfPrice(p, price))}</span>
               </li>
             ))}
           </ul>
+          {offers.some(({ m }) => p.titles?.[m]) && (
+            <details>
+              <summary>Marketlerdeki adları</summary>
+              <ul className="names">{offers.map(({ m }) => p.titles?.[m] && <li key={m}><b>{catalog.markets[m].name}</b> {p.titles[m]}</li>)}</ul>
+            </details>
+          )}
           {none.length > 0 && <p className="sub">Satmayan ya da fiyatını bilmediğimiz: {none.join(', ')}.</p>}
         </section>
       )}

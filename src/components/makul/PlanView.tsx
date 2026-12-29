@@ -9,15 +9,14 @@ import { AllergenNotice, WarningText } from './Allergens';
 import { DishList } from './DishList';
 import { Leftovers } from './Leftovers';
 import { PlusIcon, SwapIcon } from './icons';
-import { menus } from '@/lib/makul/pages';
 import { useMakul } from './MakulProvider';
-import { PageLinks } from './PageLinks';
+import { MenuCards } from './MenuCards';
 import { Page } from './Page';
 import { Stepper } from './Stepper';
 
 const lower = (p: string) => catalog.products[p].name.toLocaleLowerCase('tr');
 
-const READY_MENUS = <PageLinks title="Hazır menüler" list={menus.map((x) => ({ href: `/menu/${x.slug}`, name: x.title }))} />;
+const READY_MENUS = <MenuCards />;
 
 export function PlanView() {
   const { state, update, undoable, notify, ready } = useMakul();
@@ -53,12 +52,16 @@ export function PlanView() {
           <h1>Haftalık plan</h1>
           <Stepper label="Kişi sayısını" value={`${plan.servings} kişi`} onChange={(d) => setPlan({ servings: clampServings(plan.servings + d) })} />
         </div>
-        <div className="big" aria-live="polite">{tlRound(total)}</div>
+        <div className="big" aria-live="polite"><span className="roll" key={Math.round(total)}>{tlRound(total)}</span></div>
         <div className="bar"><i style={{ width: `${Math.min(100, (total / plan.budget) * 100)}%` }} /></div>
         <div className="row">
           <BudgetInput value={plan.budget} onChange={(budget) => setPlan({ budget })} />
           <b>{over ? `${tlRound(total - plan.budget)} aşıyor` : `${tlRound(plan.budget - total)} kalıyor`}</b>
         </div>
+        </>
+      }
+      side={
+        <>
         <p>
           {!meals.length && 'Plan boş. Bir güne yemek ekle.'}
           {meals.length > 0 &&
@@ -143,10 +146,9 @@ export function PlanView() {
         })}
       </div>
       <div className="row acts">
-        <button
+        {plan.days.some((x) => !x) && <button
           type="button"
           className="o"
-          disabled={plan.days.every(Boolean)}
           onClick={() => {
             const next = engine.fillEmptyDays(plan, atHome, o, allow);
             update({ plan: next });
@@ -154,7 +156,7 @@ export function PlanView() {
           }}
         >
           Boş günlere uygun yemek öner
-        </button>
+        </button>}
         <button type="button" className="t" disabled={!meals.length} onClick={() => undoable((s) => ({ plan: { ...s.plan, log: null, days: s.plan.days.map(() => null), swaps: [], inCart: false } }), 'Hafta boşaltıldı')}>
           Tüm haftayı boşalt
         </button>

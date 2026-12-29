@@ -6,9 +6,11 @@ import { useMemo, useState } from 'react';
 import { catalog, engine, formatCount, fullCatalog, tl, tlRound, type MarketQuote, type SplitQuote, unbroken } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
 import { BackLink } from './BackLink';
+import { pointsOf } from './HomeView';
 import { CheckIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
+import { PriceLine } from './PriceLine';
 import { AreaPicker, UnpricedNote } from './PriceInfo';
 
 const nameOf = (q: MarketQuote) => (q.rest ? `${q.info.name} ve ${catalog.markets[q.rest.market].name}` : q.info.name);
@@ -63,9 +65,7 @@ export function CompareView() {
                   {allPriced && servings > 0 && !Object.keys(state.extra).length && `, porsiyon başı ${tlRound(best.comparable / servings)}`}
                 </p>
               )}
-              <MarketDetails quote={best} />
-              {orderable.length === 1 && <p>{allPriced ? 'Bu sepeti' : 'Fiyatı bilinen ürünleri'} eksiksiz teslim edebilen tek seçenek.</p>}
-              <button type="button" className="b" onClick={() => choose(best.info.id)}>{nameOf(best)} seç</button>
+              <PriceLine points={pointsOf(quotes)} />
             </>
           ) : onlySplit ? (
             <>
@@ -83,6 +83,13 @@ export function CompareView() {
           )}
         </>
       }
+      side={wins && (
+        <>
+          <MarketDetails quote={best} />
+          {orderable.length === 1 && <p>{allPriced ? 'Bu sepeti' : 'Fiyatı bilinen ürünleri'} eksiksiz teslim edebilen tek seçenek.</p>}
+          <button type="button" className="b" onClick={() => choose(best.info.id)}>{nameOf(best)} seç</button>
+        </>
+      )}
     >
       <AreaPicker />
       <label className="sw">

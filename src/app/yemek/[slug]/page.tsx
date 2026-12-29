@@ -45,11 +45,12 @@ export default async function Page({ params }: Props) {
         <>
           <Crumbs parent={{ href: '/yemek', name: 'Yemek' }} name={r.name} path={path} />
           <h1>{r.name}</h1>
-          <p>4 kişilik malzemesi, yapılışı ve besin değeri.</p>
+          <div className="big kcal">{n.kcal}<small>kcal</small></div>
+          <p>Kişi başı yaklaşık değer, {n.protein} g protein. {rows.length} malzeme, {r.steps.length} adım.</p>
           <DishCost id={r.id} />
-          <div className="row"><OpenDish id={r.id} /></div>
         </>
       }
+      side={<><DishWarnings ids={[r.id]} /><div className="row dishadd"><OpenDish id={r.id} /></div></>}
     >
       {r.image && (
         <JsonLd
@@ -61,7 +62,6 @@ export default async function Page({ params }: Props) {
           }]}
         />
       )}
-      <DishWarnings ids={[r.id]} />
       <section>
         <h2>Malzemeler</h2>
         <p className="sub">4 kişilik. Kişi sayısını sepete eklerken değiştirebilirsin.</p>

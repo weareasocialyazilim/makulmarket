@@ -87,13 +87,12 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
         </>
       }
     >
-      <AreaPicker />
-      <PasteList />
+      {!query && <div className="tools"><AreaPicker /><PasteList /></div>}
       <AllergenNotice />
       {basics.length > 0 && (
         <section>
           <h2>Marka fark etmez</h2>
-          <p className="sub">Bunlarda her marketin en ucuz markasını sayarız.</p>
+          {!query && <p className="sub">Bunlarda her marketin en ucuz markasını sayarız.</p>}
           <ul className="prods">{shown.map((p) => <ProductRow key={p.id} id={p.id} />)}</ul>
           {shown.length < basics.length && <button type="button" className="o" onClick={() => { allShown = true; setAll(true); }}>{basics.length} temel ürünün hepsini göster</button>}
         </section>

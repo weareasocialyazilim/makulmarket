@@ -18,6 +18,7 @@ export const UpIcon = icon(<path d="M12 19V5M6 11l6-6 6 6" />, 2.3);
 export const BackIcon = icon(<path d="m15 5-7 7 7 7" />, 2.2);
 export const CheckIcon = icon(<path d="m5 12.500 4.500 4.500L19 7.500" />, 2.8);
 export const SwapIcon = icon(<path d="M4 8.500h14l-3.500-3.500M20 15.500H6l3.500 3.500" />, 2);
+export const TrashIcon = icon(<path d="M4.5 7h15M9.500 7V4.500h5V7M6.500 7l.8 11.700a1.800 1.800 0 0 0 1.800 1.700h5.800a1.800 1.800 0 0 0 1.800-1.700L17.500 7M10 11v5.500M14 11v5.500" />);
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />, 2.2);
 
 export const GoogleIcon = () => (

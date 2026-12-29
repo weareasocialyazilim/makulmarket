@@ -6,9 +6,12 @@ import { mealWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, ProductWarning, WarningText } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { Leftovers } from './Leftovers';
+import { pointsOf } from './HomeView';
+import { TrashIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { PastBaskets } from './PastBaskets';
+import { PriceLine } from './PriceLine';
 import { keepSize } from './ProductRow';
 import { Stepper } from './Stepper';
 
@@ -30,6 +33,11 @@ export function CartView() {
             {best?.status === 'ok' && `En uygunu ${best.info.name}${state.delivery ? ', teslimat ve ek ücretler dahil' : ''}.`}
             {best?.status === 'below-min' && best.delivery && `En yakın marketin minimum sepetine ${tlRound(best.delivery.short)} kaldı.`}
           </p>
+        </>
+      }
+      side={
+        <>
+          <PriceLine points={pointsOf(quotes)} />
           {cart.length > 0 && <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>}
         </>
       }
@@ -71,15 +79,17 @@ export function CartView() {
             <ul className="li">
               {lines.map((x) => {
                 const p = catalog.products[x.product];
+                const price = best?.status === 'ok' ? p.prices[best.market] : null;
                 return (
-                  <li key={x.product}>
+                  <li key={x.product} className="line">
                     <div className="nm">
                       <Link href={`/urun/${p.id}`}>{keepSize(p.name)}</Link>
-                      <small>{x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>
+                      <small>{x.for.length > 2 ? `${x.for.length} yemek için` : x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>
+                      {price != null && <small className="num">{tl(price * x.count)}</small>}
                       <ProductWarning id={p.id} />
                     </div>
                     <span className="pair">
-                      <button type="button" className="t" aria-label={`${p.name} ürününü çıkar`} onClick={() => remove(p.id)}>Çıkar</button>
+                      <button type="button" className="bin" aria-label={`${p.name} ürününü çıkar`} onClick={() => remove(p.id)}><TrashIcon size={21} /></button>
                       <Stepper label={p.name} value={formatCount(catalog, p.id, x.count)} onChange={(d) => (x.count + d <= 0 ? remove(p.id) : changeCount(p.id, d))} />
                     </span>
                   </li>
