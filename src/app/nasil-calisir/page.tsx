@@ -26,7 +26,7 @@ export default function Page() {
         <h2>Bütçeme sığdır</h2>
         <p>Önce pahalı malzemeyi, yetmezse yemeği daha ucuzuyla değiştirir. Her değişikliği ve kazancını gösterir, tek dokunuşla geri alabilirsin.</p>
         <h2>Kalori ve besin değerleri</h2>
-        <p>Tarifteki çiğ malzemelerin ortalama değerlerinden hesaplanan tahminlerdir. Marka, pişirme ve porsiyon sonucu değiştirir.</p>
+        <p>Tarifteki çiğ malzemelerin ortalama değerlerinden hesaplanan tahminlerdir. Malzeme değerleri ABD Tarım Bakanlığı’nın (USDA) açık besin veritabanından gelir, Türkiye’deki üründe farklı olabilir. Marka, pişirme ve porsiyon sonucu değiştirir.</p>
         <h2>Alerjen uyarıları</h2>
         <p><Link href="/profil#alerjen">Alerjenlerini seçersen</Link> içerdiğini bildiğimiz yemek ve ürünlerde uyarı çıkar. Uyarı çıkmaması “içermez” demek değildir, etiketi mutlaka kontrol et.</p>
       </div>

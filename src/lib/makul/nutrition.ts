@@ -1,19 +1,57 @@
 import type { Engine } from './engine';
 import type { Meal } from './types';
 
-/** 100 gram (ya da 100 ml) çiğ ürün için yaklaşık [kcal, protein g, karbonhidrat g, yağ g] */
+/**
+ * 100 gram çiğ ürün için [kcal, protein g, karbonhidrat g, yağ g].
+ * Kaynak: USDA FoodData Central, SR Legacy (Nisan 2018), kamu malı (CC0), https://fdc.nal.usda.gov
+ * Satır sonundaki sayı kaydın FDC numarasıdır. Türkiye'deki ürünün değeri farklı olabilir.
+ */
 const PER_100G: Record<string, [number, number, number, number]> = {
-  patlican: [25, 1, 6, 0.2], domates: [18, 0.9, 3.9, 0.2], biber: [30, 1, 6, 0.2], sogan: [40, 1.1, 9.3, 0.1], patates: [77, 2, 17, 0.1], havuc: [41, 0.9, 9.6, 0.2],
-  ispanak: [23, 2.9, 3.6, 0.4], pirasa: [61, 1.5, 14.2, 0.3], salatalik: [15, 0.7, 3.6, 0.1], limon: [29, 1.1, 9.3, 0.3], elma: [52, 0.5, 14, 0.2], maydanoz: [36, 3, 6.3, 0.8],
-  sarimsak: [149, 6.4, 33.1, 0.5], kiyma: [250, 18, 0, 20], kusbasi: [200, 20, 0, 13], gogus: [120, 22.5, 0, 2.6], but: [180, 17, 0, 12],
-  yumurta: [143, 12.6, 0.7, 9.5], yogurt: [66, 3.8, 4.7, 3.5], sut: [61, 3.2, 4.8, 3.3], peynir: [265, 14, 3, 21], tereyag: [717, 0.9, 0.1, 81],
-  kmercimek: [352, 24, 60, 1.5], ymercimek: [352, 24, 60, 1.1], fasulye: [333, 23, 60, 0.9], nohut: [378, 20, 63, 6], pirinc: [360, 7, 79, 0.7],
-  bulgur: [342, 12, 76, 1.3], makarna: [350, 12, 72, 1.5], un: [364, 10, 76, 1], salca: [82, 4.3, 18.9, 0.5], yag: [884, 0, 0, 100], zeytinyagi: [884, 0, 0, 100],
-  tuz: [0, 0, 0, 0], pul: [280, 12, 56, 14], cay: [0, 0, 0, 0], seker: [387, 0, 100, 0], ekmek: [265, 9, 49, 3.2],
+  patlican: [25, 1, 5.9, 0.2], // 169228 Eggplant, raw
+  domates: [18, 0.9, 3.9, 0.2], // 170457 Tomatoes, red, ripe, raw, year round average
+  biber: [20, 0.9, 4.6, 0.2], // 170427 Peppers, sweet, green, raw
+  sogan: [40, 1.1, 9.3, 0.1], // 170000 Onions, raw
+  patates: [77, 2, 17.5, 0.1], // 170026 Potatoes, flesh and skin, raw
+  havuc: [41, 0.9, 9.6, 0.2], // 170393 Carrots, raw
+  ispanak: [23, 2.9, 3.6, 0.4], // 168462 Spinach, raw
+  pirasa: [61, 1.5, 14.2, 0.3], // 169246 Leeks, (bulb and lower leaf-portion), raw
+  salatalik: [15, 0.7, 3.6, 0.1], // 168409 Cucumber, with peel, raw
+  limon: [29, 1.1, 9.3, 0.3], // 167746 Lemons, raw, without peel
+  elma: [52, 0.3, 13.8, 0.2], // 171688 Apples, raw, with skin
+  maydanoz: [36, 3, 6.3, 0.8], // 170416 Parsley, fresh
+  sarimsak: [149, 6.4, 33.1, 0.5], // 169230 Garlic, raw
+  kiyma: [254, 17.2, 0, 20], // 174036 Beef, ground, 80% lean meat / 20% fat, raw
+  kusbasi: [215, 20, 0, 14.4], // 169483 Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 1/8" fat, all grades, raw
+  gogus: [120, 22.5, 0, 2.6], // 171077 Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw
+  but: [214, 16.4, 0.2, 15.9], // 172378 Chicken, broilers or fryers, leg, meat and skin, raw
+  yumurta: [143, 12.6, 0.7, 9.5], // 171287 Egg, whole, raw, fresh
+  yogurt: [61, 3.5, 4.7, 3.2], // 171284 Yogurt, plain, whole milk
+  sut: [61, 3.1, 4.8, 3.2], // 171265 Milk, whole, 3.25% milkfat, with added vitamin D
+  peynir: [265, 14.2, 3.9, 21.5], // 173420 Cheese, feta
+  tereyag: [717, 0.8, 0.1, 81.1], // 173430 Butter, without salt
+  kmercimek: [358, 23.9, 63.1, 2.2], // 174284 Lentils, pink or red, raw
+  ymercimek: [352, 24.6, 63.4, 1.1], // 172420 Lentils, raw
+  fasulye: [333, 23.4, 60.3, 0.8], // 175202 Beans, white, mature seeds, raw
+  nohut: [378, 20.5, 63, 6], // 173756 Chickpeas (garbanzo beans, bengal gram), mature seeds, raw
+  pirinc: [360, 6.6, 79.3, 0.6], // 168879 Rice, white, medium-grain, raw, enriched
+  bulgur: [342, 12.3, 75.9, 1.3], // 170688 Bulgur, dry
+  makarna: [371, 13, 74.7, 1.5], // 169736 Pasta, dry, enriched
+  un: [364, 10.3, 76.3, 1], // 169761 Wheat flour, white, all-purpose, unenriched
+  salca: [82, 4.3, 18.9, 0.5], // 170459 Tomato products, canned, paste, without salt added
+  yag: [884, 0, 0, 100], // 171025 Oil, sunflower, linoleic, (approx. 65%)
+  zeytinyagi: [884, 0, 0, 100], // 171413 Oil, olive, salad or cooking
+  tuz: [0, 0, 0, 0], // 173468 Salt, table
+  pul: [318, 12, 56.6, 17.3], // 170932 Spices, pepper, red or cayenne
+  seker: [387, 0, 100, 0], // 169655 Sugars, granulated
+  ekmek: [272, 10.8, 51.9, 2.4], // 172675 Bread, french or vienna (includes sourdough)
+  cay: [0, 0, 0, 0], // demlenmiş şekersiz çay yok sayılır
 };
 
-/** Taneyle ölçülen ürünlerin yaklaşık gramı */
-const GRAMS_PER_UNIT: Record<string, number> = { yumurta: 55, ekmek: 200, sarimsak: 50, maydanoz: 50 };
+/**
+ * Bir birimin (kg, L, adet, baş, demet) yenen kısmının yaklaşık gramı. Yazmayanlar 1000 gramdır.
+ * Bunlar USDA değeri değil, bizim varsayımımız. Tavuk butta kemik payı düşülür.
+ */
+const GRAMS_PER_UNIT: Record<string, number> = { yumurta: 50, ekmek: 200, sarimsak: 50, maydanoz: 50, but: 730, sut: 1030, yag: 920, zeytinyagi: 915 };
 
 export interface Nutrition {
   kcal: number;
