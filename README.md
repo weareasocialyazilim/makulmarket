@@ -35,7 +35,6 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 - `src/lib/makul/` hesap motoru, örnek katalog, tarifler, besin ve alerjen verisi. Tarayıcıdan ve React'ten bağımsızdır.
 - `src/components/makul/` ekranlar.
 - `src/lib/makul/sample-catalog.ts` örnek veri. Gerçek veri, aynı `Catalog` tipini dolduran bir kaynakla bunun yerine geçer.
-- `src/app/_eski/` önceki sürümün sayfaları ve uçları. Next.js alt çizgili klasörleri yayınlamaz.
 - `scraper-service/` Python veri servisi. Site şu an kullanmıyor.
 
 ## Yayından önce

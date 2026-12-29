@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
-  // Eski adresler yeni karşılıklarına gider. Eski sayfaların kodu src/app/_eski altında duruyor
+  // Eski adresler yeni karşılıklarına gider.
   async redirects() {
     return [
       ['/profile', '/profil'],
