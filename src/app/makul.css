@@ -611,3 +611,6 @@ html { scroll-padding-top: 5.5rem; }
 .mm .acts + .sub { margin-top: 1rem; }
 /* Metin içindeki bağlantı satır aralığını açmaz */
 .mm .prose p .t { display: inline; }
+
+/* Dar metin sütununda adımlar alt alta kalır */
+.mm .how.col { grid-template-columns: none; }

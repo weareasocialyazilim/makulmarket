@@ -95,6 +95,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/menu/7-gunluk-iftar-menusu">İftar menüsü</Link>
             <Link href="/nasil-calisir">Nasıl çalışır?</Link>
             <Link href="/iletisim">İletişim</Link>
+            <Link href="/marketini-ekle">Marketini ekle</Link>
             <Link href="/gizlilik-politikasi">Gizlilik ve KVKK</Link>
             <Link href="/cerez-politikasi">Çerezler</Link>
             <Link href="/uyelik-sozlesmesi">Kullanım koşulları</Link>

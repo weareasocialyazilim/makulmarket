@@ -23,7 +23,7 @@ export default function Page() {
         <h2>Kişisel verilerin</h2>
         <p>Verinle ilgili taleplerini de aynı adrese yazabilirsin. Ayrıntısı <Link className="t" href="/gizlilik-politikasi">gizlilik metninde</Link>.</p>
         <h2>Marketler ve iş birliği</h2>
-        <p>Fiyatlarını Makul Market’te göstermek isteyen marketler de bize bu adresten ulaşabilir.</p>
+        <p>Fiyatlarını Makul Market’te göstermek isteyen marketler de bize bu adresten ulaşabilir. Ne gerektiğini <Link className="t" href="/marketini-ekle">Marketini ekle</Link> sayfasında anlattık.</p>
       </div>
     </Frame>
   );
