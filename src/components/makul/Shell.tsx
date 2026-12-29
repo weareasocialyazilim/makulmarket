@@ -7,7 +7,8 @@ import { tlRound } from '@/lib/makul';
 import { barColor, sectionOf } from '@/lib/sections';
 import { isDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
-import { BackIcon, BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
+import { BackLink, visit } from './BackLink';
+import { BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
 import { Logo } from './Logo';
 import { useMakul } from './MakulProvider';
 
@@ -32,7 +33,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const full = usePathname();
   // Bütün ürün sayfaları tek sayfa sayılır
   const path = full.startsWith('/urun/') ? '/urun' : full;
-  const { message, cart, ready, unloaded, retryItems } = useMakul();
+  const { message, undo, cart, ready, unloaded, retryItems } = useMakul();
   const account = useAccount();
   useEffect(() => {
     const paint = () => document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.setAttribute('content', barColor(sectionOf(path), isDark())));
@@ -40,6 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
     addEventListener('makul-tema', paint);
     return () => removeEventListener('makul-tema', paint);
   }, [path]);
+  useEffect(() => visit(full), [full]);
   const back = BACK[path];
   const count = ready && cart.length > 0 ? cart.length : 0;
   const links = (list: typeof SECTIONS, icons: boolean) =>
@@ -55,7 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="skip" href="#icerik">İçeriğe geç</a>
       <header>
         <div className="w">
-          {back && <Link className="back" href={back.href}><BackIcon size={22} />{back.name}</Link>}
+          {back && <BackLink {...back} />}
           <Link className="logo" href="/" aria-label="Makul Market, ana sayfa"><Logo /></Link>
           <nav className="navtop" aria-label="Bölümler">{links(SECTIONS, false)}</nav>
           <Link className="acc" href="/profil" aria-label="Hesabım" aria-current={path === '/profil' ? 'page' : undefined}><PersonIcon size={22} /></Link>
@@ -83,7 +85,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </footer>
       <Dock path={path} />
       <nav className="tabs" aria-label="Bölümler">{links([HOME, ...SECTIONS], true)}</nav>
-      <div className="toast" role="status">{message}</div>
+      <div className={`toast ${undo ? 'undo' : ''}`} role="status">{message}{undo && <button type="button" onClick={undo}>Geri al</button>}</div>
     </div>
   );
 }

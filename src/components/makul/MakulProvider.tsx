@@ -38,7 +38,12 @@ interface MakulContextValue {
   unloaded: number;
   retryItems: () => void;
   notify: (text: string) => void;
+  /** Sepeti ya da planı değiştirir ve kısa süre "Geri al" düğmesi gösterir */
+  undoable: (change: Partial<AppState> | ((s: AppState) => Partial<AppState>), text: string) => void;
+  /** Ürünü miktarına bakmadan sepetten çıkarır */
+  remove: (product: string) => void;
   message: string;
+  undo: (() => void) | null;
 }
 
 const MakulContext = createContext<MakulContextValue | null>(null);
@@ -85,6 +90,9 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   const [failed, setFailed] = useState(false);
   const [loads, setLoads] = useState(0);
   const [message, setMessage] = useState('');
+  const [undo, setUndo] = useState<(() => void) | null>(null);
+  const latest = useRef(state);
+  latest.current = state;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // `catalog` ve `engine` seçili bölgeyi gösterir; alt bileşenler hesaplamadan önce değişmeli
   setArea(state.area);
@@ -128,6 +136,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   const notify = useCallback((text: string) => {
     clearTimeout(timer.current);
     setMessage(text);
+    setUndo(null);
     timer.current = setTimeout(() => setMessage(''), 2600);
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -174,7 +183,31 @@ export function MakulProvider({ children }: { children: ReactNode }) {
       const mealsChanged = JSON.stringify(mealsOf(s)) !== JSON.stringify(mealsOf(next));
       return mealsChanged ? { ...next, extra: additionsOnly(next.extra) } : next;
     });
+    // Sepet yeniden değişti: eski "Geri al" artık yeni değişikliği de silerdi
+    setUndo((u) => {
+      if (u) setMessage('');
+      return null;
+    });
   }, []);
+
+  const undoable = useCallback<MakulContextValue['undoable']>(
+    (change, text) => {
+      const { meals, extra, atHome, plan, choice, picked, ticked } = latest.current;
+      update(change);
+      clearTimeout(timer.current);
+      const clear = () => {
+        setMessage('');
+        setUndo(null);
+      };
+      setMessage(text);
+      setUndo(() => () => {
+        setState((s) => ({ ...s, meals, extra, atHome, plan, choice, picked, ticked }));
+        clear();
+      });
+      timer.current = setTimeout(clear, 7000);
+    },
+    [update],
+  );
 
   const search = useCallback(
     (text: string) => {
@@ -196,6 +229,15 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   const changeCount = useCallback(
     (product: string, delta: number) => update((s) => countChange(s, product, delta)),
     [update],
+  );
+
+  const remove = useCallback(
+    (product: string) =>
+      undoable((s) => {
+        const count = engine.buildCart(mealsOf(s), s.extra, s.atHome).find((x) => x.product === product)?.count ?? 0;
+        return countChange(s, product, -count);
+      }, `${catalog.products[product].name} çıkarıldı`),
+    [undoable],
   );
 
   const choose = useCallback(
@@ -240,8 +282,8 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.area, state.picked, state.choice, loads]);
 
   const value = useMemo(
-    () => ({ state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, message, ...derived }),
-    [state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, message, derived],
+    () => ({ state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, ...derived }),
+    [state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, derived],
   );
   return <MakulContext.Provider value={value}>{children}</MakulContext.Provider>;
 }

@@ -45,10 +45,11 @@ export function AccountView() {
           className="o"
           onClick={() => {
             const text = signedIn
-              ? 'Bu cihazdaki ve hesabındaki sepetler ile plan, ayrıca bu cihazdaki alerjen seçimi silinsin mi?'
-              : 'Bu cihazdaki sepetler, plan ve alerjen seçimi silinsin mi?';
+              ? 'Bu cihazdaki ve hesabındaki sepetler ile plan, ayrıca bu cihazdaki alerjen ve tema seçimi silinsin mi?'
+              : 'Bu cihazdaki sepetler, plan, alerjen ve tema seçimi silinsin mi?';
             if (!window.confirm(text)) return;
             update(initialState());
+            setDark(false);
             notify('Bilgiler silindi');
           }}
         >
@@ -61,7 +62,12 @@ export function AccountView() {
 
 function DarkSwitch() {
   const [dark, set] = useState(false);
-  useEffect(() => set(isDark()), []);
+  useEffect(() => {
+    const read = () => set(isDark());
+    read();
+    addEventListener('makul-tema', read);
+    return () => removeEventListener('makul-tema', read);
+  }, []);
   return (
     <label className="sw">
       Koyu tema
@@ -71,7 +77,6 @@ function DarkSwitch() {
         checked={dark}
         onChange={(e) => {
           setDark(e.target.checked);
-          set(e.target.checked);
         }}
       />
     </label>

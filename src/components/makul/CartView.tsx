@@ -13,7 +13,7 @@ import { keepSize } from './ProductRow';
 import { Stepper } from './Stepper';
 
 export function CartView() {
-  const { state, ready, update, cart, meals, quotes, changeCount } = useMakul();
+  const { state, ready, update, undoable, remove, cart, meals, quotes, changeCount } = useMakul();
   if (!ready) return <Page zoneClass="wait" zone={<h1>Sepetin</h1>} />;
   const home = state.atHome.filter((p) => meals.some((m) => engine.ingredientsOf(m).some((i) => i.product === p)));
   if (!cart.length && !home.length) return <EmptyCart />;
@@ -45,7 +45,7 @@ export function CartView() {
                   <small>{m.servings} kişilik{m.own && m.own.missing.length > 0 && `. Ayrıca alman gereken: ${m.own.missing.join(', ')}`}</small>
                   <WarningText warnings={mealWarnings(engine, m, state.allergens)} unverified={Boolean(m.own)} />
                 </div>
-                <button type="button" className="t" aria-label={`${engine.dishOf(m).name} yemeğini çıkar`} onClick={() => update((s) => ({ meals: s.meals.filter((_, j) => j !== i) }))}>
+                <button type="button" className="t" aria-label={`${engine.dishOf(m).name} yemeğini çıkar`} onClick={() => undoable((s) => ({ meals: s.meals.filter((_, j) => j !== i) }), `${engine.dishOf(m).name} çıkarıldı`)}>
                   Çıkar
                 </button>
               </li>
@@ -55,7 +55,7 @@ export function CartView() {
                 <div className="nm">Haftalık plan<small>{engine.planMeals(state.plan).length} yemek, {state.plan.servings} kişi</small></div>
                 <span className="pair">
                   <Link className="t" href="/plan">Düzenle</Link>
-                  <button type="button" className="t" aria-label="Haftalık planı çıkar" onClick={() => update((s) => ({ plan: { ...s.plan, inCart: false } }))}>Çıkar</button>
+                  <button type="button" className="t" aria-label="Haftalık planı çıkar" onClick={() => undoable((s) => ({ plan: { ...s.plan, inCart: false } }), 'Haftalık plan sepetten çıkarıldı')}>Çıkar</button>
                 </span>
               </li>
             )}
@@ -78,7 +78,10 @@ export function CartView() {
                       <small>{x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>
                       <ProductWarning id={p.id} />
                     </div>
-                    <Stepper label={p.name} value={formatCount(catalog, p.id, x.count)} onChange={(d) => changeCount(p.id, d)} />
+                    <span className="pair">
+                      <button type="button" className="t" aria-label={`${p.name} ürününü çıkar`} onClick={() => remove(p.id)}>Çıkar</button>
+                      <Stepper label={p.name} value={formatCount(catalog, p.id, x.count)} onChange={(d) => (x.count + d <= 0 ? remove(p.id) : changeCount(p.id, d))} />
+                    </span>
                   </li>
                 );
               })}
@@ -113,8 +116,8 @@ export function CartView() {
         type="button"
         className="t"
         onClick={() => {
-          if (!window.confirm('Sepetteki yemekler ve ürünler çıkarılsın mı?')) return;
-          update((s) => ({ meals: [], extra: {}, choice: null, picked: {}, ticked: [], plan: { ...s.plan, inCart: false } }));
+          undoable((s) => ({ meals: [], extra: {}, choice: null, picked: {}, ticked: [], plan: { ...s.plan, inCart: false } }), 'Sepet boşaltıldı');
+          window.scrollTo(0, 0);
         }}
       >
         Sepeti boşalt

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { CATEGORIES, addProducts, currentArea, normalize, staples } from '@/lib/makul';
 import type { ShelfSort } from '@/lib/makul/shelf';
 import { searchShelf } from '@/lib/shelf-client';
@@ -15,11 +16,46 @@ const SORTS: [ShelfSort, string][] = [['onerilen', 'Önerilen'], ['fiyat', 'En u
 /** Reyon seçilmemişken önce bu kadar temel ürün görünür */
 const FEW = 8;
 
+/** Gelen sonuçlar. Ürüne girip geri dönen, listeyi bıraktığı yerde bulur */
+const seen = new Map<string, { ids: string[]; total: number; page: number }>();
+let allShown = false;
+
 export function ShopView() {
+  return <Suspense fallback={<Shop urlFind="" urlSort={null} />}><ShopFromUrl /></Suspense>;
+}
+
+function ShopFromUrl() {
+  const params = useSearchParams();
+  return <Shop urlFind={params.get('ara')?.slice(0, 80) ?? ''} urlSort={params.get('sirala')} />;
+}
+
+/** Arama ve sıralama adreste durur, böylece geri tuşu onları da getirir */
+function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null }) {
   const { state, ready, update } = useMakul();
-  const [find, setFind] = useState('');
-  const [sort, setSort] = useState<ShelfSort>('onerilen');
-  const [all, setAll] = useState(false);
+  const [find, setFind] = useState(urlFind);
+  const sort = SORTS.find(([id]) => id === urlSort)?.[0] ?? 'onerilen';
+  const [all, setAll] = useState(allShown);
+  const written = useRef(urlFind);
+  const write = (ara: string, sirala: ShelfSort) => {
+    written.current = ara;
+    const q = new URLSearchParams({ ...(ara && { ara }), ...(sirala !== 'onerilen' && { sirala }) }).toString();
+    try {
+      window.history.replaceState(null, '', q ? `?${q}` : location.pathname);
+    } catch {
+      // Safari çok sık adres değişimini reddeder; arama yine çalışır
+    }
+  };
+  useEffect(() => {
+    if (urlFind === written.current) return;
+    // Adres dışarıdan değişti: geri tuşu ya da menüdeki Alışveriş
+    written.current = urlFind;
+    setFind(urlFind);
+  }, [urlFind]);
+  useEffect(() => {
+    if (find.trim() === written.current) return;
+    const timer = setTimeout(() => write(find.trim(), sort), 300);
+    return () => clearTimeout(timer);
+  }, [find, sort]);
   const query = normalize(find.trim());
   const category = query ? 'hepsi' : state.category;
   const basics = staples().filter((p) => (query ? normalize(p.name).includes(query) : category === 'hepsi' || p.category === category));
@@ -31,7 +67,7 @@ export function ShopView() {
       zone={
         <>
           <h1>Alışveriş</h1>
-          <input className="sr" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Ürün ara: süt, domates, çay" aria-label="Ürün ara" autoComplete="off" />
+          <input className="sr" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Ürün ara: süt, domates, çay" aria-label="Ürün ara" autoComplete="off" maxLength={80} />
           <div className="cats" role="group" aria-label="Reyonlar">
             {([['hepsi', 'Hepsi'], ...CATEGORIES] as const).map(([id, name]) => (
               <button
@@ -40,6 +76,7 @@ export function ShopView() {
                 aria-pressed={!query && state.category === id}
                 onClick={() => {
                   setFind('');
+                  write('', sort);
                   update({ category: id });
                 }}
               >
@@ -58,26 +95,26 @@ export function ShopView() {
           <h2>Marka fark etmez</h2>
           <p className="sub">Bunlarda her marketin en ucuz markasını sayarız.</p>
           <ul className="prods">{shown.map((p) => <ProductRow key={p.id} id={p.id} />)}</ul>
-          {shown.length < basics.length && <button type="button" className="o" onClick={() => setAll(true)}>{basics.length} temel ürünün hepsini göster</button>}
+          {shown.length < basics.length && <button type="button" className="o" onClick={() => { allShown = true; setAll(true); }}>{basics.length} temel ürünün hepsini göster</button>}
         </section>
       )}
       <section>
         <h2>Bütün ürünler</h2>
         <div className="cats" role="group" aria-label="Sıralama">
-          {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => setSort(id)}>{name}</button>)}
+          {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{name}</button>)}
         </div>
         {/* Kayıtlı reyon ve bölge okunmadan arama yapılmaz, yoksa ilk sonuç hemen değişirdi */}
-        {ready && <Results key={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} />}
+        {ready && <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} />}
       </section>
     </Page>
   );
 }
 
-function Results(q: { text: string; category: (typeof CATEGORIES)[number][0] | 'hepsi'; sort: ShelfSort; area: string }) {
-  const { text, category, sort, area } = q;
-  const [page, setPage] = useState(0);
-  const [found, setFound] = useState<{ ids: string[]; total: number } | null>(null);
-  const [status, setStatus] = useState<'busy' | 'ok' | 'failed'>('busy');
+function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[number][0] | 'hepsi'; sort: ShelfSort; area: string }) {
+  const { id, text, category, sort, area } = q;
+  const [page, setPage] = useState(seen.get(id)?.page ?? 0);
+  const [found, setFound] = useState<{ ids: string[]; total: number } | null>(seen.get(id) ?? null);
+  const [status, setStatus] = useState<'busy' | 'ok' | 'failed'>(seen.has(id) ? 'ok' : 'busy');
 
   useEffect(() => {
     if (status !== 'busy') return;
@@ -87,7 +124,10 @@ function Results(q: { text: string; category: (typeof CATEGORIES)[number][0] | '
       try {
         const r = await searchShelf({ text, category, sort, area, page }, stop.signal);
         addProducts(r.products, r.markets);
-        setFound((f) => ({ ids: [...new Set([...(f?.ids ?? []), ...r.products.map((p) => p.id)])], total: r.total }));
+        const next = { ids: [...new Set([...(page ? (seen.get(id)?.ids ?? []) : []), ...r.products.map((p) => p.id)])], total: r.total };
+        if (seen.size > 30 && !seen.has(id)) seen.clear();
+        seen.set(id, { ...next, page });
+        setFound(next);
         setStatus('ok');
       } catch {
         if (!stop.signal.aborted) setStatus('failed');
@@ -97,7 +137,7 @@ function Results(q: { text: string; category: (typeof CATEGORIES)[number][0] | '
       clearTimeout(timer);
       stop.abort();
     };
-  }, [status, page, text, category, sort, area]);
+  }, [status, page, id, text, category, sort, area]);
 
   return (
     <div aria-busy={status === 'busy'}>

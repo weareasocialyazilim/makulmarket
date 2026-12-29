@@ -303,6 +303,8 @@ body { margin: 0; background: var(--bg); }
 .mm .links a { display: inline-flex; align-items: center; min-height: 44px; }
 .mm .toast { position: fixed; z-index: 9; left: 50%; bottom: 6.5rem; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .7rem 1.2rem; border-radius: 18px; font-weight: 600; font-size: .94rem; width: max-content; max-width: 90vw; text-align: center; box-shadow: 0 6px 24px #0000003d; }
 .mm .toast:empty { display: none; }
+.mm .toast.undo { display: flex; align-items: center; gap: .4rem; padding: .2rem .4rem .2rem 1.2rem; text-align: left; }
+.mm .toast button { flex: none; min-height: 44px; padding: 0 .8rem; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .22em; }
 
 @media (max-width: 760px) {
   .mm .navtop { display: none; }

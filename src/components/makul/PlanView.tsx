@@ -16,7 +16,7 @@ import { Stepper } from './Stepper';
 const lower = (p: string) => catalog.products[p].name.toLocaleLowerCase('tr');
 
 export function PlanView() {
-  const { state, update, notify, ready } = useMakul();
+  const { state, update, undoable, notify, ready } = useMakul();
   const { plan, atHome, delivery } = state;
   const [picking, setPicking] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -96,8 +96,7 @@ export function PlanView() {
               type="button"
               className="t"
               onClick={() => {
-                update((s) => ({ plan: { ...s.plan, inCart: false } }));
-                notify('Plan sepetten çıkarıldı');
+                undoable((s) => ({ plan: { ...s.plan, inCart: false } }), 'Plan sepetten çıkarıldı');
               }}
             >
               Planı sepetten çıkar
@@ -152,7 +151,7 @@ export function PlanView() {
         >
           Boş günlere uygun yemek öner
         </button>
-        <button type="button" className="t" disabled={!meals.length} onClick={() => setPlan({ days: plan.days.map(() => null), swaps: [], inCart: false })}>
+        <button type="button" className="t" disabled={!meals.length} onClick={() => undoable((s) => ({ plan: { ...s.plan, log: null, days: s.plan.days.map(() => null), swaps: [], inCart: false } }), 'Hafta boşaltıldı')}>
           Tüm haftayı boşalt
         </button>
       </div>

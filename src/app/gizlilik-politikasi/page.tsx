@@ -27,7 +27,7 @@ export default function Page() {
       {accountsEnabled && (
         <>
           <h2>Hesap açarsan</h2>
-          <p>E-posta adresin ile sepetin, son dört sepetin, haftalık planın, bütçen, evde var dediğin ürünler bölgen ve teslimat tercihlerin hesabında saklanır. Amacımız bunları bütün cihazlarında aynı göstermektir. Google ile girersen Google bize adını, e-posta adresini ve profil fotoğrafının bağlantısını iletir. Telefon numarası, adres ya da şifre istemeyiz.</p>
+          <p>E-posta adresin ile sepetin, son dört sepetin, haftalık planın, bütçen, evde var dediğin ürünler, bölgen ve teslimat tercihlerin hesabında saklanır. Amacımız bunları bütün cihazlarında aynı göstermektir. Google ile girersen Google bize adını, e-posta adresini ve profil fotoğrafının bağlantısını iletir. Telefon numarası, adres ya da şifre istemeyiz.</p>
           <p>Bu bilgiler Supabase altyapısında tutulur; sunucular ve hizmet sağlayıcı yurt dışında olabilir. Alerjen seçimin hesabına hiçbir zaman gönderilmez.</p>
           <p>Hesabım sayfasındaki “Hesabımı sil” düğmesi hesabını ve ona bağlı bütün kayıtları siler. Yedeklerdeki kopyalar, yedek süresi dolunca silinir.</p>
         </>

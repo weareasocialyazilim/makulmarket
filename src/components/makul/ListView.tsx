@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { catalog, formatCount, tl, type CartLine, unbroken } from '@/lib/makul';
 import { AllergenNotice, ProductWarning } from './Allergens';
 import { EmptyCart } from './EmptyCart';
-import { BackIcon } from './icons';
+import { BackLink } from './BackLink';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { UnpricedNote } from './PriceInfo';
@@ -60,7 +60,7 @@ export function ListView() {
     <Page
       zone={
         <>
-          <Link className="back" href="/karsilastir"><BackIcon size={22} />Marketler</Link>
+          <BackLink href="/karsilastir" name="Marketler" />
           <h1>{choice.orders.map((o) => catalog.markets[o.market].name.replace(' ', '\u00a0')).join(' ve ')} listen</h1>
           <div className="big">{tl(choice.orders.reduce((t, o) => t + o.total, 0))}</div>
           {state.delivery && <p>Teslimat ve ek ücretler dahil.</p>}

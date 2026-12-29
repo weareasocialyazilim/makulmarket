@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { catalog, engine, formatCount, fullCatalog, tl, tlRound, type MarketQuote, type SplitQuote, unbroken } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
-import { BackIcon, CheckIcon } from './icons';
+import { BackLink } from './BackLink';
+import { CheckIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { AreaPicker, UnpricedNote } from './PriceInfo';
@@ -50,7 +51,7 @@ export function CompareView() {
     <Page
       zone={
         <>
-          <Link className="back" href="/sepet"><BackIcon size={22} />Sepet</Link>
+          <BackLink href="/sepet" name="Sepet" />
           {wins ? (
             <>
               <h1>{best.rest ? 'En uygunu ikisi birlikte: ' : 'En uygunu '}{nameOf(best).replace(' ', '\u00a0')}</h1>

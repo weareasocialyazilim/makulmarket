@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { addProducts, catalog, shelfPrice, tl, unitPrice, type Product } from '@/lib/makul';
 import { isShelfFood } from '@/lib/makul/allergens';
 import { AllergenNotice, ProductWarning } from './Allergens';
-import { BackIcon } from './icons';
+import { BackLink } from './BackLink';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { AreaPicker } from './PriceInfo';
@@ -26,7 +26,7 @@ export function ProductView({ product, similar, markets }: { product: Product; s
     <Page
       zone={
         <>
-          <Link className="back" href="/alisveris"><BackIcon size={22} />Alışveriş</Link>
+          <BackLink href="/alisveris" name="Alışveriş" />
           <h1 className="prod">{keepSize(p.name)}</h1>
           {best ? <div className="big">{tl(shelfPrice(p, best.price))}</div> : <p>Bu bölgede fiyatını bilmiyoruz.</p>}
           <p>
