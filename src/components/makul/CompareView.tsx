@@ -68,7 +68,7 @@ export function CompareView() {
                   {allPriced && servings > 0 && !Object.keys(state.extra).length && `, porsiyon başı ${tlRound(best.comparable / servings)}`}
                 </p>
               )}
-              <PriceLine points={pointsOf(quotes)} />
+              <PriceLine shown points={pointsOf(quotes)} />
             </>
           ) : onlySplit ? (
             <>
@@ -165,7 +165,8 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
   return (
     <>
       <dl className="sums">
-        <div><dt>Ürünler</dt><dd>{tl(q.subtotal)}</dd></div>
+        {/* Ek ücret yoksa üstteki toplamın aynısıdır */}
+        {Math.abs(q.total - q.subtotal) > 0.005 && <div><dt>Ürünler</dt><dd>{tl(q.subtotal)}</dd></div>}
         <div><dt>Teslimat</dt><dd>{!state.delivery ? 'Mağazadan alacaksın' : noDelivery ? 'Bilinmiyor' : q.fee ? tl(q.fee) : 'Ücretsiz'}</dd></div>
         {state.delivery && q.extraFee > 0 && <div><dt>Poşet ve hizmet</dt><dd>{tl(q.extraFee)}</dd></div>}
         {q.rest && !isBad(q) && <div><dt>{catalog.markets[q.rest.market].name} siparişi</dt><dd>{tl(q.rest.total)}</dd></div>}

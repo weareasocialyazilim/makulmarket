@@ -39,7 +39,7 @@ export function ProductView({ product, similar, markets }: { product: Product; s
           <div className="row"><AddButton id={p.id} big /></div>
         </>
       }
-      side={offers.length > 2 && <PriceLine exact points={offers.map((o) => ({ name: catalog.markets[o.m].name, value: shelfPrice(p, o.price) }))} />}
+      side={offers.length > 2 && <PriceLine exact shown points={offers.map((o) => ({ name: catalog.markets[o.m].name, value: shelfPrice(p, o.price) }))} />}
     >
       <AreaPicker />
       {isShelfFood(p) && !state.allergens.length && <p className="algnote" role="note">Bu ürünün içindekiler ve alerjen bilgisi bizde yok. Etiketini kontrol et.</p>}

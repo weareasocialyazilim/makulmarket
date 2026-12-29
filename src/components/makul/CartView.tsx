@@ -39,7 +39,7 @@ export function CartView() {
       }
       side={
         <>
-          <PriceLine points={pointsOf(quotes)} />
+          <PriceLine shown points={pointsOf(quotes)} />
           {cart.length > 0 && <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>}
         </>
       }

@@ -10,7 +10,7 @@ export function DataNotice() {
   const { state } = useMakul();
   const [now, setNow] = useState(0);
   useEffect(() => setNow(Date.now()), []);
-  if (catalog.isSample) return <p className="note">Örnek veri: marketler, ürünler ve fiyatlar gerçek değil</p>;
+  if (catalog.isSample) return <p className="note">Örnek: market, ürün ve fiyatlar gerçek değil</p>;
   const dates = catalog.markets.flatMap((m) => m.pricedAt ?? []).sort();
   if (!dates.length) return null;
   // Marketlerin fiyatı ayrı günlerde gelebilir: en eskisi yazılır
