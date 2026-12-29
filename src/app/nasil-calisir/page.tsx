@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { catalog } from '@/lib/makul';
+import { Page as Frame } from '@/components/makul/Page';
 
 export const metadata: Metadata = {
   title: 'Nasıl çalışır?',
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="w page">
+    <Frame>
       <div className="prose">
         <h1>Nasıl çalışır?</h1>
         <p>Amacımız, mutfak alışverişinde makul fiyatı görmeni ve ödemeni kolaylaştırmak. Yemek söyleyerek, haftanı planlayarak ya da ürünleri tek tek ekleyerek aynı sepeti doldurursun.</p>
@@ -30,6 +31,6 @@ export default function Page() {
         <h2>Alerjen uyarıları</h2>
         <p><Link href="/profil#alerjen">Alerjenlerini seçersen</Link> içerdiğini bildiğimiz yemek ve ürünlerde uyarı çıkar. Uyarı çıkmaması “içermez” demek değildir, etiketi mutlaka kontrol et.</p>
       </div>
-    </div>
+    </Frame>
   );
 }

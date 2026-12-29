@@ -8,7 +8,9 @@ import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { AllergenNotice, WarningText } from './Allergens';
 import { DishList } from './DishList';
 import { Leftovers } from './Leftovers';
+import { PlusIcon, SwapIcon } from './icons';
 import { useMakul } from './MakulProvider';
+import { Page } from './Page';
 import { Stepper } from './Stepper';
 
 const lower = (p: string) => catalog.products[p].name.toLocaleLowerCase('tr');
@@ -36,36 +38,27 @@ export function PlanView() {
     else dialog.current?.close();
   }, [picking]);
 
-  if (!ready) return <div className="w page wait" aria-busy="true"><h1>Haftalık plan</h1></div>;
+  if (!ready) return <Page zoneClass="plan wait" zone={<div className="plantop"><h1>Haftalık plan</h1></div>} />;
 
   return (
-    <div className="w page">
-      <div className="top">
-        <div>
+    <Page
+      zoneClass={`plan ${over ? 'over' : ''}`}
+      zone={
+        <>
+        <div className="plantop">
           <h1>Haftalık plan</h1>
-          <p>Yemekleri değiştir ya da boş günleri bize bırak. Ortak malzemeler tek listede toplanır.</p>
+          <Stepper label="Kişi sayısını" value={`${plan.servings} kişi`} onChange={(d) => setPlan({ servings: clampServings(plan.servings + d) })} />
         </div>
+        <div className="big" aria-live="polite">{tlRound(total)}</div>
+        <div className="bar"><i style={{ width: `${Math.min(100, (total / plan.budget) * 100)}%` }} /></div>
         <div className="row">
           <BudgetInput value={plan.budget} onChange={(budget) => setPlan({ budget })} />
-          <div className="f">
-            Kaç kişi
-            <Stepper label="Kişi sayısını" value={`${plan.servings} kişi`} onChange={(d) => setPlan({ servings: clampServings(plan.servings + d) })} />
-          </div>
+          <b>{over ? `${tlRound(total - plan.budget)} aşıyor` : `${tlRound(plan.budget - total)} kalıyor`}</b>
         </div>
-      </div>
-
-      <section className={`sum ${over ? 'over' : ''}`} aria-live="polite">
-        <p>En uygun market toplamı{delivery && ', teslimat ve ek ücretler dahil'}</p>
-        <div className="big">{tlRound(total)}</div>
-        <div className="bar"><i style={{ width: `${Math.min(100, (total / plan.budget) * 100)}%` }} /></div>
         <p>
-          {!meals.length
-            ? 'Plan boş. Bir güne yemek ekle.'
-            : over
-              ? `Bütçeni ${tlRound(total - plan.budget)} aşıyor.`
-              : `Bütçenden ${tlRound(plan.budget - total)} kalıyor.`}
+          {!meals.length && 'Plan boş. Bir güne yemek ekle.'}
           {meals.length > 0 &&
-            `${meals.every(engine.isPriced) ? ` Kişi başı öğün ortalama ${tlRound(average(engine.costPerPerson))} ve` : ' Bazı malzemelerin fiyatını bilmediğimiz için toplam eksik. Kişi başı öğün'} yaklaşık ${Math.round(average((m) => nutritionPerPerson(engine, m).kcal) / 10) * 10} kcal.`}
+            `${meals.every(engine.isPriced) ? `Kişi başı öğün ortalama ${tlRound(average(engine.costPerPerson))} ve` : 'Bazı malzemelerin fiyatını bilmediğimiz için toplam eksik. Kişi başı öğün'} yaklaşık ${Math.round(average((m) => nutritionPerPerson(engine, m).kcal) / 10) * 10} kcal.${delivery ? ' Teslimat ve ek ücretler dahil.' : ''}`}
           {best?.status === 'below-min' && ' Bu plan tek başına hiçbir marketin minimum sepetine ulaşmıyor.'}
         </p>
         {plan.log && (
@@ -111,41 +104,37 @@ export function PlanView() {
             </button>
           )}
         </div>
-      </section>
-
+        </>
+      }
+    >
+      <p className="sub">Günlük tutarlar kişi başıdır.</p>
       <div className="days">
         {DAYS.map((day, d) => {
           const id = plan.days[d];
           const meal = id ? { recipe: id, servings: plan.servings, swaps: plan.swaps } : null;
           return (
             <div className="day" key={day}>
-              <b>{day}</b>
               <div>
-                {meal ? (
+                <small>{day}</small>
+                {meal ? recipes[meal.recipe].name : <span className="none">Boş</span>}
+                {meal && (
                   <>
-                    {recipes[meal.recipe].name}
                     <small>
-                      {engine.isPriced(meal) ? `Kişi başı ${tlRound(engine.costPerPerson(meal))}` : 'Fiyatı eksik'}, ~{nutritionPerPerson(engine, meal).kcal} kcal
+                      ~{nutritionPerPerson(engine, meal).kcal} kcal
                       {plan.swaps
                         .filter((p) => recipes[meal.recipe].ingredients[p])
                         .map((p) => `, ${lower(p)} yerine ${lower(swapTable[p].to)}`)}
                     </small>
                     <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />
                   </>
-                ) : (
-                  <span className="sub">Boş</span>
                 )}
               </div>
-              <div className="row">
-                <button type="button" className="t" onClick={() => setPicking(d)} aria-label={`${day} yemeğini ${id ? 'değiştir' : 'seç'}`}>
-                  {id ? 'Değiştir' : 'Yemek seç'}
-                </button>
-                {id && (
-                  <button type="button" className="t" aria-label={`${day} gününü boşalt`} onClick={() => setPlan({ days: plan.days.map((x, i) => (i === d ? null : x)) })}>
-                    Boşalt
-                  </button>
-                )}
-              </div>
+              {meal && (
+                <span className={`pr ${engine.isPriced(meal) ? '' : 'none'}`}>{engine.isPriced(meal) ? tlRound(engine.costPerPerson(meal)) : 'Fiyatı eksik'}</span>
+              )}
+              <button type="button" className="ib" onClick={() => setPicking(d)} aria-label={`${day} yemeğini ${id ? 'değiştir' : 'seç'}`}>
+                {id ? <SwapIcon /> : <PlusIcon />}
+              </button>
             </div>
           );
         })}
@@ -200,7 +189,21 @@ export function PlanView() {
               <h2 className="g" id="gun">{DAYS[picking]} için yemek seç</h2>
               <button type="button" className="o" onClick={() => setPicking(null)}>Kapat</button>
             </div>
-            <p className="sub">Tutarlar kişi başıdır.</p>
+            <div className="row">
+              <p className="sub g">Tutarlar kişi başıdır.</p>
+              {plan.days[picking] && (
+                <button
+                  type="button"
+                  className="o"
+                  onClick={() => {
+                    setPlan({ days: plan.days.map((x, i) => (i === picking ? null : x)) });
+                    setPicking(null);
+                  }}
+                >
+                  {DAYS[picking]} gününü boşalt
+                </button>
+              )}
+            </div>
             {(['home', 'world'] as const).map((group) => (
               <div key={group}>
                 <h3 className="gap">{group === 'home' ? 'Ev yemekleri' : 'Dünya mutfağından'}</h3>
@@ -217,7 +220,7 @@ export function PlanView() {
           </>
         )}
       </dialog>
-    </div>
+    </Page>
   );
 }
 
@@ -246,8 +249,8 @@ function BudgetInput({ value, onChange }: { value: number; onChange: (n: number)
     setText(String(n > 0 ? n : value));
   };
   return (
-    <label className="f">
-      Haftalık bütçe (TL)
+    <label className="budget">
+      Bütçen
       <input
         inputMode="numeric"
         autoComplete="off"
@@ -256,6 +259,7 @@ function BudgetInput({ value, onChange }: { value: number; onChange: (n: number)
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && commit()}
       />
+      TL
     </label>
   );
 }

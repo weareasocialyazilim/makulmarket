@@ -23,6 +23,8 @@ interface MakulContextValue {
   quoteOptions: { delivery: boolean; picked: Record<number, number> };
   changeCount: (product: string, delta: number) => void;
   search: (text: string) => boolean;
+  /** Listeden seçilen yemeği malzemeleriyle açar */
+  draftDish: (recipe: string) => void;
   /** Marketi seçer ve sepeti geçmişe yazar */
   choose: (choice: string) => void;
   /** Geçmiş bir sepeti şimdikinin yerine koyar */
@@ -129,6 +131,11 @@ export function MakulProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const draftDish = useCallback(
+    (recipe: string) => update((s) => ({ query: '', draft: [{ recipe, servings: s.servings, swaps: [] }] })),
+    [update],
+  );
+
   const changeCount = useCallback(
     (product: string, delta: number) => update((s) => countChange(s, product, delta)),
     [update],
@@ -173,8 +180,8 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.picked, state.choice]);
 
   const value = useMemo(
-    () => ({ state, ready, update, changeCount, search, choose, bringBack, notify, message, ...derived }),
-    [state, ready, update, changeCount, search, choose, bringBack, notify, message, derived],
+    () => ({ state, ready, update, changeCount, search, draftDish, choose, bringBack, notify, message, ...derived }),
+    [state, ready, update, changeCount, search, draftDish, choose, bringBack, notify, message, derived],
   );
   return <MakulContext.Provider value={value}>{children}</MakulContext.Provider>;
 }

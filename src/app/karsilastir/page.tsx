@@ -1,6 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { CompareView } from '@/components/makul/CompareView';
+import { themeColor } from '@/lib/sections';
 
+export const viewport: Viewport = { themeColor: themeColor('buz') };
 export const metadata: Metadata = {
   title: 'Marketleri karşılaştır',
   description: 'Sepetinin toplamını teslimat ücreti, minimum sepet ve ek ücretlerle birlikte karşılaştır.',

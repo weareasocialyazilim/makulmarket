@@ -11,6 +11,7 @@ import { AskForm } from './AskForm';
 import { DishList, type DishSort } from './DishList';
 import { useMakul } from './MakulProvider';
 import { NutritionLine } from './NutritionLine';
+import { Page } from './Page';
 import { OwnDishEditor } from './OwnDishEditor';
 import { Stepper } from './Stepper';
 
@@ -22,23 +23,18 @@ const asDishName = (x: string) => {
 };
 
 export function DishView({ aiEnabled }: { aiEnabled: boolean }) {
-  const { state, update, ready } = useMakul();
+  const { state, ready, draftDish } = useMakul();
   const [sort, setSort] = useState<DishSort>('cost');
   const found = engine.parseDishes(state.query).recipes.length > 0;
   const unknown = engine.unknownDishes(state.query);
   const missing = (unknown.length || found ? unknown : [state.query].filter(Boolean)).map((x) => `“${x}”`).join(', ');
   const own = unknown.map(asDishName).filter((x): x is string => x !== null);
   const pick = (recipe: string) => {
-    update((s) => ({ query: '', draft: [{ recipe, servings: s.servings, swaps: [] }] }));
+    draftDish(recipe);
     window.scrollTo(0, 0);
   };
   return (
-      <div className="w page">
-        <div className="hero">
-          <h1>Ne yemek istiyorsun?</h1>
-          <AskForm />
-        </div>
-        <div className="gap" />
+      <Page zone={<><h1>Ne yemek istiyorsun?</h1><AskForm /></>}>
         {ready && missing && (
           <div className="say" role="alert">
             <b>{missing} listemizde henüz yok.</b>
@@ -62,7 +58,7 @@ export function DishView({ aiEnabled }: { aiEnabled: boolean }) {
         <DishList group="home" sort={sort} onPick={pick} />
         <h2 className="gap">Dünya mutfağından</h2>
         <DishList group="world" sort={sort} onPick={pick} />
-      </div>
+      </Page>
   );
 }
 
@@ -78,11 +74,7 @@ function Dish({ meal, index }: { meal: Meal; index: number }) {
   return (
     <section className="dish">
       <div className="row">
-        <div className="g">
-          <h2>{recipe.name}</h2>
-          <p className="sub">Kişi başı yaklaşık <b className="num">{tlRound(engine.costPerPerson(meal))}</b>{!engine.isPriced(meal) && ', fiyatı bilinmeyen malzemeler hariç'}</p>
-          <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />
-        </div>
+        <h2 className="g">{recipe.name}</h2>
         <Stepper
           label="Kişi sayısını"
           value={`${meal.servings} kişi`}
@@ -92,6 +84,11 @@ function Dish({ meal, index }: { meal: Meal; index: number }) {
           }}
         />
       </div>
+      <p className="cost">
+        <span className="pr hot">{tlRound(engine.costPerPerson(meal))}</span>
+        <span className="sub">kişi başı yaklaşık{!engine.isPriced(meal) && ', fiyatı bilinmeyen malzemeler hariç'}</span>
+      </p>
+      <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />
       <NutritionLine value={nutritionPerPerson(engine, meal)} />
       <p className="sub">Evde olanları işaretle, sepete girmesin.</p>
       <ul className="li">

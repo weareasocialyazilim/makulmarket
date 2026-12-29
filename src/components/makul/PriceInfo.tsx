@@ -8,7 +8,7 @@ import { isStale } from '@/lib/makul/price-feed';
 export function DataNotice() {
   const [stale, setStale] = useState(false);
   useEffect(() => setStale(Boolean(catalog.pricedAt && isStale(catalog.pricedAt))), []);
-  if (catalog.isSample) return <p className="note">Örnek veriler: marketler, fiyatlar ve teslimat kuralları gerçek değildir.</p>;
+  if (catalog.isSample) return <p className="note">Örnek veri: marketler ve fiyatlar gerçek değil</p>;
   if (!catalog.pricedAt) return null;
   const date = new Date(catalog.pricedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
   return (

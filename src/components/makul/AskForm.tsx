@@ -2,9 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { MicIcon, UpIcon } from './icons';
 import { useMakul } from './MakulProvider';
 
-const EXAMPLES = ['4 kişilik karnıyarık ve pilav', '6 kişilik kuru fasulye'];
+/** [düğmede yazan, aranan] */
+const EXAMPLES = [['Karnıyarık ve pilav', '4 kişilik karnıyarık ve pilav'], ['6 kişilik fasulye', '6 kişilik kuru fasulye']];
 
 interface Recognition {
   lang: string;
@@ -85,7 +87,6 @@ export function AskForm() {
           go(text);
         }}
       >
-        <div className="field">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -97,21 +98,16 @@ export function AskForm() {
         />
         {canListen && (
           <button type="button" className={`mic ${listening ? 'on' : ''}`} onClick={listen} aria-label={listening ? 'Dinlemeyi bitir' : 'Sesle söyle'}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-              <rect x="9" y="2.5" width="6" height="11.5" rx="3" />
-              <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3" />
-            </svg>
+            <MicIcon size={23} />
           </button>
         )}
-        </div>
-        <button type="submit" className="b go">Malzemeleri çıkar</button>
+        <button type="submit" className="go" aria-label="Malzemeleri çıkar"><UpIcon size={22} /></button>
       </form>
-      <p className="hint">
-        {canListen ? 'Yaz ya da mikrofona söyle.' : 'Telefonda klavyenin mikrofonuyla da söyleyebilirsin.'} Dene:
-        {EXAMPLES.map((x) => (
-          <button type="button" key={x} onClick={() => go(x)}>{x.replace('4 kişilik ', '')}</button>
+      <div className="hint">
+        {EXAMPLES.map(([label, query]) => (
+          <button type="button" key={label} onClick={() => go(query)}>{label}</button>
         ))}
-      </p>
+      </div>
     </>
   );
 }

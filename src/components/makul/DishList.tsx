@@ -15,21 +15,21 @@ export type DishSort = 'cost' | 'protein';
 const proteinPer100 = (d: (typeof DISHES)[number]) => (d.protein / d.cost) * 100;
 const BY_PROTEIN = [...DISHES].sort((a, b) => Number(b.priced) - Number(a.priced) || proteinPer100(b) - proteinPer100(a));
 
-export function DishList({ onPick, mainOnly, group, sort = 'cost' }: { onPick: (id: string) => void; mainOnly?: boolean; group: 'home' | 'world'; sort?: DishSort }) {
+export function DishList({ onPick, mainOnly, group, limit, sort = 'cost' }: { limit?: number; onPick: (id: string) => void; mainOnly?: boolean; group: 'home' | 'world'; sort?: DishSort }) {
   const { state } = useMakul();
   return (
-    <div className="picks">
-      {(sort === 'protein' ? BY_PROTEIN : DISHES).filter((d) => d.recipe.suggest === (group === 'home') && (!mainOnly || d.recipe.main)).map((d) => (
+    <div className={`picks ${limit ? 'few' : ''}`}>
+      {(sort === 'protein' ? BY_PROTEIN : DISHES).filter((d) => d.recipe.suggest === (group === 'home') && (!mainOnly || d.recipe.main)).slice(0, limit).map((d) => (
         <button type="button" className="pick" key={d.recipe.id} onClick={() => onPick(d.recipe.id)}>
           <span>
             <b>{d.recipe.name}</b>
             <small>
-              ~{d.kcal} kcal, {d.protein} g protein
+              {limit ? `Kişi başı, yaklaşık ${d.kcal} kcal` : `~${d.kcal} kcal, ${d.protein} g protein`}
               {sort === 'protein' && d.priced && <><br />100 TL’ye {Math.round(proteinPer100(d))} g protein</>}
             </small>
             <WarningText warnings={mealWarnings(engine, d.meal, state.allergens)} />
           </span>
-          <span className="num">{d.priced ? tlRound(d.cost) : 'Fiyatı eksik'}</span>
+          <span className={`pr ${d.priced ? 'hot' : 'none'}`}>{d.priced ? tlRound(d.cost) : 'Fiyatı eksik'}</span>
         </button>
       ))}
     </div>

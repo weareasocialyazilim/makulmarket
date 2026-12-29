@@ -1,5 +1,6 @@
 'use client';
 
+import { Page as Frame } from '@/components/makul/Page';
 import { useState } from 'react';
 import { AddressesView } from '@/components/app/profile/AddressesView';
 import { LoginForm } from '@/components/auth/LoginForm';
@@ -15,7 +16,7 @@ import { useMakul } from './MakulProvider';
 export function AccountView() {
   const { update, notify } = useMakul();
   return (
-    <div className="w page">
+    <Frame>
       <h1>Hesabım</h1>
       <AllergenPicker />
       <section>
@@ -44,7 +45,7 @@ export function AccountView() {
           Hepsini sil
         </button>
       </section>
-    </div>
+    </Frame>
   );
 }
 

@@ -8,14 +8,14 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f5f1f8',
-    theme_color: '#f5f1f8',
+    background_color: '#ffffff',
+    theme_color: '#c5351d',
     lang: 'tr',
     categories: ['shopping', 'food', 'lifestyle'],
     icons: [
       {
         src: '/icon.png',
-        sizes: '1024x1024',
+        sizes: '512x512',
         type: 'image/png',
       },
       {

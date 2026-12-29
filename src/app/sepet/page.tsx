@@ -1,6 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { CartView } from '@/components/makul/CartView';
+import { themeColor } from '@/lib/sections';
 
+export const viewport: Viewport = { themeColor: themeColor('buz') };
 export const metadata: Metadata = {
   title: 'Sepetin',
   description: 'Yemeklerden, haftalık plandan ve tek tek eklediğin ürünlerden oluşan ortak sepetin.',

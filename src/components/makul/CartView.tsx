@@ -1,37 +1,39 @@
 'use client';
 
 import Link from 'next/link';
-import { catalog, engine, formatCount } from '@/lib/makul';
+import { catalog, engine, formatCount, tl, tlRound } from '@/lib/makul';
 import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, WarningText } from './Allergens';
 import { CATEGORIES } from './categories';
 import { EmptyCart } from './EmptyCart';
 import { Leftovers } from './Leftovers';
 import { useMakul } from './MakulProvider';
+import { Page } from './Page';
 import { PastBaskets } from './PastBaskets';
 import { Stepper } from './Stepper';
 
 export function CartView() {
-  const { state, ready, update, cart, meals, changeCount } = useMakul();
-  if (!ready) return <div className="w page wait" aria-busy="true"><h1>Sepetin</h1></div>;
+  const { state, ready, update, cart, meals, quotes, changeCount } = useMakul();
+  if (!ready) return <Page zoneClass="wait" zone={<h1>Sepetin</h1>} />;
   const home = state.atHome.filter((p) => meals.some((m) => engine.ingredientsOf(m).some((i) => i.product === p)));
   if (!cart.length && !home.length) return <EmptyCart />;
 
+  const best = quotes[0];
   return (
-    <div className="w page">
-      <div className="top">
-        <h1>Sepetin</h1>
-        <button
-          type="button"
-          className="t"
-          onClick={() => {
-            if (!window.confirm('Sepetteki yemekler ve ürünler çıkarılsın mı?')) return;
-            update((s) => ({ meals: [], extra: {}, choice: null, picked: {}, ticked: [], plan: { ...s.plan, inCart: false } }));
-          }}
-        >
-          Sepeti boşalt
-        </button>
-      </div>
+    <Page
+      zone={
+        <>
+          <h1>Sepetin</h1>
+          {best && best.status === 'ok' && <div className="big">{tl(best.comparable)}</div>}
+          <p>
+            {cart.length} ürün.{' '}
+            {best?.status === 'ok' && `En uygunu ${best.info.name}${state.delivery ? ', teslimat ve ek ücretler dahil' : ''}.`}
+            {best?.status === 'below-min' && best.delivery && `En yakın marketin minimum sepetine ${tlRound(best.delivery.short)} kaldı.`}
+          </p>
+          {cart.length > 0 && <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>}
+        </>
+      }
+    >
       {meals.length > 0 && (
         <section>
           <h2>Yemekler</h2>
@@ -105,6 +107,16 @@ export function CartView() {
         </section>
       )}
       <PastBaskets />
-    </div>
+      <button
+        type="button"
+        className="t"
+        onClick={() => {
+          if (!window.confirm('Sepetteki yemekler ve ürünler çıkarılsın mı?')) return;
+          update((s) => ({ meals: [], extra: {}, choice: null, picked: {}, ticked: [], plan: { ...s.plan, inCart: false } }));
+        }}
+      >
+        Sepeti boşalt
+      </button>
+    </Page>
   );
 }

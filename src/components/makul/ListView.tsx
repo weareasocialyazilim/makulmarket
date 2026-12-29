@@ -6,7 +6,9 @@ import { catalog, formatCount, tl, type CartLine } from '@/lib/makul';
 import { productWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, WarningText } from './Allergens';
 import { EmptyCart } from './EmptyCart';
+import { BackIcon } from './icons';
 import { useMakul } from './MakulProvider';
+import { Page } from './Page';
 import { UnpricedNote } from './PriceInfo';
 
 const label = (x: CartLine) => `${catalog.products[x.product].name}: ${formatCount(catalog, x.product, x.count)}`;
@@ -16,15 +18,19 @@ export function ListView() {
   const [canShare, setCanShare] = useState(false);
   useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
 
-  if (!ready) return <div className="w page wait" aria-busy="true"><h1>Listen</h1></div>;
+  if (!ready) return <Page zoneClass="wait" zone={<h1>Listen</h1>} />;
   if (!cart.length) return <EmptyCart />;
   if (!choice) {
     return (
-      <div className="w page">
-        <h1>Önce bir market seç</h1>
-        <p className="sub">Sepetin değiştiyse seçtiğin market artık uygun olmayabilir.</p>
-        <div className="row acts"><Link className="b" href="/karsilastir">Marketleri karşılaştır</Link></div>
-      </div>
+      <Page
+        zone={
+          <>
+            <h1>Önce bir market seç</h1>
+            <p>Sepetin değiştiyse seçtiğin market artık uygun olmayabilir.</p>
+            <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>
+          </>
+        }
+      />
     );
   }
 
@@ -52,9 +58,20 @@ export function ListView() {
   };
 
   return (
-    <div className="w page">
-      <Link className="back" href="/karsilastir">Marketlere dön</Link>
-      <h1>{choice.orders.map((o) => catalog.markets[o.market].name).join(' ve ')} listen</h1>
+    <Page
+      zone={
+        <>
+          <Link className="back" href="/karsilastir"><BackIcon size={22} />Marketler</Link>
+          <h1>{choice.orders.map((o) => catalog.markets[o.market].name.replace(' ', '\u00a0')).join(' ve ')} listen</h1>
+          <div className="big">{tl(choice.orders.reduce((t, o) => t + o.total, 0))}</div>
+          {state.delivery && <p>Teslimat ve ek ücretler dahil.</p>}
+          <div className="row">
+            {canShare && <button type="button" className="b" onClick={share}>Listeyi paylaş</button>}
+            <button type="button" className={canShare ? 'o' : 'b'} onClick={copy}>Listeyi kopyala</button>
+          </div>
+        </>
+      }
+    >
       <div className="say">
         <b>Sipariş verilmedi, ödeme alınmadı.</b>
         <p>
@@ -63,14 +80,6 @@ export function ListView() {
             : 'Ürünleri seçtiğin marketin sitesinde sepete kendin eklersin.'}{' '}
           Teslimat saatini, minimum sepeti ve son ücreti market belirler.
         </p>
-      </div>
-      <div className="row">
-        <p className="g">
-          Toplam <b className="num">{tl(choice.orders.reduce((t, o) => t + o.total, 0))}</b>
-          {state.delivery && ', teslimat ve ek ücretler dahil'}
-        </p>
-        {canShare && <button type="button" className="b" onClick={share}>Listeyi paylaş</button>}
-        <button type="button" className={canShare ? 'o' : 'b'} onClick={copy}>Listeyi kopyala</button>
       </div>
       <UnpricedNote cart={cart} />
       <AllergenNotice />
@@ -122,6 +131,6 @@ export function ListView() {
           <p className="sub">{choice.left.map(label).join(', ')}. Bu markette yok ve başka markette tek başına minimum sepete ulaşmıyor.</p>
         </section>
       )}
-    </div>
+    </Page>
   );
 }

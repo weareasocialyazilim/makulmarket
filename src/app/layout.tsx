@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/gabarito';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/figtree';
 import './globals.css';
 import './makul.css';
 import { MakulProvider } from '@/components/makul/MakulProvider';
 import { Shell } from '@/components/makul/Shell';
 import { catalog } from '@/lib/makul';
+import { themeColor } from '@/lib/sections';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.makulmarket.com'),
@@ -40,34 +42,22 @@ export const metadata: Metadata = {
     title: 'Makul Market: Yemeğini planla, sepetini makul fiyata getir',
     description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
     siteName: 'Makul Market',
-    images: [
-      {
-        url: '/opengraph-image',
-        width: 1200,
-        height: 630,
-        alt: 'Makul Market: Yemeğini planla, sepetini makul fiyata getir',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Makul Market: Yemeğini planla, sepetini makul fiyata getir',
     description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
-    images: ['/twitter-image'],
   },
   // Ana Ekrana eklenince uygulama gibi açılır
   appleWebApp: { capable: true, title: 'Makul Market', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
   icons: {
-    icon: [{ url: '/icon.png' }, { url: '/brand-logo.png' }],
+    icon: [{ url: '/icon.png' }],
     apple: [{ url: '/apple-icon.png' }],
   },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: [
-  { media: '(prefers-color-scheme: light)', color: '#f5f1f8' },
-  { media: '(prefers-color-scheme: dark)', color: '#110817' },
-] };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: themeColor() };
 
 // Sitenin önceki sürümünün bıraktığı service worker ve önbellekleri temizler
 const CLEAR_LEGACY_CACHE = `addEventListener('load',function(){
