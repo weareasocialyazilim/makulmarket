@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { AllergenNotice } from '@/components/makul/Allergens';
 import { Crumbs } from '@/components/makul/Crumbs';
-import { DishCost, DishWarnings, IngredientWarning, OpenDish } from '@/components/makul/DishActions';
+import { DishCost, DishIngredients, DishWarnings, OpenDish } from '@/components/makul/DishActions';
 import { NutritionLine } from '@/components/makul/NutritionLine';
 import { Page as Frame } from '@/components/makul/Page';
 import { RecipeRows } from '@/components/makul/RecipeRows';
@@ -64,15 +64,7 @@ export default async function Page({ params }: Props) {
       )}
       <section>
         <h2>Malzemeler</h2>
-        <p className="sub">4 kişilik. Kişi sayısını sepete eklerken değiştirebilirsin.</p>
-        <ul className="li">
-          {rows.map((i) => (
-            <li key={i.product}>
-              <div className="nm">{nameOf(i.product)}<IngredientWarning id={i.product} /></div>
-              <span className="num">{formatAmount(catalog, i.product, i.amount)}</span>
-            </li>
-          ))}
-        </ul>
+        <DishIngredients id={r.id} />
         {swaps.map((i) => <p className="sub" key={i.product}>{nameOf(i.product)} yerine {nameOf(swapTable[i.product].to).toLocaleLowerCase('tr')} kullanabilirsin.</p>)}
       </section>
       <section>

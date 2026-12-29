@@ -51,6 +51,8 @@ export interface IzmarLine {
   count: number;
   /** Tarifte kullanılacak miktar, g ya da ml (adetli üründe adet). null: hepsi */
   used: number | null;
+  /** Satırı getiren tarif malzemesi. Boşsa kullanıcı ekledi */
+  from?: string;
 }
 
 const perStep = (x: IzmarItem) => (x.weighed ? x.price * WEIGHED_STEP : x.price);
@@ -78,5 +80,5 @@ export const IZMAR_EXAMPLE: [string, number][] = [['TAT NOHUT 1 KG', 400], ['TAT
 export const izmarExample = (items: IzmarItem[]): IzmarLine[] =>
   IZMAR_EXAMPLE.flatMap(([name, used]) => {
     const item = items.find((x) => x.name === name);
-    return item ? [{ item, count: 1, used }] : [];
+    return item ? [{ item, count: 1, used, from: 'örnek' }] : [];
   });

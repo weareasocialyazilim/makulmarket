@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CATEGORIES, catalog, engine, formatCount, tl, tlRound } from '@/lib/makul';
+import { CATEGORIES, catalog, clampServings, engine, formatCount, tl, tlRound } from '@/lib/makul';
 import { mealWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, ProductWarning, WarningText } from './Allergens';
 import { EmptyCart } from './EmptyCart';
@@ -26,6 +26,8 @@ export function CartView() {
 
   const best = quotes[0];
   const whole = engine.bestTotal(cart, quoteOptions, quotes);
+  /** Üstteki toplamı oluşturan siparişler: her satır alınacağı marketin fiyatını gösterir */
+  const orders = whole?.split?.orders ?? (best?.status === 'ok' ? [best, ...(best.rest ? [best.rest] : [])] : []);
   return (
     <Page
       zone={
@@ -35,7 +37,7 @@ export function CartView() {
           {whole && <div className="big"><Money value={whole.total} /></div>}
           <p>
             {cart.length} ürün.{' '}
-            {best?.status === 'ok' && `En uygunu ${best.info.name}${state.delivery ? ', teslimat ve ek ücretler dahil' : ''}.`}
+            {best?.status === 'ok' && `En uygunu ${best.info.name}${best.rest ? `, orada olmayanlar ${catalog.markets[best.rest.market].name} siparişinde` : ''}${state.delivery ? ', teslimat ve ek ücretler dahil' : ''}.`}
             {whole?.split && `Hepsi tek markette yok, ${whole.split.orders.map((x) => catalog.markets[x.market].name).join(' ve ')} birlikte tamamlıyor${state.delivery ? '. Teslimat ve ek ücretler dahil' : ''}.`}
             {!whole && best?.status === 'below-min' && best.delivery && `En yakın marketin minimum sepetine ${tlRound(best.delivery.short)} kaldı.`}
           </p>
@@ -53,15 +55,22 @@ export function CartView() {
           <h2>Yemekler</h2>
           <ul className="li">
             {state.meals.map((m, i) => (
-              <li key={`${m.recipe}-${i}`}>
+              <li key={`${m.recipe}-${i}`} className="line">
                 <div className="nm">
                   {engine.dishOf(m).name}
-                  <small>{m.servings} kişilik{m.own && m.own.missing.length > 0 && `. Ayrıca alman gereken: ${m.own.missing.join(', ')}`}</small>
+                  {m.own && m.own.missing.length > 0 && <small>{`Ayrıca alman gereken: ${m.own.missing.join(', ')}`}</small>}
                   <WarningText warnings={mealWarnings(engine, m, state.allergens)} unverified={Boolean(m.own)} />
                 </div>
-                <button type="button" className="t" aria-label={`${engine.dishOf(m).name} yemeğini çıkar`} onClick={() => undoable((s) => ({ meals: s.meals.filter((_, j) => j !== i) }), `${engine.dishOf(m).name} çıkarıldı`)}>
-                  Çıkar
+                <span className="pair">
+                <button type="button" className="bin" aria-label={`${engine.dishOf(m).name} yemeğini çıkar`} onClick={() => undoable((s) => ({ meals: s.meals.filter((_, j) => j !== i) }), `${engine.dishOf(m).name} çıkarıldı`)}>
+                  <TrashIcon size={21} />
                 </button>
+                <Stepper
+                  label={`${engine.dishOf(m).name} kişi sayısını`}
+                  value={`${m.servings} kişi`}
+                  onChange={(d) => update((s) => ({ meals: s.meals.map((x, j) => (j === i ? { ...x, servings: clampServings(x.servings + d) } : x)) }))}
+                />
+                </span>
               </li>
             ))}
             {state.plan.inCart && (
@@ -85,13 +94,14 @@ export function CartView() {
             <ul className="li">
               {lines.map((x) => {
                 const p = catalog.products[x.product];
-                const price = best?.status === 'ok' ? p.prices[best.market] : null;
+                const from = orders.find((o) => o.items.some((y) => y.product === x.product));
+                const price = from ? p.prices[from.market] : null;
                 return (
                   <li key={x.product} className="line">
                     <div className="nm">
                       <Link href={`/urun/${p.id}`}>{keepSize(p.name)}</Link>
                       <small>{x.for.length > 2 ? `${x.for.length} yemek için` : x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>
-                      {price != null && <small className="num">{tl(price * x.count)}</small>}
+                      {price != null && <small className="num">{tl(price * x.count)}{orders.length > 1 && `, ${catalog.markets[from!.market].name}`}</small>}
                       <ProductWarning id={p.id} />
                     </div>
                     <span className="pair">

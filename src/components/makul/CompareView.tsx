@@ -67,7 +67,7 @@ export function CompareView() {
                 <p className="ok">
                   <CheckIcon size={19} />
                   {allPriced ? `${cart.length} ürünün hepsi var` : 'Fiyatı bilinen her ürün var'}
-                  {allPriced && servings > 0 && !Object.keys(state.extra).length && `, porsiyon başı ${tlRound(best.comparable / servings)}`}
+                  {allPriced && servings > 0 && !meals.some((m) => m.own?.missing.length) && !Object.keys(state.extra).length && `, porsiyon başı ${tlRound(best.comparable / servings)}`}
                 </p>
               )}
               <PriceLine shown points={pointsOf(quotes)} />

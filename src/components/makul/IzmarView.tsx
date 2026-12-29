@@ -23,8 +23,8 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
   const [lines, setLines] = useState<IzmarLine[]>(() => izmarExample(items));
   const staples = useMemo(() => izmarStaples(items), [items]);
   const [dish, setDish] = useState<{ id: string; servings: number } | null>(null);
-  /** Örnekten ya da seçilen yemekten gelen ürünler: yemek değişince bunlar gider, elle eklenenler kalır */
-  const [auto, setAuto] = useState(() => new Set(lines.map((l) => l.item.id)));
+  /** Bu yemekten çıkarılan malzemeler: kişi sayısı değişince geri gelmesin */
+  const [skip, setSkip] = useState<string[]>([]);
   const [find, setFind] = useState('');
   const [limit, setLimit] = useState(FIRST);
   const found = useMemo(() => searchIzmar(items, find), [items, find]);
@@ -38,26 +38,34 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
   const missing = dish ? partOf.get(dish.id)!.missing : [];
   const group = (keep: (veg: number, missing: number) => boolean) => byName.filter((r) => keep(partOf.get(r.id)!.rows.length, partOf.get(r.id)!.missing.length));
   const choose = (id: string, servings: number) => {
-    const next = izmarDish(recipes[id], servings, staples).lines;
+    const out = id === dish?.id ? skip : [];
+    const next = izmarDish(recipes[id], servings, staples).lines.filter((l) => !out.includes(l.from!));
     const ids = new Set(next.map((l) => l.item.id));
-    setLines((all) => [...next, ...all.filter((l) => !auto.has(l.item.id) && !ids.has(l.item.id))]);
-    setAuto(ids);
+    // Yemek değişince elle eklenenler kalır
+    setLines((all) => [...next, ...all.filter((l) => !l.from && !ids.has(l.item.id))]);
+    setSkip(out);
     setDish({ id, servings });
   };
   // Yemek sayfasındaki bağlantı yemeği adreste taşır
   useEffect(() => {
     const slug = new URLSearchParams(location.search).get('yemek');
     const r = byName.find((x) => x.slug === slug);
-    if (r) choose(r.id, 4);
+    if (r) choose(r.id, clampServings(Number(new URLSearchParams(location.search).get('kisi')) || 4));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const change = (item: IzmarItem, delta: 1 | -1) =>
+  const change = (item: IzmarItem, delta: 1 | -1) => {
+    const line = lines.find((l) => l.item.id === item.id);
+    if (dish && line?.from && line.count + delta <= 0) setSkip([...skip, line.from]);
+    // Çıkardığı malzemenin yerine bir ürün seçtiyse o ürün malzemenin yerini tutar
+    const back = line ? undefined : skip.find((id) => staples[id]?.some((x) => x.id === item.id));
+    if (back) setSkip(skip.filter((x) => x !== back));
     setLines((all) => {
       const has = all.some((l) => l.item.id === item.id);
-      if (!has) return delta > 0 ? [...all, { item, count: 1, used: null }] : all;
+      if (!has) return delta > 0 ? [...all, { item, count: 1, used: null, from: back }] : all;
       return all.map((l) => (l.item.id === item.id ? { ...l, count: Math.min(99, l.count + delta) } : l)).filter((l) => l.count > 0);
     });
+  };
   const use = (id: number, text: string) => {
     const n = Number(text);
     setLines((all) => all.map((l) => (l.item.id === id ? { ...l, used: text === '' || !(n >= 0) ? null : n } : l)));
@@ -69,7 +77,7 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
         <div className="w">
           <h1>{dish ? recipes[dish.id].name : 'İZMAR sepeti'}</h1>
           {lines.length > 0 && <p className="big"><Money value={totals.packs} /></p>}
-          {lines.length > 0 && <p>{missing.length || veg?.rows.length ? 'İZMAR’da bulunan ürünlerin paket tutarı' : 'Paketlerin tutarı'}. Kullanacağın miktarın karşılığı {tl(totals.used)}.</p>}
+          {lines.length > 0 && <p>{missing.length || veg?.rows.length ? 'İZMAR’da bulunan ürünlerin paket tutarı' : 'Paketlerin tutarı'}. Kullanacağın miktarın karşılığı {tl(totals.used)}{dish && lines.every((l) => l.from) && `, kişi başı ${tl(totals.used / dish.servings)}`}.</p>}
           {missing.length > 0 && (
             <p className="gapnote" role="status">
               <b>{lines.length > 0 ? 'Bu toplam eksik.' : 'Bu yemeğin fiyatı hesaplanamıyor.'}</b> Fiyatını bulamadığımız {missing.length} malzeme: {missing.map(nameOf).join(', ')}.
@@ -77,7 +85,7 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
           )}
           {veg && veg.rows.length > 0 && (
             <p className="gapnote" role="status">
-              <b>{lines.length > 0 ? 'Sebzeler bu tutarda yok.' : 'İZMAR listesinde bu yemeğin malzemesi yok.'}</b> Hal fiyatıyla yaklaşık {tl(veg.total)}: {veg.rows.map((x) => nameOf(x.id)).join(', ')}. Hal fiyatı toptandır, markette genelde daha pahalıdır.
+              <b>{lines.length > 0 ? 'Sebzeler bu tutarda yok.' : 'İZMAR listesinde bu yemeğin malzemesi yok.'}</b> Hal fiyatıyla yaklaşık {tl(veg.total)}, kişi başı {tl(veg.total / dish!.servings)}: {veg.rows.map((x) => nameOf(x.id)).join(', ')}. Hal fiyatı toptandır, markette genelde daha pahalıdır.
             </p>
           )}
           <label className="area">
@@ -113,6 +121,7 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
         <section>
           <h2>Sepet</h2>
           {dish && lines.length > 0 && <p className="sub">Miktarı en ucuza getiren paketleri seçtik. Evde olanı eksiye basarak çıkar.</p>}
+          {skip.length > 0 && <p className="sub" role="status">Çıkardıkların: {skip.map(nameOf).join(', ')}. Tutara girmiyor.</p>}
           {lines.length === 0 && <p className="sub">Sepet boş. Aşağıdan ürün ara.</p>}
           <ul className="prods">
             {lines.map((l) => {

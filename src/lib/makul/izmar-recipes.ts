@@ -112,7 +112,9 @@ export function izmarDish(recipe: Recipe, servings: number, staples: Record<stri
     }
     // Ekmek tane ile sayılır: 1,5 ekmek gerekiyorsa gramajının 1,5 katı kullanılır
     const grams = each ? need * best.item.size!.amount : need;
-    out.lines.push({ item: best.item, count: best.count, used: Math.max(1, Math.round(grams * (best.item.size!.unit === 'adet' ? 1 : 1000))) });
+    // Yarım yumurta kullanılmaz, tarif sayfasındaki gibi yukarı yuvarlanır
+    const used = best.item.size!.unit === 'adet' ? Math.ceil(grams - 1e-6) : Math.max(1, Math.round(grams * 1000));
+    out.lines.push({ item: best.item, count: best.count, used, from: id });
   }
   return out;
 }

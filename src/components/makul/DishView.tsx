@@ -90,7 +90,7 @@ function Dish({ meal, index }: { meal: Meal; index: number }) {
       </div>
       <p className="cost">
         <span className="pr hot"><Money round value={engine.costPerPerson(meal)} /></span>
-        <span className="sub">kişi başı yaklaşık{!engine.isPriced(meal) && ', fiyatı bilinmeyen malzemeler hariç'}</span>
+        <span className="sub">kişi başı yaklaşık{meal.servings > 1 && `, ${meal.servings} kişi için ${tlRound(engine.costPerPerson(meal) * meal.servings)}`}{!engine.isPriced(meal) && ', fiyatı bilinmeyen malzemeler hariç'}</span>
       </p>
       <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />
       <NutritionLine value={nutritionPerPerson(engine, meal)} />

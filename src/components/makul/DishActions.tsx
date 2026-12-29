@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { DAYS, catalog, clampServings, engine, formatAmount, recipes, tlRound } from '@/lib/makul';
 import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
@@ -11,19 +11,39 @@ import { AllergenNotice, WarningText } from './Allergens';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { Stepper } from './Stepper';
-import type { ReactNode } from 'react';
+
+/** Yemek sepetteyse sepetteki, değilse en son seçilen kişi sayısı. Sayaç ve malzeme listesi aynı sayıyı kullanır */
+function useServings(id: string) {
+  const { state } = useMakul();
+  const added = state.meals.find((m) => m.recipe === id);
+  return { added, servings: added?.servings ?? state.servings };
+}
+
+/** Yemek sayfasındaki malzemeler, seçilen kişi sayısına göre */
+export function DishIngredients({ id }: { id: string }) {
+  const { servings } = useServings(id);
+  return (
+    <>
+      <p className="sub" role="status">{servings} kişilik. Kişi sayısını değiştirince miktarlar da değişir.</p>
+      <ul className="li">
+        {engine.ingredientsOf(mealOf(id, servings)).map((i) => (
+          <li key={i.product}>
+            <div className="nm">{catalog.products[i.product].name}<IngredientWarning id={i.product} /></div>
+            <span className="num">{formatAmount(catalog, i.product, i.amount)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 export function OpenDish({ id }: { id: string }) {
-  const { draftDish, update, notify, state } = useMakul();
+  const { draftDish, update, notify } = useMakul();
   const router = useRouter();
-  const [picked, setPicked] = useState(4);
-  const added = state.meals.find((m) => m.recipe === id);
-  // Yemek sepetteyse sayaç sepettekini değiştirir
-  const servings = added?.servings ?? picked;
+  const { added, servings } = useServings(id);
   const change = (d: number) => {
     const next = clampServings(servings + d);
-    setPicked(next);
-    if (added) update((s) => ({ meals: s.meals.map((m) => (m.recipe === id ? { ...m, servings: next } : m)) }));
+    update((s) => ({ servings: next, meals: s.meals.map((m) => (m.recipe === id ? { ...m, servings: next } : m)) }));
   };
   return (
     <>
@@ -31,8 +51,8 @@ export function OpenDish({ id }: { id: string }) {
       {added
         ? <Link className="b" href="/sepet">Sepete git</Link>
         : <button type="button" className="b" onClick={() => { update((s) => ({ meals: [...s.meals, mealOf(id, servings)] })); notify(`${recipes[id].name} sepete eklendi`); }}>Sepete ekle</button>}
-      <button type="button" className="t" onClick={() => { draftDish(id); router.push('/yemek'); }}>Evde olanları işaretle</button>
-      {catalog.isSample && <Link className="t" href={`/izmar?yemek=${recipes[id].slug}`}>İZMAR fiyatıyla dene</Link>}
+      {!added && <button type="button" className="t" onClick={() => { draftDish(id); router.push('/yemek'); }}>Evde olanları işaretle</button>}
+      {catalog.isSample && <Link className="t" href={`/izmar?yemek=${recipes[id].slug}&kisi=${servings}`}>İZMAR fiyatıyla dene</Link>}
     </>
   );
 }

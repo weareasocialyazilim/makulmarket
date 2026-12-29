@@ -6,12 +6,19 @@ export const tlRound = (x: number) => `${Math.round(x).toLocaleString('tr-TR')}\
 
 const number = (x: number) => x.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
 
-/** Tarifteki miktar: 300 g, 1,2 kg, 40 ml, 2 adet */
+/** Bölünerek kullanılan ürünler çeyreğe yuvarlanır: "yarım demet", "1,5 baş" */
+const QUARTERS: Record<number, string> = { 0.25: 'çeyrek', 0.5: 'yarım' };
+
+/** Tarifteki miktar: 300 g, 1,2 kg, 40 ml, 2 adet, yarım demet */
 export function formatAmount(catalog: Catalog, product: string, amount: number) {
   const { unit } = catalog.products[product];
   if (unit === 'kg' && amount < 1) return `${Math.max(1, Math.round(amount * 1000))} g`;
   if (unit === 'L' && amount < 1) return `${Math.max(1, Math.round(amount * 1000))} ml`;
   if (unit === 'kg' || unit === 'L') return `${number(amount)} ${unit}`;
+  if (unit === 'demet' || unit === 'baş' || product === 'ekmek') {
+    const quarters = Math.ceil(amount * 4 - 1e-6) / 4;
+    return `${QUARTERS[quarters] ?? number(quarters)} ${unit}`;
+  }
   return `${number(Math.ceil(amount - 1e-6))} ${unit}`;
 }
 
