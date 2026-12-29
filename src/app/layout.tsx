@@ -3,6 +3,7 @@ import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/figtree';
 import './globals.css';
 import './makul.css';
+import { AccountProvider } from '@/components/makul/AccountProvider';
 import { MakulProvider } from '@/components/makul/MakulProvider';
 import { Shell } from '@/components/makul/Shell';
 import { catalog } from '@/lib/makul';
@@ -70,7 +71,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <script dangerouslySetInnerHTML={{ __html: CLEAR_LEGACY_CACHE }} />
         <MakulProvider>
-          <Shell>{children}</Shell>
+          <AccountProvider>
+            <Shell>{children}</Shell>
+          </AccountProvider>
         </MakulProvider>
       </body>
     </html>

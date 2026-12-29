@@ -1,91 +1,178 @@
 'use client';
 
-import { Page as Frame } from '@/components/makul/Page';
-import { useState } from 'react';
-import { AddressesView } from '@/components/app/profile/AddressesView';
-import { LoginForm } from '@/components/auth/LoginForm';
-import { SignUpForm } from '@/components/auth/SignUpForm';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Toaster } from '@/components/ui/toaster';
-import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
 import { initialState } from '@/lib/makul/state';
+import { useAccount } from './AccountProvider';
 import { AllergenPicker } from './Allergens';
+import { GoogleIcon } from './icons';
 import { useMakul } from './MakulProvider';
+import { Page } from './Page';
 
 export function AccountView() {
   const { update, notify } = useMakul();
+  const account = useAccount();
+  const signedIn = account?.status === 'in';
   return (
-    <Frame>
+    <Page>
       <h1>Hesabım</h1>
-      <AllergenPicker />
       <section>
-        <h2>Giriş ve adresler</h2>
-        {isSupabaseConfigured ? (
-          <AuthProvider>
-            <Account />
-            <Toaster />
-          </AuthProvider>
-        ) : (
+        <h2>Üyelik</h2>
+        {!account ? (
           <p className="sub">Hesap açma henüz kapalı. Sepet, plan ve karşılaştırma için hesaba gerek yok.</p>
+        ) : account.status === 'loading' ? (
+          <p className="sub" role="status">Yükleniyor</p>
+        ) : signedIn ? (
+          <SignedIn />
+        ) : (
+          <SignIn />
         )}
       </section>
+      <AllergenPicker />
       <section>
         <h2>Bu cihazdaki bilgiler</h2>
-        <p className="sub">Sepetin, son sepetlerin, haftalık planın, evde var dediklerin ve alerjen seçimin yalnızca bu tarayıcıda saklanır.</p>
+        <p className="sub">
+          {signedIn
+            ? 'Sepetin, son sepetlerin, haftalık planın ve evde var dediklerin hesabınla eşitlenir. Alerjen seçimin yalnızca bu tarayıcıda kalır.'
+            : 'Sepetin, son sepetlerin, haftalık planın, evde var dediklerin ve alerjen seçimin yalnızca bu tarayıcıda saklanır.'}
+        </p>
         <button
           type="button"
           className="o"
           onClick={() => {
-            if (!window.confirm('Bu cihazdaki sepetler, plan ve alerjen seçimi silinsin mi?')) return;
+            const text = signedIn
+              ? 'Bu cihazdaki ve hesabındaki sepetler ile plan, ayrıca bu cihazdaki alerjen seçimi silinsin mi?'
+              : 'Bu cihazdaki sepetler, plan ve alerjen seçimi silinsin mi?';
+            if (!window.confirm(text)) return;
             update(initialState());
-            notify('Bu cihazdaki bilgiler silindi');
+            notify('Bilgiler silindi');
           }}
         >
           Hepsini sil
         </button>
       </section>
-    </Frame>
+    </Page>
   );
 }
 
-function Account() {
-  const { user, userProfile, isProfileLoading, pendingVerificationEmail, signOut, addresses, addAddress, deleteAddress } = useAuth();
-  const [showAddresses, setShowAddresses] = useState(false);
+function SignIn() {
+  const account = useAccount()!;
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
-  if (!user) {
-    return (
-      <div className="account">
-        {pendingVerificationEmail && (
-          <p className="say">Doğrulama e-postasını {pendingVerificationEmail} adresine gönderdik. Onayladıktan sonra giriş yapabilirsin.</p>
-        )}
-        <Tabs defaultValue="login">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">Giriş yap</TabsTrigger>
-            <TabsTrigger value="signup">Hesap oluştur</TabsTrigger>
-          </TabsList>
-          <TabsContent value="login"><LoginForm /></TabsContent>
-          <TabsContent value="signup"><SignUpForm /></TabsContent>
-        </Tabs>
-      </div>
-    );
-  }
-  if (showAddresses) {
-    return (
-      <div className="account">
-        <AddressesView onBack={() => setShowAddresses(false)} addresses={addresses} onAdd={addAddress} onDelete={deleteAddress} />
-      </div>
-    );
-  }
+  const run = async (work: () => Promise<string>) => {
+    setBusy(true);
+    setError('');
+    const problem = await work();
+    setBusy(false);
+    setError(problem);
+    return !problem;
+  };
+  const send = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (await run(() => account.sendCode(email.trim()))) { setSent(true); setCode(''); }
+  };
+  const verify = (e: FormEvent) => {
+    e.preventDefault();
+    run(() => account.verifyCode(email.trim(), code));
+  };
+
   return (
     <>
-      <p>
-        {userProfile ? `${userProfile.first_name ?? ''} ${userProfile.last_name ?? ''}`.trim() : isProfileLoading ? 'Yükleniyor' : 'Profil bilgisi alınamadı'}
-        <small>{user.email}</small>
-      </p>
+      <p className="sub">Hesap zorunlu değil. Açarsan sepetin ve planın telefonunda ve bilgisayarında aynı olur. Şifre yok, e-postana kod gelir.</p>
+      <div className="account">
+        {sent ? (
+          <form className="account" onSubmit={verify}>
+            <p role="status"><b>{email.trim()}</b> adresine giriş kodu gönderdik. Gelmediyse istenmeyen klasörüne de bak.</p>
+            <label className="f code">
+              E-postadaki kod
+              <input
+                key="code" required autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" maxLength={10}
+                title="Kod en az 6 rakamdır" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              />
+            </label>
+            {error && <p className="miss" role="alert">{error}</p>}
+            <button type="submit" className="b" disabled={busy}>Giriş yap</button>
+            <div className="row">
+              <button type="button" className="t" disabled={busy} onClick={() => send()}>Yeni kod gönder</button>
+              <button type="button" className="t" disabled={busy} onClick={() => { setSent(false); setError(''); }}>E-postayı değiştir</button>
+            </div>
+          </form>
+        ) : (
+          <>
+            {account.google && (
+              <button type="button" className="o google" disabled={busy} onClick={() => run(account.signInWithGoogle)}>
+                <GoogleIcon />Google ile devam et
+              </button>
+            )}
+            <form className="account" onSubmit={send}>
+              <label className="f">
+                E-posta
+                <input key="email" type="email" required autoComplete="email" inputMode="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
+              </label>
+              {error && <p className="miss" role="alert">{error}</p>}
+              <button type="submit" className="b" disabled={busy}>Kod gönder</button>
+            </form>
+            <small>
+              Hesap açarak <Link className="t" href="/uyelik-sozlesmesi">kullanım koşullarını</Link> kabul edersin. Bilgilerini nasıl
+              sakladığımız <Link className="t" href="/gizlilik-politikasi">gizlilik metninde</Link> yazıyor.
+            </small>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+const SYNC_TEXT = {
+  waiting: 'Hesabınla eşitleniyor',
+  saved: 'Sepetin ve planın hesabında kayıtlı',
+  failed: 'Hesabınla eşitlenemedi. Değişikliklerin bu cihazda duruyor.',
+  ask: '',
+};
+
+function SignedIn() {
+  const account = useAccount()!;
+  const { notify } = useMakul();
+  const [busy, setBusy] = useState(false);
+  const run = async (work: () => Promise<string>, done: string) => {
+    setBusy(true);
+    const problem = await work();
+    setBusy(false);
+    notify(problem || done);
+  };
+  return (
+    <>
+      <p><b>{account.email}</b></p>
+      {account.sync === 'ask' ? (
+        <div className="say" role="alert">
+          <b>Hangisi kalsın?</b>
+          <p>Hesabındaki sepet ve plan bu cihazdakinden farklı. Seçmediğin silinir.</p>
+          <div className="row">
+            <button type="button" className="o" onClick={() => account.keep('account')}>Hesabımdaki</button>
+            <button type="button" className="o" onClick={() => account.keep('device')}>Bu cihazdaki</button>
+          </div>
+        </div>
+      ) : (
+        <p className="sub" role="status">
+          {SYNC_TEXT[account.sync]} {account.sync === 'failed' && <button type="button" className="t" onClick={account.retry}>Yeniden dene</button>}
+        </p>
+      )}
       <div className="row acts">
-        <button type="button" className="o" onClick={() => setShowAddresses(true)}>Adreslerim</button>
-        <button type="button" className="t" onClick={signOut}>Çıkış yap</button>
+        <button type="button" className="o" disabled={busy} onClick={() => run(account.signOut, 'Çıkış yapıldı, sepetin bu cihazda duruyor')}>Çıkış yap</button>
+        <button
+          type="button"
+          className="t"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm('Hesabın ve hesabındaki sepet ile plan kalıcı olarak silinsin mi? Bu cihazdakiler durur.')) run(account.deleteAccount, 'Hesabın silindi');
+          }}
+        >
+          Hesabımı sil
+        </button>
       </div>
     </>
   );

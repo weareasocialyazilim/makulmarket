@@ -17,7 +17,7 @@ export default function Page() {
       <h2>Tarifler</h2>
       <p>Tariflerdeki süreler ve miktarlar yaklaşıktır. Et ve yumurtanın tamamen piştiğinden emin ol.</p>
       <h2>Hesabın</h2>
-      <p>Hesap açmak zorunlu değildir. Hesap açarsan bilgilerinin doğru olmasından ve şifrenin güvenliğinden sen sorumlusun.</p>
+      <p>Hesap açmak zorunlu değildir. Hesabına e-postana gelen kodla ya da Google ile girersin. Bu kodu kimseyle paylaşma. Hesabını istediğin zaman Hesabım sayfasından silebilirsin.</p>
     </LegalPage>
   );
 }

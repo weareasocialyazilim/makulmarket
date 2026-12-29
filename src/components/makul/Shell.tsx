@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { tlRound } from '@/lib/makul';
 import { sectionOf } from '@/lib/sections';
+import { useAccount } from './AccountProvider';
 import { BackIcon, BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
 import { useMakul } from './MakulProvider';
 
@@ -27,6 +28,7 @@ const isCurrent = (href: string, path: string) =>
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { message, cart, ready } = useMakul();
+  const account = useAccount();
   const back = BACK[path];
   const count = ready && cart.length > 0 ? cart.length : 0;
   const links = (list: typeof SECTIONS, icons: boolean) =>
@@ -48,7 +50,12 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link className="acc" href="/profil" aria-label="Hesabım" aria-current={path === '/profil' ? 'page' : undefined}><PersonIcon size={22} /></Link>
         </div>
       </header>
-      <main id="icerik" tabIndex={-1}>{children}</main>
+      <main id="icerik" tabIndex={-1}>
+        {account?.sync === 'ask' && path !== '/profil' && (
+          <p className="w clash" role="status">Hesabındaki sepet bu cihazdakinden farklı. <Link href="/profil">Hangisi kalsın?</Link></p>
+        )}
+        {children}
+      </main>
       <footer>
         <div className="w">
           <span>Makul Market satış yapmaz. Siparişi, seçtiğin marketten sen verirsin.</span>

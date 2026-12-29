@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { accountsEnabled } from '@/lib/account/client';
 import { LegalPage } from '@/components/makul/LegalPage';
 
 export const metadata: Metadata = { title: 'Çerezler', alternates: { canonical: '/cerez-politikasi' } };
@@ -10,8 +11,12 @@ export default function Page() {
       <h2>Tarayıcıda sakladıklarımız</h2>
       <ul>
         <li><b>makulmarket-v1:</b> sepetin, market seçtiğin son dört sepet, planın, bütçen, evde var dediklerin ve alerjen seçimin. Sen silene kadar kalır.</li>
-        <li><b>Oturum kaydı:</b> yalnızca hesabına girersen tutulur, çıkış yapınca silinir.</li>
-        <li><b>Bekleyen doğrulama:</b> hesap açtığında yazdığın e-posta adresi, onaylayıp girene kadar.</li>
+        {accountsEnabled && (
+          <>
+            <li><b>makulmarket-oturum:</b> yalnızca hesabına girersen tutulur, çıkış yapınca silinir.</li>
+            <li><b>makulmarket-esitleme:</b> hesabınla en son eşitlenen sepet ve planın kopyası. Cihazlardaki değişiklikleri ayırt etmek için tutulur, hesabını silince silinir.</li>
+          </>
+        )}
       </ul>
       <h2>Nasıl silerim?</h2>
       <p>Hesabım sayfasındaki “Hepsini sil” düğmesiyle ya da tarayıcının site verilerini temizleyerek.</p>

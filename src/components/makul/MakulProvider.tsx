@@ -29,6 +29,8 @@ interface MakulContextValue {
   choose: (choice: string) => void;
   /** Geçmiş bir sepeti şimdikinin yerine koyar */
   bringBack: (basket: PastBasket) => void;
+  /** Hesaptan gelen kaydı olduğu gibi yazar */
+  replace: (next: AppState) => void;
   choice: Choice | null;
   notify: (text: string) => void;
   message: string;
@@ -158,6 +160,8 @@ export function MakulProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const replace = useCallback((next: AppState) => setState(next), []);
+
   const derived = useMemo(() => {
     const meals = mealsOf(state);
     const cart = engine.buildCart(meals, state.extra, state.atHome);
@@ -180,8 +184,8 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.picked, state.choice]);
 
   const value = useMemo(
-    () => ({ state, ready, update, changeCount, search, draftDish, choose, bringBack, notify, message, ...derived }),
-    [state, ready, update, changeCount, search, draftDish, choose, bringBack, notify, message, derived],
+    () => ({ state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, notify, message, ...derived }),
+    [state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, notify, message, derived],
   );
   return <MakulContext.Provider value={value}>{children}</MakulContext.Provider>;
 }

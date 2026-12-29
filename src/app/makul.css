@@ -273,7 +273,12 @@ body { margin: 0; background: var(--bg); }
 .mm .alg span { font-weight: 500; }
 .mm .algnote { background: var(--fill); border-radius: 18px; padding: .8rem 1rem; margin: 1rem 0; font-size: .885rem; max-width: 72ch; }
 .mm .algnote b { color: var(--warn); }
-.mm .account { max-width: 420px; margin-top: .8rem; }
+.mm .account { max-width: 420px; margin-top: .8rem; display: grid; gap: .8rem; }
+.mm .account .b { width: 100%; }
+.mm .f input { width: 100%; border: 1px solid var(--soft); border-radius: 18px; background: var(--bg); font-size: 1rem; font-weight: 500; padding: 0 1rem; min-height: 54px; }
+.mm .code input { font-size: 1.4rem; font-weight: 700; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+.mm .google { width: 100%; min-height: 54px; gap: .6rem; background: var(--bg); border: 1px solid var(--soft); border-radius: 18px; }
+.mm .clash { padding-block: .8rem; font-weight: 500; }
 .mm .prose { max-width: 68ch; }
 .mm .prose h1 { margin: .6rem 0 1rem; }
 .mm .prose h2 { margin: 1.7rem 0 .3rem; }

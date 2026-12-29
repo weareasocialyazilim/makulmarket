@@ -69,11 +69,22 @@ Site fiyatları tek bir dosyadan alır. Dosya her derlemeden önce `scripts/prep
 1. **Fiyat verisi izni.** marketfiyati.org.tr verisi TÜBİTAK BİLGEM'in yazılı izni olmadan kullanılamaz. İzin gelene kadar `MARKET_DATA_ENABLED` boş kalmalı.
 2. **Hukuk kontrolü.** Gizlilik, çerez ve kullanım koşulları sayfaları taslaktır.
 3. **İletişim adresi.** `NEXT_PUBLIC_CONTACT_EMAIL` tanımlanmalı.
-4. **Üyelik.** Supabase projesi bağlanmalı; `supabase_schema.sql` tabloları kurar.
+4. **Üyelik.** Kapalı. Açmak için aşağıdaki "Üyeliği açma" adımları izlenir.
 5. **Yayınlama.** `main`'e birleştirmek siteyi yayınlamaz. Actions sekmesinden "Trigger Vercel Production Deploy" elle çalıştırılır.
 
 `/api` altındaki uçlar anahtarsız çağrıları reddeder. Tek istisna `/api/dish-draft`: yalnızca `AI_DISH_PROVIDER` ve anahtarı tanımlıysa açılır, yalnızca sitenin kendisinden gelen isteği kabul eder ve günlük sınırı vardır.
 Bu sınır her sunucu örneğinde ayrı sayılır, kesin bir harcama tavanı değildir. Açmadan önce sağlayıcının panelinden aylık harcama sınırı koyun.
+
+## Üyeliği açma
+
+Üyelik isteğe bağlıdır: e-posta kodu ya da Google ile girilir, sepet ve plan cihazlar arasında eşitlenir. Alerjen seçimi cihazda kalır, veritabanı da bu alanı reddeder. İki cihazda farklı değişiklik varsa kullanıcıya hangisinin kalacağı sorulur.
+
+1. Yeni bir Supabase projesinde yalnızca `supabase/migrations/20261229090000_account_state.sql` çalıştırılır. Eski şema dosyaları bu özellik için gerekmez.
+2. **Authentication > URL Configuration:** Site URL sitenin adresi, Redirect URLs `https://<site>/profil`.
+3. **Authentication > Emails:** "Magic link or OTP" ve "Confirm sign up" şablonlarının ikisine de `{{ .Token }}` eklenir, yoksa e-postada kod değil yalnızca bağlantı olur.
+4. **Kendi SMTP hizmeti** bağlanır. Supabase'in hazır e-posta hizmeti yalnızca proje ekibinin adreslerine gönderir.
+5. **Google (isteğe bağlı):** Google Cloud Console'da "Web application" türünde bir OAuth istemcisi açılır, yönlendirme adresi `https://<proje>.supabase.co/auth/v1/callback` olur. İstemci kimliği ve gizli anahtar Supabase'de **Authentication > Providers > Google** ekranına yazılır. Site, Google düğmesini bu ayar açılınca kendiliğinden gösterir.
+6. `NEXT_PUBLIC_SUPABASE_URL` ve `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable key) barındırma hizmetine eklenir ve site yeniden derlenir. Gizlilik ve çerez metinlerindeki üyelik bölümleri de o zaman görünür.
 
 ## Lisans
 
