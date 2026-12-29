@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
-import { catalog, engine, formatCount, tl, tlRound, type MarketQuote } from '@/lib/makul';
+import { catalog, engine, formatCount, tl, tlRound, type MarketQuote, type SplitQuote } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
 import { useMakul } from './MakulProvider';
 
@@ -25,6 +25,8 @@ export function CompareView() {
   const wins = best.status === 'ok';
   const servings = meals.reduce((t, m) => t + m.servings, 0);
   const splitSaving = wins && split ? best.comparable - split.total : 0;
+  /** Hiçbir market sepeti eksiksiz veremiyorsa bölünmüş sipariş tek seçenektir, kazanç aranmaz */
+  const onlySplit = !wins && split != null;
   const choose = (choice: string) => {
     update({ choice, ticked: [] });
     router.push('/liste');
@@ -38,7 +40,7 @@ export function CompareView() {
           <h1>
             {wins
               ? best.rest ? `${nameOf(best)} birlikte en uygunu` : `${best.info.name} bu sepette en uygunu`
-              : 'Sepetin tek siparişe henüz uygun değil'}
+              : onlySplit ? 'Bu sepet iki marketten tamamlanıyor' : 'Sepetin tek siparişe henüz uygun değil'}
           </h1>
           <p>
             {cart.length} ürün.{' '}
@@ -46,7 +48,9 @@ export function CompareView() {
               ? orderable.length > 1
                 ? `Sipariş verebileceğin en pahalı seçenekten ${tlRound(worst.comparable - best.comparable)} daha az. `
                 : 'Bu sepeti eksiksiz teslim edebilen tek seçenek. '
-              : 'Ürün ekleyerek bir marketin minimum sepetine ulaş ya da mağazadan al.'}
+              : onlySplit
+                ? 'Hiçbir market hepsini tek siparişte veremiyor, ama ikiye bölünce eksiksiz geliyor. '
+                : 'Ürün ekleyerek bir marketin minimum sepetine ulaş ya da mağazadan al.'}
             {wins && servings > 0 && !Object.keys(state.extra).length && `Porsiyon başı ${tlRound(best.comparable / servings)}.`}
           </p>
         </div>
@@ -56,19 +60,12 @@ export function CompareView() {
         </label>
       </div>
 
+      {onlySplit && <SplitOffer split={split} title={`İki siparişle toplam ${tl(split.total)}`} onChoose={() => choose('split')} />}
       {quotes.map((q, i) => (
         <div key={q.info.id}>
           <MarketRow quote={q} best={i === 0 && wins} onChoose={() => choose(q.info.id)} />
-          {i === 0 && split && splitSaving >= MIN_SPLIT_SAVING && (
-            <section className="say">
-              <b>İki markete bölersen {tlRound(splitSaving)} daha az</b>
-              <p>
-                {split.orders.map((x) => `${catalog.markets[x.market].name}: ${x.items.length} ürün, ${tl(x.total)}`).join('. ')}. Toplam{' '}
-                {tl(split.total)}
-                {state.delivery && ', iki teslimatın ücretleri dahil. İkisi de minimum sepeti geçiyor'}.
-              </p>
-              <button type="button" className="o" onClick={() => choose('split')}>İki listeyi gör</button>
-            </section>
+          {i === 0 && wins && split && splitSaving >= MIN_SPLIT_SAVING && (
+            <SplitOffer split={split} title={`İki markete bölersen ${tlRound(splitSaving)} daha az`} onChoose={() => choose('split')} />
           )}
         </div>
       ))}
@@ -99,6 +96,21 @@ export function CompareView() {
         </div>
       </details>
     </div>
+  );
+}
+
+function SplitOffer({ split, title, onChoose }: { split: SplitQuote; title: string; onChoose: () => void }) {
+  const { state } = useMakul();
+  return (
+    <section className="say">
+      <b>{title}</b>
+      <p>
+        {split.orders.map((x) => `${catalog.markets[x.market].name}: ${x.items.length} ürün, ${tl(x.total)}`).join('. ')}. Toplam{' '}
+        {tl(split.total)}
+        {state.delivery && ', iki teslimatın ücretleri dahil. İkisi de minimum sepeti geçiyor'}.
+      </p>
+      <button type="button" className="o" onClick={onChoose}>İki listeyi gör</button>
+    </section>
   );
 }
 

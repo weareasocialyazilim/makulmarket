@@ -36,6 +36,11 @@ describe('teslimat ve ücretler', () => {
     expect(e.order(0, [line('un', 2)], on).ok).toBe(true);
     expect(e.order(0, [line('un', 6)], on).fee).toBe(0);
   });
+  it('kuruş toplamı tam sınıra denk gelince kayan nokta hatasıyla reddetmez', () => {
+    const o = engine.order(0, [line('makarna', 3), line('patates', 1), line('yag', 3)], on);
+    expect(o.subtotal).toBe(400);
+    expect(o.fee).toBe(49.9);
+  });
   it('kullanılabilen en ucuz teslimatı seçer, kullanıcının seçimine uyar', () => {
     expect(e.order(1, [line('un', 2)], on).fee).toBe(60);
     expect(e.order(1, [line('un', 5)], on).fee).toBe(10);
@@ -65,6 +70,17 @@ describe('market karşılaştırması', () => {
     expect(s.orders.every((o) => o.ok)).toBe(true);
     expect(s.orders.flatMap((o) => o.items)).toHaveLength(2);
     expect(s.total).toBe(300 + 5 + 240 + 10);
+  });
+});
+
+describe('hiçbir market sepeti eksiksiz veremeyince', () => {
+  it('iki marketli sipariş yine bulunur', () => {
+    const cart = [line('kagit', 1), line('pul', 1), line('ispanak', 1), line('deterjan', 3)];
+    expect(engine.quote(cart, on).some((q) => q.status === 'ok')).toBe(false);
+    const s = engine.split(cart, on)!;
+    expect(s.orders.every((o) => o.ok)).toBe(true);
+    expect(s.orders.flatMap((o) => o.items)).toHaveLength(4);
+    expect(s.total).toBe(600.9);
   });
 });
 

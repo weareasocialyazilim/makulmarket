@@ -60,6 +60,9 @@ const NORMALIZE: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', 
 export const normalize = (s: string) =>
   s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => NORMALIZE[c]);
 
+/** Tutarı kuruşa yuvarlar: kayan nokta hatası minimum sepet sınırını kaçırmasın */
+const kurus = (tl: number) => Math.round(tl * 100) / 100;
+
 const NUMBER_WORDS: Record<string, number> = {
   bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10,
 };
@@ -116,7 +119,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
   }
 
   function order(market: number, items: CartLine[], o: QuoteOptions, pick?: number): Order {
-    const subtotal = items.reduce((t, x) => t + (products[x.product].prices[market] ?? 0) * x.count, 0);
+    const subtotal = kurus(items.reduce((t, x) => t + (products[x.product].prices[market] ?? 0) * x.count, 0));
     const base = { market, items, subtotal };
     if (!o.delivery) return { ...base, ok: true, fee: 0, extraFee: 0, delivery: null, options: [], total: subtotal };
 
@@ -138,7 +141,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
       extraFee: info.extraFee,
       delivery,
       options,
-      total: subtotal + delivery.fee + info.extraFee,
+      total: kurus(subtotal + delivery.fee + info.extraFee),
     };
   }
 
@@ -160,7 +163,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
         const gap = rest ? rest.total : missing.reduce((t, x) => t + lowest(x.product) * x.count, 0);
         const status: QuoteStatus =
           !main.ok || !main.items.length ? 'below-min' : missing.length && !rest ? 'incomplete' : 'ok';
-        return { ...main, info, missing, rest, comparable: main.total + gap, status };
+        return { ...main, info, missing, rest, comparable: kurus(main.total + gap), status };
       })
       .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.comparable - b.comparable);
   }
@@ -196,7 +199,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
               .filter((x) => at.get(x) === from && price(x, to) != null)
               .sort((a, b) => price(a, to)! / price(a, from)! - price(b, to)! / price(b, from)!);
             for (const x of movable) {
-              if (sum >= target) break;
+              if (kurus(sum) >= target) break;
               at.set(x, to);
               sum += price(x, to)! * x.count;
             }
@@ -207,7 +210,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
           const oa = order(i, a, o);
           const ob = order(j, b, o);
           if (oa.ok && ob.ok && (!best || oa.total + ob.total < best.total)) {
-            best = { orders: [oa, ob], total: oa.total + ob.total };
+            best = { orders: [oa, ob], total: kurus(oa.total + ob.total) };
           }
         }
       }
