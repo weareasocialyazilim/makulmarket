@@ -30,12 +30,14 @@ export function AreaPicker() {
   return (
     <label className="area">
       Bölgen
-      <select
-        value={state.area ?? fullCatalog.areas[0]}
-        onChange={(e) => update((s) => ({ area: e.target.value, picked: {}, choice: null, ticked: [], plan: { ...s.plan, log: null } }))}
-      >
-        {fullCatalog.areas.map((a) => <option key={a}>{a}</option>)}
-      </select>
+      <span>
+        <select
+          value={state.area ?? fullCatalog.areas[0]}
+          onChange={(e) => update((s) => ({ area: e.target.value, picked: {}, choice: null, ticked: [], plan: { ...s.plan, log: null } }))}
+        >
+          {fullCatalog.areas.map((a) => <option key={a}>{a}</option>)}
+        </select>
+      </span>
     </label>
   );
 }

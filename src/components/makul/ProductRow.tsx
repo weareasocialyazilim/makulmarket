@@ -33,7 +33,7 @@ export function ProductRow({ id }: { id: string }) {
     // Marketten gelen adda boy zaten yazar
     !p.packLabel ? 'Kilosu' : !isShelfId(p.id) && p.packLabel,
     known.length > 0 && unitPrice(p, low),
-    known.length > 1 ? `${known.length} markette, en\u00a0pahalısı ${tl(shelfPrice(p, Math.max(...known)))}` : known.length === 1 && `yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`,
+    known.length > 1 ? `${known.length} markette, en\u00a0pahalısı\u00a0${tl(shelfPrice(p, Math.max(...known)))}` : known.length === 1 && `yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`,
   ].filter(Boolean);
   return (
     <li>

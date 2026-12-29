@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { catalog, engine, formatCount, fullCatalog, tl, tlRound, type MarketQuote, type SplitQuote } from '@/lib/makul';
+import { catalog, engine, formatCount, fullCatalog, tl, tlRound, type MarketQuote, type SplitQuote, unbroken } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
 import { BackIcon, CheckIcon } from './icons';
 import { useMakul } from './MakulProvider';
@@ -150,7 +150,7 @@ const isBad = (q: MarketQuote) => q.status === 'below-min' || q.status === 'no-d
 function MarketDetails({ quote: q }: { quote: MarketQuote }) {
   const { state, update } = useMakul();
   const noDelivery = q.status === 'no-delivery';
-  const time = q.delivery?.option.time;
+  const time = q.delivery && unbroken(q.delivery.option.time);
   return (
     <>
       <dl className="sums">
@@ -187,7 +187,7 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
                     onChange={() => update((s) => ({ picked: { ...s.picked, [q.info.id]: x.index } }))}
                   />
                   <span>
-                    {x.option.name}, {x.option.time}
+                    {x.option.name}, {unbroken(x.option.time)}
                     <small>
                       Minimum {tlRound(x.option.min)}, ücret {tl(x.option.fee)}
                       {x.option.freeOver > 0 && `, ${tlRound(x.option.freeOver)} üstü ücretsiz`}
@@ -221,7 +221,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: num
         <span>
           <b>{q.info.name}</b>
           <small>
-            {!state.delivery ? 'Mağazadan alacaksın' : q.delivery ? <>Teslimat {q.fee ? tl(q.fee) : 'ücretsiz'}<br />{q.delivery.option.time[0].toLocaleUpperCase('tr') + q.delivery.option.time.slice(1)}</> : null}
+            {!state.delivery ? 'Mağazadan alacaksın' : q.delivery ? <>Teslimat {q.fee ? tl(q.fee) : 'ücretsiz'}<br />{q.delivery.option.time[0].toLocaleUpperCase('tr') + unbroken(q.delivery.option.time.slice(1))}</> : null}
           </small>
         </span>
         <span className="r">

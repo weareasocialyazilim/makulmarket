@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { catalog, formatCount, tl, type CartLine } from '@/lib/makul';
+import { catalog, formatCount, tl, type CartLine, unbroken } from '@/lib/makul';
 import { AllergenNotice, ProductWarning } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { BackIcon } from './icons';
@@ -87,7 +87,7 @@ export function ListView() {
           <h2>{catalog.markets[o.market].name}, {tl(o.total)}</h2>
           <p className="sub">
             {o.delivery
-              ? `${o.delivery.option.name}, ${o.delivery.option.time}. Teslimat ${o.fee ? tl(o.fee) : 'ücretsiz'}${o.extraFee ? `, poşet ve hizmet ${tl(o.extraFee)}` : ''}.`
+              ? `${o.delivery.option.name}, ${unbroken(o.delivery.option.time)}. Teslimat ${o.fee ? tl(o.fee) : 'ücretsiz'}${o.extraFee ? `, poşet ve hizmet ${tl(o.extraFee)}` : ''}.`
               : 'Mağazadan alacaksın.'}
           </p>
           {catalog.markets[o.market].url && (

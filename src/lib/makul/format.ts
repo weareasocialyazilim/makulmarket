@@ -27,5 +27,7 @@ export function unitPrice(p: Product, price: number) {
   const name = { kg: 'kilosu', L: 'litresi', adet: 'tanesi', demet: '', baş: '', paket: '' }[p.unit];
   return name && p.packLabel && p.pack !== 1 ? `${name} ${tl(price / p.pack)}` : '';
 }
+/** Teslimat saati: "18.00-20.00" aralığı satır sonunda bölünmez */
+export const unbroken = (time: string) => time.replace(/(\d)\s*[-–]\s*(?=\d)/g, '$1-\u2060');
 /** Ekrandaki fiyat: tartılı üründe kilosu, ötekilerde paketi */
 export const shelfPrice = (p: Product, price: number) => (p.packLabel ? price : price / p.pack);
