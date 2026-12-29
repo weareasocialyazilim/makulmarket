@@ -8,6 +8,7 @@ import { barColor, sectionOf } from '@/lib/sections';
 import { isDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
 import { BackIcon, BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
+import { Logo } from './Logo';
 import { useMakul } from './MakulProvider';
 
 const HOME = { href: '/', name: 'Ana sayfa', icon: <HomeIcon /> };
@@ -55,7 +56,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header>
         <div className="w">
           {back && <Link className="back" href={back.href}><BackIcon size={22} />{back.name}</Link>}
-          <Link className="logo" href="/">Makul Market</Link>
+          <Link className="logo" href="/" aria-label="Makul Market, ana sayfa"><Logo /></Link>
           <nav className="navtop" aria-label="Bölümler">{links(SECTIONS, false)}</nav>
           <Link className="acc" href="/profil" aria-label="Hesabım" aria-current={path === '/profil' ? 'page' : undefined}><PersonIcon size={22} /></Link>
         </div>

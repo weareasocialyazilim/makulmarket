@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#c5351d',
+    theme_color: '#0e2b3f',
     lang: 'tr',
     categories: ['shopping', 'food', 'lifestyle'],
     icons: [
@@ -23,6 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: '180x180',
         type: 'image/png',
       },
+      { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
       { name: 'Yemek söyle', url: '/yemek' },
