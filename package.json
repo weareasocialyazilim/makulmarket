@@ -42,7 +42,7 @@
     "glob": "13.0.6",
     "postcss": "$postcss"
   },
-  "description": "Makul Market: Türkiye'nin akıllı market fiyat karşılaştırma ve sepet optimizasyon platformu. Şok, Migros, A101 ve Carrefour verileriyle en ucuz sepeti bulun.",
+  "description": "Makul Market: haftalık yemek planı, alışveriş listesi ve teslimat dahil market karşılaştırması.",
   "main": "index.js",
   "directories": {
     "doc": "docs"
