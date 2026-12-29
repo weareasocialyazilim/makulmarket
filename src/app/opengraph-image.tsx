@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const alt = 'Makul Market - Fiyatları Kıyasla, Kâr Et';
+export const alt = 'Makul Market: Yemeğini planla, sepetini makul fiyata getir';
 export const size = {
   width: 1200,
   height: 630,
@@ -34,8 +34,8 @@ export default function OpenGraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '56px 64px',
-          background: 'linear-gradient(135deg, #f7f6f2 0%, #edf6ef 45%, #8eb69b 100%)',
-          color: '#2f3b33',
+          background: '#3d184b',
+          color: '#ffffff',
           fontFamily: 'Arial, sans-serif',
         }}
       >
@@ -46,11 +46,11 @@ export default function OpenGraphImage() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', flexDirection: 'column', fontSize: 64, fontWeight: 900, lineHeight: 1.05 }}>
-            <span>Fiyatları Kıyasla,</span>
-            <span>Kâr Et</span>
+            <span>Yemeğini planla,</span>
+            <span>makul fiyata al</span>
           </div>
           <div style={{ fontSize: 34, opacity: 0.92 }}>
-            En uygun market sepeti ve yapay zeka destekli tarifler tek platformda.
+            Teslimat ve minimum sepet dahil market karşılaştırması.
           </div>
         </div>
 

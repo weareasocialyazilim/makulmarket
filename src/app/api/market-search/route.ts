@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSearchCache, setSearchCache } from '@/lib/search-cache';
+import { marketDataDisabledResponse, marketDataEnabled } from '@/lib/market-data-gate';
 
 // marketfiyati.org.tr'den gelecek raw data'nın tipi
 interface MarketFiyatiResponse {
@@ -67,6 +68,7 @@ const toSafeNumber = (v: unknown) => {
 };
 
 export async function GET(request: Request) {
+    if (!marketDataEnabled()) return marketDataDisabledResponse();
     const { searchParams } = new URL(request.url);
     const q = searchParams.get('q');
 

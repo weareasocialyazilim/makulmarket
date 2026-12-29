@@ -1,7 +1,7 @@
 import type {Config} from 'tailwindcss';
 
 const config = {
-  darkMode: ['class'],
+  darkMode: 'media',
   content: [
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
@@ -19,8 +19,8 @@ const config = {
     },
     extend: {
       fontFamily: {
-        body: ['var(--font-pt-sans)', 'sans-serif'],
-        headline: ['var(--font-pt-sans)', 'sans-serif'],
+        body: ['"Gabarito Variable"', '"Trebuchet MS"', 'sans-serif'],
+        headline: ['"Gabarito Variable"', '"Trebuchet MS"', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

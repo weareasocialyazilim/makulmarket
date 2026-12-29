@@ -1,0 +1,23 @@
+import type { Catalog } from './types';
+
+export const tl = (x: number) =>
+  `${x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
+export const tlRound = (x: number) => `${Math.round(x).toLocaleString('tr-TR')} TL`;
+
+const number = (x: number) => x.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+
+/** Tarifteki miktar: 300 g, 1,2 kg, 40 ml, 2 adet */
+export function formatAmount(catalog: Catalog, product: string, amount: number) {
+  const { unit } = catalog.products[product];
+  if (unit === 'kg' && amount < 1) return `${Math.max(1, Math.round(amount * 1000))} g`;
+  if (unit === 'L' && amount < 1) return `${Math.max(1, Math.round(amount * 1000))} ml`;
+  if (unit === 'kg' || unit === 'L') return `${number(amount)} ${unit}`;
+  return `${number(Math.ceil(amount - 1e-6))} ${unit}`;
+}
+
+/** Sepetteki miktar: 2 × 500 g, tartılı üründe 750 g */
+export function formatCount(catalog: Catalog, product: string, count: number) {
+  const p = catalog.products[product];
+  if (!p.packLabel) return formatAmount(catalog, product, count * p.pack);
+  return count > 1 ? `${count} × ${p.packLabel}` : p.packLabel;
+}

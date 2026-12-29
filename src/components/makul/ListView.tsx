@@ -1,0 +1,109 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { catalog, formatCount, tl, type CartLine } from '@/lib/makul';
+import { productWarnings } from '@/lib/makul/allergens';
+import { AllergenNotice, WarningText } from './Allergens';
+import { EmptyCart } from './EmptyCart';
+import { useMakul } from './MakulProvider';
+
+const label = (x: CartLine) => `${catalog.products[x.product].name}: ${formatCount(catalog, x.product, x.count)}`;
+
+export function ListView() {
+  const { state, ready, update, cart, choice, notify } = useMakul();
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
+
+  if (!ready) return <div className="w page wait" aria-busy="true"><h1>Listen</h1></div>;
+  if (!cart.length) return <EmptyCart />;
+  if (!choice) {
+    return (
+      <div className="w page">
+        <h1>Önce bir market seç</h1>
+        <p className="sub">Sepetin değiştiyse seçtiğin market artık uygun olmayabilir.</p>
+        <div className="row acts"><Link className="b" href="/karsilastir">Marketleri karşılaştır</Link></div>
+      </div>
+    );
+  }
+
+  const text = [
+    `Makul Market alışveriş listesi${catalog.isSample ? ' (örnek)' : ''}`,
+    ...choice.orders.flatMap((o) => ['', catalog.markets[o.market].name, ...o.items.map((x) => `- ${label(x)}`)]),
+    ...(choice.left.length ? ['', 'Kalanlar', ...choice.left.map((x) => `- ${label(x)}`)] : []),
+  ].join('\n');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      notify('Liste kopyalandı');
+    } catch {
+      notify('Kopyalanamadı. Listeyi seçip kendin kopyala.');
+    }
+  };
+  const share = async () => {
+    try {
+      await navigator.share({ title: 'Alışveriş listesi', text });
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') notify('Paylaşılamadı, listeyi kopyalayabilirsin.');
+    }
+  };
+
+  return (
+    <div className="w page">
+      <Link className="back" href="/karsilastir">Marketlere dön</Link>
+      <h1>{choice.orders.map((o) => catalog.markets[o.market].name).join(' ve ')} listen</h1>
+      <div className="say">
+        <b>Sipariş verilmedi, ödeme alınmadı.</b>
+        <p>
+          {catalog.isSample
+            ? 'Buradaki marketler örnek. Gerçek marketler eklendiğinde buradan seçtiğin marketin sitesine geçeceksin.'
+            : 'Ürünleri seçtiğin marketin sitesinde sepete kendin eklersin.'}{' '}
+          Teslimat saatini, minimum sepeti ve son ücreti market belirler.
+        </p>
+      </div>
+      <div className="row">
+        <p className="g">
+          Toplam <b className="num">{tl(choice.orders.reduce((t, o) => t + o.total, 0))}</b>
+          {state.delivery && ', teslimat ve ek ücretler dahil'}
+        </p>
+        {canShare && <button type="button" className="b" onClick={share}>Listeyi paylaş</button>}
+        <button type="button" className={canShare ? 'o' : 'b'} onClick={copy}>Listeyi kopyala</button>
+      </div>
+      <AllergenNotice />
+      {choice.orders.map((o) => (
+        <section key={o.market}>
+          <h2>{catalog.markets[o.market].name}, {tl(o.total)}</h2>
+          <p className="sub">
+            {o.delivery
+              ? `${o.delivery.option.name}, ${o.delivery.option.time}. Teslimat ${o.fee ? tl(o.fee) : 'ücretsiz'}${o.extraFee ? `, poşet ve hizmet ${tl(o.extraFee)}` : ''}.`
+              : 'Mağazadan alacaksın.'}
+          </p>
+          <ul className="li">
+            {o.items.map((x) => {
+              const done = state.ticked.includes(x.product);
+              return (
+                <li key={x.product} className={done ? 'off' : ''}>
+                  <label className="chk nm">
+                    <input type="checkbox" checked={done} onChange={() => update((s) => ({ ticked: done ? s.ticked.filter((p) => p !== x.product) : [...s.ticked, x.product] }))} />
+                    <span>
+                      {catalog.products[x.product].name}
+                      <small>{formatCount(catalog, x.product, x.count)}</small>
+                      <WarningText warnings={productWarnings(x.product, state.allergens)} />
+                    </span>
+                  </label>
+                  <span className="num">{tl((catalog.products[x.product].prices[o.market] ?? 0) * x.count)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {choice.left.length > 0 && (
+        <section>
+          <h2>Listede kalanlar</h2>
+          <p className="sub">{choice.left.map(label).join(', ')}. Bu markette yok ve başka markette tek başına minimum sepete ulaşmıyor.</p>
+        </section>
+      )}
+    </div>
+  );
+}

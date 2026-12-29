@@ -13,7 +13,7 @@ function getSupabase() {
 export async function POST(req: NextRequest) {
   const SCRAPER_SECRET = process.env.SCRAPER_SECRET;
   const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${SCRAPER_SECRET}`) {
+  if (!SCRAPER_SECRET || authHeader !== `Bearer ${SCRAPER_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const supabase = getSupabase();
     const { products, market_id } = await req.json();
 
-    if (!products || !market_id) {
+    if (!Array.isArray(products) || !products.length || products.length > 1000 || typeof market_id !== 'string') {
       return NextResponse.json({ error: 'Eksik veri' }, { status: 400 });
     }
 

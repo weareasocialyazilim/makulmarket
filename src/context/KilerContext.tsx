@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 import type { CartItem, Product, UserProfile, Pantry, Order, Recipe, PriceMatrix, TransferState, UserAddress } from '@/lib/types';
 import { INITIAL_PANTRY, STATIC_RECIPES } from '@/lib/data';
 import { useToast } from "@/hooks/use-toast";
-import { generateRecipeAction } from '@/app/recipes/actions';
+import { generateRecipeAction } from '@/app/_eski/recipes/actions';
 import { usePriceCalculations } from '@/lib/hooks';
 import { STATIC_PRODUCTS, STATIC_PRICE_MATRIX } from '@/lib/static-data';
 import { getClientIdentityKey } from '@/lib/client-identity';

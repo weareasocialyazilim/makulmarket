@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { useKilerContext } from '@/context/KilerContext';
+import { useAuth } from '@/context/AuthContext';
 import { ChevronLeft, Trash2, Home, Briefcase, MapPin, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ const AddressSchema = z.object({
 
 export const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: () => void, addresses: UserAddress[], onAdd: (address: Omit<UserAddress, 'id'>) => void, onDelete: (id: string) => void }) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const { selectAddress, selectedAddressId } = useKilerContext();
+  const { selectAddress, selectedAddressId } = useAuth();
 
   const form = useForm<z.infer<typeof AddressSchema>>({
     resolver: zodResolver(AddressSchema),
@@ -48,7 +48,7 @@ export const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: 
       </div>
 
       {addresses.length === 0 ? (
-        <div className="text-center py-16 flex flex-col items-center bg-card rounded-2xl border">
+        <div className="text-center py-16 flex flex-col items-center bg-card rounded-lg border">
           <div className="w-20 h-20 bg-primary/5 rounded-full flex items-center justify-center mb-6"><MapPin className="w-10 h-10 text-primary/30" /></div>
           <h3 className="text-lg font-black text-foreground">Kayıtlı Adresiniz Yok</h3>
           <p className="text-sm text-muted-foreground font-medium mt-1 mb-6 max-w-[200px]">Teslimat adreslerinizi ekleyerek alışverişi hızlandırın.</p>
@@ -56,7 +56,7 @@ export const AddressesView = ({ onBack, addresses, onAdd, onDelete }: { onBack: 
       ) : (
         <div className="space-y-3">
           {addresses.map(address => (
-            <div key={address.id} onClick={() => selectAddress(address.id)} className={cn("p-4 rounded-2xl border-2 flex items-center gap-4 cursor-pointer transition-colors active:scale-[0.98]", selectedAddressId === address.id ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/20")}>
+            <div key={address.id} onClick={() => selectAddress(address.id)} className={cn("p-4 rounded-lg border-2 flex items-center gap-4 cursor-pointer transition-colors active:scale-[0.98]", selectedAddressId === address.id ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/20")}>
               <div className={cn("w-10 h-10 flex-shrink-0 rounded-lg flex items-center justify-center", selectedAddressId === address.id ? "text-primary" : "text-muted-foreground")}><AddressIcon icon={address.icon} className="w-6 h-6" /></div>
               <div className="flex-1">
                 <p className="font-bold text-foreground">{address.name}</p>

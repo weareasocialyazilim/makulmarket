@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { ClipboardList, PlusCircle, ShoppingCart, Plus, CircleDashed, CheckCircle2 } from 'lucide-react';
 import { useKilerContext } from '@/context/KilerContext';
-import { generatePlannerAction } from '@/app/planlayici/actions';
+import { generatePlannerAction } from '@/app/_eski/planlayici/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';

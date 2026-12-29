@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSearchCache, setSearchCache } from '@/lib/search-cache';
+import { marketDataDisabledResponse, marketDataEnabled } from '@/lib/market-data-gate';
 
 interface MarketFiyatiResponse {
   numberOfFound: number;
@@ -144,6 +145,7 @@ async function fetchScraper(q: string): Promise<UnifiedProductResult[]> {
 }
 
 export async function GET(request: Request) {
+  if (!marketDataEnabled()) return marketDataDisabledResponse();
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get('q') || '').trim();
   if (q.length < 2) {

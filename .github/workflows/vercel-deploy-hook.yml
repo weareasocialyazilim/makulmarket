@@ -1,9 +1,9 @@
 name: Trigger Vercel Production Deploy
 
+# Yayın bilinçli bir karar olsun: main'e birleştirmek siteyi yayınlamaz.
+# Actions sekmesinden elle çalıştırılır.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   deploy:

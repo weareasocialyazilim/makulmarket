@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase-admin';
 import { buildDisplayName, toNutritionKey, inferNutritionFromName } from '@/lib/product-utils';
 import { callQwenJson } from '@/lib/qwen-client';
+import { marketDataDisabledResponse, marketDataEnabled } from '@/lib/market-data-gate';
 
 interface UnifiedProductResult {
   id: string;
@@ -111,10 +112,11 @@ async function runSync(request: Request) {
   const requestUrl = new URL(request.url);
   const secret = requestUrl.searchParams.get('secret');
 
-  if (process.env.NODE_ENV === 'production' && secret !== process.env.API_SECRET) {
+  if (process.env.NODE_ENV === 'production' && (!process.env.API_SECRET || secret !== process.env.API_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  if (!marketDataEnabled()) return marketDataDisabledResponse();
   const supabaseAdmin = getSupabaseAdminClient();
   if (!supabaseAdmin) {
     return NextResponse.json(
@@ -134,6 +136,7 @@ async function runSync(request: Request) {
       try {
         const res = await fetch(`${apiBaseUrl}/api/market-search?q=${encodeURIComponent(q)}`, {
           cache: 'no-store',
+          headers: { authorization: `Bearer ${process.env.API_SECRET || ''}` },
         });
 
         if (!res.ok) {

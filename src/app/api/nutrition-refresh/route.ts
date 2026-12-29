@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '@/lib/supabase-admin';
+import { marketDataDisabledResponse, marketDataEnabled } from '@/lib/market-data-gate';
 
 function isAuthorized(request: Request) {
   if (process.env.NODE_ENV !== 'production') return true;
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  if (!marketDataEnabled()) return marketDataDisabledResponse();
   const supabaseAdmin = getSupabaseAdminClient();
   if (!supabaseAdmin) {
     return NextResponse.json({ error: 'Supabase admin client unavailable' }, { status: 500 });

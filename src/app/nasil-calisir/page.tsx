@@ -1,0 +1,31 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { catalog } from '@/lib/makul';
+
+export const metadata: Metadata = {
+  title: 'Nasıl çalışır?',
+  description: 'Makul Market sepet toplamını, teslimat ücretini, minimum sepeti ve besin değerlerini nasıl hesaplar?',
+  alternates: { canonical: '/nasil-calisir' },
+};
+
+export default function Page() {
+  return (
+    <div className="w page">
+      <div className="prose">
+        <h1>Nasıl çalışır?</h1>
+        <p>Amacımız, mutfak alışverişinde makul fiyatı görmeni ve ödemeni kolaylaştırmak. Yemek söyleyerek, haftanı planlayarak ya da ürünleri tek tek ekleyerek aynı sepeti doldurursun.</p>
+        {catalog.isSample && <p className="algnote"><b>Şu an örnek verilerle çalışıyoruz.</b> Marketler, fiyatlar ve teslimat kuralları gerçek değildir.</p>}
+        <h2>Market toplamı</h2>
+        <p>Toplama ürünler, teslimat ücreti, poşet ve hizmet bedeli girer. Minimum sepetin altında kalan marketi önermeyiz. Bir ürün markette yoksa, onu başka marketten almanın bedelini de ekleriz.</p>
+        <h2>Kişi başı maliyet</h2>
+        <p>Yemekte kullanılan miktarın yaklaşık karşılığıdır. Sepette ise paketin tamamını ödersin, kalan malzeme evde durur.</p>
+        <h2>Bütçeme sığdır</h2>
+        <p>Önce pahalı malzemeyi, yetmezse yemeği daha ucuzuyla değiştirir. Her değişikliği ve kazancını gösterir, tek dokunuşla geri alabilirsin.</p>
+        <h2>Kalori ve besin değerleri</h2>
+        <p>Tarifteki çiğ malzemelerin ortalama değerlerinden hesaplanan tahminlerdir. Marka, pişirme ve porsiyon sonucu değiştirir.</p>
+        <h2>Alerjen uyarıları</h2>
+        <p><Link href="/profil#alerjen">Alerjenlerini seçersen</Link> içerdiğini bildiğimiz yemek ve ürünlerde uyarı çıkar. Uyarı çıkmaması “içermez” demek değildir, etiketi mutlaka kontrol et.</p>
+      </div>
+    </div>
+  );
+}

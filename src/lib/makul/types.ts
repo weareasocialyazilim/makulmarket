@@ -1,0 +1,92 @@
+/** Sepetin ve karşılaştırmanın çalıştığı veri modeli. Fiyat kaynağı değişse de bu yapı değişmez. */
+
+export type CategoryId = 'sebze' | 'et' | 'sut' | 'bakliyat' | 'temel' | 'ev';
+
+export interface DeliveryOption {
+  name: string;
+  /** Tahmini teslimat zamanı, ekranda olduğu gibi gösterilir */
+  time: string;
+  /** Sipariş için gereken en az ürün tutarı */
+  min: number;
+  fee: number;
+  /** Bu tutarın üstünde teslimat ücretsiz. 0: ücretsiz sınırı yok */
+  freeOver: number;
+}
+
+export interface Market {
+  id: string;
+  name: string;
+  /** Poşet ve hizmet bedeli gibi sipariş başına ek ücretler */
+  extraFee: number;
+  delivery: DeliveryOption[];
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  category: CategoryId;
+  unit: 'kg' | 'L' | 'adet' | 'demet' | 'baş' | 'paket';
+  /** Bir satın alma biriminin miktarı, `unit` cinsinden */
+  pack: number;
+  /** Paket etiketi. Boşsa ürün tartıyla satılır */
+  packLabel: string;
+  /** `Catalog.markets` ile aynı sırada paket fiyatları. null: o markette yok */
+  prices: (number | null)[];
+}
+
+export interface Catalog {
+  /** true ise fiyatlar uydurmadır ve sitede örnek uyarısı görünür */
+  isSample: boolean;
+  markets: Market[];
+  products: Record<string, Product>;
+}
+
+export interface Recipe {
+  id: string;
+  name: string;
+  /** Aranırken eşleşen yazımlar (Türkçe karaktersiz, küçük harf) */
+  aliases: string[];
+  /** Ana yemek mi? Yardımcı yemekler haftalık plana önerilmez */
+  main: boolean;
+  /** Otomatik öneri ve bütçeye sığdırma yalnızca ev yemeklerini kullanır */
+  suggest: boolean;
+  /** 4 kişilik miktarlar */
+  ingredients: Record<string, number>;
+  steps: string[];
+}
+
+/** Malzeme -> yerine geçebilecek malzeme */
+export interface Swap {
+  to: string;
+  /** Miktar çarpanı */
+  ratio: number;
+  /** budget: ucuzlatmak için de önerilir. allergy: yalnızca alerjen uyarısında önerilir */
+  reason: 'budget' | 'allergy';
+}
+export type Swaps = Record<string, Swap>;
+
+export interface Meal {
+  recipe: string;
+  servings: number;
+  /** Ucuzuyla değiştirilen malzemeler */
+  swaps: string[];
+}
+
+export interface Plan {
+  inCart: boolean;
+  servings: number;
+  budget: number;
+  /** 7 gün, pazartesiden başlar */
+  days: (string | null)[];
+  swaps: string[];
+  /** Son "Bütçeme sığdır" işleminin dökümü */
+  log: { days: (string | null)[]; swaps: string[]; changes: { text: string; saved: number }[]; short: number } | null;
+}
+
+export interface CartLine {
+  product: string;
+  /** Paket sayısı */
+  count: number;
+  /** Bu ürünü isteyen yemekler */
+  for: string[];
+}

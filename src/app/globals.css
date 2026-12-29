@@ -4,104 +4,63 @@
 
 @layer base {
   :root {
-    /* Ultra Clean Background - 2026 Soft Professional */
-    --background: 48 25% 99%;
-    --foreground: 140 8% 12%;
-
-    /* Perfect Primary (unchanged - perfect!) */
-    --primary: 139 28% 62%;
-    --primary-foreground: 140 10% 15%;
-    --primary-from: 139 30% 55%;
-    --primary-to: 139 25% 70%;
-
-    /* Modern Accent */
-    --accent: 25 95% 65%;
-    --accent-foreground: 25 60% 15%;
-    --accent-secondary: 220 80% 60%;
-
-    /* Surface Layers - 2026 Soft */
-    --surface-1: 48 25% 97%;
-    --surface-2: 48 25% 94%;
-
-    /* Functional Colors */
-    --success: 140 60% 45%;
-    --warning: 40 90% 55%;
-    --info: 220 80% 65%;
-
-    /* Card & Popover */
-    --card: 48 25% 97%;
-    --card-foreground: 140 8% 12%;
-    --popover: 48 25% 97%;
-    --popover-foreground: 140 8% 12%;
-
-    --secondary: 139 30% 95%;
-    --secondary-foreground: 139 10% 30%;
-    --muted: 139 30% 95%;
-    --muted-foreground: 139 10% 45%;
-
-    --destructive: 0 84.2% 60.2%;
+    color-scheme: light dark;
+    --background: 0 0% 100%;
+    --foreground: 282 47% 13%;
+    --primary: 284 52% 19%;
+    --primary-foreground: 0 0% 100%;
+    --primary-from: 284 52% 19%;
+    --primary-to: 284 37% 33%;
+    --accent: 48 100% 56%;
+    --accent-foreground: 282 47% 13%;
+    --accent-secondary: 5 76% 53%;
+    --card: 0 0% 100%;
+    --card-foreground: 282 47% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 282 47% 13%;
+    --secondary: 280 39% 95%;
+    --secondary-foreground: 282 47% 13%;
+    --muted: 280 39% 95%;
+    --muted-foreground: 282 13% 38%;
+    --destructive: 4 77% 44%;
     --destructive-foreground: 0 0% 98%;
-
-    --border: 139 20% 90%;
-    --input: 139 20% 90%;
-    --ring: 139 28% 62%;
-
-    /* Radius System */
-    --radius-xs: 0.5rem;
-    --radius-sm: 0.75rem;
-    --radius-md: 1.25rem;
-    --radius-lg: 1.75rem;
-    --radius-xl: 2.25rem;
-    --radius: 1.25rem;
-
-    /* Animation Durations */
+    --border: 280 22% 87%;
+    --input: 280 22% 70%;
+    --ring: 5 76% 53%;
+    --radius: 0.5rem;
     --duration-fast: 150ms;
     --duration-normal: 300ms;
     --duration-slow: 450ms;
   }
 
-  .dark {
-    --background: 140 10% 6%;
-    --foreground: 48 25% 94%;
-    --surface-1: 140 10% 10%;
-    --surface-2: 140 10% 14%;
-    --primary-from: 139 25% 45%;
-    --primary-to: 139 30% 60%;
-    --primary: 139 28% 52%;
-    --primary-foreground: 140 10% 15%;
-    --secondary: 140 10% 18%;
-    --secondary-foreground: 48 15% 80%;
-    --muted: 140 10% 18%;
-    --muted-foreground: 48 15% 65%;
-    --accent: 25 95% 65%;
-    --accent-foreground: 25 60% 15%;
-    --card: 140 10% 10%;
-    --card-foreground: 48 25% 94%;
-    --border: 140 10% 20%;
-    --input: 140 10% 20%;
-    --ring: 139 28% 52%;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 280 45% 9%;
+      --foreground: 282 62% 96%;
+      --primary: 48 100% 56%;
+      --primary-foreground: 282 47% 13%;
+      --card: 280 45% 9%;
+      --card-foreground: 282 62% 96%;
+      --popover: 281 40% 14%;
+      --popover-foreground: 282 62% 96%;
+      --secondary: 281 40% 14%;
+      --secondary-foreground: 282 62% 96%;
+      --muted: 281 40% 14%;
+      --muted-foreground: 281 22% 75%;
+      --destructive: 7 100% 75%;
+      --destructive-foreground: 282 47% 13%;
+      --border: 286 24% 25%;
+      --input: 286 24% 40%;
+    }
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-feature-settings: "rlig" 1, "calt" 1;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    font-family: "Gabarito Variable", "Trebuchet MS", sans-serif;
   }
-}
-
-/* 2026 Font Sistemi */
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter-Variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
 }
 
 /* 2026 ANIMATION SYSTEM */

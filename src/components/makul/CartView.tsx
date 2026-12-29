@@ -1,0 +1,97 @@
+'use client';
+
+import Link from 'next/link';
+import { catalog, engine, formatCount, recipes } from '@/lib/makul';
+import { productWarnings } from '@/lib/makul/allergens';
+import { AllergenNotice, WarningText } from './Allergens';
+import { CATEGORIES } from './categories';
+import { EmptyCart } from './EmptyCart';
+import { useMakul } from './MakulProvider';
+import { Stepper } from './Stepper';
+
+export function CartView() {
+  const { state, ready, update, cart, meals, changeCount } = useMakul();
+  if (!ready) return <div className="w page wait" aria-busy="true"><h1>Sepetin</h1></div>;
+  const home = state.atHome.filter((p) => meals.some((m) => engine.ingredientsOf(m).some((i) => i.product === p)));
+  if (!cart.length && !home.length) return <EmptyCart />;
+
+  return (
+    <div className="w page">
+      <div className="top">
+        <h1>Sepetin</h1>
+        <button
+          type="button"
+          className="t"
+          onClick={() => {
+            if (!window.confirm('Sepetteki yemekler ve ürünler çıkarılsın mı?')) return;
+            update((s) => ({ meals: [], extra: {}, choice: null, picked: {}, ticked: [], plan: { ...s.plan, inCart: false } }));
+          }}
+        >
+          Sepeti boşalt
+        </button>
+      </div>
+      {meals.length > 0 && (
+        <section>
+          <h2>Yemekler</h2>
+          <ul className="li">
+            {state.meals.map((m, i) => (
+              <li key={`${m.recipe}-${i}`}>
+                <div className="nm">{recipes[m.recipe].name}<small>{m.servings} kişilik</small></div>
+                <button type="button" className="t" aria-label={`${recipes[m.recipe].name} yemeğini çıkar`} onClick={() => update((s) => ({ meals: s.meals.filter((_, j) => j !== i) }))}>
+                  Çıkar
+                </button>
+              </li>
+            ))}
+            {state.plan.inCart && (
+              <li>
+                <div className="nm">Haftalık plan<small>{engine.planMeals(state.plan).length} yemek, {state.plan.servings} kişi</small></div>
+                <Link className="t" href="/plan">Düzenle</Link>
+                <button type="button" className="t" aria-label="Haftalık planı çıkar" onClick={() => update((s) => ({ plan: { ...s.plan, inCart: false } }))}>Çıkar</button>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
+      {CATEGORIES.map(([id, name]) => {
+        const lines = cart.filter((x) => catalog.products[x.product].category === id);
+        if (!lines.length) return null;
+        return (
+          <section key={id}>
+            <h2>{name}</h2>
+            <ul className="li">
+              {lines.map((x) => {
+                const p = catalog.products[x.product];
+                return (
+                  <li key={x.product}>
+                    <div className="nm">
+                      {p.name}
+                      <small>{x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>
+                      <WarningText warnings={productWarnings(p.id, state.allergens)} />
+                    </div>
+                    <Stepper label={p.name} value={formatCount(catalog, p.id, x.count)} onChange={(d) => changeCount(p.id, d)} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+      <AllergenNotice />
+      {home.length > 0 && (
+        <section>
+          <h2>Evde var dediklerin</h2>
+          <ul className="li">
+            {home.map((p) => (
+              <li key={p}>
+                <div className="nm">{catalog.products[p].name}</div>
+                <button type="button" className="t" aria-label={`${catalog.products[p].name} sepete ekle`} onClick={() => update((s) => ({ atHome: s.atHome.filter((x) => x !== p), plan: { ...s.plan, log: null } }))}>
+                  Sepete ekle
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
