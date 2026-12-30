@@ -692,7 +692,10 @@ html { scroll-padding-top: 5.5rem; }
 .mm .shelf .nm a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 3px; }
 .mm .shelf.bones li::before { content: ""; aspect-ratio: 1; border-radius: 18px; background: var(--fill); }
 .mm .shelf.bones .nm { flex: none; }
-.mm .cats button:has(img) { padding-left: 8px; }
+.mm .cats button:has(img) { display: inline-flex; align-items: center; padding-left: 6px; }
 .mm .cats img { width: 32px; height: 32px; margin-right: 8px; border-radius: 50%; object-fit: cover; background: #fff; }
-.mm .sources { overflow-wrap: anywhere; }
-.mm .sources a { display: inline-block; padding-block: 10px; }
+.mm .sources { list-style: none; padding: 0; overflow-wrap: anywhere; }
+.mm .sources li { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.mm .sources img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.mm .sources a { display: flex; align-items: center; min-height: 44px; }
+.mm .sources .by { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; font-size: var(--t1); }

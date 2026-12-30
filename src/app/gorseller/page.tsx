@@ -16,11 +16,16 @@ export default function Page() {
       <div className="prose">
         <h1>Fotoğraf kaynakları</h1>
         <p>Ürün fotoğrafları temsilidir: ürünün türünü gösterir, markasını, paketini ya da boyunu göstermez. Satın alacağın ürünü marketin sayfasında kontrol et.</p>
-        <p>Fotoğrafların hepsi serbest lisanslıdır. Kare kestik, küçülttük ve bazılarında zemini açtık. Paylaşım şartı olan (BY-SA) fotoğrafların bu hâlleri de aynı lisansla kullanılabilir.</p>
+        <p>Fotoğrafların hepsi serbest lisanslıdır. Kare kestik ve küçülttük. Paylaşım şartı olan (BY-SA) fotoğrafların bu hâlleri de aynı lisansla kullanılabilir.</p>
         <ul className="sources">
           {(credits as Credit[]).map((c) => (
             <li key={c.id}>
-              <b>{c.name}</b>: <a href={c.page} target="_blank" rel="noopener noreferrer">{c.title}</a>, {c.by || 'adı belirtilmemiş'}, <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">{c.license}</a>
+              <img src={`/gorsel/${c.id}.webp`} alt="" width={56} height={56} loading="lazy" />
+              <div>
+                <b>{c.name}</b>
+                <a href={c.page} target="_blank" rel="noopener noreferrer">{c.title}</a>
+                <span className="by">{c.by || 'Çekenin adı belirtilmemiş'} <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">{c.license}</a></span>
+              </div>
             </li>
           ))}
         </ul>

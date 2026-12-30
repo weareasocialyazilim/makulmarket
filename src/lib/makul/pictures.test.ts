@@ -33,4 +33,11 @@ describe('ürün fotoğrafları', () => {
     expect(pictureOf(p('Domates', 'evcil'))).toBeNull();
     expect(pictureOf(p('Bilinmeyen şey', 'sebze'))).toBeNull();
   });
+  it('yanıltıcı çeşide fotoğraf vermez', () => {
+    const p = (name: string, category: CategoryId, staple?: string) => ({ id: 'yok-boyle', name, category, staple });
+    expect(pictureOf(p('Marka A Portakal meyve suyu', 'icecek'))).toBe('/gorsel/meyvesuyu.webp');
+    expect(pictureOf(p('Marka A Vişne meyve suyu', 'icecek'))).toBeNull();
+    expect(pictureOf(p('Siyah zeytin', 'sut', 'zeytin'))).toBeNull();
+    expect(pictureOf(p('Yeşil kırma zeytin', 'sut'))).toBe('/gorsel/zeytin.webp');
+  });
 });
