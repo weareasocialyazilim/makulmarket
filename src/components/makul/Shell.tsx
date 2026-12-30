@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
-import { engine, tlRound } from '@/lib/makul';
+import { engine, inIzmir, tlRound } from '@/lib/makul';
 import { barColor, parentOf, sectionOf } from '@/lib/sections';
 import { isDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
 import { BackLink, visit } from './BackLink';
 import { BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
+import { SwitchArea } from './Izmir';
 import { Logo } from './Logo';
 import { useMakul } from './MakulProvider';
 import { OWNER } from '@/lib/contact';
@@ -35,7 +36,7 @@ const isCurrent = (href: string, path: string) =>
 export function Shell({ children }: { children: ReactNode }) {
   const full = usePathname();
   const path = parentOf(full);
-  const { notify, message, undo, cart, ready, unloaded, retryItems } = useMakul();
+  const { notify, message, undo, cart, ready, unloaded, retryItems, noPrices, retryPrices, hidden } = useMakul();
   const account = useAccount();
   const online = useOnline();
   useEffect(() => {
@@ -45,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => removeEventListener('makul-tema', paint);
   }, [path]);
   useEffect(() => visit(full), [full]);
-  const back = BACK[path] ?? (path !== full ? { href: path, name: SECTIONS.find((x) => x.href === path)!.name } : undefined);
+  const back = (path === '/liste' && inIzmir() ? BACK['/karsilastir'] : BACK[path]) ?? (path !== full ? { href: path, name: SECTIONS.find((x) => x.href === path)!.name } : undefined);
   const count = ready && cart.length > 0 ? cart.length : 0;
   const tab = [HOME, ...SECTIONS].findIndex((x) => isCurrent(x.href, path));
   const links = (list: typeof SECTIONS, icons: boolean) =>
@@ -85,6 +86,12 @@ export function Shell({ children }: { children: ReactNode }) {
         {unloaded > 0 && (
           <p className="w clash" role="status">Sepetindeki {unloaded} ürünün bilgisi alınamadı, toplamlara girmiyor. <button type="button" className="t" onClick={retryItems}>Tekrar dene</button></p>
         )}
+        {noPrices && (
+          <p className="w clash" role="alert">İzmir’in fiyat listesi alınamadı. <button type="button" className="t" onClick={retryPrices}>Tekrar dene</button> <SwitchArea to={null}>Örnek marketlere dön</SwitchArea></p>
+        )}
+        {ready && hidden > 0 && path === '/sepet' && (
+          <p className="w clash" role="status">{inIzmir() ? 'Örnek marketlerden' : 'İZMAR listesinden'} eklediğin {hidden} ürün burada görünmüyor. Oraya dönünce sepetinde olacak.</p>
+        )}
         {children}
       </main>
       <footer>
@@ -116,6 +123,18 @@ const DOCK_PAGES = ['/yemek', '/plan', '/alisveris', '/urun'];
 function Dock({ path }: { path: string }) {
   const { cart, quotes, quoteOptions, ready } = useMakul();
   if (!ready || !cart.length || !DOCK_PAGES.includes(path)) return null;
+  if (inIzmir()) {
+    const without = cart.filter((x) => !engine.hasPrice(x.product)).length;
+    return (
+      <aside className="dock" aria-label="Sepet özeti">
+        <div>
+          <b>{cart.length} ürün</b>
+          <small>{without < cart.length && `İZMAR’da ${tlRound(quotes[0].total)}`}{without > 0 && `${without < cart.length ? ', ' : ''}${without} ürün listede yok`}</small>
+        </div>
+        <Link className="b" href="/sepet">Sepete git</Link>
+      </aside>
+    );
+  }
   const best = quotes[0];
   const whole = engine.bestTotal(cart, quoteOptions, quotes);
   return (

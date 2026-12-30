@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { addProducts, catalog, countFor, currentArea, engine, formatCount, normalize, parseShoppingList, searchWords } from '@/lib/makul';
+import { addProducts, catalog, countFor, currentArea, engine, formatCount, inIzmir, normalize, parseShoppingList, searchWords } from '@/lib/makul';
 import { PhotoError, readPhoto, type PhotoProblem } from '@/lib/photo-text';
 import { searchShelf } from '@/lib/shelf-client';
 import { AllergenNotice, ProductWarning } from './Allergens';
@@ -299,6 +299,7 @@ export function AddListView() {
                           “{x.text}”{!x.sure && ' için bunu mu istedin?'}
                           {x.guessed && ' Miktarı tahmin ettik.'}
                         </small>
+                        {inIzmir() && !engine.hasPrice(x.product) && <small>İZMAR listesinde yok</small>}
                         <ProductWarning id={x.product} />
                       </span>
                     </label>

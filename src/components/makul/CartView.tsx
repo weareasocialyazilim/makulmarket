@@ -1,13 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { CATEGORIES, catalog, clampServings, engine, formatCount, tl, tlRound } from '@/lib/makul';
+import { useRouter } from 'next/navigation';
+import { CATEGORIES, IZMAR_ID, catalog, clampServings, engine, formatCount, inIzmir, tl, tlRound } from '@/lib/makul';
 import { mealWarnings } from '@/lib/makul/allergens';
 import { AllergenNotice, ProductWarning, WarningText } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { Leftovers } from './Leftovers';
 import { pointsOf } from './HomeView';
 import { TrashIcon } from './icons';
+import { HalSection, MissingNote, missingInCart } from './Izmir';
 import { useMakul } from './MakulProvider';
 import { Journey } from './Journey';
 import { Money } from './Money';
@@ -20,7 +22,8 @@ import { keepSize } from './ProductRow';
 import { Stepper } from './Stepper';
 
 export function CartView() {
-  const { state, ready, update, undoable, remove, cart, meals, quotes, quoteOptions, changeCount, choice, orderedAt } = useMakul();
+  const { state, ready, update, undoable, remove, cart, meals, quotes, quoteOptions, changeCount, choice, choose, orderedAt } = useMakul();
+  const router = useRouter();
   if (!ready) return <WaitingPage title="Sepetin" step={1} />;
   const home = state.atHome.filter((p) => meals.some((m) => engine.ingredientsOf(m).some((i) => i.product === p)));
   if (!cart.length && !home.length) return <EmptyCart />;
@@ -29,9 +32,19 @@ export function CartView() {
   const whole = engine.bestTotal(cart, quoteOptions, quotes);
   /** Üstteki toplamı oluşturan siparişler: her satır alınacağı marketin fiyatını gösterir */
   const orders = whole?.split?.orders ?? (best?.status === 'ok' ? [best, ...(best.rest ? [best.rest] : [])] : []);
+  const izmir = inIzmir();
+  const lacks = izmir ? missingInCart(cart) : {};
+  const priced = cart.length - Object.keys(lacks).length;
   return (
     <Page
-      zone={
+      zone={izmir ? (
+        <>
+          <h1>Sepetin</h1>
+          {priced > 0 && <div className="big"><Money value={best.total} /></div>}
+          <p>{priced === cart.length ? `${cart.length} ürün, İZMAR fiyatlarıyla.` : `${cart.length} üründen ${priced} tanesi İZMAR listesinde.`} Mağaza fiyatıdır; teslimat, stok ve şube bilgisi listede yok.</p>
+          <MissingNote needs={lacks} some={priced > 0} />
+        </>
+      ) : (
         <>
           {cart.length > 0 && <Journey step={orderedAt ? 3 : choice ? 2 : 1} />}
           <h1>Sepetin</h1>
@@ -43,13 +56,15 @@ export function CartView() {
             {!whole && best?.status === 'below-min' && best.delivery && `En yakın marketin minimum sepetine ${tlRound(best.delivery.short)} kaldı.`}
           </p>
         </>
-      }
-      side={
+      )}
+      side={izmir ? (
+        cart.length > 0 && <button type="button" className="b" onClick={() => { choose(IZMAR_ID); router.push('/liste'); }}>Listemi hazırla</button>
+      ) : (
         <>
           <PriceLine shown points={pointsOf(quotes)} />
           {cart.length > 0 && <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>}
         </>
-      }
+      )}
     >
       {meals.length > 0 && (
         <section>
@@ -96,14 +111,15 @@ export function CartView() {
               {lines.map((x) => {
                 const p = catalog.products[x.product];
                 const from = orders.find((o) => o.items.some((y) => y.product === x.product));
-                const price = from ? p.prices[from.market] : null;
+                const price = izmir ? p.prices[0] : from ? p.prices[from.market] : null;
                 return (
                   <li key={x.product} className="line">
                     <Picture product={p} size="mini" />
                     <div className="nm">
                       <Link href={`/urun/${p.id}`}>{keepSize(p.name)}</Link>
                       <small>{x.for.length > 2 ? `${x.for.length} yemek için` : x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>
-                      {price != null && <small className="num">{tl(price * x.count)}{orders.length > 1 && `, ${catalog.markets[from!.market].name}`}</small>}
+                      {price != null && <small className="num">{tl(price * x.count)}{!izmir && orders.length > 1 && `, ${catalog.markets[from!.market].name}`}</small>}
+                      {izmir && <small>{price == null ? 'İZMAR listesinde yok' : p.titles?.[0]}</small>}
                       <ProductWarning id={p.id} />
                     </div>
                     <span className="pair">
@@ -117,6 +133,7 @@ export function CartView() {
           </section>
         );
       })}
+      <HalSection needs={lacks} />
       <AllergenNotice />
       <Leftovers
         meals={meals}

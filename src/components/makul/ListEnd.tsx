@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { catalog, tlRound, unbroken } from '@/lib/makul';
+import { catalog, inIzmir, tlRound, unbroken } from '@/lib/makul';
 import { pointsOf } from './HomeView';
 import { useMakul } from './MakulProvider';
 
@@ -73,6 +73,15 @@ export function ListEnd({ done }: { done: boolean }) {
     setOrdered(yes);
   };
   const names = choice.orders.map((o) => catalog.markets[o.market].name).join(' ve ');
+  if (!done && inIzmir()) {
+    return (
+      <section className="end">
+        <small>Sıradaki adım</small>
+        <h2>Mağazaya git: İZMAR</h2>
+        <p>Aldıklarını listede işaretle. Hangi şubede ne olduğunu bilmiyoruz. Son fiyat, mağazadaki fiyattır.</p>
+      </section>
+    );
+  }
   if (!done && orderedAt) {
     // "Yarın" gibi saatler yalnızca siparişin verildiği gün doğrudur
     const today = new Date(orderedAt).toDateString() === new Date().toDateString();

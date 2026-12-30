@@ -1,11 +1,12 @@
 'use client';
 
-import { addProducts, catalog, shelfPrice, tl, unitPrice, type Product } from '@/lib/makul';
+import { addProducts, catalog, inIzmir, shelfPrice, tl, unitPrice, type Product } from '@/lib/makul';
 import { isShelfFood } from '@/lib/makul/allergens';
 import { pictureOf } from '@/lib/makul/pictures';
 import { AllergenNotice, ProductWarning } from './Allergens';
 import Link from 'next/link';
 import { BackLink } from './BackLink';
+import { IzmirProduct } from './IzmirProduct';
 import { useMakul } from './MakulProvider';
 import { Money } from './Money';
 import { Page } from './Page';
@@ -18,6 +19,7 @@ import { AddButton, ProductCard, keepSize } from './ProductRow';
 export function ProductView({ product, similar, markets }: { product: Product; similar: Product[]; markets: string[] }) {
   const { state } = useMakul();
   addProducts([product, ...similar], markets);
+  if (inIzmir()) return <IzmirProduct id={product.id} name={product.name} />;
   const p = catalog.products[product.id];
   const offers = p.prices
     .flatMap((price, m) => (price == null ? [] : [{ m, price }]))

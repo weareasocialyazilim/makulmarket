@@ -82,7 +82,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 }
 
 function Enabled({ children }: { children: ReactNode }) {
-  const { state, ready, replace, notify } = useMakul();
+  const { saved: state, ready, replace, notify } = useMakul();
   const path = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<AccountValue['status']>('loading');

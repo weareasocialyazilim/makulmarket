@@ -4,13 +4,14 @@ import izmar from '@/content/izmar.json';
 import { halPart, halPrices, parseHal, type HalRow } from './hal';
 import { recipes } from './index';
 import { izmarItems, type IzmarRow } from './izmar';
-import { izmarDish, izmarStaples } from './izmar-recipes';
+import { izmarStaples } from './izmar-recipes';
 
 const prices = halPrices(hal.items as HalRow[]);
 const staples = izmarStaples(izmarItems(izmar.items as IzmarRow[]));
 const part = (name: string, servings = 4) => {
   const r = Object.values(recipes).find((x) => x.name === name)!;
-  return halPart(r, servings, izmarDish(r, servings, staples).missing, prices);
+  const needs = Object.entries(r.ingredients).filter(([id]) => !staples[id]?.length).map(([id, four]) => [id, (four * servings) / 4]);
+  return halPart(Object.fromEntries(needs), prices);
 };
 
 describe('hal fiyatları', () => {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { catalog, engine, formatCount, fullCatalog, tl, tlRound, type MarketQuote, type SplitQuote, unbroken } from '@/lib/makul';
+import { catalog, engine, formatCount, fullCatalog, inIzmir, tl, tlRound, type MarketQuote, type SplitQuote, unbroken } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
 import { BackLink } from './BackLink';
 import { pointsOf } from './HomeView';
@@ -31,6 +31,22 @@ export function CompareView() {
 
   if (!ready) return <WaitingPage title="Marketler" step={2} />;
   if (!cart.length) return <EmptyCart />;
+  if (inIzmir()) {
+    return (
+      <Page
+        zone={
+          <>
+            <BackLink href="/sepet" name="Sepet" />
+            <h1>İzmir’de tek market var</h1>
+            <p>Şimdilik yalnızca İZMAR’ın gerçek fiyatlarını gösterebiliyoruz, bu yüzden karşılaştırma yok.</p>
+            <Link className="b" href="/sepet">Sepete dön</Link>
+          </>
+        }
+      >
+        <AreaPicker />
+      </Page>
+    );
+  }
 
   const best = quotes[0];
   const orderable = quotes.filter((q) => q.status === 'ok');

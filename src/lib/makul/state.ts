@@ -2,6 +2,7 @@ import { isAllergen, type AllergenId } from './allergens';
 import { clampServings } from './engine';
 import { restoreOwnDish } from './dish-draft';
 import { isCategory, type Catalog, type CategoryId, type Meal, type Plan, type Recipe } from './types';
+import { IZMAR_ID, IZMIR } from './izmir';
 import { isShelfId } from './matching';
 
 /** Market seçildiği andaki sepet. Fiyat saklanmaz: geri gelince güncel fiyatla hesaplanır */
@@ -35,7 +36,7 @@ export interface AppState {
   atHome: string[];
   category: CategoryId | 'hepsi';
   delivery: boolean;
-  /** Teslimat bölgesi. null: henüz seçilmedi, ilk bölge kullanılır */
+  /** Teslimat bölgesi ya da İzmir. null: henüz seçilmedi, ilk bölge kullanılır */
   area: string | null;
   /** Market kimliğine göre seçilen teslimat seçeneği */
   picked: Record<string, number>;
@@ -103,7 +104,7 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
   const o = obj(s.ordered);
   const days = Array.isArray(p.days) && p.days.length === 7 ? p.days.map((d) => (isRecipe(d) ? d : null)) : base.plan.days;
   const budget = Number(p.budget);
-  const choice = typeof s.choice === 'string' && (s.choice === 'split' || catalog.markets.some((m) => m.id === s.choice));
+  const choice = typeof s.choice === 'string' && (s.choice === 'split' || (catalog.isSample && s.choice === IZMAR_ID) || catalog.markets.some((m) => m.id === s.choice));
 
   return {
     query: typeof s.query === 'string' ? s.query.slice(0, 200) : '',
@@ -122,7 +123,7 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     atHome: productList(s.atHome, base.atHome),
     category: isCategory(s.category) ? s.category : 'hepsi',
     delivery: s.delivery !== false,
-    area: typeof s.area === 'string' && catalog.areas.includes(s.area) ? s.area : null,
+    area: typeof s.area === 'string' && (catalog.areas.includes(s.area) || (catalog.isSample && s.area === IZMIR)) ? s.area : null,
     picked: Object.fromEntries(
       Object.entries(obj(s.picked)).filter((e): e is [string, number] => Number.isInteger(e[1])),
     ),

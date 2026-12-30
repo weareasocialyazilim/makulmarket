@@ -1,9 +1,9 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { addProducts, catalog, engine, fullCatalog, recipes, setArea, type CartLine, type MarketQuote, type Meal, type Order } from '@/lib/makul';
-import { isShelfId } from '@/lib/makul/matching';
-import { fetchByIds } from '@/lib/shelf-client';
+import { IZMAR_ID, IZMIR, addProducts, catalog, engine, fullCatalog, inIzmir, izmirData, recipes, setArea, type CartLine, type MarketQuote, type Meal, type Order } from '@/lib/makul';
+import { isIzmarId, isShelfId } from '@/lib/makul/matching';
+import { fetchByIds, loadIzmir } from '@/lib/shelf-client';
 import { initialState, remember, restoreState, type AppState, type PastBasket } from '@/lib/makul/state';
 
 const STORAGE_KEY = 'makulmarket-v1';
@@ -15,9 +15,22 @@ interface Choice {
 }
 
 interface MakulContextValue {
+  /** İzmir'de teslimat bilgisi olmadığı için `delivery` burada hep kapalıdır */
   state: AppState;
+  /** Kaydedilen hâli. Hesaba bu gider */
+  saved: AppState;
+  /** Tarayıcıdaki kayıt okundu mu? */
+  hydrated: boolean;
   /** Tarayıcıdaki kayıt ve sepetteki markalı ürünler geldi mi? Gelmeden sepet boş sanılmasın */
   ready: boolean;
+  /** Bölgeyi değiştirir. İzmir'in listesi inmeden geçmez; inmezse false döner */
+  goTo: (area: string | null) => Promise<boolean>;
+  moving: boolean;
+  /** İzmir seçili ama fiyat listesi alınamadı */
+  noPrices: boolean;
+  retryPrices: () => void;
+  /** Sepette olup öbür listeye ait olduğu için burada görünmeyen ürün sayısı */
+  hidden: number;
   update: (change: Partial<AppState> | ((s: AppState) => Partial<AppState>)) => void;
   meals: Meal[];
   cart: CartLine[];
@@ -93,6 +106,8 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   const [asked, setAsked] = useState(false);
   const [failed, setFailed] = useState(false);
   const [loads, setLoads] = useState(0);
+  const [moving, setMoving] = useState(false);
+  const [noPrices, setNoPrices] = useState(false);
   const [message, setMessage] = useState('');
   const [undo, setUndo] = useState<(() => void) | null>(null);
   const latest = useRef(state);
@@ -100,14 +115,17 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // `catalog` ve `engine` seçili bölgeyi gösterir; alt bileşenler hesaplamadan önce değişmeli
   setArea(state.area);
+  const izmir = inIzmir();
+  const waiting = izmir && !izmirData();
 
   const wanted = useMemo(
-    () => [...new Set([state.extra, ...state.history.map((h) => h.extra)].flatMap(Object.keys))].filter((id) => isShelfId(id) && !Object.hasOwn(catalog.products, id)),
+    () => [...new Set([state.extra, ...state.history.map((h) => h.extra)].flatMap(Object.keys))].filter((id) => isShelfId(id) && isIzmarId(id) === izmir && !Object.hasOwn(catalog.products, id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state.extra, state.history, state.area, loads],
   );
   const unloaded = failed ? wanted.filter((id) => id in state.extra).length : 0;
-  const ready = hydrated && (asked || !wanted.length);
+  const hidden = Object.entries(state.extra).filter(([id, n]) => n > 0 && isShelfId(id) && isIzmarId(id) !== izmir).length;
+  const ready = hydrated && !waiting && (asked || !wanted.length);
 
   useEffect(() => {
     const load = (json: string | null) => {
@@ -145,12 +163,24 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Kayıtta ya da hesapta İzmir seçiliyse liste şimdi iner
+  useEffect(() => {
+    if (!hydrated || !waiting || noPrices) return;
+    let off = false;
+    loadIzmir().then(() => !off && setLoads((n) => n + 1), () => !off && setNoPrices(true));
+    return () => {
+      off = true;
+    };
+  }, [hydrated, waiting, noPrices]);
+  const retryPrices = useCallback(() => setNoPrices(false), []);
+
   const wantedKey = wanted.join();
   useEffect(() => {
-    if (!hydrated || !wantedKey || failed) return;
+    if (!hydrated || !wantedKey || failed || waiting) return;
     const ids = wantedKey.split(',');
     let off = false;
-    fetchByIds(ids)
+    // İzmir'in bütün listesi tarayıcıda: orada olmayan ürün listeden çıkmıştır
+    (izmir ? Promise.resolve({ products: [], markets: [] }) : fetchByIds(ids))
       .then(({ products, markets }) => {
         if (off) return;
         addProducts(products, markets);
@@ -159,7 +189,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
         if (gone.length) {
           setState((s) => {
             const left = gone.filter((id) => id in s.extra).length;
-            if (left) queueMicrotask(() => notify(`${left} ürün artık satışta görünmüyor, sepetten çıkarıldı`));
+            if (left) queueMicrotask(() => notify(`${left} ürün artık ${izmir ? 'İZMAR listesinde yok' : 'satışta görünmüyor'}, sepetten çıkarıldı`));
             return {
               ...s,
               extra: keep(s.extra),
@@ -178,7 +208,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
     return () => {
       off = true;
     };
-  }, [hydrated, wantedKey, failed, notify]);
+  }, [hydrated, wantedKey, failed, waiting, izmir, notify]);
   const retryItems = useCallback(() => setFailed(false), []);
 
   const update = useCallback<MakulContextValue['update']>((change) => {
@@ -264,16 +294,45 @@ export function MakulProvider({ children }: { children: ReactNode }) {
 
   const replace = useCallback((next: AppState) => setState(next), []);
 
+  const asking = useRef(0);
+  const goTo = useCallback(
+    async (area: string | null) => {
+      const mine = ++asking.current;
+      if (area === IZMIR && !izmirData()) {
+        setMoving(true);
+        try {
+          await loadIzmir();
+        } catch {
+          if (mine === asking.current) {
+            setMoving(false);
+            notify('Fiyat listesi alınamadı. Bağlantını kontrol edip yeniden dene.');
+          }
+          return false;
+        }
+        // Beklerken başka bölge seçildi
+        if (mine !== asking.current) return false;
+      }
+      setMoving(false);
+      setNoPrices(false);
+      if (latest.current.area !== area) update((s) => ({ area, picked: {}, choice: null, ticked: [], ordered: null, plan: { ...s.plan, log: null } }));
+      return true;
+    },
+    [update, notify],
+  );
+
   const derived = useMemo(() => {
     const meals = mealsOf(state);
     const cart = engine.buildCart(meals, state.extra, state.atHome);
     const picked = Object.fromEntries(
       catalog.markets.flatMap((m, i) => (m.id in state.picked ? [[i, state.picked[m.id]]] : [])),
     );
-    const quoteOptions = { delivery: state.delivery, picked };
+    const quoteOptions = { delivery: state.delivery && !inIzmir(), picked };
     const quotes = cart.length ? engine.quote(cart, quoteOptions) : [];
     let choice: Choice | null = null;
-    if (state.choice === 'split') {
+    if (inIzmir()) {
+      // Tek market: listede fiyatı olmayanlar da işaretlenebilsin diye ayrı durur
+      if (state.choice === IZMAR_ID && cart.length) choice = { orders: quotes.filter((q) => q.items.length), left: cart.filter((x) => !engine.hasPrice(x.product)) };
+    } else if (state.choice === 'split') {
       const split = cart.length ? engine.split(cart, quoteOptions) : null;
       if (split) choice = { orders: split.orders, left: [] };
     } else if (state.choice) {
@@ -282,7 +341,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
         choice = q.rest ? { orders: [q, q.rest], left: [] } : { orders: [q], left: q.missing };
       }
     }
-    const orderKey = `${state.choice}|${state.delivery}|${cart.map((x) => `${x.product}:${x.count}`).join()}`;
+    const orderKey = `${state.choice}|${quoteOptions.delivery}|${cart.map((x) => `${x.product}:${x.count}`).join()}`;
     return { meals, cart, quoteOptions, quotes, choice, orderKey };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.area, state.picked, state.choice, loads]);
@@ -292,9 +351,9 @@ export function MakulProvider({ children }: { children: ReactNode }) {
   const setOrdered = useCallback((done: boolean) => update({ ordered: done ? { key: orderKey, at: Date.now() } : null }), [update, orderKey]);
 
   const value = useMemo(
-    () => ({ orderedAt, setOrdered, state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, ...shared }),
+    () => ({ orderedAt, setOrdered, state: izmir ? { ...state, delivery: false } : state, saved: state, hydrated, goTo, moving, noPrices, retryPrices, hidden, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, ...shared }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [orderedAt, setOrdered, state, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, derived],
+    [orderedAt, setOrdered, state, hydrated, goTo, moving, noPrices, retryPrices, hidden, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, derived],
   );
   return <MakulContext.Provider value={value}>{children}</MakulContext.Provider>;
 }

@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import izmar from '@/content/izmar.json';
 import { formatAmount } from './format';
-import { izmarItems, lineUsed, type IzmarRow } from './izmar';
-import { izmarDish, izmarStaples } from './izmar-recipes';
 import { engine, recipes } from './index';
 
 describe('ölçüler ve kişi sayısı', () => {
@@ -33,13 +30,5 @@ describe('ölçüler ve kişi sayısı', () => {
         }
       }
     }
-  });
-
-  it('İZMAR satırı malzemesini bilir, yumurtayı taneye tamamlar', () => {
-    const file = izmar as unknown as { items: IzmarRow[] };
-    const { lines } = izmarDish(recipes.izmir, 5, izmarStaples(izmarItems(file.items)));
-    const egg = lines.find((l) => l.from === 'yumurta')!;
-    expect(egg.used).toBe(2);
-    expect(lineUsed(egg)).toBeGreaterThan(0);
   });
 });

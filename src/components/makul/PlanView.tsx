@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DAYS, catalog, clampServings, engine, formatCount, recipes, swapTable, tlRound, type Meal, type Plan } from '@/lib/makul';
+import { DAYS, catalog, clampServings, engine, formatCount, inIzmir, recipes, swapTable, tlRound, type Meal, type Plan } from '@/lib/makul';
 import { isKnownToContain, mealWarnings } from '@/lib/makul/allergens';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { AllergenNotice, WarningText } from './Allergens';
-import { DishList } from './DishList';
+import { DishList, DishPrice } from './DishList';
 import { Leftovers } from './Leftovers';
 import { PlusIcon, SwapIcon } from './icons';
+import { HalSection, MissingNames, MissingNote, missingInCart } from './Izmir';
 import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
 import { Money } from './Money';
@@ -34,8 +35,12 @@ export function PlanView() {
     const cart = engine.buildCart(engine.planMeals(plan), {}, atHome);
     const quotes = cart.length ? engine.quote(cart, { delivery }) : [];
     return { cart, best: quotes[0] ?? null, whole: engine.bestTotal(cart, { delivery }, quotes) };
-  }, [plan, atHome, delivery, state.area]);
-  const total = whole?.total ?? best?.comparable ?? 0;
+  }, [plan, atHome, delivery, state.area, ready]);
+  const izmir = inIzmir();
+  const total = izmir ? best?.total ?? 0 : whole?.total ?? best?.comparable ?? 0;
+  const lacks = izmir ? missingInCart(cart) : {};
+  /** Eksik tutarla bütçeden ne kaldığı söylenemez */
+  const partial = Object.keys(lacks).length > 0;
   const over = total > plan.budget;
   const average = (f: (m: Meal) => number) => meals.reduce((t, m) => t + f(m), 0) / Math.max(1, meals.length);
 
@@ -56,12 +61,13 @@ export function PlanView() {
           <Stepper label="Kişi sayısını" value={`${plan.servings} kişi`} onChange={(d) => setPlan({ servings: clampServings(plan.servings + d) })} />
         </div>
         <div className="big" aria-live="polite"><span className="roll" key={Math.round(total)}><Money round value={total} /></span></div>
-        <p>Yedi akşam yemeğinin market tutarı</p>
+        <p>{izmir ? 'Yedi akşam yemeğinin İZMAR tutarı' : 'Yedi akşam yemeğinin market tutarı'}</p>
         <div className="bar"><i style={{ width: `${Math.min(100, (total / plan.budget) * 100)}%` }} /></div>
         <div className="row">
           <BudgetInput value={plan.budget} onChange={(budget) => setPlan({ budget })} />
-          <b>{over ? `Bütçeni ${tlRound(total - plan.budget)} aşıyor` : `${tlRound(plan.budget - total)} kalıyor`}</b>
+          <b>{over ? `Bütçeni ${tlRound(total - plan.budget)} aşıyor` : partial ? 'Eksik ürünler hariç' : `${tlRound(plan.budget - total)} kalıyor`}</b>
         </div>
+        {izmir && <MissingNote needs={lacks} some={total > 0} />}
         </>
       }
       side={
@@ -69,9 +75,9 @@ export function PlanView() {
         <p>
           {!meals.length && 'Plan boş. Bir güne yemek ekle.'}
           {meals.length > 0 &&
-            `${meals.every(engine.isPriced) ? `Kişi başı öğün ortalama ${tlRound(average(engine.costPerPerson))} ve` : 'Bazı malzemelerin fiyatını bilmediğimiz için toplam eksik. Kişi başı öğün'} yaklaşık ${Math.round(average((m) => nutritionPerPerson(engine, m).kcal) / 10) * 10} kcal.${delivery ? ' Teslimat ve ek ücretler dahil.' : ''}`}
+            `${meals.every(engine.isPriced) ? `Kişi başı öğün ortalama ${tlRound(average(engine.costPerPerson))} ve` : izmir ? 'Kişi başı öğün' : 'Bazı malzemelerin fiyatını bilmediğimiz için toplam eksik. Kişi başı öğün'} yaklaşık ${Math.round(average((m) => nutritionPerPerson(engine, m).kcal) / 10) * 10} kcal.${delivery ? ' Teslimat ve ek ücretler dahil.' : ''}`}
           {whole?.split && ` Hepsi tek markette yok: ${whole.split.orders.map((x) => catalog.markets[x.market].name).join(' ve ')} birlikte tamamlıyor.`}
-          {!whole && best?.status === 'below-min' && ' Bu plan tek başına hiçbir marketin minimum sepetine ulaşmıyor.'}
+          {!izmir && !whole && best?.status === 'below-min' && ' Bu plan tek başına hiçbir marketin minimum sepetine ulaşmıyor.'}
         </p>
         {plan.log && (
           <>
@@ -90,14 +96,14 @@ export function PlanView() {
           </>
         )}
         <div className="row">
-          {over && !plan.log && (
+          {over && !partial && !plan.log && (
             <button type="button" className="b" onClick={() => update((s) => ({ plan: engine.fitBudget(s.plan, s.atHome, o, allow) }))}>
               Bütçeme sığdır
             </button>
           )}
-          {meals.length > 0 && (!over || plan.log) && !plan.inCart && <PinButton label="Haftayı sepete ekle" className="b" />}
-          {meals.length > 0 && (!over || plan.log) && plan.inCart && <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>}
-          {meals.length > 0 && over && !plan.log && !plan.inCart && <PinButton label="Böyle sepete ekle" className="t" />}
+          {meals.length > 0 && (!over || partial || plan.log) && !plan.inCart && <PinButton label="Haftayı sepete ekle" className="b" />}
+          {meals.length > 0 && (!over || partial || plan.log) && plan.inCart && (izmir ? <Link className="b" href="/sepet">Sepete git</Link> : <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>)}
+          {meals.length > 0 && over && !partial && !plan.log && !plan.inCart && <PinButton label="Böyle sepete ekle" className="t" />}
           {plan.log && (
             <button type="button" className="t" onClick={() => plan.log && setPlan({ days: plan.log.days, swaps: plan.log.swaps })}>
               Değişiklikleri geri al
@@ -136,12 +142,13 @@ export function PlanView() {
                         .filter((p) => recipes[meal.recipe].ingredients[p])
                         .map((p) => `, ${lower(p)} yerine ${lower(swapTable[p].to)}`)}
                     </small>
+                    <MissingNames meal={meal} />
                     <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />
                   </>
                 )}
               </div>
               {meal && (
-                <span className={`pr ${engine.isPriced(meal) ? '' : 'none'}`}>{engine.isPriced(meal) ? <Money round value={engine.costPerPerson(meal)} /> : 'Fiyatı eksik'}</span>
+                <DishPrice meal={meal} plain />
               )}
               <button type="button" className="ib" onClick={() => setPicking(d)} aria-label={`${day} yemeğini ${id ? 'değiştir' : 'seç'}`}>
                 {id ? <SwapIcon /> : <PlusIcon />}
@@ -157,7 +164,7 @@ export function PlanView() {
           onClick={() => {
             const next = engine.fillEmptyDays(plan, atHome, o, allow);
             update({ plan: next });
-            if (next.days.some((x) => !x)) notify('Sana uygun başka yemek kalmadı.');
+            if (next.days.some((x) => !x)) notify(izmir ? 'Bütün malzemesi İZMAR listesinde olan başka yemek kalmadı.' : 'Sana uygun başka yemek kalmadı.');
           }}
         >
           Boş günlere uygun yemek öner
@@ -166,6 +173,7 @@ export function PlanView() {
           Tüm haftayı boşalt
         </button>
       </div>
+      <HalSection needs={lacks} />
       <AllergenNotice />
       {plan.days.some((x) => !x) && (
         <Leftovers

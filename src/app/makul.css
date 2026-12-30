@@ -294,6 +294,7 @@ body { margin: 0; background: var(--bg); }
 .mm .dish { padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .mm .dish .pr { font-size: var(--t4); }
 .mm .cost { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 0; }
+.mm .cost .pr { flex: none; }
 .mm .nut { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; border-block: 1px solid var(--line); padding: 16px 0; margin: 16px 0; }
 .mm .nut div { display: flex; flex-direction: column-reverse; }
 .mm .nut dt { color: var(--soft); font-size: var(--t1); }

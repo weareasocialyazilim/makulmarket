@@ -1,9 +1,7 @@
-import { clampServings } from './engine.ts';
-import type { IzmarItem, IzmarLine } from './izmar.ts';
-import type { Recipe } from './types.ts';
+import type { IzmarItem } from './izmar.ts';
 
 /*
- * Tarif malzemesini İZMAR listesindeki ürüne bağlar. Listede barkod ve reyon yok, eşleşme ada bakar.
+ * Tarif malzemesini ve öteki temel ürünleri İZMAR listesindeki ürüne bağlar. Listede barkod ve reyon yok, eşleşme ada bakar.
  * Yanlış ürün yanlış fiyat demektir: kural dar tutulur, karşılığı bulunmayan malzeme "listede yok" görünür.
  */
 interface Rule {
@@ -13,26 +11,30 @@ interface Rule {
   size: ['kg' | 'L' | 'adet', number, number];
   /** Yalnızca tartıyla satılan ürün */
   weighed?: true;
-  /** Malzeme tane ile sayılır, ürünün gramajı yalnızca boyunu denetler */
+  /** Tane ile alınır, ürünün boyu yalnızca uygunluğunu denetler */
   each?: true;
 }
 const kg = (is: RegExp, not?: RegExp, min = 0.4, max = 5): Rule => ({ is, not, size: ['kg', min, max] });
 /** Taze ürün: adında başka söz olmayan tartılı ürün. "Domatesli makarna" domates değildir */
 const fresh = (name: string): Rule => ({ is: new RegExp(`^(${name})( kg)?$`), size: ['kg', 0, 1], weighed: true });
 
-const RULES: Record<string, Rule> = {
+export const RULES: Record<string, Rule> = {
   barbunya: kg(/\bbarbunya\b/, /konserve|pilaki|haslanmis/),
   biber: fresh('sivri biber|yesil biber'),
   bulgur: kg(/\bbulgur\b/, /karabugday|siyez|salata/),
   but: { is: /\b(tavuk|pilic) (but|baget)\b/, not: /sos|marine|doner/, size: ['kg', 0, 3] },
+  cay: kg(/\bcay\b/, /ada|bitki|ihlamur|melisa|papatya|rezene|hibiskus|soguk|meyve|yesil|bardak|suzen|kekik|kus/, 0.4, 1.1),
+  deterjan: { is: /\bbulasik deterjani\b/, not: /makine|tablet|toz/, size: ['L', 0.5, 1.5], each: true },
   domates: fresh('domates|salkim domates'),
   ekmek: { is: /\bekmek\b/, not: /galeta|tost|lavas|pide|hamburger|yufka|sos|gluten|kepek|cavdar|karakilcik|bugday|sandvic|kizarmis/, size: ['kg', 0.18, 0.35], each: true },
+  elma: fresh('elma'),
   fasulye: kg(/\bkuru fasulye\b/, /konserve|haslanmis/),
   gogus: { is: /\b(tavuk|pilic) (gogus|bonfile)\b/, not: /sos|marine|doner|fume|dilim/, size: ['kg', 0, 3] },
   havuc: fresh('havuc'),
   irmik: kg(/\birmik\b/, /helva|tatli/),
   ispanak: fresh('ispanak'),
   kabak: fresh('kabak|sakiz kabagi'),
+  kagit: { is: /\btuvalet kagidi\b/, size: ['adet', 16, 16], each: true },
   karnabahar: fresh('karnabahar'),
   kiyma: { is: /\bdana kiyma/, not: /kofte|sucuk/, size: ['kg', 0, 2] },
   kmercimek: kg(/\bkirmizi mercimek\b/, /corba/),
@@ -49,6 +51,7 @@ const RULES: Record<string, Rule> = {
   pirasa: fresh('pirasa'),
   pirinc: kg(/\bpirinc\b/, /\bunu|kirik|patla|sutu|gofret/),
   pul: kg(/\bpul biber\b/, undefined, 0.05, 1),
+  sabun: { is: /\bsivi sabun\b/, not: /yedek/, size: ['L', 0.35, 0.6], each: true },
   salatalik: fresh('salatalik'),
   salca: kg(/\bsalca(si)? domates\b|\bdomates salca(si)?\b/, /sos/),
   sarimsak: fresh('sarimsak|kuru sarimsak'),
@@ -87,35 +90,4 @@ export function izmarStaples(items: IzmarItem[]): Record<string, IzmarItem[]> {
       }).map(([x]) => x),
     ]),
   );
-}
-
-export interface IzmarDish {
-  lines: IzmarLine[];
-  /** Listede karşılığı bulunmayan malzemeler */
-  missing: string[];
-}
-
-/** Yemeğin malzemeleri, gereken miktarı en ucuza getiren paketlerle */
-export function izmarDish(recipe: Recipe, servings: number, staples: Record<string, IzmarItem[]>): IzmarDish {
-  const out: IzmarDish = { lines: [], missing: [] };
-  for (const [id, four] of Object.entries(recipe.ingredients)) {
-    const need = (four * clampServings(servings)) / 4;
-    const each = RULES[id]?.each;
-    const options = (staples[id] ?? []).map((item) => {
-      const step = each ? 1 : item.size!.amount;
-      const count = Math.max(1, Math.ceil(need / step - 1e-6));
-      return { item, step, count, cost: count * (item.weighed ? item.price * item.size!.amount : item.price) };
-    });
-    const best = options.sort((a, b) => a.cost - b.cost || b.step * b.count - a.step * a.count)[0];
-    if (!best) {
-      out.missing.push(id);
-      continue;
-    }
-    // Ekmek tane ile sayılır: 1,5 ekmek gerekiyorsa gramajının 1,5 katı kullanılır
-    const grams = each ? need * best.item.size!.amount : need;
-    // Yarım yumurta kullanılmaz, tarif sayfasındaki gibi yukarı yuvarlanır
-    const used = best.item.size!.unit === 'adet' ? Math.ceil(grams - 1e-6) : Math.max(1, Math.round(grams * 1000));
-    out.lines.push({ item: best.item, count: best.count, used, from: id });
-  }
-  return out;
 }

@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { catalog, currentArea, engine, fullCatalog, type CartLine, type Market } from '@/lib/makul';
+import { IZMIR, allAreas, catalog, currentArea, engine, fullCatalog, inIzmir, izmirData, type CartLine, type Market } from '@/lib/makul';
 import { isStale, priceDateText } from '@/lib/makul/price-feed';
+import { SwitchArea, dayOf } from './Izmir';
 import { useMakul } from './MakulProvider';
 
 /** Hangi veriyle çalıştığımızı her sayfada söyler: örnek mi, gerçekse kimin, ne zamanın ve nerenin */
@@ -11,7 +11,11 @@ export function DataNotice() {
   const { state } = useMakul();
   const [now, setNow] = useState(0);
   useEffect(() => setNow(Date.now()), []);
-  if (catalog.isSample) return <p className="kind"><b>Örnek fiyatlar</b><Link href="/izmar">Gerçek fiyatları gör</Link></p>;
+  if (catalog.isSample) return <p className="kind"><b>Örnek fiyatlar</b><SwitchArea to={IZMIR}>İzmir’de gerçek fiyatları gör</SwitchArea></p>;
+  if (inIzmir()) {
+    const date = izmirData()?.updatedAt;
+    return <p className="kind"><b>Gerçek fiyat</b><span>İzmir, İZMAR listesi{date && `, ${dayOf(date)}`}</span><SwitchArea to={null}>Örnek marketlere dön</SwitchArea></p>;
+  }
   const dates = catalog.markets.flatMap((m) => m.pricedAt ?? []).sort();
   if (!dates.length) return null;
   // Marketlerin fiyatı ayrı günlerde gelebilir: en eskisi yazılır
@@ -27,23 +31,24 @@ export function DataNotice() {
 /** Marketin kendi fiyat tarihi ve kaynağı. Yalnızca kayıtlı sepet okunduktan sonra çizilir, saat farkı oluşmaz */
 export function PriceDate({ market, named }: { market: Market; named?: boolean }) {
   // Sayfanın başındaki "Örnek" etiketi her satırda yinelenmez
-  if (catalog.isSample) return null;
+  if (catalog.isSample || inIzmir()) return null;
   return <small className="pdate">{named && `${market.name}: `}{priceDateText(market, catalog.isSample)}</small>;
 }
 
 /** Birden çok bölge varsa görünür. Bölge değişince marketler, fiyatlar ve teslimat kuralları değişir */
 export function AreaPicker() {
-  const { state, update } = useMakul();
-  if (fullCatalog.areas.length < 2) return null;
+  const { state, goTo, moving } = useMakul();
+  if (allAreas.length < 2) return null;
   return (
     <label className="area">
       Bölgen
       <span>
         <select
-          value={state.area ?? fullCatalog.areas[0]}
-          onChange={(e) => update((s) => ({ area: e.target.value, picked: {}, choice: null, ticked: [], plan: { ...s.plan, log: null } }))}
+          disabled={moving}
+          value={moving ? IZMIR : state.area ?? fullCatalog.areas[0]}
+          onChange={(e) => goTo(e.target.value)}
         >
-          {fullCatalog.areas.map((a) => <option key={a}>{a}</option>)}
+          {allAreas.map((a) => <option key={a} value={a}>{a === IZMIR ? 'İzmir, gerçek fiyat' : a}</option>)}
         </select>
       </span>
     </label>

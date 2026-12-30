@@ -1,5 +1,4 @@
-import { clampServings, normalize } from './engine.ts';
-import type { Recipe } from './types.ts';
+import { normalize } from './engine.ts';
 
 /*
  * İzmir sebze halinin günlük bülteni. Fiyatlar toptandır: markette ödenecek tutar değildir,
@@ -75,12 +74,12 @@ export interface HalPart {
   missing: string[];
 }
 
-/** İZMAR listesinde bulunmayan malzemelerin hal fiyatıyla karşılığı. Sebze tartıyla alındığı için gereken miktar sayılır */
-export function halPart(recipe: Recipe, servings: number, ids: string[], prices: HalPrices): HalPart {
+/** İZMAR listesinde bulunmayan ürünlerin hal fiyatıyla karşılığı. `needs`: ürün ve miktarı */
+export function halPart(needs: Record<string, number>, prices: HalPrices): HalPart {
+  const ids = Object.keys(needs);
   const rows = ids.filter((id) => prices[id]).map((id) => {
-    const amount = (recipe.ingredients[id] * clampServings(servings)) / 4;
-    const quantity = id === 'sarimsak' ? amount * KG_PER_HEAD : amount;
-    return { id, name: prices[id].name, amount, cost: Math.round(quantity * prices[id].price * 100) / 100 };
+    const quantity = id === 'sarimsak' ? needs[id] * KG_PER_HEAD : needs[id];
+    return { id, name: prices[id].name, amount: needs[id], cost: Math.round(quantity * prices[id].price * 100) / 100 };
   });
   return { rows, total: Math.round(rows.reduce((t, r) => t + r.cost, 0) * 100) / 100, missing: ids.filter((id) => !prices[id]) };
 }

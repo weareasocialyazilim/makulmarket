@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
+import { IzmirProduct } from '@/components/makul/IzmirProduct';
 import { ProductView } from '@/components/makul/ProductView';
 import { JsonLd } from '@/components/JsonLd';
 import { fullCatalog, shelfPrice, type Product } from '@/lib/makul';
+import { isIzmarId } from '@/lib/makul/matching';
 import { SITE } from '@/lib/seo';
 import { themeColor } from '@/lib/sections';
 import { getShelf, marketIds } from '@/lib/server/shelf';
@@ -17,6 +19,7 @@ const offersOf = (p: Product) => p.prices.filter((x, i): x is number => x != nul
 export const viewport: Viewport = { themeColor: themeColor('kayisi') };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  if (fullCatalog.isSample && isIzmarId(id)) return { title: 'İZMAR ürünü', robots: { index: false, follow: false } };
   const p = find(id);
   if (!p) return { title: 'Ürün bulunamadı' };
   return {
@@ -29,7 +32,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  const product = find((await params).id);
+  const { id } = await params;
+  // İZMAR'ın ürünleri tarayıcıdaki listeden açılır
+  if (fullCatalog.isSample && isIzmarId(id)) return <IzmirProduct id={id} />;
+  const product = find(id);
   if (!product) notFound();
   const offers = offersOf(product).map((x) => shelfPrice(product, x));
   return (

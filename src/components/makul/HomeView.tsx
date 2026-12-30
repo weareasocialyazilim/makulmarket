@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
-import { catalog, engine, type MarketQuote } from '@/lib/makul';
+import { IZMIR, catalog, engine, inIzmir, type MarketQuote } from '@/lib/makul';
 import { mealOf, menus } from '@/lib/makul/pages';
 import { AllergenNotice } from './Allergens';
 import { AskForm } from './AskForm';
@@ -11,6 +11,7 @@ import { DishList } from './DishList';
 import { CalendarIcon, SearchIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
+import { SwitchArea } from './Izmir';
 import { Journey } from './Journey';
 import { Money } from './Money';
 import { Page } from './Page';
@@ -28,8 +29,10 @@ export function HomeView() {
     <Page
       zone={
         <>
-          <h1 className="ask-title">Sepetin hangi markette daha ucuz?</h1>
-          <p className="lead">Ne pişireceğini yaz, malzemeleri biz çıkaralım. Teslimat dahil her markette kaç TL tuttuğunu yan yana gör.</p>
+          <h1 className="ask-title">{inIzmir() ? 'Yemeğin İZMAR’da kaça geliyor?' : 'Sepetin hangi markette daha ucuz?'}</h1>
+          <p className="lead">{inIzmir()
+            ? 'Ne pişireceğini yaz, malzemeleri biz çıkaralım. Sepetini belediyenin yayımladığı gerçek İZMAR fiyatlarıyla hesaplayalım.'
+            : 'Ne pişireceğini yaz, malzemeleri biz çıkaralım. Teslimat dahil her markette kaç TL tuttuğunu yan yana gör.'}</p>
           <AskForm />
         </>
       }
@@ -45,13 +48,13 @@ export function HomeView() {
       {catalog.isSample && (
         <section className="gapcard real">
           <p className="kind"><b>Gerçek fiyat</b></p>
-          <h2>İZMAR’da kaça geliyor?</h2>
-          <p>Bir yemek seç, İzmir Büyükşehir Belediyesi’nin yayımladığı açık fiyat listesiyle hesaplayalım.</p>
-          <Link className="b" href="/izmar">Gerçek fiyatla dene</Link>
+          <h2>İzmir’de gerçek fiyatla dene</h2>
+          <p>Yemek, alışveriş ve sepet, İzmir Büyükşehir Belediyesi’nin yayımladığı İZMAR fiyat listesiyle çalışır.</p>
+          <SwitchArea to={IZMIR} className="b">İzmir’e geç</SwitchArea>
         </section>
       )}
       <section>
-        <div className="head"><h2>Uygun ev yemekleri</h2><Link className="t" href="/yemek">Hepsi</Link></div>
+        <div className="head"><h2>{inIzmir() ? 'Malzemesi İZMAR’da olan yemekler' : 'Uygun ev yemekleri'}</h2><Link className="t" href="/yemek">Hepsi</Link></div>
         <DishList group="home" links mainOnly limit={6} onPick={(id) => { draftDish(id); router.push('/yemek'); }} />
         <AllergenNotice />
       </section>
@@ -71,8 +74,17 @@ function Steps() {
       <h2>Nasıl çalışır?</h2>
       <ol className="how">
         <li><b>Yemeğini ya da ürünlerini seç</b>Malzeme listesi ve sepet kendiliğinden hazırlanır.</li>
-        <li><b>Marketleri karşılaştır</b>Aynı sepetin teslimat dahil toplamını görürsün.</li>
-        <li><b>Siparişi markette ver</b>Listeni alıp seçtiğin markete geçersin. Burada satış ve ödeme yok.</li>
+        {inIzmir() ? (
+          <>
+            <li><b>Tutarı gör</b>İZMAR listesindeki fiyatlarla hesaplarız, listede olmayanı ayrıca yazarız.</li>
+            <li><b>Listeni al</b>Alışverişi mağazada yaparsın. Burada satış ve ödeme yok.</li>
+          </>
+        ) : (
+          <>
+            <li><b>Marketleri karşılaştır</b>Aynı sepetin teslimat dahil toplamını görürsün.</li>
+            <li><b>Siparişi markette ver</b>Listeni alıp seçtiğin markete geçersin. Burada satış ve ödeme yok.</li>
+          </>
+        )}
       </ol>
     </section>
   );
@@ -83,7 +95,7 @@ function Gap() {
   const { ready, cart, quotes, state, choice, orderedAt } = useMakul();
   const mine = ready && cart.length > 0;
   const sample = useMemo(() => {
-    if (mine) return null;
+    if (mine || inIzmir()) return null;
     for (const menu of menus) {
       const cartOf = engine.buildCart(menu.days.flat().map((id) => mealOf(id, menu.servings)), {}, []);
       const points = pointsOf(engine.quote(cartOf, { delivery: true }));
@@ -121,7 +133,7 @@ function Gap() {
     return (
       <section className="gapcard">
         <h2>Sepetinde {cart.length} ürün var</h2>
-        <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>
+        {inIzmir() ? <Link className="b" href="/sepet">Sepete git</Link> : <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>}
       </section>
     );
   }

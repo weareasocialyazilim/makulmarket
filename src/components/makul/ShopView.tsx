@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { CATEGORIES, addProducts, catalog, currentArea, normalize, parseShoppingList, staples } from '@/lib/makul';
+import { CATEGORIES, addProducts, catalog, currentArea, inIzmir, normalize, parseShoppingList, staples } from '@/lib/makul';
 import type { ShelfSort } from '@/lib/makul/shelf';
 import { hasPictures, pictureOfCategory } from '@/lib/makul/pictures';
 import { searchShelf } from '@/lib/shelf-client';
@@ -71,7 +71,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
       zone={
         <>
           <h1>Alışveriş</h1>
-          <input className="sr" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Ürün ara: süt, domates, çay" aria-label="Ürün ara" autoComplete="off" maxLength={80} />
+          <input className="sr" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={inIzmir() ? 'Ürün ara: süt, pirinç, çay' : 'Ürün ara: süt, domates, çay'} aria-label="Ürün ara" autoComplete="off" maxLength={80} />
           <div className="cats" role="group" aria-label="Reyonlar">
             {([['hepsi', 'Hepsi'], ...CATEGORIES] as const).map(([id, name]) => (
               <button
@@ -97,7 +97,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
       {basics.length > 0 && (
         <section>
           <h2>Temel ürünler</h2>
-          {!query && <p className="sub">Marka fark etmez diyorsan buradan ekle. Yazan fiyat en ucuz marketin.{hasPictures && ' Fotoğraflar temsilidir.'}</p>}
+          {!query && <p className="sub">{inIzmir() ? 'Her biri için İZMAR listesinden bir ürün seçtik, adı altında yazar.' : 'Marka fark etmez diyorsan buradan ekle. Yazan fiyat en ucuz marketin.'}{hasPictures && ' Fotoğraflar temsilidir.'}</p>}
           <ul className="shelf">{shown.map((p) => <ProductCard key={p.id} id={p.id} />)}</ul>
           {shown.length < basics.length && <button type="button" className="o" onClick={() => { allShown = true; setAll(true); }}>{basics.length} temel ürünün hepsini göster</button>}
         </section>
@@ -106,7 +106,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
         <h2>Bütün ürünler</h2>
         {!query && <p className="sub">Belirli bir marka istiyorsan buradan seç.</p>}
         <div className="cats" role="group" aria-label="Sıralama">
-          {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{name}</button>)}
+          {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{inIzmir() && id === 'fiyat' ? 'Ucuzdan pahalıya' : name}</button>)}
         </div>
         {/* Kayıtlı reyon ve bölge okunmadan arama yapılmaz, yoksa ilk sonuç hemen değişirdi */}
         {!ready ? <BoneRows count={6} className="shelf" /> : <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} onFind={setFind} />}
@@ -124,6 +124,14 @@ function Instead({ text, onFind }: { text: string; onFind: (text: string) => voi
   }
   const name = items.length ? catalog.products[items[0].product].name : '';
   return name && normalize(name) !== normalize(text) ? <button type="button" className="o" onClick={() => onFind(name)}>{name} ara</button> : null;
+}
+
+function nothing(text: string, category: string) {
+  if (inIzmir()) {
+    if (text) return `“${text}” İZMAR listesinde yok. Daha kısa yaz ya da reyonlara bak.`;
+    return category === 'sebze' ? 'İZMAR’ın yayımladığı listede taze sebze ve meyve yok.' : 'İZMAR’ın listesinde bu reyondan ürün yok.';
+  }
+  return text ? `“${text}” bulunamadı. Daha kısa yaz ya da reyonlara bak.` : 'Bu reyonda ürün yok.';
 }
 
 function Results(q: { onFind: (text: string) => void; id: string; text: string; category: (typeof CATEGORIES)[number][0] | 'hepsi'; sort: ShelfSort; area: string }) {
@@ -171,9 +179,9 @@ function Results(q: { onFind: (text: string) => void; id: string; text: string; 
   return (
     <div aria-busy={status === 'busy'}>
       <p className="sub" role="status">
-        {found ? (found.total ? `${found.total.toLocaleString('tr-TR')} ürün` : `“${text}” bulunamadı. Daha kısa yaz ya da reyonlara bak.`) : status === 'busy' ? 'Ürünler geliyor' : ''}
+        {found ? (found.total ? `${found.total.toLocaleString('tr-TR')} ürün` : nothing(text, category)) : status === 'busy' ? 'Ürünler geliyor' : ''}
       </p>
-      {found?.total === 0 && <Instead text={text} onFind={onFind} />}
+      {found?.total === 0 && text && <Instead text={text} onFind={onFind} />}
       {found && found.ids.length > 0 && <ul className="shelf">{found.ids.map((id) => <ProductCard key={id} id={id} />)}</ul>}
       {status === 'busy' && <SlowNote key={page} />}
       {status === 'busy' && !found && <BoneRows count={6} className="shelf" />}

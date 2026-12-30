@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { DAYS, catalog, clampServings, engine, formatAmount, recipes, tlRound } from '@/lib/makul';
+import { DAYS, IZMIR, catalog, clampServings, engine, formatAmount, inIzmir, recipes, tl, tlRound } from '@/lib/makul';
 import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { mealOf, totalAmounts, type Menu } from '@/lib/makul/pages';
 import { AllergenNotice, WarningText } from './Allergens';
+import { MissingNote, SwitchArea, missingOf } from './Izmir';
 import { useMakul } from './MakulProvider';
+import { Money } from './Money';
 import { Page } from './Page';
 import { Stepper } from './Stepper';
 
@@ -22,13 +24,14 @@ function useServings(id: string) {
 /** Yemek sayfasındaki malzemeler, seçilen kişi sayısına göre */
 export function DishIngredients({ id }: { id: string }) {
   const { servings } = useServings(id);
+  const { ready } = useMakul();
   return (
     <>
       <p className="sub" role="status">{servings} kişilik</p>
       <ul className="li">
         {engine.ingredientsOf(mealOf(id, servings)).map((i) => (
           <li key={i.product}>
-            <div className="nm">{catalog.products[i.product].name}<IngredientWarning id={i.product} /></div>
+            <div className="nm">{catalog.products[i.product].name}{ready && inIzmir() && !engine.hasPrice(i.product) && <small>İZMAR listesinde yok</small>}<IngredientWarning id={i.product} /></div>
             <span className="num">{formatAmount(catalog, i.product, i.amount)}</span>
           </li>
         ))}
@@ -52,7 +55,7 @@ export function OpenDish({ id }: { id: string }) {
         ? <Link className="b" href="/sepet">Sepete git</Link>
         : <button type="button" className="b" onClick={() => { update((s) => ({ meals: [...s.meals, mealOf(id, servings)] })); notify(`${recipes[id].name} sepete eklendi`); }}>Malzemeleri sepete ekle</button>}
       {!added && <button type="button" className="t" onClick={() => { draftDish(id); router.push('/yemek'); }}>Evde olanları işaretle</button>}
-      {catalog.isSample && <Link className="t" href={`/izmar?yemek=${recipes[id].slug}&kisi=${servings}`}>Gerçek İZMAR fiyatını gör</Link>}
+      {catalog.isSample && <SwitchArea to={IZMIR}>İzmir’deki gerçek fiyatını gör</SwitchArea>}
     </>
   );
 }
@@ -71,7 +74,19 @@ export function IngredientWarning({ id }: { id: string }) {
 
 /** Fiyat yalnızca gerçek veriyle yazılır */
 export function DishCost({ id }: { id: string }) {
-  const { state } = useMakul();
+  const { state, ready } = useMakul();
+  const { servings } = useServings(id);
+  if (inIzmir()) {
+    if (!ready) return null;
+    const meal = mealOf(id, servings);
+    const each = engine.costPerPerson(meal);
+    return (
+      <>
+        {each > 0 && <p className="cost"><span className="pr"><Money round value={each} /></span><span className="sub">kişi başı, {servings} kişi için yemeğe giren kısım {tl(each * servings)}. Paketleri alırsan tutarı sepette görürsün.</span></p>}
+        <MissingNote needs={missingOf(meal)} some={each > 0} servings={servings} />
+      </>
+    );
+  }
   if (catalog.isSample || !engine.isPriced(mealOf(id))) return null;
   return <p>Kişi başı yaklaşık {tlRound(engine.costPerPerson(mealOf(id)))}{state.area ? ` (${state.area})` : ''}.</p>;
 }

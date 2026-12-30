@@ -24,7 +24,7 @@ export default function Page() {
         {catalog.isSample && (
           <>
             <p><b>Örnek:</b> Karşılaştırmadaki marketler, fiyatlar ve teslimat kuralları bizim uydurduğumuz deneme verisidir.</p>
-            <p><b>Gerçek:</b> <Link href="/izmar">İZMAR sayfasındaki</Link> fiyatlar İzmir Büyükşehir Belediyesi’nin açık verisidir. Tarihi, kaynağı ve lisansı o sayfada yazar. Listeyi günde en çok bir kez yenileriz.</p>
+            <p><b>Gerçek:</b> <Link href="/izmar">Bölgeni İzmir yaparsan</Link> site İZMAR’ın gerçek fiyatlarıyla çalışır. Bu liste İzmir Büyükşehir Belediyesi’nin açık verisidir; tarihi sayfanın başında, kaynağı ve lisansı sonunda yazar. Listeyi günde en çok bir kez yenileriz. Tek market olduğu için İzmir’de karşılaştırma yapmayız; stok, şube ve teslimat bilgisi listede yoktur.</p>
             <p><b>Hal fiyatı:</b> İZMAR listesinde olmayan sebzelerde İzmir halinin ortalama toptan fiyatını ayrıca gösteririz, market tutarına eklemeyiz.</p>
           </>
         )}

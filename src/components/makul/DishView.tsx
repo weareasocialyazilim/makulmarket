@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { catalog, clampServings, engine, formatAmount, recipes, swapTable, tlRound, type Meal } from '@/lib/makul';
+import { catalog, clampServings, engine, formatAmount, inIzmir, recipes, swapTable, tlRound, type Meal } from '@/lib/makul';
 import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
 import { cleanDishName } from '@/lib/makul/dish-draft';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
@@ -13,6 +13,7 @@ import { collections } from '@/lib/makul/pages';
 import { useMakul } from './MakulProvider';
 import { PageLinks } from './PageLinks';
 import { NutritionLine } from './NutritionLine';
+import { MissingNote, missingOf } from './Izmir';
 import { Money } from './Money';
 import { Page } from './Page';
 import { OwnDishEditor } from './OwnDishEditor';
@@ -52,7 +53,7 @@ export function DishView({ aiEnabled }: { aiEnabled: boolean }) {
         {ready && state.draft.length > 0 && <AllergenNotice />}
         <h2 className="gap">Ev yemekleri, kişi başı</h2>
         <div className="cats" role="group" aria-label="Sıralama">
-          <button type="button" aria-pressed={sort === 'cost'} onClick={() => setSort('cost')}>En uygun fiyat</button>
+          <button type="button" aria-pressed={sort === 'cost'} onClick={() => setSort('cost')}>{inIzmir() ? 'Tutara göre' : 'En uygun fiyat'}</button>
           <button type="button" aria-pressed={sort === 'protein'} onClick={() => setSort('protein')}>Paraya göre en çok protein</button>
         </div>
         {!state.allergens.length && (
@@ -90,8 +91,9 @@ function Dish({ meal, index }: { meal: Meal; index: number }) {
       </div>
       <p className="cost">
         <span className="pr hot"><Money round value={engine.costPerPerson(meal)} /></span>
-        <span className="sub">kişi başı yaklaşık{meal.servings > 1 && `, ${meal.servings} kişi için ${tlRound(engine.costPerPerson(meal) * meal.servings)}`}{!engine.isPriced(meal) && ', fiyatı bilinmeyen malzemeler hariç'}</span>
+        <span className="sub">kişi başı yaklaşık{meal.servings > 1 && `, ${meal.servings} kişi için ${tlRound(engine.costPerPerson(meal) * meal.servings)}`}{!engine.isPriced(meal) && `, ${inIzmir() ? 'listede olmayan' : 'fiyatı bilinmeyen'} malzemeler hariç`}</span>
       </p>
+      {inIzmir() && <MissingNote needs={missingOf(meal)} some={engine.costPerPerson(meal) > 0} servings={meal.servings} />}
       <WarningText warnings={mealWarnings(engine, meal, state.allergens)} />
       <NutritionLine value={nutritionPerPerson(engine, meal)} />
       <p className="sub">Evde olanları işaretle, sepete girmesin.</p>
@@ -103,7 +105,7 @@ function Dish({ meal, index }: { meal: Meal; index: number }) {
             <li key={original} className={home ? 'off' : ''}>
               <div className="nm">
                 {catalog.products[i.product].name}
-                <small>{formatAmount(catalog, i.product, i.amount)}{i.insteadOf && `, ${lower(i.insteadOf)} yerine`}</small>
+                <small>{formatAmount(catalog, i.product, i.amount)}{i.insteadOf && `, ${lower(i.insteadOf)} yerine`}{inIzmir() && !engine.hasPrice(i.product) && ', İZMAR listesinde yok'}</small>
                 <WarningText warnings={productWarnings(i.product, state.allergens)} />
               </div>
               <SwapButton meal={meal} product={original} onToggle={() => toggleSwap(original)} />
@@ -161,6 +163,8 @@ function SwapButton({ meal, product, onToggle }: { meal: Meal; product: string; 
   if (swap.reason === 'allergy') {
     return certain(product) ? <button type="button" className="t" onClick={onToggle}>Yerine {lower(swap.to)} kullan</button> : null;
   }
+  // Fiyatı bilinmeyen malzeme bedava görünüp önerilmesin
+  if (!engine.hasPrice(swap.to) || !engine.hasPrice(product)) return null;
   const saved =
     (engine.costPerPerson(meal) - engine.costPerPerson({ ...meal, swaps: [...meal.swaps, product] })) * meal.servings;
   if (saved <= 1) return null;

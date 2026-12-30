@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-const OPEN = ['/api/dish-draft', '/api/products'];
+const OPEN = ['/api/dish-draft', '/api/products', '/api/izmir'];
 
 /**
  * Uçlar veri toplama ve bakım içindir, bu yüzden /api altı anahtarsız kapalıdır. Anahtar tanımlı değilse de kapalı kalır.
- * İki istisnayı tarayıcı çağırır: /api/products yalnızca ürün okur, /api/dish-draft kendi sınırlarını denetler ve varsayılan olarak kapalıdır.
+ * Üç istisnayı tarayıcı çağırır: /api/products ve /api/izmir yalnızca ürün ve açık fiyat listesi okur, /api/dish-draft kendi sınırlarını denetler ve varsayılan olarak kapalıdır.
  */
 export function middleware(request: NextRequest) {
   if (OPEN.includes(request.nextUrl.pathname)) return NextResponse.next();

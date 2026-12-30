@@ -107,7 +107,7 @@ function nameKey(l: Listing, size: Size, rest: string): string | null {
 }
 
 /** Her derlemede aynı kalan kısa kimlik: sepetteki ürün ertesi gün de bulunur */
-function hash(s: string): string {
+export function hash(s: string): string {
   let a = 0xdeadbeef;
   let b = 0x41c6ce57;
   for (let i = 0; i < s.length; i++) {
@@ -119,7 +119,9 @@ function hash(s: string): string {
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
-export const isShelfId = (x: unknown): x is string => typeof x === 'string' && /^(g\d{14}|n[a-z0-9]{1,12})$/.test(x) && x.length > 6;
+export const isShelfId = (x: unknown): x is string => typeof x === 'string' && /^(g\d{14}|n[a-z0-9]{1,12}|z0[a-z0-9]{1,12})$/.test(x) && x.length > 6;
+/** İZMAR listesindeki ürün. Listede barkod yok, kimlik adından üretilir */
+export const isIzmarId = (x: string) => x.startsWith('z0') && isShelfId(x);
 
 const sameSize = (a: Size, b: Size) => a.unit === b.unit && a.pieces === b.pieces && Math.abs(a.amount - b.amount) <= 0.02 * Math.max(a.amount, b.amount);
 
