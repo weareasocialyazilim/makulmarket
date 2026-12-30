@@ -95,7 +95,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
       {basics.length > 0 && (
         <section>
           <h2>Temel ürünler</h2>
-          {!query && <p className="sub">Marka fark etmez diyorsan buradan ekle. Yazan fiyat en ucuz marketin.{hasPictures && ' Görseller temsilidir.'}</p>}
+          {!query && <p className="sub">Marka fark etmez diyorsan buradan ekle. Yazan fiyat en ucuz marketin.{hasPictures && ' Fotoğraflar temsilidir.'}</p>}
           <ul className="shelf">{shown.map((p) => <ProductCard key={p.id} id={p.id} />)}</ul>
           {shown.length < basics.length && <button type="button" className="o" onClick={() => { allShown = true; setAll(true); }}>{basics.length} temel ürünün hepsini göster</button>}
         </section>

@@ -694,3 +694,5 @@ html { scroll-padding-top: 5.5rem; }
 .mm .shelf.bones .nm { flex: none; }
 .mm .cats button:has(img) { padding-left: 8px; }
 .mm .cats img { width: 32px; height: 32px; margin-right: 8px; border-radius: 50%; object-fit: cover; background: #fff; }
+.mm .sources { overflow-wrap: anywhere; }
+.mm .sources a { display: inline-block; padding-block: 10px; }

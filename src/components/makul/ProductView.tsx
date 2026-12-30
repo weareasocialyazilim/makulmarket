@@ -4,6 +4,7 @@ import { addProducts, catalog, shelfPrice, tl, unitPrice, type Product } from '@
 import { isShelfFood } from '@/lib/makul/allergens';
 import { pictureOf } from '@/lib/makul/pictures';
 import { AllergenNotice, ProductWarning } from './Allergens';
+import Link from 'next/link';
 import { BackLink } from './BackLink';
 import { useMakul } from './MakulProvider';
 import { Money } from './Money';
@@ -44,7 +45,7 @@ export function ProductView({ product, similar, markets }: { product: Product; s
         <>
           <figure className="photo">
             <Picture product={p} size="full" first />
-            {pictureOf(p) && <figcaption>Temsili görsel</figcaption>}
+            {pictureOf(p) && <figcaption>Temsili fotoğraf. <Link href="/gorseller">Kaynağı</Link></figcaption>}
           </figure>
           {offers.length > 2 && <PriceLine exact shown points={offers.map((o) => ({ name: catalog.markets[o.m].name, value: shelfPrice(p, o.price) }))} />}
         </>

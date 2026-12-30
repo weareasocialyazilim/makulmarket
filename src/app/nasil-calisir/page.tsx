@@ -29,6 +29,7 @@ export default function Page() {
           </>
         )}
         <p><b>Tarif ve besin:</b> Tarif miktarlarını yayımlanmış tariflerle karşılaştırdık. Besin değerleri USDA veritabanından hesaplanan tahminlerdir.</p>
+        <p><b>Ürün fotoğrafları:</b> Temsilidir, ürünün türünü gösterir. Markası, paketi ve boyu farklı olabilir. Fotoğrafı olmayan üründe reyonunun simgesi durur. <Link href="/gorseller">Fotoğrafların sahipleri ve lisansları</Link></p>
         <h2>Market toplamı</h2>
         <p>Toplama ürünler, teslimat ücreti, poşet ve hizmet bedeli girer. Minimum sepetin altında kalan marketi önermeyiz. Bir ürün markette yoksa, onu başka marketten almanın bedelini de ekleriz.</p>
         <h2>Bölgen</h2>
