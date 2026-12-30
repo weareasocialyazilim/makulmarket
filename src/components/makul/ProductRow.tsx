@@ -6,6 +6,7 @@ import { isShelfId } from '@/lib/makul/matching';
 import { ProductWarning } from './Allergens';
 import { PlusIcon } from './icons';
 import { Money } from './Money';
+import { Picture } from './Picture';
 import { LinkWait } from './Waiting';
 import { useMakul } from './MakulProvider';
 import { Stepper } from './Stepper';
@@ -27,7 +28,8 @@ export function AddButton({ id, big }: { id: string; big?: boolean }) {
   );
 }
 
-export function ProductRow({ id }: { id: string }) {
+/** Raf kartı: fotoğraf, fiyat, ad. Kartın her yeri ürünü açar, artı düğmesi sepete ekler */
+export function ProductCard({ id }: { id: string }) {
   const p = catalog.products[id];
   const known = p.prices.filter((x): x is number => x != null);
   const low = Math.min(...known);
@@ -39,14 +41,17 @@ export function ProductRow({ id }: { id: string }) {
   const only = known.length === 1 && `Yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`;
   return (
     <li>
+      <div className="top">
+        <Picture product={p} size="card" />
+        <AddButton id={id} />
+      </div>
+      <span className={`pr ${known.length ? '' : 'none'}`}>{known.length ? <Money value={shelfPrice(p, low)} /> : 'Fiyatı bilinmiyor'}</span>
       <div className="nm">
         <Link href={`/urun/${id}`}>{keepSize(p.name)}<LinkWait /></Link>
         {facts.length > 0 && <small>{sentence(facts.join(', '))}</small>}
         {only && <small>{only}</small>}
         <ProductWarning id={id} />
       </div>
-      <span className={`pr ${known.length ? '' : 'none'}`}>{known.length ? <Money value={shelfPrice(p, low)} /> : 'Fiyatı bilinmiyor'}</span>
-      <AddButton id={id} />
     </li>
   );
 }

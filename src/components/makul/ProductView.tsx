@@ -1,16 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { addProducts, catalog, shelfPrice, tl, unitPrice, type Product } from '@/lib/makul';
 import { isShelfFood } from '@/lib/makul/allergens';
+import { pictureOf } from '@/lib/makul/pictures';
 import { AllergenNotice, ProductWarning } from './Allergens';
 import { BackLink } from './BackLink';
 import { useMakul } from './MakulProvider';
 import { Money } from './Money';
 import { Page } from './Page';
+import { Picture } from './Picture';
 import { PriceLine } from './PriceLine';
 import { AreaPicker } from './PriceInfo';
-import { AddButton, ProductRow, keepSize } from './ProductRow';
+import { AddButton, ProductCard, keepSize } from './ProductRow';
 
 /** Tek ürün: hangi markette kaça, birim fiyatı ne, yerine ne alınabilir */
 export function ProductView({ product, similar, markets }: { product: Product; similar: Product[]; markets: string[] }) {
@@ -39,7 +40,15 @@ export function ProductView({ product, similar, markets }: { product: Product; s
           <div className="row"><AddButton id={p.id} big /></div>
         </>
       }
-      side={offers.length > 2 && <PriceLine exact shown points={offers.map((o) => ({ name: catalog.markets[o.m].name, value: shelfPrice(p, o.price) }))} />}
+      side={
+        <>
+          <figure className="photo">
+            <Picture product={p} size="full" first />
+            {pictureOf(p) && <figcaption>Temsili görsel</figcaption>}
+          </figure>
+          {offers.length > 2 && <PriceLine exact shown points={offers.map((o) => ({ name: catalog.markets[o.m].name, value: shelfPrice(p, o.price) }))} />}
+        </>
+      }
     >
       <AreaPicker />
       {isShelfFood(p) && !state.allergens.length && <p className="algnote" role="note">Bu ürünün içindekiler ve alerjen bilgisi bizde yok. Etiketini kontrol et.</p>}
@@ -73,7 +82,7 @@ export function ProductView({ product, similar, markets }: { product: Product; s
       {similar.length > 0 && (
         <section>
           <h2>{p.brand ? 'Yerine alabileceklerin' : 'Markasını kendin seç'}</h2>
-          <ul className="prods">{similar.map((x) => <ProductRow key={x.id} id={x.id} />)}</ul>
+          <ul className="shelf">{similar.map((x) => <ProductCard key={x.id} id={x.id} />)}</ul>
         </section>
       )}
     </Page>

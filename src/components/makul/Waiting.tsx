@@ -20,7 +20,7 @@ export function SlowNote() {
 }
 
 /** Gelecek satırların yeri. Hemen gelirse hiç görünmez */
-export function BoneRows({ count, className = 'li' }: { count: number; className?: 'li' | 'prods' }) {
+export function BoneRows({ count, className = 'li' }: { count: number; className?: 'li' | 'shelf' }) {
   return (
     <ul className={`${className} bones`} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (

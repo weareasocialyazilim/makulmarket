@@ -13,6 +13,7 @@ import { Journey } from './Journey';
 import { Money } from './Money';
 import { WaitingPage } from './Waiting';
 import { Page } from './Page';
+import { Picture } from './Picture';
 import { PastBaskets } from './PastBaskets';
 import { PriceLine } from './PriceLine';
 import { keepSize } from './ProductRow';
@@ -98,6 +99,7 @@ export function CartView() {
                 const price = from ? p.prices[from.market] : null;
                 return (
                   <li key={x.product} className="line">
+                    <Picture product={p} size="mini" />
                     <div className="nm">
                       <Link href={`/urun/${p.id}`}>{keepSize(p.name)}</Link>
                       <small>{x.for.length > 2 ? `${x.for.length} yemek için` : x.for.length ? `${x.for.join(', ')} için` : 'Sen ekledin'}</small>

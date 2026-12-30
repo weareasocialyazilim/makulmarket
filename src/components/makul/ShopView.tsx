@@ -1,22 +1,22 @@
 'use client';
 
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { CATEGORIES, addProducts, catalog, currentArea, normalize, staples } from '@/lib/makul';
 import type { ShelfSort } from '@/lib/makul/shelf';
+import { hasPictures, pictureOfCategory } from '@/lib/makul/pictures';
 import { searchShelf } from '@/lib/shelf-client';
 import { AllergenNotice } from './Allergens';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { PasteList } from './PasteList';
 import { AreaPicker } from './PriceInfo';
-import { ProductRow } from './ProductRow';
+import { ProductCard } from './ProductRow';
 import { BoneRows, SlowNote } from './Waiting';
 
 const SORTS: [ShelfSort, string][] = [['onerilen', 'Önerilen'], ['fiyat', 'En ucuz'], ['birim', 'Birim fiyatı']];
 /** Reyon seçilmemişken önce bu kadar temel ürün görünür */
-const FEW = 8;
+const FEW = 10;
 
 /** Gelen sonuçlar. Ürüne girip geri dönen, listeyi bıraktığı yerde bulur */
 const seen = new Map<string, { ids: string[]; total: number; page: number }>();
@@ -82,6 +82,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
                   update({ category: id });
                 }}
               >
+                {id !== 'hepsi' && pictureOfCategory(id) && <img src={pictureOfCategory(id)!} alt="" width={32} height={32} />}
                 {name}
               </button>
             ))}
@@ -94,8 +95,8 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
       {basics.length > 0 && (
         <section>
           <h2>Temel ürünler</h2>
-          {!query && <p className="sub">Marka fark etmez diyorsan buradan ekle. Yazan fiyat en ucuz marketin.</p>}
-          <ul className="prods">{shown.map((p) => <ProductRow key={p.id} id={p.id} />)}</ul>
+          {!query && <p className="sub">Marka fark etmez diyorsan buradan ekle. Yazan fiyat en ucuz marketin.{hasPictures && ' Görseller temsilidir.'}</p>}
+          <ul className="shelf">{shown.map((p) => <ProductCard key={p.id} id={p.id} />)}</ul>
           {shown.length < basics.length && <button type="button" className="o" onClick={() => { allShown = true; setAll(true); }}>{basics.length} temel ürünün hepsini göster</button>}
         </section>
       )}
@@ -106,7 +107,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
           {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{name}</button>)}
         </div>
         {/* Kayıtlı reyon ve bölge okunmadan arama yapılmaz, yoksa ilk sonuç hemen değişirdi */}
-        {!ready ? <BoneRows count={6} className="prods" /> : <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} />}
+        {!ready ? <BoneRows count={6} className="shelf" /> : <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} />}
       </section>
     </Page>
   );
@@ -159,9 +160,9 @@ function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[nu
       <p className="sub" role="status">
         {found ? (found.total ? `${found.total.toLocaleString('tr-TR')} ürün` : `“${text}” bulunamadı. Daha kısa yaz ya da reyonlara bak.`) : status === 'busy' ? 'Ürünler geliyor' : ''}
       </p>
-      {found && found.ids.length > 0 && <ul className="prods">{found.ids.map((id) => <ProductRow key={id} id={id} />)}</ul>}
+      {found && found.ids.length > 0 && <ul className="shelf">{found.ids.map((id) => <ProductCard key={id} id={id} />)}</ul>}
       {status === 'busy' && <SlowNote key={page} />}
-      {status === 'busy' && !found && <BoneRows count={6} className="prods" />}
+      {status === 'busy' && !found && <BoneRows count={6} className="shelf" />}
       {status === 'failed' && (
         <p className="miss">Ürünler alınamadı, bağlantını kontrol et. <button type="button" className="t" onClick={() => setStatus('busy')}>Tekrar dene</button></p>
       )}
