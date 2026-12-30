@@ -15,7 +15,7 @@ Ne pişireceğini söyle, malzemeler sepete gelsin, hangi markette toplam ne tut
 | `/sepet`, `/karsilastir` | Teslimat, ek ücret ve minimum sepet dahil market toplamları |
 | `/liste` | Seçilen marketin alışveriş listesi |
 
-- **Listeyi yapıştır:** `/alisveris` sayfasında yazılı liste sepete dönüşür. Emin olunmayan ürün işaretsiz gelir, bulunamayan ürün söylenir.
+- **Listeni ekle:** `/liste-ekle` sayfasında liste yazılır, fotoğrafı çekilir ya da söylenir; üçü de aynı kontrol ekranına düşer. Emin olunmayan ürün işaretsiz gelir, bulunamayan ürün söylenir. Fotoğraf cihazda okunur (`src/lib/photo-text.ts`, okuyucu `scripts/prepare-photo-reader.mjs` ile `public/okuyucu` klasörüne kopyalanır). Basılı yazıyı okur, gerçek el yazısını çoğunlukla okuyamaz.
 - **Önceki sepetin:** Market seçilen son dört sepet cihazda durur, tek dokunuşla geri gelir.
 - **Artanı değerlendir:** Paketlerden artacak miktarı en çok kullanan yemekleri önerir.
 - **Listede olmayan yemek:** Kullanıcı malzemelerini kendi seçer. Yapay zekâ taslağı isteğe bağlıdır ve varsayılan olarak kapalıdır.
