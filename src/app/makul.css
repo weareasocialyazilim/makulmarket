@@ -265,7 +265,26 @@ body { margin: 0; background: var(--bg); }
 .mm .zone details { border: 0; padding: 0; }
 .mm .zone summary { min-height: 44px; font-weight: 500; }
 .mm .zone summary b { margin-left: auto; font-weight: 600; white-space: nowrap; }
-.mm .paste .b { margin-top: 16px; }
+.mm .hint a, .mm .listlink { gap: 8px; }
+.mm .hint a { display: inline-flex; align-items: center; min-height: 44px; background: var(--zc); border-radius: 22px; padding: 0 16px; font-size: var(--t1); font-weight: 600; }
+.mm .voice { font-size: var(--t1); }
+
+/* Listeni ekle */
+.mm .addlist textarea { background: #fff; color: #0e2b3f; border: 0; border-radius: 22px; }
+.mm .addlist textarea::placeholder { color: #4a5f6e; opacity: 1; }
+.mm .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 8px; }
+.mm .ways .o { gap: 8px; min-height: 54px; border-radius: 18px; }
+.mm .ways .o.on { background: #c5351d; color: #fff; }
+.mm .reading { display: grid; gap: 8px; }
+.mm .reading progress { width: 100%; height: 10px; accent-color: currentColor; }
+.mm .found > li { align-items: flex-start; padding: 8px 0; }
+.mm h2[tabindex]:focus { outline: 0; }
+.mm .found .chk { flex: 1 1 15rem; align-items: flex-start; }
+.mm .found .chk input { margin-top: 2px; }
+.mm .found .pic.mini { flex: none; }
+.mm .found .side { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.mm .found select { max-width: 100%; min-height: 44px; border: 1px solid var(--soft); border-radius: 14px; background: var(--bg); padding: 0 8px; font-size: var(--t1); }
+.mm .found .swap { flex-basis: 100%; display: grid; gap: 4px; font-size: var(--t1); }
 .mm .steps { list-style: decimal; padding-left: 24px; margin: 0; max-width: 65ch; }
 .mm .steps li { padding: 4px 0; }
 

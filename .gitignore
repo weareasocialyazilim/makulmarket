@@ -48,3 +48,6 @@ firestore-debug.log
 
 # scripts/prepare-price-feed.mjs her derlemede yazar
 /src/generated/
+
+# Fotoğraf okuyucu, derlemede node_modules içinden kopyalanır
+/public/okuyucu/

@@ -4,7 +4,7 @@ import { PATHS } from '@/lib/makul/pages';
 import { SITE } from '@/lib/seo';
 import { getShelf } from '@/lib/server/shelf';
 
-const PAGES = ['', '/yemek', '/plan', '/alisveris', '/nasil-calisir', '/gorseller', '/iletisim', '/marketini-ekle', '/gizlilik-politikasi', '/cerez-politikasi', '/uyelik-sozlesmesi'];
+const PAGES = ['', '/yemek', '/plan', '/alisveris', '/liste-ekle', '/nasil-calisir', '/gorseller', '/iletisim', '/marketini-ekle', '/gizlilik-politikasi', '/cerez-politikasi', '/uyelik-sozlesmesi'];
 
 /** Örnek veriyle çalışırken boştur */
 export default function sitemap(): MetadataRoute.Sitemap {

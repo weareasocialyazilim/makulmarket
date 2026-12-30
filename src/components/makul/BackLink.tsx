@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { BackIcon } from './icons';
 
 const NAMES: Record<string, string> = {
-  '/': 'Ana sayfa', '/yemek': 'Yemek', '/plan': 'Plan', '/alisveris': 'Alışveriş', '/sepet': 'Sepet', '/karsilastir': 'Marketler', '/liste': 'Liste', '/profil': 'Hesabım',
+  '/': 'Ana sayfa', '/yemek': 'Yemek', '/plan': 'Plan', '/alisveris': 'Alışveriş', '/liste-ekle': 'Listeni ekle', '/sepet': 'Sepet', '/karsilastir': 'Marketler', '/liste': 'Liste', '/profil': 'Hesabım',
 };
 
 /** Bu ziyarette gezilen sayfalar. Sonuncusu açık olandır */

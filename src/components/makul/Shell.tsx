@@ -26,10 +26,11 @@ const BACK: Record<string, { href: string; name: string } | undefined> = {
   '/karsilastir': { href: '/sepet', name: 'Sepet' },
   '/liste': { href: '/karsilastir', name: 'Marketler' },
   '/urun': { href: '/alisveris', name: 'Alışveriş' },
+  '/liste-ekle': { href: '/alisveris', name: 'Alışveriş' },
 };
 /** Karşılaştırma ve liste sepetin devamıdır */
 const isCurrent = (href: string, path: string) =>
-  path === href || (href === '/alisveris' && path === '/urun') || (href === '/sepet' && (path === '/karsilastir' || path === '/liste'));
+  path === href || (href === '/alisveris' && (path === '/urun' || path === '/liste-ekle')) || (href === '/sepet' && (path === '/karsilastir' || path === '/liste'));
 
 export function Shell({ children }: { children: ReactNode }) {
   const full = usePathname();

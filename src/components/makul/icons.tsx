@@ -14,6 +14,7 @@ export const SearchIcon = icon(<><circle cx="10.500" cy="10.500" r="6.500" /><pa
 export const BasketIcon = icon(<path d="M3.500 9.500h17l-1.500 9a2 2 0 0 1-2 1.700H7a2 2 0 0 1-2-1.700zM8 9.500l3-5.500M16 9.500 13 4" />);
 export const PersonIcon = icon(<><circle cx="12" cy="8" r="4" /><path d="M4.500 20.500c.8-4 3.700-5.800 7.500-5.800s6.700 1.800 7.500 5.800" /></>);
 export const MicIcon = icon(<><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3" /></>);
+export const CameraIcon = icon(<><path d="M4 8.500h3.500L9 6h6l1.500 2.500H20a1.500 1.500 0 0 1 1.500 1.500v8.500A1.500 1.500 0 0 1 20 20H4a1.500 1.500 0 0 1-1.500-1.500V10A1.500 1.500 0 0 1 4 8.500z" /><circle cx="12" cy="13.800" r="3.300" /></>);
 export const UpIcon = icon(<path d="M12 19V5M6 11l6-6 6 6" />, 2.3);
 export const BackIcon = icon(<path d="m15 5-7 7 7 7" />, 2.2);
 export const CheckIcon = icon(<path d="m5 12.500 4.500 4.500L19 7.500" />, 2.8);

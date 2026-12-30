@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), geolocation=(), microphone=(self)' },
         ],
       },
+      // Sürüm klasör adında olduğu için bir kez iner, sonra tarayıcıda kalır
+      { source: '/okuyucu/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },
 };

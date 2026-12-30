@@ -1,15 +1,17 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { CATEGORIES, addProducts, catalog, currentArea, normalize, staples } from '@/lib/makul';
+import { CATEGORIES, addProducts, catalog, currentArea, normalize, parseShoppingList, staples } from '@/lib/makul';
 import type { ShelfSort } from '@/lib/makul/shelf';
 import { hasPictures, pictureOfCategory } from '@/lib/makul/pictures';
 import { searchShelf } from '@/lib/shelf-client';
 import { AllergenNotice } from './Allergens';
+import { CameraIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
-import { PasteList } from './PasteList';
+import { handOver } from './pending-list';
 import { AreaPicker } from './PriceInfo';
 import { ProductCard } from './ProductRow';
 import { BoneRows, SlowNote } from './Waiting';
@@ -90,7 +92,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
         </>
       }
     >
-      {!query && <div className="tools"><AreaPicker /><PasteList /></div>}
+      {!query && <div className="tools"><AreaPicker /><Link className="o listlink" href="/liste-ekle"><CameraIcon size={20} />Listeni yaz, çek ya da söyle</Link></div>}
       <AllergenNotice />
       {basics.length > 0 && (
         <section>
@@ -107,14 +109,25 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
           {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{name}</button>)}
         </div>
         {/* Kayıtlı reyon ve bölge okunmadan arama yapılmaz, yoksa ilk sonuç hemen değişirdi */}
-        {!ready ? <BoneRows count={6} className="shelf" /> : <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} />}
+        {!ready ? <BoneRows count={6} className="shelf" /> : <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} onFind={setFind} />}
       </section>
     </Page>
   );
 }
 
-function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[number][0] | 'hepsi'; sort: ShelfSort; area: string }) {
-  const { id, text, category, sort, area } = q;
+/** Sonuç çıkmayınca: yazım hatasıysa doğrusunu, birden çok ürün yazıldıysa listeyi önerir */
+function Instead({ text, onFind }: { text: string; onFind: (text: string) => void }) {
+  const router = useRouter();
+  const { items } = parseShoppingList(text);
+  if (items.length > 1) {
+    return <button type="button" className="o" onClick={() => { handOver(text); router.push('/liste-ekle'); }}>Bunu liste olarak aç</button>;
+  }
+  const name = items.length ? catalog.products[items[0].product].name : '';
+  return name && normalize(name) !== normalize(text) ? <button type="button" className="o" onClick={() => onFind(name)}>{name} ara</button> : null;
+}
+
+function Results(q: { onFind: (text: string) => void; id: string; text: string; category: (typeof CATEGORIES)[number][0] | 'hepsi'; sort: ShelfSort; area: string }) {
+  const { id, text, category, sort, area, onFind } = q;
   const [page, setPage] = useState(seen.get(id)?.page ?? 0);
   const [found, setFound] = useState<{ ids: string[]; total: number } | null>(seen.get(id) ?? null);
   const [status, setStatus] = useState<'busy' | 'ok' | 'failed'>(seen.has(id) ? 'ok' : 'busy');
@@ -160,6 +173,7 @@ function Results(q: { id: string; text: string; category: (typeof CATEGORIES)[nu
       <p className="sub" role="status">
         {found ? (found.total ? `${found.total.toLocaleString('tr-TR')} ürün` : `“${text}” bulunamadı. Daha kısa yaz ya da reyonlara bak.`) : status === 'busy' ? 'Ürünler geliyor' : ''}
       </p>
+      {found?.total === 0 && <Instead text={text} onFind={onFind} />}
       {found && found.ids.length > 0 && <ul className="shelf">{found.ids.map((id) => <ProductCard key={id} id={id} />)}</ul>}
       {status === 'busy' && <SlowNote key={page} />}
       {status === 'busy' && !found && <BoneRows count={6} className="shelf" />}

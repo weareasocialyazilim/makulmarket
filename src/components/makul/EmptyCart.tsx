@@ -21,6 +21,7 @@ export function EmptyCart() {
             <Link className="b" href="/yemek">Yemek söyle</Link>
             <Link className="o" href="/plan">Haftalık plan</Link>
             <Link className="o" href="/alisveris">Alışveriş</Link>
+            <Link className="o" href="/liste-ekle">Listemi ekle</Link>
           </div>
         </>
       }

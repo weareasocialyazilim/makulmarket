@@ -29,6 +29,13 @@ const PIECE_KG: Record<string, number> = {
 const NUMBERS: Record<string, number> = {
   bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yarim: 0.5, ceyrek: 0.25,
 };
+const TENS: Record<string, number> = { on: 10, yirmi: 20, otuz: 30, kirk: 40, elli: 50, altmis: 60, yetmis: 70, seksen: 80, doksan: 90 };
+const ONES = 'bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz';
+/** Sesle söylenen "iki yüz elli gram", "on beş yumurta" gibi sayılar. Tek başına "yüz" ürün adında da geçer ("yüz havlusu") */
+const SPOKEN = new RegExp(`(?<![a-z\\d])(?:(?:(${ONES}) )?(yuz)(?: (${Object.keys(TENS).join('|')}))?(?: (${ONES}))?(?= (?:g|gr|gram|ml|cl)(?![a-z]))|(${Object.keys(TENS).join('|')})(?: (${ONES}))?)(?![a-z])`, 'g');
+const digits = (line: string) =>
+  line.replace(SPOKEN, (_, times, hundred, ten, one, ten2, one2) =>
+    String((hundred ? (NUMBERS[times] ?? 1) * 100 : 0) + (TENS[ten ?? ten2] ?? 0) + (NUMBERS[one ?? one2] ?? 0)));
 const MEASURES: Record<string, number> = {
   kg: 1, kilo: 1, kilogram: 1, g: 0.001, gr: 0.001, gram: 0.001, l: 1, lt: 1, litre: 1, ml: 0.001, cl: 0.01,
 };
@@ -62,6 +69,37 @@ export interface ParsedList {
   unknown: string[];
 }
 
+/** İki sözcük arasındaki harf farkı; sınırı aşınca saymayı bırakır */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+/** Fotoğraftan okunan metindeki sık karışan işaretleri düzeltir, yazı olmayan satırları atar */
+export function tidyPhotoText(text: string): string {
+  const unit = 'kg|kilo|gr?|gram|lt?|litre|ml|adet|tane|paket|kutu|demet|şişe|bağ';
+  return text
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/^[\s>«»*•·.,:;'"“”~_=+\-–—]+/, '')
+        .replace(/(^|\s)[|!Iıl](?=\s|litre)/g, '$11')
+        .replace(/(^|\s)(?=[SO\d]*\d)[SO\d]{2,}(?=\s|$)/g, (x) => x.replace(/S/g, '5').replace(/O/g, '0'))
+        .replace(new RegExp(`(^|\\s)S(?=\\s?(?:${unit})(?:\\s|$))`, 'g'), '$15')
+        // El yazısında "kg" çoğu kez "k9", "£3" ya da "ko" okunur
+        .replace(/(\d)\s?[kK£][gGğqo9043âa](?=\s|$)/g, '$1 kg')
+        .replace(/(\d)\s?9r(?=\s|$)/g, '$1 gr')
+        .trim())
+    .filter((line) => (line.match(/\p{L}/gu) ?? []).length >= 2)
+    .join('\n');
+}
+
 const MAX_PACKS = 60;
 
 export function createListParser(catalog: Catalog) {
@@ -71,7 +109,7 @@ export function createListParser(catalog: Catalog) {
     .sort((a, b) => b.word.length - a.word.length);
 
   const clean = (text: string) =>
-    ` ${normalize(text)
+    ` ${digits(normalize(text)
       .replace(/½/g, ' yarim ')
       .replace(/(\d+)\s*\/\s*(\d+)/g, (_, a, b) => (Number(b) ? String(Math.round((a / b) * 1000) / 1000) : ' '))
       .replace(/%\s*\d+([.,]\d+)?/g, ' ')
@@ -80,20 +118,47 @@ export function createListParser(catalog: Catalog) {
       .replace(/['’](?=l[iu])/g, ' ')
       .replace(/(?<!\d)[.,]|[.,](?!\d)|[^a-z0-9.,]+/g, ' ')
       .replace(/\s+/g, ' ')
-      .trim()} `;
+      .trim())
+      // "4 numara bebek bezi": boyu anlatan sayı miktar değildir
+      .replace(/(?<![\d.,])(\d+) (?:numara|no)(?![a-z])/g, 'numara$1')} `;
+  /** Bölünen parçayı kullanıcının kendi harfleriyle yazar: "sogan" değil "soğan" */
+  const asWritten = (piece: string, row: string) => {
+    const words = new Map(row.split(/\s+/).map((w) => [normalize(w).replace(/[^a-z0-9]/g, ''), w.replace(/[,;.]+$/, '')]));
+    return piece.trim().split(' ').map((w) => words.get(w) ?? w).join(' ');
+  };
 
   /** Satırdaki ürünleri bulur, geriye kalan sözcükleri döndürür */
   function match(line: string) {
     let rest = line;
-    const found: { id: string; at: number }[] = [];
+    const found: { id: string; at: number; end: number }[] = [];
     for (const { id, find } of aliases) {
       const m = find.exec(rest);
       if (!m) continue;
       rest = rest.slice(0, m.index) + '#'.repeat(m[0].length) + rest.slice(m.index + m[0].length);
-      if (!found.some((f) => f.id === id)) found.push({ id, at: m.index });
+      if (!found.some((f) => f.id === id)) found.push({ id, at: m.index, end: m.index + m[0].length });
     }
     const words = rest.replace(/#+/g, ' ').replace(QUANTITY, ' ').split(' ').filter(Boolean);
-    return { ids: found.sort((a, b) => a.at - b.at).map((f) => f.id), extra: words.filter((w) => !HARMLESS.test(w)) };
+    found.sort((a, b) => a.at - b.at);
+    return { ids: found.map((f) => f.id), found, extra: words.filter((w) => !HARMLESS.test(w)) };
+  }
+
+  /** Yanlış yazılmış ya da yanlış okunmuş sözcüğe en yakın ürün: "domtes", "cimon". Kesin sayılmaz */
+  function closest(line: string): string | null {
+    const words = line.replace(QUANTITY, ' ').split(' ').filter(Boolean);
+    let best: { id: string; d: number } | null = null;
+    let tie = false;
+    for (const { id, word } of aliases) {
+      if (word.length < 5) continue;
+      const max = word.length > 8 ? 2 : 1;
+      const n = word.split(' ').length;
+      for (let i = 0; i + n <= words.length; i++) {
+        const d = distance(words.slice(i, i + n).join(' '), word, max);
+        if (d > max) continue;
+        if (!best || d < best.d) [best, tie] = [{ id, d }, false];
+        else if (d === best.d && id !== best.id) tie = true;
+      }
+    }
+    return tie ? null : best?.id ?? null;
   }
 
   function countOf(p: Product, line: string): { count: number; guessed: boolean } {
@@ -126,15 +191,26 @@ export function createListParser(catalog: Catalog) {
     return done(p.packLabel ? 1 : packs(p.category === 'et' ? 0.5 : 1), true);
   }
 
-  /** "2 kg domates 1 kg soğan" gibi tek satırları, her parça bir ürün içeriyorsa böler */
+  /**
+   * Tek satıra yazılmış ya da art arda söylenmiş ürünleri böler. Miktar üründen önceyse ("2 kilo domates süt")
+   * parça ürünün sonunda, sonraysa ("domates 2 kg") başında biter.
+   */
   function pieces(line: string): string[] {
-    const starts = [...line.matchAll(QUANTITY)].map((m) => m.index);
-    if (starts.length < 2) return [line];
-    const parts = [line.slice(0, starts[0]), ...starts.map((s, i) => line.slice(s, starts[i + 1]))].filter((x) => x.trim());
-    return parts.every((x) => match(` ${x} `).ids.length === 1) ? parts.map((x) => ` ${x.trim()} `) : [line];
+    const { found, extra } = match(line);
+    if (found.length < 2 || extra.some((w) => DIFFERENT.test(w))) return [line];
+    const quantities = [...line.matchAll(QUANTITY)];
+    const first = quantities[0]?.index ?? 0;
+    const last = quantities.at(-1);
+    const trailing = first > found[0].at && last !== undefined && last.index + last[0].length >= line.trimEnd().length;
+    const cuts = trailing ? found.slice(1).map((f) => f.at) : found.slice(0, -1).map((f) => f.end);
+    return [0, ...cuts].map((from, i) => ` ${line.slice(from, cuts[i]).trim()} `);
   }
 
-  return function parseShoppingList(text: string): ParsedList {
+  /** Tanınmayan satırın rafta aranacak hâli: miktarı atılmış ürün adı */
+  const searchWords = (text: string) =>
+    clean(text).replace(QUANTITY, ' ').split(' ').filter((w) => w && !/^(?:lazim|al|alinacak|biraz|ve|x)$/.test(w)).join(' ').replace(/numara(\d+)/g, '$1 numara');
+
+  function parseShoppingList(text: string): ParsedList {
     const items: ListItem[] = [];
     const unknown: string[] = [];
     const add = (item: ListItem) => {
@@ -154,7 +230,13 @@ export function createListParser(catalog: Catalog) {
     for (const row of rows) {
       for (const line of pieces(clean(row))) {
         const { ids, extra } = match(line);
-        const shown = line.trim() === clean(row).trim() ? row : line.trim();
+        const near = ids.length ? null : closest(line);
+        if (near && !extra.some((w) => DIFFERENT.test(w))) {
+          const { count, guessed } = countOf(catalog.products[near], line);
+          add({ product: near, count, text: line.trim() === clean(row).trim() ? row : asWritten(line, row), sure: false, guessed });
+          continue;
+        }
+        const shown = line.trim() === clean(row).trim() ? row : asWritten(line, row);
         if (!ids.length || extra.some((w) => DIFFERENT.test(w))) {
           if (/[a-zçğıöşü]/i.test(row)) unknown.push(shown);
           continue;
@@ -168,5 +250,9 @@ export function createListParser(catalog: Catalog) {
       }
     }
     return { items, unknown };
-  };
+  }
+
+  /** Raftan seçilen ürün için satırdaki miktarın paket karşılığı */
+  const countFor = (product: Product, text: string) => countOf(product, clean(text));
+  return { parseShoppingList, searchWords, countFor };
 }

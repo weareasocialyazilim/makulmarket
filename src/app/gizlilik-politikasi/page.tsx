@@ -19,8 +19,12 @@ export default function Page() {
       <p>Aradığın söz, reyon ve bölge ile sepetindeki markalı ürünlerin kodları, fiyatlarını getirebilmek için sunucumuza gider. Bunları sana ait bir kayda bağlamayız. Aşağıdaki teknik kayıtlarda isteğin adresi içinde kalabilir. Alerjen seçimin bu isteklere eklenmez.</p>
       <h2>Alerjen seçimi</h2>
       <p>Alerji bilgisi sağlık verisi sayılır. Bu yüzden seçimin hesabına kaydedilmez, yalnızca uyarı göstermek için kendi cihazında kullanılır.</p>
-      <h2>Sesle arama</h2>
-      <p>Mikrofonu yalnızca sen düğmeye basınca kullanırız. Sesi yazıya tarayıcın çevirir; bazı tarayıcılar bunun için sesi kendi sunucularına gönderir. Biz ses kaydı almayız.</p>
+      <h2>Sesle yazma</h2>
+      <p>Mikrofonu yalnızca sen düğmeye basınca kullanırız. Sesi yazıya tarayıcın çevirir; bazı tarayıcılar bunun için sesi kendi sunucularına gönderir. Ses bize gelmez, kaydını tutmayız.</p>
+      <h2>Fotoğraftan liste okuma</h2>
+      <p>Seçtiğin fotoğraftaki yazı kendi cihazında okunur. Fotoğraf sunucumuza ya da başka bir hizmete gönderilmez, okunduktan sonra saklanmaz.</p>
+      <h2>Listen</h2>
+      <p>Yazdığın, söylediğin ya da fotoğraftan okunan liste cihazında ürünlere çevrilir. Tam tanıyamadığımız satırlardaki sözcükler, rafta aranmak için ürün araması gibi sunucumuza gider.</p>
       {dishProvider() && (
         <>
           <h2>Yapay zekâ ile malzeme taslağı</h2>

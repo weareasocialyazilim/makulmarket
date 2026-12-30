@@ -3,7 +3,8 @@ import { createDailyLimit } from '../daily-limit';
 import { mealWarnings } from './allergens';
 import { cleanDishName, restoreOwnDish, toDraft } from './dish-draft';
 import { leftoverIdeas, leftoversOf } from './leftovers';
-import { catalog, engine, formatCount, parseShoppingList, recipes, type Meal } from './index';
+import { catalog, engine, formatCount, parseShoppingList, recipes, searchWords, type Meal } from './index';
+import { tidyPhotoText } from './shopping-list';
 import { initialState, remember, restoreState } from './state';
 
 const read = (text: string) => {
@@ -28,6 +29,21 @@ describe('yazılı liste', () => {
     expect(read('Pınar süt').sure).toBe(false);
     expect(read('avokado').unknown).toEqual(['avokado']);
     expect(read('5000 kg domates').items.domates).toBeLessThanOrEqual(60);
+  });
+  it('art arda söylenen ürünleri miktarıyla ayırır', () => {
+    expect(read('iki kilo domates bir kilo soğan süt ekmek on beş yumurta')).toEqual({ items: { domates: 8, sogan: 4, sut: 1, ekmek: 1, yumurta: 2 }, sure: true, unknown: [] });
+    expect(read('domates 2 kg soğan 1 kg').items).toEqual({ domates: 8, sogan: 4 });
+    expect(read('iki yüz elli gram kıyma').items).toEqual({ kiyma: 1 });
+    expect(parseShoppingList('süt soğan').items.map((x) => x.text)).toEqual(['süt', 'soğan']);
+    expect(searchWords('2 paket 4 numara bebek bezi')).toBe('4 numara bebek bezi');
+    expect(read('yirmi yumurta').items).toEqual({ yumurta: 2 });
+  });
+  it('yanlış yazılanı önerir, kesin saymaz', () => {
+    expect(read('1 kg domtes\ncimon')).toMatchObject({ items: { domates: 4, limon: 4 }, sure: false, unknown: [] });
+    expect(read('yüz havlusu').unknown).toEqual(['yüz havlusu']);
+  });
+  it('fotoğraftan okunan metni toparlar', () => {
+    expect(tidyPhotoText('2 k4 domates\n| kg soğan\nS00 gr kıyma\nLimon S adet\n~ -\n• Şeker\n1litre süt')).toBe('2 kg domates\n1 kg soğan\n500 gr kıyma\nLimon 5 adet\nŞeker\n1litre süt');
   });
   it('sitenin kendi listesini aynen geri okur', () => {
     const cart = Object.keys(catalog.products).map((product) => ({ product, count: 2, for: [] }));

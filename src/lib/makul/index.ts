@@ -17,7 +17,7 @@ const loaded = new Map<string, Product>();
 /** Seçili bölgenin kataloğu. Bölge değişince `setArea` ikisini de yeniler */
 export let catalog: Catalog = view.catalog;
 export let engine = createEngine(catalog, recipes, swapTable);
-export const parseShoppingList = createListParser(catalog);
+export const { parseShoppingList, searchWords, countFor } = createListParser(catalog);
 
 /** Yalnızca tarayıcıda çağrılır: sunucudaki sayfalar ilk bölgeyle hazırlanır */
 export function setArea(wanted: string | null) {
