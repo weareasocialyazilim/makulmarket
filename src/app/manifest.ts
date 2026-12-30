@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Makul Market',
     short_name: 'Makul',
-    description: 'Yemeğini planla, sepetini makul fiyata getir.',
+    description: 'Sepetin hangi markette daha ucuz? Teslimat dahil karşılaştır.',
     id: '/',
     start_url: '/',
     display: 'standalone',

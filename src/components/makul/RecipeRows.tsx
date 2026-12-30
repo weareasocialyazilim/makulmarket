@@ -14,7 +14,7 @@ export function RecipeRows({ list }: { list: Recipe[] }) {
           <li key={r.id}>
             <div className="nm">
               <Link href={`/yemek/${r.slug}`}>{r.name}</Link>
-              <small>{n.protein} g protein, kişi başı yaklaşık</small>
+              <small>Kişi başı ~{n.protein} g protein</small>
               <DishWarnings ids={[r.id]} />
             </div>
             <span className="pr kcal">{n.kcal}<small>kcal</small></span>

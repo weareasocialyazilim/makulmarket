@@ -13,8 +13,8 @@ export const maxDuration = 60;
 
 export const viewport: Viewport = { themeColor: themeColor('kayisi') };
 export const metadata: Metadata = {
-  title: 'İZMAR fiyat denemesi',
-  description: 'İzmir Büyükşehir Belediyesi’nin açık verisiyle fiyat denemesi.',
+  title: 'İZMAR’da kaça geliyor?',
+  description: 'Bir yemek seç, İzmir Büyükşehir Belediyesi’nin yayımladığı açık fiyat listesiyle kaça geldiğini gör.',
   robots: { index: false, follow: false },
 };
 

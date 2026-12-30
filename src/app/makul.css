@@ -426,7 +426,7 @@ html { scroll-padding-top: 5.5rem; }
 .mm .area > span::after { content: ""; position: absolute; right: 16px; top: calc(50% - .36rem); width: .42rem; height: .42rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 .mm .area select { appearance: none; -webkit-appearance: none; display: block; width: 100%; min-height: 44px; border: 0; border-radius: 14px; padding: 0 48px 0 16px; background: var(--fill); font-weight: 600; text-overflow: ellipsis; }
 .mm .page section > .o { margin-top: 4px; }
-.mm .nm a { display: inline-block; padding: .62rem 0; margin-block: -.32rem; }
+.mm .nm a { display: inline-block; padding: .7rem 0; margin-block: -.4rem; }
 .mm .nm a:hover { text-decoration: underline; text-underline-offset: .2em; }
 .mm .offers .pr { font-size: var(--t3); }
 .mm .go-out { font-size: var(--t1); }

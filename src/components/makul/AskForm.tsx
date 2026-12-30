@@ -91,7 +91,7 @@ export function AskForm() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           aria-label="Ne yemek istiyorsun?"
-          placeholder="4 kişilik karnıyarık ve pilav"
+          placeholder="4 kişilik karnıyarık"
           autoComplete="off"
           enterKeyHint="go"
           maxLength={200}

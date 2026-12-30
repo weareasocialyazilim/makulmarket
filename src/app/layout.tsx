@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: '%s | Makul Market',
     default: 'Market fiyat karşılaştırma ve haftalık yemek planı | Makul Market',
   },
-  description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
+  description: 'Ne pişireceğini yaz, malzemeleri biz çıkaralım. Teslimat dahil her markette kaç TL tuttuğunu yan yana gör.',
   // Örnek fiyatlarla arama motorlarına girmeyelim; gerçek veriye geçince kendiliğinden açılır
   robots: catalog.isSample ? { index: false, follow: false } : { index: true, follow: true },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'tr_TR',
     url: SITE,
-    title: 'Makul Market: Yemeğini planla, sepetini makul fiyata getir',
-    description: 'Yemeğini söyle ya da haftanı planla; alışveriş listeni çıkar, marketlerin toplamını teslimat ve minimum sepetle birlikte karşılaştır.',
+    title: 'Makul Market: Sepetin hangi markette daha ucuz?',
+    description: 'Ne pişireceğini yaz, malzemeleri biz çıkaralım. Teslimat dahil her markette kaç TL tuttuğunu yan yana gör.',
     siteName: 'Makul Market',
   },
   // Başlık ve açıklama sayfanınkinden gelir

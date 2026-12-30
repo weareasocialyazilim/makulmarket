@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactLink } from '@/components/makul/ContactLink';
 import { Page as Frame } from '@/components/makul/Page';
+
+export const metadata: Metadata = { title: 'Bu sayfa yok' };
 
 export default function NotFound() {
   return (
