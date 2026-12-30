@@ -90,18 +90,18 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
       }
     >
       {!query && <div className="tools"><AreaPicker /><PasteList /></div>}
-      {!query && catalog.isSample && <p className="sub"><Link className="t" href="/izmar">Gerçek fiyat denemesi: İZMAR listesi</Link></p>}
       <AllergenNotice />
       {basics.length > 0 && (
         <section>
-          <h2>Marka fark etmez</h2>
-          {!query && <p className="sub">Bunlarda her marketin en ucuz markasını sayarız.</p>}
+          <h2>Temel ürünler</h2>
+          {!query && <p className="sub">Marka fark etmez diyorsan buradan ekle. Yazan fiyat en ucuz marketin.</p>}
           <ul className="prods">{shown.map((p) => <ProductRow key={p.id} id={p.id} />)}</ul>
           {shown.length < basics.length && <button type="button" className="o" onClick={() => { allShown = true; setAll(true); }}>{basics.length} temel ürünün hepsini göster</button>}
         </section>
       )}
       <section>
         <h2>Bütün ürünler</h2>
+        {!query && <p className="sub">Belirli bir marka istiyorsan buradan seç.</p>}
         <div className="cats" role="group" aria-label="Sıralama">
           {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{name}</button>)}
         </div>

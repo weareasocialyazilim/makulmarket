@@ -75,9 +75,18 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
     <>
       <div className="zone">
         <div className="w">
-          <h1>{dish ? recipes[dish.id].name : 'İZMAR sepeti'}</h1>
+          <p className="kind"><b>Gerçek fiyat</b><span>İZMAR listesi, {date}</span></p>
+          <h1>{dish ? recipes[dish.id].name : 'İZMAR’da kaça geliyor?'}</h1>
           {lines.length > 0 && <p className="big"><Money value={totals.packs} /></p>}
-          {lines.length > 0 && <p>{missing.length || veg?.rows.length ? 'İZMAR’da bulunan ürünlerin paket tutarı' : 'Paketlerin tutarı'}. Kullanacağın miktarın karşılığı {tl(totals.used)}{dish && lines.every((l) => l.from) && `, kişi başı ${tl(totals.used / dish.servings)}`}.</p>}
+          {lines.length > 0 && (
+            <>
+              <p>{missing.length || veg?.rows.length ? 'İZMAR’da bulunan paketleri alırsan' : 'Paketleri alırsan'}</p>
+              <dl className="sums">
+                <div><dt>{dish ? 'Yemeğe giren kısmı' : 'Kullanacağın kısmı'}</dt><dd>{tl(totals.used)}</dd></div>
+                {dish && lines.every((l) => l.from) && <div><dt>Kişi başı</dt><dd>{tl(totals.used / dish.servings)}</dd></div>}
+              </dl>
+            </>
+          )}
           {missing.length > 0 && (
             <p className="gapnote" role="status">
               <b>{lines.length > 0 ? 'Bu toplam eksik.' : 'Bu yemeğin fiyatı hesaplanamıyor.'}</b> Fiyatını bulamadığımız {missing.length} malzeme: {missing.map(nameOf).join(', ')}.
@@ -116,7 +125,7 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
       </div>
       <div className="w page">
         <p className="algnote">
-          <b>Deneme sayfası.</b> Fiyatlar İZMAR’ın {date} tarihinde güncellenen açık listesinden. Bugünkü fiyat ve stok farklı olabilir, almadan önce mağazaya sor. Teslimat ücreti ve alerjen bilgisi listede yok, alerjin varsa etikete bak. Sitedeki öteki marketler örnek olduğu için burada onlarla karşılaştırma yok.
+          <b>Fiyatlar canlı değil.</b> Bugünkü fiyat ve stok farklı olabilir. Teslimat ücreti ve alerjen bilgisi listede yok, alerjin varsa etikete bak.
         </p>
         <section>
           <h2>Sepet</h2>
@@ -130,7 +139,7 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
                 <li key={l.item.id}>
                   <div className="nm">
                     {keepSize(l.item.name)}
-                    {unit && (
+                    {unit && !l.from && (
                       <label className="use">
                         Kullanacağın
                         <input type="number" inputMode="numeric" min={0} max={bought(l)} value={l.used ?? ''} placeholder={String(bought(l))} onChange={(e) => use(l.item.id, e.target.value)} aria-label={`${l.item.name}, kullanacağın miktar (${unit})`} />
@@ -138,7 +147,7 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
                       </label>
                     )}
                     {l.used != null && l.used > bought(l) && <small>Aldığından fazla, {bought(l).toLocaleString('tr-TR')} {unit} sayıldı</small>}
-                    <small>Kullanılan {tl(lineUsed(l))}</small>
+                    <small>{l.from ? 'Yemeğe giren kısmı' : 'Kullandığın kısmı'} {tl(lineUsed(l))}</small>
                   </div>
                   <span className="pr"><Money value={lineTotal(l)} /></span>
                   <Stepper label={l.item.name} value={amountLabel(l)} onChange={(d) => change(l.item, d)} />
@@ -180,7 +189,7 @@ export function IzmarView({ rows, updatedAt, hal }: { rows: IzmarRow[]; updatedA
           {found.length > limit && <button type="button" className="o" onClick={() => setLimit(limit + FIRST)}>Daha fazla göster</button>}
         </section>
         <p className="sub credit">
-          Kaynak: <a href={IZMAR_SOURCE.page} target="_blank" rel="noopener noreferrer">İzmir Büyükşehir Belediyesi Açık Veri Portalı, İZMAR Ürünler ve Fiyat Bilgileri</a> ve <a href={HAL_SOURCE} target="_blank" rel="noopener noreferrer">Sebze ve Meyve Hal Fiyatları</a>. Lisans: <a href={IZMAR_SOURCE.licence} target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adlardaki fazla boşluklar düzeltildi. Bu sayfa belediyenin ya da İZMAR’ın resmî sayfası değildir.
+          Kaynak: <a href={IZMAR_SOURCE.page} target="_blank" rel="noopener noreferrer">İzmir Büyükşehir Belediyesi Açık Veri Portalı, İZMAR Ürünler ve Fiyat Bilgileri</a> ve <a href={HAL_SOURCE} target="_blank" rel="noopener noreferrer">Sebze ve Meyve Hal Fiyatları</a>. Lisans: <a href={IZMAR_SOURCE.licence} target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adlardaki fazla boşluklar düzeltildi. Öteki marketlerin fiyatları örnek olduğu için burada karşılaştırma yok. Bu sayfa belediyenin ya da İZMAR’ın resmî sayfası değildir.
         </p>
       </div>
     </>

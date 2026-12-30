@@ -15,7 +15,20 @@ export default function Page() {
       <div className="prose">
         <h1>Nasıl çalışır?</h1>
         <p>Amacımız, mutfak alışverişinde makul fiyatı görmeni ve ödemeni kolaylaştırmak. Yemek söyleyerek, haftanı planlayarak ya da ürünleri tek tek ekleyerek aynı sepeti doldurursun.</p>
-        {catalog.isSample && <p className="algnote"><b>Şu an örnek verilerle çalışıyoruz.</b> Marketler, fiyatlar ve teslimat kuralları gerçek değildir.</p>}
+        <ul>
+          <li>Satış yapmayız, satıştan komisyon almayız. Siparişi markette sen verirsin.</li>
+          <li>Marketleri ürün, teslimat ve ek ücretlerin toplamına göre sıralarız.</li>
+          <li>Bir marketin fiyatını yalnızca izniyle ya da açık lisanslı veriden gösteririz.</li>
+        </ul>
+        <h2>Veriler nereden geliyor?</h2>
+        {catalog.isSample && (
+          <>
+            <p><b>Örnek:</b> Karşılaştırmadaki marketler, fiyatlar ve teslimat kuralları bizim uydurduğumuz deneme verisidir.</p>
+            <p><b>Gerçek:</b> <Link href="/izmar">İZMAR sayfasındaki</Link> fiyatlar İzmir Büyükşehir Belediyesi’nin açık verisidir. Tarihi, kaynağı ve lisansı o sayfada yazar. Listeyi günde en çok bir kez yenileriz.</p>
+            <p><b>Hal fiyatı:</b> İZMAR listesinde olmayan sebzelerde İzmir halinin ortalama toptan fiyatını ayrıca gösteririz, market tutarına eklemeyiz.</p>
+          </>
+        )}
+        <p><b>Tarif ve besin:</b> Tarif miktarlarını yayımlanmış tariflerle karşılaştırdık. Besin değerleri USDA veritabanından hesaplanan tahminlerdir.</p>
         <h2>Market toplamı</h2>
         <p>Toplama ürünler, teslimat ücreti, poşet ve hizmet bedeli girer. Minimum sepetin altında kalan marketi önermeyiz. Bir ürün markette yoksa, onu başka marketten almanın bedelini de ekleriz.</p>
         <h2>Bölgen</h2>
@@ -30,7 +43,7 @@ export default function Page() {
         <p>Yemekte kullanılan miktarın yaklaşık karşılığıdır. Sepette ise paketin tamamını ödersin, kalan malzeme evde durur.</p>
         <h2>Bütçeme sığdır</h2>
         <p>Önce pahalı malzemeyi, yetmezse yemeği daha ucuzuyla değiştirir. Her değişikliği ve kazancını gösterir, tek dokunuşla geri alabilirsin.</p>
-        <h2>Kalori ve besin değerleri</h2>
+        <h2 id="besin">Kalori ve besin değerleri</h2>
         <p>Tarifteki çiğ malzemelerin ortalama değerlerinden hesaplanan tahminlerdir. Malzeme değerleri ABD Tarım Bakanlığı’nın (USDA) açık besin veritabanından gelir, Türkiye’deki üründe farklı olabilir. Marka, pişirme ve porsiyon sonucu değiştirir.</p>
         <h2>Alerjen uyarıları</h2>
         <p><Link href="/profil#alerjen">Alerjenlerini seçersen</Link> içerdiğini bildiğimiz yemek ve ürünlerde uyarı çıkar. Uyarı çıkmaması “içermez” demek değildir, etiketi mutlaka kontrol et.</p>

@@ -15,7 +15,13 @@ export default function Page() {
       <div className="prose">
         <h1>Marketini ekle</h1>
         <p>Müşterilerin, sepetinin teslimat dahil sende kaça geldiğini görsün. Sipariş ve ödeme senin sitende kalır.</p>
-        <h2>Nasıl çalışır?</h2>
+        <h2>Bilmen gerekenler</h2>
+        <ul>
+          <li>Satış yapmıyoruz, satıştan komisyon almıyoruz.</li>
+          <li>Fiyatlarını yalnızca senin izninle ya da açık lisanslı veriden gösteririz.</li>
+          <li>Sıralamayı sepetin toplamı belirler. Sepeti eksiksiz teslim edemeyen, minimum sepetin altında kalan ya da teslimat kuralı bilinmeyen market geride yer alır.</li>
+        </ul>
+        <h2>Nasıl eklenir?</h2>
         <ol className="how col">
           <li><b>Bize yaz</b>Marketinin adını, sitesini ve teslimat yaptığın bölgeleri gönder.</li>
           <li><b>Ürün dosyanı paylaş</b>Fiyat karşılaştırma siteleri için hazırladığın bir ürün dosyası varsa onu gönderebilirsin. Uygun olup olmadığına birlikte bakarız.</li>
@@ -27,12 +33,6 @@ export default function Page() {
           <li>Varsa barkod ve ürün sayfasının bağlantısı</li>
           <li>Fiyatın tarihi</li>
           <li>Teslimat bölgesi, ücreti, minimum sepet ve ek ücretler</li>
-        </ul>
-        <h2>Bilmen gerekenler</h2>
-        <ul>
-          <li>Satış yapmıyoruz, satıştan komisyon almıyoruz.</li>
-          <li>Fiyatlarını yalnızca senin izninle gösteririz.</li>
-          <li>Sıralamayı sepetin toplamı belirler. Sepeti eksiksiz teslim edemeyen, minimum sepetin altında kalan ya da teslimat kuralı bilinmeyen market geride yer alır.</li>
         </ul>
         <div className="row acts">
           <a className="b" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Marketimi eklemek istiyorum')}`}>Bize yaz</a>

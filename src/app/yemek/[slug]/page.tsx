@@ -45,8 +45,7 @@ export default async function Page({ params }: Props) {
         <>
           <Crumbs parent={{ href: '/yemek', name: 'Yemek' }} name={r.name} path={path} />
           <h1>{r.name}</h1>
-          <div className="big kcal">{n.kcal}<small>kcal</small></div>
-          <p>Kişi başı yaklaşık değer, {n.protein} g protein. {rows.length} malzeme, {r.steps.length} adım.</p>
+          <p>{rows.length} malzeme, {r.steps.length} adım. Kişi başı yaklaşık {n.kcal} kcal, {n.protein} g protein.</p>
           <DishCost id={r.id} />
         </>
       }
@@ -74,7 +73,7 @@ export default async function Page({ params }: Props) {
       <section>
         <h2>Kişi başı besin değeri</h2>
         <NutritionLine value={n} />
-        <p className="sub">Yaklaşık değerlerdir, çiğ malzemelerden <Link href="/nasil-calisir">USDA verisiyle</Link> hesaplanır. Marka, pişirme ve porsiyon sonucu değiştirir. Tıbbi tavsiye değildir.</p>
+        <p className="sub">Tahmindir, tıbbi tavsiye değildir. <Link href="/nasil-calisir#besin">Nasıl hesaplıyoruz?</Link></p>
       </section>
       <AllergenNotice />
       <p className="sub">Alerjin varsa kullandığın ürünlerin etiketini kontrol et. <Link href="/profil#alerjen">Alerjenlerini seçersen</Link> bildiğimiz malzemelerde uyarı gösteririz.</p>

@@ -141,7 +141,7 @@ body { margin: 0; background: var(--bg); }
 .mm .dock .b { background: var(--buzi); color: var(--bg); min-height: 46px; padding: 8px 24px; white-space: nowrap; }
 
 /* Ana sayfa */
-.mm .zone h1.ask-title { font-size: var(--t6); line-height: .895; letter-spacing: -.029em; padding: 8px 0 4px; text-wrap: wrap; }
+.mm .zone h1.ask-title { padding: 8px 0 4px; }
 .mm .ask { display: flex; align-items: center; gap: 4px; height: 58px; padding: 0 4px 0 4px; border-radius: 22px; background: #fff; color: #0e2b3f; }
 .mm .ask:focus-within { outline: 3px solid var(--zi); outline-offset: 2px; }
 .mm .ask input { flex: 1; height: 100%; border: 0; padding: 0 0 0 16px; background: transparent; outline: 0; }
@@ -652,3 +652,16 @@ html { scroll-padding-top: 5.5rem; }
 .mm .zone .area { max-width: 32rem; border: 0; }
 .mm .zone .area > span { flex: 1; max-width: none; color: var(--ink); }
 .mm .zone .area select { width: 100%; color: var(--ink); }
+
+/* Verinin türü: örnek mi gerçek mi, fiyattan önce okunur */
+.mm .kind { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--t1); line-height: 1.38; font-weight: 500; }
+.mm .kind b { padding: 4px 8px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 700; }
+.mm .zone .kind b { background: var(--zi); color: var(--z); }
+.mm .kind a { display: inline-block; padding-block: 12px; }
+.mm .zone .kindrow { padding-bottom: 8px; }
+.mm .gapcard.real { background: var(--kayisi); color: var(--kayisii); }
+.mm .gapcard.real :is(.b, .kind b) { background: var(--kayisii); color: var(--kayisi); }
+.mm .mk.cant .pr { font-size: var(--t3); color: var(--soft); }
+@media (min-width: 900px) { .mm .gapcard.real { grid-template-columns: minmax(0, 1fr); } }
+/* Telefonda ana sayfa listesi kısa kalır */
+@media (max-width: 760px) { .mm .picks.few > :nth-child(n + 5) { display: none; } }

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { catalog, currentArea, engine, fullCatalog, type CartLine, type Market } from '@/lib/makul';
 import { isStale, priceDateText } from '@/lib/makul/price-feed';
@@ -10,7 +11,7 @@ export function DataNotice() {
   const { state } = useMakul();
   const [now, setNow] = useState(0);
   useEffect(() => setNow(Date.now()), []);
-  if (catalog.isSample) return <p className="note">Örnek: market, ürün ve fiyatlar gerçek değil</p>;
+  if (catalog.isSample) return <p className="kind"><b>Örnek</b><span>Fiyatlar gerçek değil. <Link href="/izmar">Gerçek fiyatlar</Link></span></p>;
   const dates = catalog.markets.flatMap((m) => m.pricedAt ?? []).sort();
   if (!dates.length) return null;
   // Marketlerin fiyatı ayrı günlerde gelebilir: en eskisi yazılır
@@ -25,6 +26,8 @@ export function DataNotice() {
 
 /** Marketin kendi fiyat tarihi ve kaynağı. Yalnızca kayıtlı sepet okunduktan sonra çizilir, saat farkı oluşmaz */
 export function PriceDate({ market, named }: { market: Market; named?: boolean }) {
+  // Sayfanın başındaki "Örnek" etiketi her satırda yinelenmez
+  if (catalog.isSample) return null;
   return <small className="pdate">{named && `${market.name}: `}{priceDateText(market, catalog.isSample)}</small>;
 }
 

@@ -56,10 +56,11 @@ export function PlanView() {
           <Stepper label="Kişi sayısını" value={`${plan.servings} kişi`} onChange={(d) => setPlan({ servings: clampServings(plan.servings + d) })} />
         </div>
         <div className="big" aria-live="polite"><span className="roll" key={Math.round(total)}><Money round value={total} /></span></div>
+        <p>Yedi akşam yemeğinin market tutarı</p>
         <div className="bar"><i style={{ width: `${Math.min(100, (total / plan.budget) * 100)}%` }} /></div>
         <div className="row">
           <BudgetInput value={plan.budget} onChange={(budget) => setPlan({ budget })} />
-          <b>{over ? `${tlRound(total - plan.budget)} aşıyor` : `${tlRound(plan.budget - total)} kalıyor`}</b>
+          <b>{over ? `Bütçeni ${tlRound(total - plan.budget)} aşıyor` : `${tlRound(plan.budget - total)} kalıyor`}</b>
         </div>
         </>
       }

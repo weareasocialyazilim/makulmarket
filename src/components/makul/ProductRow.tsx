@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { catalog, formatCount, shelfPrice, tl, unitPrice } from '@/lib/makul';
+import { catalog, formatCount, shelfPrice, unitPrice } from '@/lib/makul';
 import { isShelfId } from '@/lib/makul/matching';
 import { ProductWarning } from './Allergens';
 import { PlusIcon } from './icons';
@@ -36,13 +36,13 @@ export function ProductRow({ id }: { id: string }) {
     !p.packLabel ? 'Kilosu' : !isShelfId(p.id) && p.packLabel,
     known.length > 0 && unitPrice(p, low),
   ].filter(Boolean);
-  const spread = known.length > 1 ? `En pahalısı ${tl(shelfPrice(p, Math.max(...known)))}` : known.length === 1 && `Yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`;
+  const only = known.length === 1 && `Yalnızca ${catalog.markets[p.prices.findIndex((x) => x != null)].name}`;
   return (
     <li>
       <div className="nm">
         <Link href={`/urun/${id}`}>{keepSize(p.name)}<LinkWait /></Link>
         {facts.length > 0 && <small>{sentence(facts.join(', '))}</small>}
-        {spread && <small>{spread}</small>}
+        {only && <small>{only}</small>}
         <ProductWarning id={id} />
       </div>
       <span className={`pr ${known.length ? '' : 'none'}`}>{known.length ? <Money value={shelfPrice(p, low)} /> : 'Fiyatı bilinmiyor'}</span>

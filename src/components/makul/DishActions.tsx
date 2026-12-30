@@ -24,7 +24,7 @@ export function DishIngredients({ id }: { id: string }) {
   const { servings } = useServings(id);
   return (
     <>
-      <p className="sub" role="status">{servings} kişilik. Kişi sayısını değiştirince miktarlar da değişir.</p>
+      <p className="sub" role="status">{servings} kişilik</p>
       <ul className="li">
         {engine.ingredientsOf(mealOf(id, servings)).map((i) => (
           <li key={i.product}>
@@ -50,9 +50,9 @@ export function OpenDish({ id }: { id: string }) {
       <Stepper label="Kişi sayısını" value={`${servings} kişi`} onChange={change} />
       {added
         ? <Link className="b" href="/sepet">Sepete git</Link>
-        : <button type="button" className="b" onClick={() => { update((s) => ({ meals: [...s.meals, mealOf(id, servings)] })); notify(`${recipes[id].name} sepete eklendi`); }}>Sepete ekle</button>}
+        : <button type="button" className="b" onClick={() => { update((s) => ({ meals: [...s.meals, mealOf(id, servings)] })); notify(`${recipes[id].name} sepete eklendi`); }}>Malzemeleri sepete ekle</button>}
       {!added && <button type="button" className="t" onClick={() => { draftDish(id); router.push('/yemek'); }}>Evde olanları işaretle</button>}
-      {catalog.isSample && <Link className="t" href={`/izmar?yemek=${recipes[id].slug}&kisi=${servings}`}>İZMAR fiyatıyla dene</Link>}
+      {catalog.isSample && <Link className="t" href={`/izmar?yemek=${recipes[id].slug}&kisi=${servings}`}>Gerçek İZMAR fiyatını gör</Link>}
     </>
   );
 }

@@ -40,7 +40,11 @@ export function CompareView() {
   const splitSaving = wins && split ? best.comparable - split.total : 0;
   /** Hiçbir market sepeti eksiksiz veremiyorsa bölünmüş sipariş tek seçenektir, kazanç aranmaz */
   const onlySplit = !wins && split != null;
-  const others = quotes.slice(wins ? 1 : 0);
+  const others = quotes.slice(wins ? 1 : 0).filter((q) => !isBad(q));
+  /** Daha düşük görünen ama bu sepeti göndermeyen marketler, uygun olanların arasına karışmaz */
+  const closed = quotes.filter(isBad);
+  const why = [closed.some((q) => q.status === 'below-min') && 'Minimum sepeti tutmayan', closed.some((q) => q.status === 'no-delivery') && 'teslimatı bilinmeyen'].filter(Boolean).join(' ya da ');
+  const closedTitle = `${why[0]?.toLocaleUpperCase('tr')}${why.slice(1)} ${closed.length} market`;
   // Tek market fazla kaldıysa onu ayrıca saklamanın anlamı yok
   const shown = others.length > SHOWN + 1 ? others.slice(0, SHOWN) : others;
   const rest = others.slice(shown.length);
@@ -116,6 +120,17 @@ export function CompareView() {
           {rest.map(row)}
         </details>
       )}
+      {closed.length > 0 && (wins ? (
+        <details className="more">
+          <summary>{closedTitle}</summary>
+          {closed.map(row)}
+        </details>
+      ) : (
+        <section>
+          <h2>{closedTitle}</h2>
+          {closed.map(row)}
+        </section>
+      ))}
       {away.length > 0 && <p className="sub away">Bu bölgeye hizmet vermeyen: {away.join(', ')}.</p>}
       {!!catalog.unavailable?.length && <p className="miss away">Bugün fiyatını alamadığımız: {catalog.unavailable.join(', ')}. Karşılaştırmaya girmiyor.</p>}
 
@@ -231,7 +246,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: num
         : q.missing.length > 1 ? `${q.missing.length} ürün yok`
           : q.missing.length ? `${catalog.products[q.missing[0].product].name} yok` : null;
   return (
-    <details className="mk">
+    <details className={`mk ${bad ? 'cant' : ''}`}>
       <summary>
         <span>
           <b>{q.info.name}</b>
@@ -241,7 +256,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: num
           </small>
         </span>
         <span className="r">
-          <span className="pr"><Money value={shown} /></span>
+          {q.items.length > 0 && <span className="pr"><Money value={shown} /></span>}
           {problem ? <span className="miss">{problem}</span> : best != null && <small>{tlRound(q.comparable - best)} fazla</small>}
         </span>
       </summary>

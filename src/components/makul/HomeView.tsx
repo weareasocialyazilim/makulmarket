@@ -28,8 +28,8 @@ export function HomeView() {
     <Page
       zone={
         <>
-          <h1 className="ask-title">Bu hafta ne yiyelim?</h1>
-          <p className="lead">Yalnızca market alışverişi. Yemeğini söyle, teslimat dahil hangi markette kaça geldiğini gör.</p>
+          <h1 className="ask-title">Sepetin hangi markette daha ucuz?</h1>
+          <p className="lead">Ne pişireceğini yaz, malzemeleri biz çıkaralım. Teslimat dahil her markette kaç TL tuttuğunu yan yana gör.</p>
           <AskForm />
         </>
       }
@@ -40,8 +40,16 @@ export function HomeView() {
         </div>
       }
     >
-      <Gap />
       <Steps />
+      <Gap />
+      {catalog.isSample && (
+        <section className="gapcard real">
+          <p className="kind"><b>Gerçek fiyat</b></p>
+          <h2>İZMAR’da kaça geliyor?</h2>
+          <p>Bir yemek seç, İzmir Büyükşehir Belediyesi’nin yayımladığı açık fiyat listesiyle hesaplayalım.</p>
+          <Link className="b" href="/izmar">Gerçek fiyatla dene</Link>
+        </section>
+      )}
       <section>
         <div className="head"><h2>Uygun ev yemekleri</h2><Link className="t" href="/yemek">Hepsi</Link></div>
         <DishList group="home" links mainOnly limit={6} onPick={(id) => { draftDish(id); router.push('/yemek'); }} />
@@ -49,6 +57,7 @@ export function HomeView() {
       </section>
       <MenuCards />
       <PastBaskets />
+      <p className="sub">Toplamları <Link href="/nasil-calisir">nasıl hesapladığımızı</Link> oku. Market misin? <Link href="/marketini-ekle">Marketini ekle</Link>.</p>
     </Page>
   );
 }
@@ -61,9 +70,9 @@ function Steps() {
     <section>
       <h2>Nasıl çalışır?</h2>
       <ol className="how">
-        <li><b>Ne pişireceğini söyle</b>Yaz, konuş ya da haftanı planla.</li>
-        <li><b>Marketleri karşılaştır</b>Teslimat ve ek ücretler toplama dahil.</li>
-        <li><b>Listeni al</b>Siparişi seçtiğin markette kendin verirsin. Burada ödeme yok.</li>
+        <li><b>Yemeğini ya da ürünlerini seç</b>Malzeme listesi ve sepet kendiliğinden hazırlanır.</li>
+        <li><b>Marketleri karşılaştır</b>Aynı sepetin teslimat dahil toplamını görürsün.</li>
+        <li><b>Siparişi markette ver</b>Listeni alıp seçtiğin markete geçersin. Burada satış ve ödeme yok.</li>
       </ol>
     </section>
   );
@@ -121,7 +130,7 @@ function Gap() {
   // Yazılan iki tutarın farkıyla aynı çıksın diye önce yuvarlanır
   return (
     <section className={`gapcard ${ready ? '' : 'wait'}`} aria-busy={!ready}>
-      <h2>{mine ? 'Sepetinde' : 'Aynı sepette'} <Money round value={Math.round(Math.max(...values)) - Math.round(Math.min(...values))} /> fark var</h2>
+      <h2>{mine ? 'Sepetinde' : catalog.isSample ? 'Örneğin aynı sepette' : 'Aynı sepette'} <Money round value={Math.round(Math.max(...values)) - Math.round(Math.min(...values))} /> fark var</h2>
       <p>{mine ? `${cart.length} ürünün` : `${sample!.menu.title}: malzemelerin`} hepsi olan {points.length} market{!mine || state.delivery ? ', teslimat dahil' : ''}.</p>
       <PriceLine points={points} />
       {mine
