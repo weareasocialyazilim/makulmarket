@@ -4,13 +4,17 @@
   "description": "Market fiyatlarını karşılaştır, en uygun sepeti oluştur",
   "start_url": "/?utm_source=pwa",
   "display": "standalone",
-  "background_color": "#F9FAF8",
-  "theme_color": "#8EB69B",
+  "background_color": "#ffffff",
+  "theme_color": "#0e2b3f",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "tr",
   "dir": "ltr",
-  "categories": ["shopping", "food", "lifestyle"],
+  "categories": [
+    "shopping",
+    "food",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/icon.svg",
@@ -19,9 +23,9 @@
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],
@@ -31,14 +35,24 @@
       "short_name": "Ara",
       "description": "Ürün ara",
       "url": "/?action=search",
-      "icons": [{ "src": "/icon.svg", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "Sepetim",
       "short_name": "Sepet",
       "description": "Akıllı sepetini görüntüle",
       "url": "/?action=cart",
-      "icons": [{ "src": "/icon.svg", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "96x96"
+        }
+      ]
     }
   ],
   "prefer_related_applications": false,

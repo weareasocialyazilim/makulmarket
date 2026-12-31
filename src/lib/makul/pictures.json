@@ -1,0 +1,925 @@
+[
+ {
+  "id": "patlican",
+  "category": "sebze",
+  "words": [
+   "Patlıcan"
+  ]
+ },
+ {
+  "id": "domates",
+  "category": "sebze",
+  "words": [
+   "Domates"
+  ]
+ },
+ {
+  "id": "biber",
+  "category": "sebze",
+  "words": [
+   "Sivri biber",
+   "Yeşil biber",
+   "Çarliston biber"
+  ]
+ },
+ {
+  "id": "sogan",
+  "category": "sebze",
+  "words": [
+   "Kuru soğan",
+   "Soğan"
+  ]
+ },
+ {
+  "id": "patates",
+  "category": "sebze",
+  "words": [
+   "Patates"
+  ]
+ },
+ {
+  "id": "havuc",
+  "category": "sebze",
+  "words": [
+   "Havuç"
+  ]
+ },
+ {
+  "id": "ispanak",
+  "category": "sebze",
+  "words": [
+   "Ispanak"
+  ]
+ },
+ {
+  "id": "pirasa",
+  "category": "sebze",
+  "words": [
+   "Pırasa"
+  ]
+ },
+ {
+  "id": "salatalik",
+  "category": "sebze",
+  "words": [
+   "Salatalık",
+   "Hıyar"
+  ]
+ },
+ {
+  "id": "kabak",
+  "category": "sebze",
+  "words": [
+   "Kabak",
+   "Sakız kabağı"
+  ]
+ },
+ {
+  "id": "tfasulye",
+  "category": "sebze",
+  "words": [
+   "Taze fasulye"
+  ]
+ },
+ {
+  "id": "lahana",
+  "category": "sebze",
+  "words": [
+   "Beyaz lahana",
+   "Lahana"
+  ]
+ },
+ {
+  "id": "karnabahar",
+  "category": "sebze",
+  "words": [
+   "Karnabahar"
+  ]
+ },
+ {
+  "id": "mantar",
+  "category": "sebze",
+  "words": [
+   "Kültür mantarı",
+   "Mantar"
+  ]
+ },
+ {
+  "id": "limon",
+  "category": "sebze",
+  "words": [
+   "Limon"
+  ]
+ },
+ {
+  "id": "elma",
+  "category": "sebze",
+  "words": [
+   "Elma"
+  ]
+ },
+ {
+  "id": "maydanoz",
+  "category": "sebze",
+  "words": [
+   "Maydanoz"
+  ]
+ },
+ {
+  "id": "sarimsak",
+  "category": "sebze",
+  "words": [
+   "Sarımsak"
+  ]
+ },
+ {
+  "id": "muz",
+  "category": "sebze",
+  "words": [
+   "Muz"
+  ]
+ },
+ {
+  "id": "portakal",
+  "category": "sebze",
+  "words": [
+   "Portakal"
+  ]
+ },
+ {
+  "id": "mandalina",
+  "category": "sebze",
+  "words": [
+   "Mandalina"
+  ]
+ },
+ {
+  "id": "armut",
+  "category": "sebze",
+  "words": [
+   "Armut"
+  ]
+ },
+ {
+  "id": "uzum",
+  "category": "sebze",
+  "words": [
+   "Üzüm"
+  ]
+ },
+ {
+  "id": "cilek",
+  "category": "sebze",
+  "words": [
+   "Çilek"
+  ]
+ },
+ {
+  "id": "nar",
+  "category": "sebze",
+  "words": [
+   "Nar"
+  ]
+ },
+ {
+  "id": "kivi",
+  "category": "sebze",
+  "words": [
+   "Kivi"
+  ]
+ },
+ {
+  "id": "greyfurt",
+  "category": "sebze",
+  "words": [
+   "Greyfurt"
+  ]
+ },
+ {
+  "id": "kbiber",
+  "category": "sebze",
+  "words": [
+   "Kırmızı biber",
+   "Kapya biber"
+  ]
+ },
+ {
+  "id": "brokoli",
+  "category": "sebze",
+  "words": [
+   "Brokoli"
+  ]
+ },
+ {
+  "id": "turp",
+  "category": "sebze",
+  "words": [
+   "Turp"
+  ]
+ },
+ {
+  "id": "kereviz",
+  "category": "sebze",
+  "words": [
+   "Kereviz"
+  ]
+ },
+ {
+  "id": "balkabagi",
+  "category": "sebze",
+  "words": [
+   "Bal kabağı"
+  ]
+ },
+ {
+  "id": "marul",
+  "category": "sebze",
+  "words": [
+   "Marul",
+   "Kıvırcık"
+  ]
+ },
+ {
+  "id": "roka",
+  "category": "sebze",
+  "words": [
+   "Roka"
+  ]
+ },
+ {
+  "id": "dereotu",
+  "category": "sebze",
+  "words": [
+   "Dereotu"
+  ]
+ },
+ {
+  "id": "nane",
+  "category": "sebze",
+  "words": [
+   "Nane"
+  ]
+ },
+ {
+  "id": "avokado",
+  "category": "sebze",
+  "words": [
+   "Avokado"
+  ]
+ },
+ {
+  "id": "salata",
+  "category": "sebze",
+  "words": [
+   "Yıkanmış salata",
+   "Salata"
+  ]
+ },
+ {
+  "id": "kiyma",
+  "category": "et",
+  "words": [
+   "Dana kıyma",
+   "Kıyma"
+  ]
+ },
+ {
+  "id": "kusbasi",
+  "category": "et",
+  "words": [
+   "Dana kuşbaşı",
+   "Kuşbaşı"
+  ]
+ },
+ {
+  "id": "gogus",
+  "category": "et",
+  "words": [
+   "Tavuk göğüs",
+   "Tavuk göğsü"
+  ]
+ },
+ {
+  "id": "but",
+  "category": "et",
+  "words": [
+   "Tavuk but"
+  ]
+ },
+ {
+  "id": "antrikot",
+  "category": "et",
+  "words": [
+   "Dana antrikot",
+   "Antrikot"
+  ]
+ },
+ {
+  "id": "pirzola",
+  "category": "et",
+  "words": [
+   "Kuzu pirzola",
+   "Pirzola"
+  ]
+ },
+ {
+  "id": "butuntavuk",
+  "category": "et",
+  "words": [
+   "Bütün tavuk"
+  ]
+ },
+ {
+  "id": "somon",
+  "category": "et",
+  "words": [
+   "Somon"
+  ]
+ },
+ {
+  "id": "levrek",
+  "category": "et",
+  "words": [
+   "Levrek"
+  ]
+ },
+ {
+  "id": "salam",
+  "category": "et",
+  "words": [
+   "Salam"
+  ]
+ },
+ {
+  "id": "sosis",
+  "category": "et",
+  "words": [
+   "Sosis"
+  ]
+ },
+ {
+  "id": "pastirma",
+  "category": "et",
+  "words": [
+   "Pastırma"
+  ]
+ },
+ {
+  "id": "kofte",
+  "category": "et",
+  "words": [
+   "Köfte"
+  ]
+ },
+ {
+  "id": "yumurta",
+  "category": "sut",
+  "words": [
+   "Yumurta"
+  ]
+ },
+ {
+  "id": "sut",
+  "category": "sut",
+  "words": [
+   "Süt",
+   "Laktozsuz süt"
+  ]
+ },
+ {
+  "id": "peynir",
+  "category": "sut",
+  "words": [
+   "Beyaz peynir",
+   "Tulum peyniri"
+  ]
+ },
+ {
+  "id": "tereyag",
+  "category": "sut",
+  "words": [
+   "Tereyağı"
+  ]
+ },
+ {
+  "id": "ayran",
+  "category": "sut",
+  "words": [
+   "Ayran"
+  ]
+ },
+ {
+  "id": "kefir",
+  "category": "sut",
+  "words": [
+   "Kefir"
+  ],
+  "except": [
+   "meyveli",
+   "çilekli"
+  ]
+ },
+ {
+  "id": "zeytin",
+  "category": "sut",
+  "words": [
+   "Zeytin"
+  ],
+  "except": [
+   "siyah"
+  ]
+ },
+ {
+  "id": "bal",
+  "category": "sut",
+  "words": [
+   "Bal"
+  ]
+ },
+ {
+  "id": "recel",
+  "category": "sut",
+  "words": [
+   "Reçel",
+   "Reçeli"
+  ],
+  "except": [
+   "kayısı",
+   "vişne",
+   "incir",
+   "gül",
+   "portakal",
+   "ahududu",
+   "böğürtlen"
+  ]
+ },
+ {
+  "id": "kfindik",
+  "category": "sut",
+  "words": [
+   "Fındık kreması"
+  ]
+ },
+ {
+  "id": "misirgevregi",
+  "category": "sut",
+  "words": [
+   "Mısır gevreği"
+  ]
+ },
+ {
+  "id": "yulaf",
+  "category": "sut",
+  "words": [
+   "Yulaf ezmesi"
+  ]
+ },
+ {
+  "id": "kmercimek",
+  "category": "bakliyat",
+  "words": [
+   "Kırmızı mercimek"
+  ]
+ },
+ {
+  "id": "ymercimek",
+  "category": "bakliyat",
+  "words": [
+   "Yeşil mercimek"
+  ]
+ },
+ {
+  "id": "fasulye",
+  "category": "bakliyat",
+  "words": [
+   "Kuru fasulye"
+  ]
+ },
+ {
+  "id": "nohut",
+  "category": "bakliyat",
+  "words": [
+   "Nohut"
+  ]
+ },
+ {
+  "id": "barbunya",
+  "category": "bakliyat",
+  "words": [
+   "Barbunya"
+  ]
+ },
+ {
+  "id": "pirinc",
+  "category": "bakliyat",
+  "words": [
+   "Pirinç"
+  ]
+ },
+ {
+  "id": "bulgur",
+  "category": "bakliyat",
+  "words": [
+   "Bulgur"
+  ]
+ },
+ {
+  "id": "makarna",
+  "category": "bakliyat",
+  "words": [
+   "Makarna"
+  ]
+ },
+ {
+  "id": "un",
+  "category": "bakliyat",
+  "words": [
+   "Un",
+   "Tam buğday unu"
+  ]
+ },
+ {
+  "id": "eriste",
+  "category": "bakliyat",
+  "words": [
+   "Erişte"
+  ]
+ },
+ {
+  "id": "manti",
+  "category": "bakliyat",
+  "words": [
+   "Mantı"
+  ]
+ },
+ {
+  "id": "yag",
+  "category": "temel",
+  "words": [
+   "Ayçiçek yağı",
+   "Mısırözü yağı"
+  ]
+ },
+ {
+  "id": "zeytinyagi",
+  "category": "temel",
+  "words": [
+   "Zeytinyağı"
+  ]
+ },
+ {
+  "id": "tuz",
+  "category": "temel",
+  "words": [
+   "Tuz"
+  ]
+ },
+ {
+  "id": "pul",
+  "category": "temel",
+  "words": [
+   "Pul biber"
+  ]
+ },
+ {
+  "id": "karabiber",
+  "category": "temel",
+  "words": [
+   "Karabiber"
+  ]
+ },
+ {
+  "id": "kimyon",
+  "category": "temel",
+  "words": [
+   "Kimyon"
+  ]
+ },
+ {
+  "id": "cay",
+  "category": "temel",
+  "words": [
+   "Çay"
+  ]
+ },
+ {
+  "id": "poset",
+  "category": "temel",
+  "words": [
+   "Demlik poşet çay",
+   "Poşet çay"
+  ]
+ },
+ {
+  "id": "kahve",
+  "category": "temel",
+  "words": [
+   "Türk kahvesi"
+  ]
+ },
+ {
+  "id": "filtrekahve",
+  "category": "temel",
+  "words": [
+   "Filtre kahve"
+  ]
+ },
+ {
+  "id": "seker",
+  "category": "temel",
+  "words": [
+   "Toz şeker",
+   "Şeker"
+  ]
+ },
+ {
+  "id": "kupseker",
+  "category": "temel",
+  "words": [
+   "Küp şeker"
+  ]
+ },
+ {
+  "id": "ekmek",
+  "category": "temel",
+  "words": [
+   "Ekmek"
+  ]
+ },
+ {
+  "id": "tost",
+  "category": "temel",
+  "words": [
+   "Tost ekmeği"
+  ]
+ },
+ {
+  "id": "mayonez",
+  "category": "temel",
+  "words": [
+   "Mayonez"
+  ]
+ },
+ {
+  "id": "corba",
+  "category": "temel",
+  "words": [
+   "Hazır çorba"
+  ]
+ },
+ {
+  "id": "tursu",
+  "category": "temel",
+  "words": [
+   "Turşu"
+  ]
+ },
+ {
+  "id": "cikolata",
+  "category": "atistirmalik",
+  "words": [
+   "Çikolata"
+  ]
+ },
+ {
+  "id": "biskuvi",
+  "category": "atistirmalik",
+  "words": [
+   "Bisküvi"
+  ]
+ },
+ {
+  "id": "kraker",
+  "category": "atistirmalik",
+  "words": [
+   "Kraker"
+  ]
+ },
+ {
+  "id": "cips",
+  "category": "atistirmalik",
+  "words": [
+   "Cips"
+  ]
+ },
+ {
+  "id": "kek",
+  "category": "atistirmalik",
+  "words": [
+   "Kek"
+  ]
+ },
+ {
+  "id": "findik",
+  "category": "atistirmalik",
+  "words": [
+   "Fındık"
+  ]
+ },
+ {
+  "id": "ceviz",
+  "category": "atistirmalik",
+  "words": [
+   "Ceviz içi",
+   "Ceviz"
+  ]
+ },
+ {
+  "id": "badem",
+  "category": "atistirmalik",
+  "words": [
+   "Badem"
+  ]
+ },
+ {
+  "id": "fistik",
+  "category": "atistirmalik",
+  "words": [
+   "Yer fıstığı"
+  ]
+ },
+ {
+  "id": "kuruuzum",
+  "category": "atistirmalik",
+  "words": [
+   "Kuru üzüm"
+  ]
+ },
+ {
+  "id": "cekirdek",
+  "category": "atistirmalik",
+  "words": [
+   "Ay çekirdeği"
+  ]
+ },
+ {
+  "id": "sakiz",
+  "category": "atistirmalik",
+  "words": [
+   "Sakız"
+  ]
+ },
+ {
+  "id": "lokum",
+  "category": "atistirmalik",
+  "words": [
+   "Lokum"
+  ]
+ },
+ {
+  "id": "su",
+  "category": "icecek",
+  "words": [
+   "Su"
+  ]
+ },
+ {
+  "id": "madensuyu",
+  "category": "icecek",
+  "words": [
+   "Maden suyu"
+  ]
+ },
+ {
+  "id": "kola",
+  "category": "icecek",
+  "words": [
+   "Kola"
+  ]
+ },
+ {
+  "id": "meyvesuyu",
+  "category": "icecek",
+  "words": [
+   "Meyve suyu"
+  ],
+  "except": [
+   "vişne",
+   "şeftali",
+   "elma",
+   "kayısı",
+   "nar",
+   "üzüm",
+   "karışık",
+   "domates",
+   "ananas"
+  ]
+ },
+ {
+  "id": "sogukcay",
+  "category": "icecek",
+  "words": [
+   "Soğuk çay"
+  ],
+  "except": [
+   "şeftali",
+   "mango",
+   "karpuz"
+  ]
+ },
+ {
+  "id": "bezelye",
+  "category": "donuk",
+  "words": [
+   "Dondurulmuş bezelye"
+  ]
+ },
+ {
+  "id": "patateskizartma",
+  "category": "donuk",
+  "words": [
+   "Dondurulmuş patates"
+  ]
+ },
+ {
+  "id": "pizza",
+  "category": "donuk",
+  "words": [
+   "Dondurulmuş pizza"
+  ]
+ },
+ {
+  "id": "borek",
+  "category": "donuk",
+  "words": [
+   "Börek"
+  ]
+ },
+ {
+  "id": "kroket",
+  "category": "donuk",
+  "words": [
+   "Balık kroket"
+  ]
+ },
+ {
+  "id": "tablet",
+  "category": "ev",
+  "words": [
+   "Bulaşık makinesi tableti"
+  ]
+ },
+ {
+  "id": "tozdeterjan",
+  "category": "ev",
+  "words": [
+   "Toz çamaşır deterjanı"
+  ]
+ },
+ {
+  "id": "kagit",
+  "category": "ev",
+  "words": [
+   "Tuvalet kağıdı"
+  ]
+ },
+ {
+  "id": "sunger",
+  "category": "ev",
+  "words": [
+   "Bulaşık süngeri"
+  ]
+ },
+ {
+  "id": "sabun",
+  "category": "kisisel",
+  "words": [
+   "Sıvı sabun"
+  ]
+ },
+ {
+  "id": "dismacunu",
+  "category": "kisisel",
+  "words": [
+   "Diş macunu"
+  ]
+ },
+ {
+  "id": "disfircasi",
+  "category": "kisisel",
+  "words": [
+   "Diş fırçası"
+  ]
+ },
+ {
+  "id": "kedimamasi",
+  "category": "evcil",
+  "words": [
+   "Kedi maması"
+  ]
+ },
+ {
+  "id": "kopekmamasi",
+  "category": "evcil",
+  "words": [
+   "Köpek maması"
+  ]
+ },
+ {
+  "id": "kusyemi",
+  "category": "evcil",
+  "words": [
+   "Kuş yemi"
+  ]
+ }
+]

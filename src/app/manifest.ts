@@ -4,17 +4,18 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Makul Market',
     short_name: 'Makul',
-    description: 'Market fiyatlarını kıyasla, en uygun sepeti oluştur.',
+    description: 'Sepetin hangi markette daha ucuz? Teslimat dahil karşılaştır.',
+    id: '/',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f3f7f4',
-    theme_color: '#79b690',
+    background_color: '#ffffff',
+    theme_color: '#0e2b3f',
     lang: 'tr',
     categories: ['shopping', 'food', 'lifestyle'],
     icons: [
       {
         src: '/icon.png',
-        sizes: '1024x1024',
+        sizes: '512x512',
         type: 'image/png',
       },
       {
@@ -22,23 +23,12 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: '180x180',
         type: 'image/png',
       },
+      { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      {
-        name: 'Market',
-        short_name: 'Market',
-        url: '/',
-      },
-      {
-        name: 'Akıllı Sepet',
-        short_name: 'Sepet',
-        url: '/planlayici',
-      },
-      {
-        name: 'Tarifler',
-        short_name: 'Tarif',
-        url: '/tarifler',
-      },
+      { name: 'Yemek söyle', url: '/yemek' },
+      { name: 'Haftalık plan', url: '/plan' },
+      { name: 'Alışveriş', url: '/alisveris' },
     ],
   };
 }

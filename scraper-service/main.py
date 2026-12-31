@@ -37,7 +37,10 @@ class ProductResult(BaseModel):
 
 # API configuration
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:3000")
-SCRAPER_SECRET = os.getenv("SCRAPER_SECRET", "super_secret_key_123")
+SCRAPER_SECRET = os.getenv("SCRAPER_SECRET", "")
+
+# Şok'un robots.txt dosyası arama sayfasını taramaya kapatıyor. İzin alınmadan açmayın.
+SOK_SCRAPING_ENABLED = os.getenv("SOK_SCRAPING_ENABLED") == "true"
 
 @app.get("/")
 def read_root():
@@ -57,6 +60,8 @@ def scrape_getir(query: str) -> List[ProductResult]:
 def scrape_sok(query: str) -> List[ProductResult]:
     """Sokmarket.com.tr Arama"""
     results = []
+    if not SOK_SCRAPING_ENABLED:
+        return results
     try:
         url = f"https://www.sokmarket.com.tr/arama?q={query}"
 
@@ -141,54 +146,13 @@ def scrape_sok(query: str) -> List[ProductResult]:
 
     return results
 
-async def scrape_migros_api() -> List[Dict]:
-    """Migros API scraping - Mock (gerçek API entegrasyonu için güncellenecek)"""
-    return [
-        {'id': 'migros_sut_1', 'name': 'Pınar Süt 1L', 'price': 24.5, 'category': 'sut', 'image_url': None},
-        {'id': 'migros_domates_1', 'name': 'Domates 1kg', 'price': 21.0, 'category': 'sebze', 'image_url': None}
-    ]
-
-async def scrape_carrefour_api() -> List[Dict]:
-    """Carrefour API scraping - Mock"""
-    return [
-        {'id': 'carrefour_sut_1', 'name': 'Sütaş Süt 1L', 'price': 23.8, 'category': 'sut', 'image_url': None},
-        {'id': 'carrefour_biber_1', 'name': 'Yeşil Biber 1kg', 'price': 19.5, 'category': 'sebze', 'image_url': None}
-    ]
-
-async def scrape_a101_with_playwright() -> List[Dict]:
-    """A101 scraping with Playwright - dinamik içerik"""
-    from playwright.async_api import async_playwright
-
-    results = []
-    async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
-        context = await browser.new_context(
-            user_agent=ua.random,
-            viewport={'width': 1920, 'height': 1080}
-        )
-
-        try:
-            page = await context.new_page()
-            await page.goto("https://www.a101.com.tr", timeout=30000)
-            await page.wait_for_timeout(2000)
-
-            # A101'in gerçek selector'ları ile güncellenmeli
-            # Şimdilik örnek veri
-            results = [
-                {'id': 'a101_sut_1', 'name': 'Pınar Süt 1L', 'price': 22.5, 'category': 'sut', 'image_url': None},
-                {'id': 'a101_ekmek_1', 'name': 'Ekmek 500g', 'price': 12.0, 'category': 'ekmek', 'image_url': None}
-            ]
-
-            await browser.close()
-        except Exception as e:
-            print(f"A101 Scraping Error: {e}")
-            await browser.close()
-
-    return results
-
 async def send_to_api(products: List[Dict], market_id: str):
     """Verileri Next.js API'sine gönder"""
     import requests as sync_requests
+
+    if not SCRAPER_SECRET:
+        print("SCRAPER_SECRET tanımlı değil, veri gönderilmedi")
+        return False
 
     try:
         response = sync_requests.post(
@@ -240,21 +204,7 @@ async def sync_all_markets():
     if sok_formatted:
         results['sok'] = await send_to_api(sok_formatted, 'sok-istanbul-1')
 
-    # Migros (API mock)
-    migros_products = await scrape_migros_api()
-    if migros_products:
-        results['migros'] = await send_to_api(migros_products, 'migros-istanbul-1')
-
-    # Carrefour (API mock)
-    carrefour_products = await scrape_carrefour_api()
-    if carrefour_products:
-        results['carrefour'] = await send_to_api(carrefour_products, 'carrefour-istanbul-1')
-
-    # A101 (Playwright)
-    a101_products = await scrape_a101_with_playwright()
-    if a101_products:
-        results['a101'] = await send_to_api(a101_products, 'a101-istanbul-1')
-
+    # Migros, Carrefour ve A101 için gerçek kaynak yok; uydurma fiyat gönderilmez
     return {"status": "completed", "results": results}
 
 @app.get("/api/health")

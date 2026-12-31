@@ -1,18 +1,14 @@
 import type { Metadata } from 'next';
-import ProfileView from "@/components/app/ProfileView";
+import { AccountView } from '@/components/makul/AccountView';
+import { PERSONAL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Profilim',
-  description: 'Kullanıcı profilinizi yönetin, sipariş geçmişinizi, favorilerinizi, adreslerinizi ve ayarlarınızı görüntüleyin.',
-  alternates: {
-    canonical: '/profil',
-  },
+  title: 'Hesabım',
+  description: 'Alerjenlerini, adresini, temanı ve hesabını yönet.',
+  alternates: { canonical: '/profil' },
+  robots: PERSONAL,
 };
 
-export default function ProfilPage() {
-  return (
-    <div className="animate-in fade-in duration-500">
-      <ProfileView />
-    </div>
-  );
+export default function Page() {
+  return <AccountView />;
 }
