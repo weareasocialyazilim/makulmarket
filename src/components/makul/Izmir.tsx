@@ -27,18 +27,18 @@ export function MissingNames({ meal }: { meal: Meal }) {
 }
 
 /** Eksik toplam tam sanılmasın: bulunmayanları adıyla, hal fiyatını toplamdan ayrı yazar */
-export function MissingNote({ needs, some, servings }: { needs: Record<string, number>; some: boolean; servings?: number }) {
+export function MissingNote({ needs, some, servings, left }: { needs: Record<string, number>; some: boolean; servings?: number; /** Haftalık planda bütçeden kalan */ left?: number }) {
   const hal = izmirData()?.hal;
   const ids = Object.keys(needs);
   if (!hal || !ids.length) return null;
   const veg = halPart(needs, hal.prices);
   return (
     <div className="gapnote" role="status">
-      <p><b>{some ? 'Bu tutar eksik.' : 'Tutar hesaplanamıyor.'}</b> İZMAR listesinde yok: {ids.map(nameOf).join(', ')}.</p>
+      <p><b>{!some ? 'Tutar hesaplanamıyor.' : left != null ? 'Bütçe hesabı bunları kapsamıyor.' : 'Bu tutar eksik.'}</b> İZMAR listesinde yok: {ids.map(nameOf).join(', ')}.</p>
       {veg.rows.length > 0 && (
         <p>
           <b>Hal fiyatıyla ayrıca yaklaşık {tl(veg.total)}</b>{servings && servings > 1 ? `, kişi başı ${tl(veg.total / servings)}` : ''}
-          {veg.missing.length > 0 && ` (${veg.missing.map(nameOf).join(', ')} hariç)`}. Hal fiyatı toptandır, markette genelde daha pahalıdır.
+          {veg.missing.length > 0 && ` (${veg.missing.map(nameOf).join(', ')} hariç)`}. {left != null && left >= 0 && left < veg.total && 'Kalan bütçen buna yetmeyebilir. '}Hal fiyatı toptandır, markette genelde daha pahalıdır.
         </p>
       )}
     </div>

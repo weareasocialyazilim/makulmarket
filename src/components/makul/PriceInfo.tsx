@@ -11,10 +11,10 @@ export function DataNotice() {
   const { state } = useMakul();
   const [now, setNow] = useState(0);
   useEffect(() => setNow(Date.now()), []);
-  if (catalog.isSample) return <p className="kind"><b>Örnek fiyatlar</b><SwitchArea to={IZMIR}>İzmir’de gerçek fiyatları gör</SwitchArea></p>;
+  if (catalog.isSample) return <p className="kind"><b>Örnek fiyatlar</b></p>;
   if (inIzmir()) {
     const date = izmirData()?.updatedAt;
-    return <p className="kind"><b>Gerçek fiyat</b><span>İzmir, İZMAR listesi{date && `, ${dayOf(date)}`}</span><SwitchArea to={null}>Örnek marketlere dön</SwitchArea></p>;
+    return <p className="kind"><b>Gerçek fiyat</b><span>Yalnızca İZMAR mağazaları{date && `, ${dayOf(date)}`}</span><SwitchArea to={null}>Örnek marketlere dön</SwitchArea></p>;
   }
   const dates = catalog.markets.flatMap((m) => m.pricedAt ?? []).sort();
   if (!dates.length) return null;
@@ -48,7 +48,7 @@ export function AreaPicker() {
           value={moving ? IZMIR : state.area ?? fullCatalog.areas[0]}
           onChange={(e) => goTo(e.target.value)}
         >
-          {allAreas.map((a) => <option key={a} value={a}>{a === IZMIR ? 'İzmir, gerçek fiyat' : a}</option>)}
+          {allAreas.map((a) => <option key={a} value={a}>{a === IZMIR ? 'İzmir, İZMAR fiyatları' : a}</option>)}
         </select>
       </span>
     </label>

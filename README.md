@@ -42,9 +42,13 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 - `src/lib/makul/sample-catalog.ts` örnek veri. Gerçek veri, aynı `Catalog` tipini dolduran bir kaynakla bunun yerine geçer.
 - `scraper-service/` Python veri servisi. Site şu an kullanmıyor.
 
+## Bütçeye göre haftalık menü
+
+`/plan` sayfasında kişi sayısı ve bütçeden yedi akşamlık menü çıkar (`src/lib/makul/budget-menu.ts`). Her bölgede çalışır; örnek bölgelerde sonuç da örnek fiyatlıdır. Yalnızca bütün malzemesinin fiyatı bilinen ev yemekleri girer. Hal fiyatı bütçeye katılmaz, yanında ayrıca yazar.
+
 ## İzmir: gerçek İZMAR fiyatları
 
-Bölge İzmir seçilince site, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışır. Yalnızca site örnek veriyle çalışırken sunulur. Örnek marketler İzmir'de hiç görünmez, tek market olduğu için karşılaştırma yapılmaz. Liste `/api/izmir` adresinden bir kez iner, katalog tarayıcıda kurulur (`src/lib/makul/izmir.ts`). Temel ürünler listedeki ürünlere `src/lib/makul/izmar-recipes.ts` içindeki ad kurallarıyla bağlanır; karşılığı olmayan ürün adıyla yazar ve toplama girmez. Reyonlar da ada bakılarak bulunur (`shelfOf`). Eski `/izmar` bağlantıları siteyi İzmir'e geçirir.
+İzmir yalnızca bölge seçiminde bir seçenektir; site bütün Türkiye'ye seslendiği için ana sayfada ve genel metinlerde öne çıkarılmaz. Bu fiyatlar yalnızca İZMAR mağazaları için gerçektir, göründükleri her yerde market adı ve tarih yazar. Bölge İzmir seçilince site, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışır. Yalnızca site örnek veriyle çalışırken sunulur. Örnek marketler İzmir'de hiç görünmez, tek market olduğu için karşılaştırma yapılmaz. Liste `/api/izmir` adresinden bir kez iner, katalog tarayıcıda kurulur (`src/lib/makul/izmir.ts`). Temel ürünler listedeki ürünlere `src/lib/makul/izmar-recipes.ts` içindeki ad kurallarıyla bağlanır; karşılığı olmayan ürün adıyla yazar ve toplama girmez. Reyonlar da ada bakılarak bulunur (`shelfOf`). Eski `/izmar` bağlantıları siteyi İzmir'e geçirir.
 
 İZMAR listesinde olmayan sebzeler İzmir sebze halinin günlük bülteninden (`openapi.izmir.bel.tr`, aynı lisans) "hal fiyatı" adıyla ayrıca gösterilir. Bunlar toptan fiyattır ve İZMAR toplamına eklenmez (`src/lib/makul/hal.ts`, `src/lib/server/hal.ts`, yedek `src/content/hal.json`).
 

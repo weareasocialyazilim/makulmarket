@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
-import { IZMIR, catalog, engine, inIzmir, type MarketQuote } from '@/lib/makul';
+import { catalog, engine, inIzmir, type MarketQuote } from '@/lib/makul';
 import { mealOf, menus } from '@/lib/makul/pages';
 import { AllergenNotice } from './Allergens';
 import { AskForm } from './AskForm';
@@ -11,7 +11,6 @@ import { DishList } from './DishList';
 import { CalendarIcon, SearchIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
-import { SwitchArea } from './Izmir';
 import { Journey } from './Journey';
 import { Money } from './Money';
 import { Page } from './Page';
@@ -29,32 +28,24 @@ export function HomeView() {
     <Page
       zone={
         <>
-          <h1 className="ask-title">{inIzmir() ? 'Yemeğin İZMAR’da kaça geliyor?' : 'Sepetin hangi markette daha ucuz?'}</h1>
+          <h1 className="ask-title">{inIzmir() ? 'Yemeğin kaça geliyor?' : 'Sepetin hangi markette daha ucuz?'}</h1>
           <p className="lead">{inIzmir()
-            ? 'Ne pişireceğini yaz, malzemeleri biz çıkaralım. Sepetini belediyenin yayımladığı gerçek İZMAR fiyatlarıyla hesaplayalım.'
+            ? 'Ne pişireceğini yaz, malzemeleri biz çıkaralım. Sepetinin kaç TL tuttuğunu alışverişe çıkmadan gör.'
             : 'Ne pişireceğini yaz, malzemeleri biz çıkaralım. Teslimat dahil her markette kaç TL tuttuğunu yan yana gör.'}</p>
           <AskForm />
         </>
       }
       front={
         <div className="tiles">
-          <Link className="tile" href="/plan"><CalendarIcon size={28} /><span><b>Haftalık plan</b>Yedi gün, bütçene göre</span></Link>
+          <Link className="tile" href="/plan"><CalendarIcon size={28} /><span><b>Haftalık plan</b>Bütçeni yaz, menün çıksın</span></Link>
           <Link className="tile" href="/alisveris"><SearchIcon size={28} /><span><b>Alışveriş</b>Ürünleri tek tek ekle</span></Link>
         </div>
       }
     >
       <Steps />
       <Gap />
-      {catalog.isSample && (
-        <section className="gapcard real">
-          <p className="kind"><b>Gerçek fiyat</b></p>
-          <h2>İzmir’de gerçek fiyatla dene</h2>
-          <p>Yemek, alışveriş ve sepet, İzmir Büyükşehir Belediyesi’nin yayımladığı İZMAR fiyat listesiyle çalışır.</p>
-          <SwitchArea to={IZMIR} className="b">İzmir’e geç</SwitchArea>
-        </section>
-      )}
       <section>
-        <div className="head"><h2>{inIzmir() ? 'Malzemesi İZMAR’da olan yemekler' : 'Uygun ev yemekleri'}</h2><Link className="t" href="/yemek">Hepsi</Link></div>
+        <div className="head"><h2>Uygun ev yemekleri</h2><Link className="t" href="/yemek">Hepsi</Link></div>
         <DishList group="home" links mainOnly limit={6} onPick={(id) => { draftDish(id); router.push('/yemek'); }} />
         <AllergenNotice />
       </section>
@@ -76,7 +67,7 @@ function Steps() {
         <li><b>Yemeğini ya da ürünlerini seç</b>Malzeme listesi ve sepet kendiliğinden hazırlanır.</li>
         {inIzmir() ? (
           <>
-            <li><b>Tutarı gör</b>İZMAR listesindeki fiyatlarla hesaplarız, listede olmayanı ayrıca yazarız.</li>
+            <li><b>Tutarı gör</b>Marketin fiyat listesiyle hesaplarız, listede olmayanı ayrıca yazarız.</li>
             <li><b>Listeni al</b>Alışverişi mağazada yaparsın. Burada satış ve ödeme yok.</li>
           </>
         ) : (

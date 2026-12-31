@@ -221,6 +221,7 @@ body { margin: 0; background: var(--bg); }
 .mm .plantop { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .mm .big { font-size: var(--t6); line-height: .9; letter-spacing: -.004em; white-space: nowrap; }
 .mm .plan .big { font-size: var(--t6); line-height: .85; }
+.mm .menuask { display: grid; gap: 16px; max-width: 44rem; }
 .mm .bar { height: 14px; background: color-mix(in srgb, var(--zi) 18%, transparent); }
 .mm .bar i { display: block; height: 100%; background: var(--zi); }
 .mm .over .bar i { background: var(--warn); }
@@ -679,10 +680,7 @@ html { scroll-padding-top: 5.5rem; }
 .mm .zone .kind b { background: var(--zi); color: var(--z); }
 .mm .kind a { display: inline-block; padding-block: 12px; }
 .mm .zone .kindrow { padding-bottom: 8px; }
-.mm .gapcard.real { background: var(--kayisi); color: var(--kayisii); }
-.mm .gapcard.real :is(.b, .kind b) { background: var(--kayisii); color: var(--kayisi); }
 .mm .mk.cant .pr { font-size: var(--t3); color: var(--soft); }
-@media (min-width: 900px) { .mm .gapcard.real { grid-template-columns: minmax(0, 1fr); } }
 /* Telefonda ana sayfa listesi kısa kalır */
 @media (max-width: 760px) { .mm .picks.few > :nth-child(n + 5) { display: none; } }
 

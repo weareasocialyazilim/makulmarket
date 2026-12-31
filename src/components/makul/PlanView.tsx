@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DAYS, catalog, clampServings, engine, formatCount, inIzmir, recipes, swapTable, tlRound, type Meal, type Plan } from '@/lib/makul';
+import { DAYS, catalog, clampServings, engine, formatCount, inIzmir, izmirData, recipes, swapTable, tlRound, type Meal, type Plan } from '@/lib/makul';
 import { isKnownToContain, mealWarnings } from '@/lib/makul/allergens';
+import { menuForBudget, type BudgetMenu } from '@/lib/makul/budget-menu';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { AllergenNotice, WarningText } from './Allergens';
 import { DishList, DishPrice } from './DishList';
@@ -14,6 +15,7 @@ import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
 import { Money } from './Money';
 import { WaitingPage } from './Waiting';
+import { AreaPicker } from './PriceInfo';
 import { Page } from './Page';
 import { Stepper } from './Stepper';
 
@@ -26,6 +28,9 @@ export function PlanView() {
   const { plan, atHome, delivery } = state;
   const [picking, setPicking] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  /** Son çıkarılan menü ve hangi plan için olduğu. Plan değişince açıklaması da gider */
+  const [made, setMade] = useState<(BudgetMenu & { key: string }) | null>(null);
+  const shown = useRef<Record<string, number>>({});
 
   const o = { delivery };
   const allow = (m: Meal) => !isKnownToContain(engine, m, state.allergens);
@@ -42,6 +47,19 @@ export function PlanView() {
   /** Eksik tutarla bütçeden ne kaldığı söylenemez */
   const partial = Object.keys(lacks).length > 0;
   const over = total > plan.budget;
+  const result = made?.key === planKey(plan) ? made : null;
+
+  /** Bütçeden haftayı kurar. `keep`: seçilmiş günler yerinde kalır, yalnızca boşlar dolar */
+  const makeMenu = (keep?: Plan['days']) => {
+    if (!result) shown.current = {};
+    const menu = menuForBudget(engine, izmir ? izmirData()?.hal.prices ?? {} : {}, { servings: plan.servings, budget: plan.budget, atHome, delivery, allow, keep, shown: shown.current });
+    const added = menu.days.filter((id, d) => id && id !== keep?.[d]) as string[];
+    const next = added.length ? { ...plan, days: menu.days, swaps: keep ? plan.swaps : [], log: null } : plan;
+    for (const id of added) shown.current[id] = (shown.current[id] ?? 0) + 1;
+    setMade({ ...menu, key: planKey(next) });
+    if (added.length) undoable({ plan: next }, keep ? 'Boş günler dolduruldu' : menu.filled === 7 ? 'Haftalık menün hazır' : `${menu.filled} günlük menün hazır`);
+    else if (keep) notify('Bütçene ve seçimlerine uyan başka yemek yok.');
+  };
   const average = (f: (m: Meal) => number) => meals.reduce((t, m) => t + f(m), 0) / Math.max(1, meals.length);
 
   useEffect(() => {
@@ -60,14 +78,21 @@ export function PlanView() {
           <h1>Haftalık plan</h1>
           <Stepper label="Kişi sayısını" value={`${plan.servings} kişi`} onChange={(d) => setPlan({ servings: clampServings(plan.servings + d) })} />
         </div>
+        <div className="menuask">
+          <p>Kaç kişisiniz, haftalık bütçen ne kadar? Yedi akşamlık menünü çıkaralım.</p>
+          <div className="row">
+            <BudgetInput value={plan.budget} onChange={(budget) => setPlan({ budget })} />
+            <button type="button" className="b" onClick={() => makeMenu()}>{result && result.filled > 0 ? 'Başka menü çıkar' : 'Bütçeme göre menü çıkar'}</button>
+          </div>
+          {result && <MenuResult menu={result} plan={plan} lists={izmir} delivery={delivery} />}
+        </div>
         <div className="big" aria-live="polite"><span className="roll" key={Math.round(total)}><Money round value={total} /></span></div>
-        <p>{izmir ? 'Yedi akşam yemeğinin İZMAR tutarı' : 'Yedi akşam yemeğinin market tutarı'}</p>
+        <p>{`${meals.length === 7 ? 'Yedi' : meals.length} akşam yemeğinin ${izmir ? 'İZMAR' : catalog.isSample ? 'örnek fiyatlarla' : 'market'} tutarı${delivery ? ', teslimat dahil' : ''}`}</p>
         <div className="bar"><i style={{ width: `${Math.min(100, (total / plan.budget) * 100)}%` }} /></div>
         <div className="row">
-          <BudgetInput value={plan.budget} onChange={(budget) => setPlan({ budget })} />
-          <b>{over ? `Bütçeni ${tlRound(total - plan.budget)} aşıyor` : partial ? 'Eksik ürünler hariç' : `${tlRound(plan.budget - total)} kalıyor`}</b>
+          <b>{over ? `Bütçeni ${tlRound(total - plan.budget)} aşıyor` : `${tlRound(plan.budget - total)} kalıyor${partial ? ', listede olmayanlar hariç' : ''}`}</b>
         </div>
-        {izmir && <MissingNote needs={lacks} some={total > 0} />}
+        {izmir && <MissingNote needs={lacks} some={total > 0} left={plan.budget - total} />}
         </>
       }
       side={
@@ -98,7 +123,7 @@ export function PlanView() {
         <div className="row">
           {over && !partial && !plan.log && (
             <button type="button" className="b" onClick={() => update((s) => ({ plan: engine.fitBudget(s.plan, s.atHome, o, allow) }))}>
-              Bütçeme sığdır
+              Bu planı bütçeme sığdır
             </button>
           )}
           {meals.length > 0 && (!over || partial || plan.log) && !plan.inCart && <PinButton label="Haftayı sepete ekle" className="b" />}
@@ -162,9 +187,10 @@ export function PlanView() {
           type="button"
           className="o"
           onClick={() => {
+            if (izmir) return makeMenu(plan.days);
             const next = engine.fillEmptyDays(plan, atHome, o, allow);
             update({ plan: next });
-            if (next.days.some((x) => !x)) notify(izmir ? 'Bütün malzemesi İZMAR listesinde olan başka yemek kalmadı.' : 'Sana uygun başka yemek kalmadı.');
+            if (next.days.some((x) => !x)) notify('Sana uygun başka yemek kalmadı.');
           }}
         >
           Boş günlere uygun yemek öner
@@ -174,6 +200,7 @@ export function PlanView() {
         </button>
       </div>
       <HalSection needs={lacks} />
+      <AreaPicker />
       <AllergenNotice />
       {plan.days.some((x) => !x) && (
         <Leftovers
@@ -241,6 +268,27 @@ export function PlanView() {
         )}
       </dialog>
     </Page>
+  );
+}
+
+const planKey = (p: Plan) => JSON.stringify([p.servings, p.budget, p.days]);
+
+/** Bütçe haftaya yetmediyse bunu ve ne kadar gerektiğini söyler */
+function MenuResult({ menu, plan, lists, delivery }: { menu: BudgetMenu; plan: Plan; /** Yalnızca fiyat listesi olan market: sebze ve teslimat dışarıda */ lists: boolean; delivery: boolean }) {
+  if (menu.filled === 7) return null;
+  const { weekFrom, filled } = menu;
+  return (
+    <div className="gapnote" role="status">
+      {weekFrom != null && weekFrom > plan.budget ? (
+        <p>
+          <b>{tlRound(plan.budget)} yedi güne yetmiyor.</b>{' '}
+          {filled ? `Bu bütçe${lists ? ', listede olmayan sebzeler hariç,' : ''} ${filled} akşam yemeğine yetiyor.` : `Bu bütçeyle ${delivery ? 'teslimatlı sipariş' : 'bir akşam yemeği bile'} çıkmıyor, planını değiştirmedik.`}{' '}
+          {plan.servings} kişiye yedi akşam en az yaklaşık {tlRound(Math.ceil(weekFrom))} tutuyor{!lists && delivery ? ', teslimat dahil' : ''}.
+        </p>
+      ) : (
+        <p><b>Yedi günü dolduracak yemek bulamadık.</b> Bütün malzemesinin fiyatı bilinen ve alerjen seçimlerine uyan {menu.choices} yemek var.</p>
+      )}
+    </div>
   );
 }
 

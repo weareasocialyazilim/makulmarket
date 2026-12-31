@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { DAYS, IZMIR, catalog, clampServings, engine, formatAmount, inIzmir, recipes, tl, tlRound } from '@/lib/makul';
+import { DAYS, catalog, clampServings, engine, formatAmount, inIzmir, recipes, tl, tlRound } from '@/lib/makul';
 import { mealWarnings, productWarnings } from '@/lib/makul/allergens';
 import { nutritionPerPerson } from '@/lib/makul/nutrition';
 import { mealOf, totalAmounts, type Menu } from '@/lib/makul/pages';
 import { AllergenNotice, WarningText } from './Allergens';
-import { MissingNote, SwitchArea, missingOf } from './Izmir';
+import { MissingNote, missingOf } from './Izmir';
 import { useMakul } from './MakulProvider';
 import { Money } from './Money';
 import { Page } from './Page';
@@ -55,7 +55,6 @@ export function OpenDish({ id }: { id: string }) {
         ? <Link className="b" href="/sepet">Sepete git</Link>
         : <button type="button" className="b" onClick={() => { update((s) => ({ meals: [...s.meals, mealOf(id, servings)] })); notify(`${recipes[id].name} sepete eklendi`); }}>Malzemeleri sepete ekle</button>}
       {!added && <button type="button" className="t" onClick={() => { draftDish(id); router.push('/yemek'); }}>Evde olanları işaretle</button>}
-      {catalog.isSample && <SwitchArea to={IZMIR}>İzmir’deki gerçek fiyatını gör</SwitchArea>}
     </>
   );
 }

@@ -37,7 +37,7 @@ export function CompareView() {
         zone={
           <>
             <BackLink href="/sepet" name="Sepet" />
-            <h1>İzmir’de tek market var</h1>
+            <h1>Bu bölgede tek market var</h1>
             <p>Şimdilik yalnızca İZMAR’ın gerçek fiyatlarını gösterebiliyoruz, bu yüzden karşılaştırma yok.</p>
             <Link className="b" href="/sepet">Sepete dön</Link>
           </>

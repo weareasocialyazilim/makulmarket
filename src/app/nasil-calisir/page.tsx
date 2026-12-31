@@ -24,7 +24,7 @@ export default function Page() {
         {catalog.isSample && (
           <>
             <p><b>Örnek:</b> Karşılaştırmadaki marketler, fiyatlar ve teslimat kuralları bizim uydurduğumuz deneme verisidir.</p>
-            <p><b>Gerçek:</b> <Link href="/izmar">Bölgeni İzmir yaparsan</Link> site İZMAR’ın gerçek fiyatlarıyla çalışır. Bu liste İzmir Büyükşehir Belediyesi’nin açık verisidir; tarihi sayfanın başında, kaynağı ve lisansı sonunda yazar. Listeyi günde en çok bir kez yenileriz. Tek market olduğu için İzmir’de karşılaştırma yapmayız; stok, şube ve teslimat bilgisi listede yoktur.</p>
+            <p><b>Gerçek:</b> Şimdilik yalnızca İZMAR mağazalarının fiyatları gerçektir ve yalnızca bölge olarak İzmir seçilince görünür. Başka marketler ve şehirler için geçerli değildir. Bu liste İzmir Büyükşehir Belediyesi’nin açık verisidir; tarihi sayfanın başında, kaynağı ve lisansı sonunda yazar. Listeyi günde en çok bir kez yenileriz. Tek market olduğu için o bölgede karşılaştırma yapmayız; stok, şube ve teslimat bilgisi listede yoktur.</p>
             <p><b>Hal fiyatı:</b> İZMAR listesinde olmayan sebzelerde İzmir halinin ortalama toptan fiyatını ayrıca gösteririz, market tutarına eklemeyiz.</p>
           </>
         )}
@@ -42,8 +42,9 @@ export default function Page() {
         <p>Malzemelerini kendin belirleyip sepete ekleyebilirsin. Böyle yemeklerde alerjen bilgisi bilinmiyor sayılır, etiketleri mutlaka kontrol et.</p>
         <h2>Kişi başı maliyet</h2>
         <p>Yemekte kullanılan miktarın yaklaşık karşılığıdır. Sepette ise paketin tamamını ödersin, kalan malzeme evde durur.</p>
-        <h2>Bütçeme sığdır</h2>
-        <p>Önce pahalı malzemeyi, yetmezse yemeği daha ucuzuyla değiştirir. Her değişikliği ve kazancını gösterir, tek dokunuşla geri alabilirsin.</p>
+        <h2>Bütçene göre menü</h2>
+        <p>Haftalık planda kişi sayını ve bütçeni yazınca, bütün malzemesinin fiyatını bildiğimiz ev yemeklerinden yedi akşamlık menü çıkarırız. Haftayı tek başına tamamlayan en uygun marketin tutarına, seçtiysen teslimatına bakarız ve bütçeni aşmayız. Türleri dengeleriz, ortak paketleri bir kez sayarız. Evde var dediğin malzemeler tutara girmez. Bütçe yetmezse bunu ve yaklaşık ne kadar gerektiğini söyleriz.</p>
+        <p>Planını kendin yaptıysan “Bu planı bütçeme sığdır” önce pahalı malzemeyi, yetmezse yemeği daha ucuzuyla değiştirir. Her değişikliği ve kazancını gösterir, tek dokunuşla geri alabilirsin.</p>
         <h2 id="besin">Kalori ve besin değerleri</h2>
         <p>Tarifteki çiğ malzemelerin ortalama değerlerinden hesaplanan tahminlerdir. Malzeme değerleri ABD Tarım Bakanlığı’nın (USDA) açık besin veritabanından gelir, Türkiye’deki üründe farklı olabilir. Marka, pişirme ve porsiyon sonucu değiştirir.</p>
         <h2>Alerjen uyarıları</h2>
