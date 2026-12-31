@@ -12,7 +12,6 @@ import { CameraIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
 import { handOver } from './pending-list';
-import { AreaPicker } from './PriceInfo';
 import { ProductCard } from './ProductRow';
 import { BoneRows, SlowNote } from './Waiting';
 
@@ -92,7 +91,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
         </>
       }
     >
-      {!query && <div className="tools"><AreaPicker /><Link className="o listlink" href="/liste-ekle"><CameraIcon size={20} />Listeni yaz, çek ya da söyle</Link></div>}
+      {!query && <div className="tools"><Link className="o listlink" href="/liste-ekle"><CameraIcon size={20} />Listeni yaz, çek ya da söyle</Link></div>}
       <AllergenNotice />
       {basics.length > 0 && (
         <section>
@@ -108,7 +107,7 @@ function Shop({ urlFind, urlSort }: { urlFind: string; urlSort: string | null })
         <div className="cats" role="group" aria-label="Sıralama">
           {SORTS.map(([id, name]) => <button type="button" key={id} aria-pressed={sort === id} onClick={() => write(find.trim(), id)}>{inIzmir() && id === 'fiyat' ? 'Ucuzdan pahalıya' : name}</button>)}
         </div>
-        {/* Kayıtlı reyon ve bölge okunmadan arama yapılmaz, yoksa ilk sonuç hemen değişirdi */}
+        {/* Kayıtlı reyon ve adres okunmadan arama yapılmaz, yoksa ilk sonuç hemen değişirdi */}
         {!ready ? <BoneRows count={6} className="shelf" /> : <Results key={`${query}|${category}|${sort}|${area}`} id={`${query}|${category}|${sort}|${area}`} text={find.trim()} category={category} sort={sort} area={area} onFind={setFind} />}
       </section>
     </Page>

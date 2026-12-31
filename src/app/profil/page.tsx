@@ -4,7 +4,7 @@ import { PERSONAL } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Hesabım',
-  description: 'Alerjenlerini, bölgeni, temanı ve hesabını yönet.',
+  description: 'Alerjenlerini, adresini, temanı ve hesabını yönet.',
   alternates: { canonical: '/profil' },
   robots: PERSONAL,
 };

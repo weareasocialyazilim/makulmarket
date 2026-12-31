@@ -1,3 +1,4 @@
+import { serves } from './view';
 import { normalize } from './engine';
 import type { Catalog, CategoryId, Product } from './types';
 
@@ -23,11 +24,9 @@ export function createShelf(products: Product[], { markets, areas }: Pick<Catalo
     const words = normalize(`${p.brand ?? ''} ${p.name}`).replace(/[^a-z0-9%]+/g, ' ').trim();
     return { p, words: ` ${words}`, name: ` ${words}`.replace(` ${normalize(p.brand ?? '')} `, ' ') };
   });
-  const served = new Map(areas.map((a) => [a, markets.map((m) => m.areas.includes(a))]));
 
   /** Bölgedeki en düşük fiyat ve kaç markette olduğu */
-  const offer = (p: Product, area: string) => {
-    const open = served.get(area)!;
+  const offer = (p: Product, open: boolean[]) => {
     let low = Infinity;
     let count = 0;
     p.prices.forEach((x, m) => {
@@ -64,12 +63,14 @@ export function createShelf(products: Product[], { markets, areas }: Pick<Catalo
         .map((x) => x.p);
     },
     search({ text = '', category, staple, sort = 'onerilen', area, page = 0 }: ShelfQuery) {
-      const where = area && served.has(area) ? area : areas[0];
+      const openIn = (a: string) => markets.map((m) => serves(m.areas, a));
+      const asOf = area ? openIn(area) : [];
+      const open = asOf.includes(true) ? asOf : openIn(areas[0]);
       const asked = normalize(text.slice(0, 80)).replace(/[^a-z0-9%]+/g, ' ').trim().split(' ').filter(Boolean);
       const hits = rows
         .filter((r) => (!category || r.p.category === category) && (!staple || r.p.staple === staple) && asked.every((w) => r.words.includes(` ${w}`)))
         .flatMap((r) => {
-          const { low, count } = offer(r.p, where);
+          const { low, count } = offer(r.p, open);
           // Aranan söz adın başındaysa ve bütün hâliyle geçiyorsa önde: "süt" yazınca "sütlaç" sonra gelir
           const whole = asked.filter((w) => `${r.words} `.includes(` ${w} `)).length;
           const first = asked.length > 0 && r.name.trimStart().startsWith(asked[0]) ? 1 : 0;

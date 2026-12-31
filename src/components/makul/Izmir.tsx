@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { IZMIR, catalog, clampServings, engine, formatAmount, inIzmir, izmirData, recipes, tl, type CartLine, type Meal } from '@/lib/makul';
+import { emptyAddress } from '@/lib/makul/address';
 import { HAL_SOURCE, halPart } from '@/lib/makul/hal';
 import { IZMAR_SOURCE } from '@/lib/makul/izmar';
 import { useMakul } from './MakulProvider';
@@ -66,12 +67,6 @@ export function HalSection({ needs }: { needs: Record<string, number> }) {
   );
 }
 
-/** İzmir'e geçiren ya da örnek marketlere döndüren düğme. Liste inmeden bölge değişmez */
-export function SwitchArea({ to, className = 't', children }: { to: string | null; className?: string; children: string }) {
-  const { goTo, moving } = useMakul();
-  return <button type="button" className={className} disabled={moving} onClick={() => goTo(to)}>{moving ? 'Fiyatlar geliyor' : children}</button>;
-}
-
 /** Kaynak, lisans ve listenin neyi kapsamadığı. İzmir'de her sayfanın sonunda durur */
 export function IzmirCredit() {
   const { ready } = useMakul();
@@ -85,7 +80,9 @@ export function IzmirCredit() {
   );
 }
 
-/** Eski /izmar bağlantıları: İzmir'e geçer, yemek yazılıysa o yemeği açar */
+const IZMIR_ADDRESS = emptyAddress(IZMIR);
+
+/** Eski /izmar bağlantıları: adresi İzmir yapar, yemek yazılıysa o yemeği açar */
 export function IzmirGate() {
   const { hydrated, goTo, update, moving, state } = useMakul();
   const router = useRouter();
@@ -94,8 +91,8 @@ export function IzmirGate() {
     const params = new URLSearchParams(location.search);
     const recipe = Object.values(recipes).find((r) => r.slug === params.get('yemek'));
     if (recipe && params.get('kisi')) update({ servings: clampServings(Number(params.get('kisi')) || 4) });
-    void goTo(IZMIR).then((ok) => ok && router.replace(recipe ? `/yemek/${recipe.slug}` : '/'));
+    void goTo(IZMIR_ADDRESS).then((ok) => ok && router.replace(recipe ? `/yemek/${recipe.slug}` : '/'));
   }, [hydrated, goTo, update, router]);
-  if (!hydrated || moving || state.area === IZMIR) return <WaitingPage title="İzmir fiyatları geliyor" />;
-  return <Page zone={<><h1>Fiyat listesi alınamadı</h1><p>Bağlantını kontrol edip yeniden dene.</p><SwitchArea to={IZMIR} className="b">Tekrar dene</SwitchArea></>} />;
+  if (!hydrated || moving || state.area === IZMIR) return <WaitingPage title="Fiyatlar geliyor" />;
+  return <Page zone={<><h1>Fiyat listesi alınamadı</h1><p>Bağlantını kontrol edip yeniden dene.</p><button type="button" className="b" onClick={() => location.reload()}>Tekrar dene</button></>} />;
 }

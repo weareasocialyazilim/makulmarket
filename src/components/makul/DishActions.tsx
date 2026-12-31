@@ -1,5 +1,6 @@
 'use client';
 
+import { placeText } from '@/lib/makul/address';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
@@ -87,7 +88,7 @@ export function DishCost({ id }: { id: string }) {
     );
   }
   if (catalog.isSample || !engine.isPriced(mealOf(id))) return null;
-  return <p>Kişi başı yaklaşık {tlRound(engine.costPerPerson(mealOf(id)))}{state.area ? ` (${state.area})` : ''}.</p>;
+  return <p>Kişi başı yaklaşık {tlRound(engine.costPerPerson(mealOf(id)))}{state.address ? ` (${placeText(state.address)})` : ''}.</p>;
 }
 
 /** Haftalık menü ve iftar menüsü */

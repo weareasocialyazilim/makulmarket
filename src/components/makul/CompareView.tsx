@@ -14,7 +14,7 @@ import { Money } from './Money';
 import { WaitingPage } from './Waiting';
 import { Page } from './Page';
 import { PriceLine } from './PriceLine';
-import { AreaPicker, PriceDate, UnpricedNote } from './PriceInfo';
+import { PriceDate, UnpricedNote } from './PriceInfo';
 
 const nameOf = (q: MarketQuote) => (q.rest ? `${q.info.name} ve ${catalog.markets[q.rest.market].name}` : q.info.name);
 /** Bu tutarın altındaki kazanç için iki ayrı siparişe değmez */
@@ -37,14 +37,12 @@ export function CompareView() {
         zone={
           <>
             <BackLink href="/sepet" name="Sepet" />
-            <h1>Bu bölgede tek market var</h1>
+            <h1>Bu adres için tek market var</h1>
             <p>Şimdilik yalnızca İZMAR’ın gerçek fiyatlarını gösterebiliyoruz, bu yüzden karşılaştırma yok.</p>
             <Link className="b" href="/sepet">Sepete dön</Link>
           </>
         }
-      >
-        <AreaPicker />
-      </Page>
+      />
     );
   }
 
@@ -116,11 +114,11 @@ export function CompareView() {
         </>
       )}
     >
-      <AreaPicker />
       <label className="sw">
         Eve teslim edilsin
         <input type="checkbox" role="switch" checked={state.delivery} onChange={(e) => update((s) => ({ delivery: e.target.checked, plan: { ...s.plan, log: null } }))} />
       </label>
+      {catalog.isSample && <p className="sub">Bu marketler örnek, adresine gerçekte teslimat yapmaz.</p>}
       <UnpricedNote cart={cart} />
       {wins && split && splitSaving >= MIN_SPLIT_SAVING && (
         <section className="say">
@@ -147,7 +145,7 @@ export function CompareView() {
           {closed.map(row)}
         </section>
       ))}
-      {away.length > 0 && <p className="sub away">Bu bölgeye hizmet vermeyen: {away.join(', ')}.</p>}
+      {away.length > 0 && <p className="sub away">Adresine hizmet vermeyen: {away.join(', ')}.</p>}
       {!!catalog.unavailable?.length && <p className="miss away">Bugün fiyatını alamadığımız: {catalog.unavailable.join(', ')}. Karşılaştırmaya girmiyor.</p>}
 
       <details>

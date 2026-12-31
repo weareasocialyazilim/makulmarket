@@ -1,19 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { IZMIR, catalog, inIzmir, izmirData, shelfPrice, tl, unitPrice } from '@/lib/makul';
+import { catalog, inIzmir, izmirData, shelfPrice, tl, unitPrice } from '@/lib/makul';
 import { isShelfFood } from '@/lib/makul/allergens';
 import { halPart } from '@/lib/makul/hal';
 import { isIzmarId } from '@/lib/makul/matching';
 import { pictureOf } from '@/lib/makul/pictures';
 import { AllergenNotice, ProductWarning } from './Allergens';
 import { BackLink } from './BackLink';
-import { SwitchArea, dayOf } from './Izmir';
+import { dayOf } from './Izmir';
 import { useMakul } from './MakulProvider';
 import { Money } from './Money';
 import { Page } from './Page';
 import { Picture } from './Picture';
-import { AreaPicker } from './PriceInfo';
 import { AddButton, ProductCard, keepSize } from './ProductRow';
 import { WaitingPage } from './Waiting';
 
@@ -31,8 +30,8 @@ export function IzmirProduct({ id, name }: { id: string; name?: string }) {
           <>
             <BackLink href="/alisveris" name="Alışveriş" />
             <h1 className="prod">{name ? keepSize(name) : other ? 'Bu ürün İZMAR listesinden' : 'Bu ürün listede yok'}</h1>
-            <p>{!other ? 'İZMAR’ın yeni listesinde bulunmuyor.' : inIzmir() ? 'Bu, örnek marketlerin ürünü. İzmir’de yalnızca İZMAR listesindeki ürünler var.' : 'Fiyatını görmek için bölgeni İzmir yap.'}</p>
-            {other && <SwitchArea to={inIzmir() ? null : IZMIR} className="b">{inIzmir() ? 'Örnek marketlere dön' : 'İzmir’e geç'}</SwitchArea>}
+            <p>{!other ? 'İZMAR’ın yeni listesinde bulunmuyor.' : inIzmir() ? 'Bu, örnek marketlerin ürünü. Seçtiğin adreste yalnızca İZMAR listesindeki ürünler var.' : 'Fiyatı yalnızca İzmir’deki adreslerde görünür.'}</p>
+            <Link className="b" href="/alisveris">Ürünlere bak</Link>
           </>
         }
       />
@@ -63,7 +62,6 @@ export function IzmirProduct({ id, name }: { id: string; name?: string }) {
         </figure>
       }
     >
-      <AreaPicker />
       {isShelfFood(p) && !state.allergens.length && <p className="algnote" role="note">Bu ürünün içindekiler ve alerjen bilgisi bizde yok. Etiketini kontrol et.</p>}
       <ProductWarning id={id} />
       <AllergenNotice />

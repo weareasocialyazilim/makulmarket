@@ -3,9 +3,9 @@ import type { Catalog, Recipe } from '../makul/types';
 
 /**
  * Hesaba giden alanlar tek tek yazılır: yeni bir alan kendiliğinden sunucuya gitmesin.
- * Alerjen seçimi sağlık verisidir, bu listeye eklenmez.
+ * Alerjen seçimi sağlık verisidir, bu listeye eklenmez. Adres de cihazda kalır.
  */
-const FIELDS = ['servings', 'meals', 'plan', 'extra', 'atHome', 'delivery', 'area', 'picked', 'choice', 'ticked', 'ordered', 'history'] as const;
+const FIELDS = ['servings', 'meals', 'plan', 'extra', 'atHome', 'delivery', 'picked', 'choice', 'ticked', 'ordered', 'history'] as const;
 export type SyncedState = Pick<AppState, (typeof FIELDS)[number]>;
 
 export const syncedPart = (s: AppState): SyncedState => ({
@@ -13,7 +13,7 @@ export const syncedPart = (s: AppState): SyncedState => ({
   plan: { ...s.plan, log: null },
 });
 
-/** Hesaptaki kaydı bu cihaza yazar; alerjenler ve yarım kalan arama cihazdaki gibi kalır */
+/** Hesaptaki kaydı bu cihaza yazar; adres, alerjenler ve yarım kalan arama cihazdaki gibi kalır */
 export function withAccountData(local: AppState, raw: unknown, catalog: Catalog, recipes: Record<string, Recipe>): AppState {
   return { ...local, ...syncedPart(restoreState(raw, catalog, recipes)) };
 }

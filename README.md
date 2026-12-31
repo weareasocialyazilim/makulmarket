@@ -44,11 +44,17 @@ Ortam değişkeni gerekmez. İsteğe bağlı olanlar [.env.example](.env.example
 
 ## Bütçeye göre haftalık menü
 
-`/plan` sayfasında kişi sayısı ve bütçeden yedi akşamlık menü çıkar (`src/lib/makul/budget-menu.ts`). Her bölgede çalışır; örnek bölgelerde sonuç da örnek fiyatlıdır. Yalnızca bütün malzemesinin fiyatı bilinen ev yemekleri girer. Hal fiyatı bütçeye katılmaz, yanında ayrıca yazar.
+`/plan` sayfasında kişi sayısı ve bütçeden yedi akşamlık menü çıkar (`src/lib/makul/budget-menu.ts`). Her adreste çalışır; örnek marketlerde sonuç da örnek fiyatlıdır. Yalnızca bütün malzemesinin fiyatı bilinen ev yemekleri girer. Hal fiyatı bütçeye katılmaz, yanında ayrıca yazar.
+
+## Adres
+
+Kullanıcı bölge değil açık adres yazar: il, ilçe, mahalle, sokak ve kapı no zorunlu; bina, kat, daire ve tarif isteğe bağlı (`src/components/makul/AddressPicker.tsx`). Adresin hangi fiyatlara bağlandığını `areaFor` bulur (`src/lib/makul/address.ts`): örnek veride İzmir İZMAR'ın listesiyle, diğer iller örnek marketlerle çalışır; gerçek veride marketin `areas` listesine bakılır. Adres yalnızca tarayıcıda durur, hesaba eşitlenmez, bağlantılara, sunucu isteklerine ve paylaşılan listeye girmez.
+
+İl, ilçe ve mahalle adları `@virastack/address` paketinden gelir (MIT, veri: PTT, 28 Ekim 2026). İlin mahalleleri seçilince `public/adres/` içinden iner. Yenilemek için `scripts/address-data.mjs`.
 
 ## İzmir: gerçek İZMAR fiyatları
 
-İzmir yalnızca bölge seçiminde bir seçenektir; site bütün Türkiye'ye seslendiği için ana sayfada ve genel metinlerde öne çıkarılmaz. Bu fiyatlar yalnızca İZMAR mağazaları için gerçektir, göründükleri her yerde market adı ve tarih yazar. Bölge İzmir seçilince site, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışır. Yalnızca site örnek veriyle çalışırken sunulur. Örnek marketler İzmir'de hiç görünmez, tek market olduğu için karşılaştırma yapılmaz. Liste `/api/izmir` adresinden bir kez iner, katalog tarayıcıda kurulur (`src/lib/makul/izmir.ts`). Temel ürünler listedeki ürünlere `src/lib/makul/izmar-recipes.ts` içindeki ad kurallarıyla bağlanır; karşılığı olmayan ürün adıyla yazar ve toplama girmez. Reyonlar da ada bakılarak bulunur (`shelfOf`). Eski `/izmar` bağlantıları siteyi İzmir'e geçirir.
+İzmir'e özel bir düğme yoktur; site bütün Türkiye'ye seslendiği için ana sayfada ve genel metinlerde öne çıkarılmaz. Bu fiyatlar yalnızca İZMAR mağazaları için gerçektir, göründükleri her yerde market adı ve tarih yazar. Adres İzmir'deyse site, İzmir Büyükşehir Belediyesi'nin [açık fiyat listesiyle](https://acikveri.bizizmir.com/dataset/izmar-urunler-ve-fiyat-bilgileri) (CC BY 4.0) çalışır. Yalnızca site örnek veriyle çalışırken sunulur. Örnek marketler İzmir'de hiç görünmez, tek market olduğu için karşılaştırma yapılmaz. Liste `/api/izmir` adresinden bir kez iner, katalog tarayıcıda kurulur (`src/lib/makul/izmir.ts`). Temel ürünler listedeki ürünlere `src/lib/makul/izmar-recipes.ts` içindeki ad kurallarıyla bağlanır; karşılığı olmayan ürün adıyla yazar ve toplama girmez. Reyonlar da ada bakılarak bulunur (`shelfOf`). Eski `/izmar` bağlantıları siteyi İzmir'e geçirir.
 
 İZMAR listesinde olmayan sebzeler İzmir sebze halinin günlük bülteninden (`openapi.izmir.bel.tr`, aynı lisans) "hal fiyatı" adıyla ayrıca gösterilir. Bunlar toptan fiyattır ve İZMAR toplamına eklenmez (`src/lib/makul/hal.ts`, `src/lib/server/hal.ts`, yedek `src/content/hal.json`).
 
@@ -77,7 +83,7 @@ Her marketin kendi dosyası vardır. İzni gelen market tek başına açılır, 
 }
 ```
 
-- **Bölge:** `areas` fiyatların geçerli olduğu bölgelerdir. Bölgeye göre değişen teslimat kuralına kendi `areas` listesi yazılır. Aynı market bölgeye göre farklı fiyat uyguluyorsa her fiyat bölgesi ayrı bir market kimliğiyle verilir.
+- **Bölge:** `areas` fiyatların geçerli olduğu yerlerdir: `"İstanbul"` bütün ili, `"Kadıköy, İstanbul"` yalnızca ilçeyi anlatır. İl ve ilçe adları `src/content/iller.json` içindeki gibi yazılır. Bölgeye göre değişen teslimat kuralına kendi `areas` listesi yazılır. Aynı market bölgeye göre farklı fiyat uyguluyorsa her fiyat bölgesi ayrı bir market kimliğiyle verilir.
 - **Teslimat kuralı bilinmiyorsa** `delivery` boş bırakılır. Ücretsiz sayılmaz, yalnızca mağazadan alımda karşılaştırılır.
 - **Reyon:** `category`, `src/lib/makul/types.ts` içindeki `CATEGORIES` kimliklerinden biridir.
 - **Temel ürün:** `staple`, tariflerin kullandığı ürünün kimliğidir (`sample-catalog.ts`). Boyu aynı en ucuz marka "marka fark etmez" fiyatı olur. 830 g salçanın yerine 700 g'lık fiyat gelmez.

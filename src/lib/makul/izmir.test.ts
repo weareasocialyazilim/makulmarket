@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import hal from '@/content/hal.json';
 import izmar from '@/content/izmar.json';
-import { IZMIR, addProducts, allAreas, catalog, engine, fullCatalog, izmirData, parseShoppingList, recipes, setArea, setIzmir, staples } from './index';
+import { IZMIR, addProducts, catalog, engine, fullCatalog, izmirData, parseShoppingList, recipes, setArea, setIzmir, staples } from './index';
 import { createIzmir, shelfOf, type IzmirFile } from './izmir';
 import { isIzmarId, isShelfId } from './matching';
 import { initialState, restoreState } from './state';
@@ -21,7 +21,6 @@ describe('İzmir', () => {
   afterAll(() => setArea(sampleArea));
 
   it('tek market vardır, örnek market ve ürün yoktur', () => {
-    expect(allAreas).toContain(IZMIR);
     expect(catalog.markets.map((m) => m.name)).toEqual(['İZMAR']);
     const others = Object.keys(catalog.products).filter((id) => isShelfId(id) && !isIzmarId(id));
     expect(others).toEqual([]);

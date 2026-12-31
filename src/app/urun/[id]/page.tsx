@@ -5,6 +5,7 @@ import { ProductView } from '@/components/makul/ProductView';
 import { JsonLd } from '@/components/JsonLd';
 import { fullCatalog, shelfPrice, type Product } from '@/lib/makul';
 import { isIzmarId } from '@/lib/makul/matching';
+import { serves } from '@/lib/makul/view';
 import { SITE } from '@/lib/seo';
 import { themeColor } from '@/lib/sections';
 import { getShelf, marketIds } from '@/lib/server/shelf';
@@ -14,7 +15,7 @@ type Props = { params: Promise<{ id: string }> };
 const find = (id: string) => (Object.hasOwn(fullCatalog.products, id) ? fullCatalog.products[id] : getShelf().get(id));
 
 /** Sayfa ilk açıldığında görünen fiyatlar: ilk bölgenin marketleri */
-const offersOf = (p: Product) => p.prices.filter((x, i): x is number => x != null && fullCatalog.markets[i].areas.includes(fullCatalog.areas[0]));
+const offersOf = (p: Product) => p.prices.filter((x, i): x is number => x != null && serves(fullCatalog.markets[i].areas, fullCatalog.areas[0]));
 
 export const viewport: Viewport = { themeColor: themeColor('kayisi') };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

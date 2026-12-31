@@ -93,7 +93,7 @@ function Gap() {
       if (points.length > 2) return { menu, points };
     }
     return null;
-    // Bölge değişince fiyatlar da değişir
+    // Adres değişince fiyatlar da değişir
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mine, state.area]);
   const points = mine ? pointsOf(quotes) : (sample?.points ?? []);

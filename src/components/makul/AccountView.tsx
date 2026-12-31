@@ -6,7 +6,7 @@ import { initialState } from '@/lib/makul/state';
 import { isDark, setDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
 import { AllergenPicker } from './Allergens';
-import { AreaPicker } from './PriceInfo';
+import { AddressButton } from './AddressPicker';
 import { GoogleIcon } from './icons';
 import { useMakul } from './MakulProvider';
 import { Page } from './Page';
@@ -30,23 +30,27 @@ export function AccountView() {
           <SignIn />
         )}
       </section>
-      <AreaPicker />
+      <section>
+        <h2>Adresin</h2>
+        <p className="sub">Fiyatları ve marketleri adresine göre gösteririz. Adresin yalnızca bu cihazda kalır.</p>
+        <AddressButton className="o" />
+      </section>
       <DarkSwitch />
       <AllergenPicker />
       <section>
         <h2>Bu cihazdaki bilgiler</h2>
         <p className="sub">
           {signedIn
-            ? 'Sepetin, son sepetlerin, haftalık planın ve evde var dediklerin hesabınla eşitlenir. Alerjen seçimin yalnızca bu tarayıcıda kalır.'
-            : 'Sepetin, son sepetlerin, haftalık planın, evde var dediklerin ve alerjen seçimin yalnızca bu tarayıcıda saklanır.'}
+            ? 'Sepetin, son sepetlerin, haftalık planın ve evde var dediklerin hesabınla eşitlenir. Adresin ve alerjen seçimin yalnızca bu tarayıcıda kalır.'
+            : 'Sepetin, son sepetlerin, haftalık planın, evde var dediklerin, adresin ve alerjen seçimin yalnızca bu tarayıcıda saklanır.'}
         </p>
         <button
           type="button"
           className="o"
           onClick={() => {
             const text = signedIn
-              ? 'Bu cihazdaki ve hesabındaki sepetler ile plan, ayrıca bu cihazdaki alerjen ve tema seçimi silinsin mi?'
-              : 'Bu cihazdaki sepetler, plan, alerjen ve tema seçimi silinsin mi?';
+              ? 'Bu cihazdaki ve hesabındaki sepetler ile plan, ayrıca bu cihazdaki adres, alerjen ve tema seçimi silinsin mi?'
+              : 'Bu cihazdaki sepetler, plan, adres, alerjen ve tema seçimi silinsin mi?';
             if (!window.confirm(text)) return;
             update(initialState());
             setDark(false);

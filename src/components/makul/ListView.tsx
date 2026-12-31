@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { catalog, formatCount, inIzmir, izmirData, tl, type CartLine, unbroken } from '@/lib/makul';
+import { fullAddress, isComplete } from '@/lib/makul/address';
+import { AddressButton } from './AddressPicker';
 import { AllergenNotice, ProductWarning } from './Allergens';
 import { EmptyCart } from './EmptyCart';
 import { BackLink } from './BackLink';
@@ -68,6 +70,15 @@ export function ListView() {
       notify('Liste kopyalandı');
     } catch {
       notify('Kopyalanamadı. Listeyi seçip kendin kopyala.');
+    }
+  };
+  // Paylaşılan listeye girmez: adres ayrı kopyalanır
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(fullAddress(state.address!));
+      notify('Adres kopyalandı');
+    } catch {
+      notify('Kopyalanamadı. Adresi seçip kendin kopyala.');
     }
   };
   const share = async () => {
@@ -141,6 +152,23 @@ export function ListView() {
           </ul>
         </section>
       ))}
+      {state.delivery && (
+        <section>
+          <h2>Teslimat adresin</h2>
+          {state.address && isComplete(state.address) ? (
+            <>
+              <p className="fulladdr">{fullAddress(state.address)}</p>
+              <p className="sub">Markette sipariş verirken yapıştırabilirsin. Biz markete göndermeyiz.</p>
+              <div className="row acts"><button type="button" className="o" onClick={copyAddress}>Adresi kopyala</button></div>
+            </>
+          ) : (
+            <>
+              <p className="sub">Yazarsan markette sipariş verirken kopyalayıp yapıştırabilirsin.</p>
+              <AddressButton className="o" />
+            </>
+          )}
+        </section>
+      )}
       {separate.length > 0 && (
         <section>
           <h2>Ayrıca alacakların</h2>

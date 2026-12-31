@@ -9,7 +9,6 @@ import { isDark } from '@/lib/theme';
 import { useAccount } from './AccountProvider';
 import { BackLink, visit } from './BackLink';
 import { BasketIcon, BowlIcon, CalendarIcon, HomeIcon, PersonIcon, SearchIcon } from './icons';
-import { SwitchArea } from './Izmir';
 import { Logo } from './Logo';
 import { useMakul } from './MakulProvider';
 import { OWNER } from '@/lib/contact';
@@ -87,10 +86,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <p className="w clash" role="status">Sepetindeki {unloaded} ürünün bilgisi alınamadı, toplamlara girmiyor. <button type="button" className="t" onClick={retryItems}>Tekrar dene</button></p>
         )}
         {noPrices && (
-          <p className="w clash" role="alert">İzmir’in fiyat listesi alınamadı. <button type="button" className="t" onClick={retryPrices}>Tekrar dene</button> <SwitchArea to={null}>Örnek marketlere dön</SwitchArea></p>
+          <p className="w clash" role="alert">Fiyat listesi alınamadı. <button type="button" className="t" onClick={retryPrices}>Tekrar dene</button></p>
         )}
         {ready && hidden > 0 && path === '/sepet' && (
-          <p className="w clash" role="status">{inIzmir() ? 'Örnek marketlerden' : 'İZMAR listesinden'} eklediğin {hidden} ürün burada görünmüyor. Oraya dönünce sepetinde olacak.</p>
+          <p className="w clash" role="status">{inIzmir() ? 'Örnek marketlerden' : 'İZMAR listesinden'} eklediğin {hidden} ürün bu adreste görünmüyor. Eski adresine dönersen yine sepetinde olur.</p>
         )}
         {children}
       </main>

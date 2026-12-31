@@ -1,5 +1,6 @@
 'use client';
 
+import { areaFor, type Address } from '@/lib/makul/address';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { IZMAR_ID, IZMIR, addProducts, catalog, engine, fullCatalog, inIzmir, izmirData, recipes, setArea, type CartLine, type MarketQuote, type Meal, type Order } from '@/lib/makul';
 import { isIzmarId, isShelfId } from '@/lib/makul/matching';
@@ -23,8 +24,8 @@ interface MakulContextValue {
   hydrated: boolean;
   /** Tarayıcıdaki kayıt ve sepetteki markalı ürünler geldi mi? Gelmeden sepet boş sanılmasın */
   ready: boolean;
-  /** Bölgeyi değiştirir. İzmir'in listesi inmeden geçmez; inmezse false döner */
-  goTo: (area: string | null) => Promise<boolean>;
+  /** Adresi değiştirir, fiyatlar da adresinkine döner. Fiyat listesi inmeden geçmez; inmezse false döner */
+  goTo: (address: Address | null) => Promise<boolean>;
   moving: boolean;
   /** İzmir seçili ama fiyat listesi alınamadı */
   noPrices: boolean;
@@ -296,7 +297,9 @@ export function MakulProvider({ children }: { children: ReactNode }) {
 
   const asking = useRef(0);
   const goTo = useCallback(
-    async (area: string | null) => {
+    async (address: Address | null) => {
+      const area = address && areaFor(address, fullCatalog);
+      if (address && !area) return false;
       const mine = ++asking.current;
       if (area === IZMIR && !izmirData()) {
         setMoving(true);
@@ -309,12 +312,14 @@ export function MakulProvider({ children }: { children: ReactNode }) {
           }
           return false;
         }
-        // Beklerken başka bölge seçildi
+        // Beklerken başka adres seçildi
         if (mine !== asking.current) return false;
       }
       setMoving(false);
       setNoPrices(false);
-      if (latest.current.area !== area) update((s) => ({ area, picked: {}, choice: null, ticked: [], ordered: null, plan: { ...s.plan, log: null } }));
+      // Aynı fiyatların geçerli olduğu adres, seçilen marketi ve listeyi bozmaz
+      const same = (latest.current.area ?? fullCatalog.areas[0]) === (area ?? fullCatalog.areas[0]);
+      update((s) => same ? { address, area } : ({ address, area, picked: {}, choice: null, ticked: [], ordered: null, plan: { ...s.plan, log: null } }));
       return true;
     },
     [update, notify],

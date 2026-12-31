@@ -442,10 +442,6 @@ html { scroll-padding-top: 5.5rem; }
 
 /* Çok ürün ve çok market */
 .mm h1.prod { font-size: var(--t4); line-height: 1; overflow-wrap: anywhere; }
-.mm .area { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; border-bottom: 1px solid var(--line); font-weight: 500; }
-.mm .area > span { position: relative; flex: 0 1 auto; max-width: 70%; }
-.mm .area > span::after { content: ""; position: absolute; right: 16px; top: calc(50% - .36rem); width: .42rem; height: .42rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
-.mm .area select { appearance: none; -webkit-appearance: none; display: block; width: 100%; min-height: 44px; border: 0; border-radius: 14px; padding: 0 48px 0 16px; background: var(--fill); font-weight: 600; text-overflow: ellipsis; }
 .mm .page section > .o { margin-top: 4px; }
 .mm .nm a { display: inline-block; padding: .7rem 0; margin-block: -.4rem; }
 .mm .nm a:hover { text-decoration: underline; text-underline-offset: .2em; }
@@ -514,8 +510,6 @@ html { scroll-padding-top: 5.5rem; }
 /* Alışveriş: bölge ve liste yan yana iki düğme */
 .mm .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .mm .tools > * { flex: 1 1 9rem; border: 0; min-height: 0; }
-.mm .tools .area { gap: 0; font-size: 0; }
-.mm .tools .area > span { flex: 1; max-width: none; font-size: var(--t2); }
 .mm .tools summary { min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--fill); }
 .mm .tools details[open] { flex-basis: 100%; }
 .mm .tools :is(select, summary) { font-size: var(--t2); }
@@ -670,9 +664,6 @@ html { scroll-padding-top: 5.5rem; }
 .mm .credit { margin-top: 32px; }
 .mm .credit a { padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; }
 .mm .zone .gapnote { border: 2px solid currentColor; border-radius: 18px; padding: 8px 16px; max-width: 44rem; }
-.mm .zone .area { max-width: 32rem; border: 0; }
-.mm .zone .area > span { flex: 1; max-width: none; color: var(--ink); }
-.mm .zone .area select { width: 100%; color: var(--ink); }
 
 /* Verinin türü: örnek mi gerçek mi, fiyattan önce okunur */
 .mm .kind { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--t1); line-height: 1.38; font-weight: 500; }
@@ -680,6 +671,28 @@ html { scroll-padding-top: 5.5rem; }
 .mm .zone .kind b { background: var(--zi); color: var(--z); }
 .mm .kind a { display: inline-block; padding-block: 12px; }
 .mm .zone .kindrow { padding-bottom: 8px; }
+
+/* Adres */
+.mm .addr { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 44px; font-weight: 600; text-align: start; }
+.mm .addr.o { gap: 8px; }
+.mm .addr svg { flex: none; }
+.mm .addr[data-wait] { visibility: hidden; }
+.mm .addrform { display: grid; gap: 16px; }
+.mm .addrform .f input:disabled { opacity: .55; }
+.mm .addrform .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mm .addr > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm .fulladdr { white-space: pre-line; overflow-wrap: anywhere; }
+.mm .addrform .f i { font-style: normal; font-weight: 500; }
+.mm .addrform .trio .f { align-content: start; }
+.mm .addrform .f input { scroll-margin: 128px 0 48px; }
+.mm .addrform .trio .f i { display: block; }
+.mm .addrform [aria-invalid=true] { border: 2px solid currentColor; }
+.mm .addrform .sum { padding: 16px; border-radius: 18px; background: var(--fill); }
+.mm .finds { list-style: none; margin: 0; padding: 4px; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 18px; font-size: var(--t2); font-weight: 500; }
+.mm .finds:empty { display: none; }
+.mm .finds li { display: flex; align-items: center; min-height: 44px; padding: 4px 12px; border-radius: 14px; cursor: pointer; }
+.mm .finds li[aria-selected=true], .mm .finds li:hover { background: var(--fill); }
+.mm .addrform > .t { justify-self: center; min-height: 44px; }
 .mm .mk.cant .pr { font-size: var(--t3); color: var(--soft); }
 /* Telefonda ana sayfa listesi kısa kalır */
 @media (max-width: 760px) { .mm .picks.few > :nth-child(n + 5) { display: none; } }

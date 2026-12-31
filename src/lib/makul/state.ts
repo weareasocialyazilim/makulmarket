@@ -1,3 +1,4 @@
+import { areaFor, restoreAddress, type Address } from './address';
 import { isAllergen, type AllergenId } from './allergens';
 import { clampServings } from './engine';
 import { restoreOwnDish } from './dish-draft';
@@ -36,7 +37,9 @@ export interface AppState {
   atHome: string[];
   category: CategoryId | 'hepsi';
   delivery: boolean;
-  /** Teslimat bölgesi ya da İzmir. null: henüz seçilmedi, ilk bölge kullanılır */
+  /** Yalnızca bu cihazda kalır, hesaba gönderilmez */
+  address: Address | null;
+  /** Adresin fiyat bölgesi, adresten bulunur. null: adres yok, ilk bölge kullanılır */
   area: string | null;
   /** Market kimliğine göre seçilen teslimat seçeneği */
   picked: Record<string, number>;
@@ -68,6 +71,7 @@ export const initialState = (): AppState => ({
   atHome: ['yag', 'tuz', 'pul'],
   category: 'hepsi',
   delivery: true,
+  address: null,
   area: null,
   picked: {},
   choice: null,
@@ -100,6 +104,8 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     Object.fromEntries(
       Object.entries(obj(x)).filter((e): e is [string, number] => isItem(e[0]) && Number.isInteger(e[1]) && e[1] !== 0),
     );
+  // Adres sorulmadan önce İzmir'i seçmiş olanlar İzmir'de kalır
+  const address = restoreAddress(s.address ?? (catalog.isSample && s.area === IZMIR ? { il: IZMIR } : null));
   const p = obj(s.plan);
   const o = obj(s.ordered);
   const days = Array.isArray(p.days) && p.days.length === 7 ? p.days.map((d) => (isRecipe(d) ? d : null)) : base.plan.days;
@@ -123,7 +129,8 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     atHome: productList(s.atHome, base.atHome),
     category: isCategory(s.category) ? s.category : 'hepsi',
     delivery: s.delivery !== false,
-    area: typeof s.area === 'string' && (catalog.areas.includes(s.area) || (catalog.isSample && s.area === IZMIR)) ? s.area : null,
+    address,
+    area: address && areaFor(address, catalog),
     picked: Object.fromEntries(
       Object.entries(obj(s.picked)).filter((e): e is [string, number] => Number.isInteger(e[1])),
     ),

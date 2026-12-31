@@ -24,7 +24,7 @@ export default function Page() {
         {catalog.isSample && (
           <>
             <p><b>Örnek:</b> Karşılaştırmadaki marketler, fiyatlar ve teslimat kuralları bizim uydurduğumuz deneme verisidir.</p>
-            <p><b>Gerçek:</b> Şimdilik yalnızca İZMAR mağazalarının fiyatları gerçektir ve yalnızca bölge olarak İzmir seçilince görünür. Başka marketler ve şehirler için geçerli değildir. Bu liste İzmir Büyükşehir Belediyesi’nin açık verisidir; tarihi sayfanın başında, kaynağı ve lisansı sonunda yazar. Listeyi günde en çok bir kez yenileriz. Tek market olduğu için o bölgede karşılaştırma yapmayız; stok, şube ve teslimat bilgisi listede yoktur.</p>
+            <p><b>Gerçek:</b> Şimdilik yalnızca İZMAR mağazalarının fiyatları gerçektir ve yalnızca İzmir’deki adreslerde görünür. Başka marketler ve şehirler için geçerli değildir. Bu liste İzmir Büyükşehir Belediyesi’nin açık verisidir; tarihi sayfanın başında, kaynağı ve lisansı sonunda yazar. Listeyi günde en çok bir kez yenileriz. Tek market olduğu için orada karşılaştırma yapmayız; stok, şube ve teslimat bilgisi listede yoktur.</p>
             <p><b>Hal fiyatı:</b> İZMAR listesinde olmayan sebzelerde İzmir halinin ortalama toptan fiyatını ayrıca gösteririz, market tutarına eklemeyiz.</p>
           </>
         )}
@@ -32,8 +32,8 @@ export default function Page() {
         <p><b>Ürün fotoğrafları:</b> Temsilidir, ürünün türünü gösterir. Markası, paketi ve boyu farklı olabilir. Fotoğrafı olmayan üründe reyonunun simgesi durur. <Link href="/gorseller">Fotoğrafların sahipleri ve lisansları</Link></p>
         <h2>Market toplamı</h2>
         <p>Toplama ürünler, teslimat ücreti, poşet ve hizmet bedeli girer. Minimum sepetin altında kalan marketi önermeyiz. Bir ürün markette yoksa, onu başka marketten almanın bedelini de ekleriz.</p>
-        <h2>Bölgen</h2>
-        <p>Yalnızca seçtiğin bölgeye hizmet veren marketleri, o bölgenin fiyat ve teslimat kurallarıyla karşılaştırırız. Bölgeni Alışveriş, Marketler ya da Hesabım sayfasından değiştirebilirsin.</p>
+        <h2>Adresin</h2>
+        <p>Adresini yazarsan orada geçerli olan fiyatları gösteririz.{catalog.isSample && ' Adresin için gerçek fiyat yoksa örnek marketleri görürsün; bunlar gerçekte teslimat yapmaz.'} Adresini sayfaların başındaki konum düğmesinden değiştirebilirsin. Yalnızca bu cihazda kalır, markete de göndermeyiz. Siparişte kopyalayabilmen için listende görünür.</p>
         <h2>Marka fark etmez mi, eder mi?</h2>
         <p>Temel üründe her marketin aynı boydaki en ucuz markasını sayarız. Belirli bir marka istersen onu ayrıca arayıp ekleyebilirsin. Aynı ürünü marketler arasında barkoduyla, barkod yoksa marka, ad ve boyuyla eşleştiririz. Emin olamadığımızı ayrı ürün olarak bırakırız.</p>
         <h2>Artanı değerlendir</h2>

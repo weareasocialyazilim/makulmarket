@@ -5,7 +5,7 @@ import { recipes, swapTable } from './recipes';
 import { sampleCatalog } from './sample-catalog';
 import { isIzmarId } from './matching';
 import { IZMIR, createIzmir, emptyIzmir, type IzmirFile, type IzmirWorld } from './izmir';
-import { areaView } from './view';
+import { areaView, serves } from './view';
 import feedJson from '@/generated/price-feed.json';
 
 /** Bütün bölgeler ve marketler. Derlemeden önce scripts/prepare-price-feed.mjs yazar; null ise örnek veri kullanılır */
@@ -15,7 +15,7 @@ export const fullCatalog: Catalog = (feedJson as unknown as Catalog | null) ?? s
  * İzmir yalnızca örnek veri varken ayrı bir bölge gibi sunulur: İZMAR'ın açık listesiyle çalışır.
  * İzin veren marketlerin fiyatı gelince bölgeler zaten gerçek olur.
  */
-export const allAreas = fullCatalog.isSample ? [...fullCatalog.areas, IZMIR] : fullCatalog.areas;
+const isServed = (where: string) => (fullCatalog.isSample && where === IZMIR) || fullCatalog.markets.some((m) => serves(m.areas, where));
 let izmir: IzmirWorld | null = null;
 
 let area = fullCatalog.areas[0];
@@ -34,7 +34,7 @@ export const countFor: Parser['countFor'] = (...x) => parser.countFor(...x);
 
 /** Yalnızca tarayıcıda çağrılır: sunucudaki sayfalar ilk bölgeyle hazırlanır */
 export function setArea(wanted: string | null) {
-  const next = wanted && allAreas.includes(wanted) ? wanted : fullCatalog.areas[0];
+  const next = wanted && isServed(wanted) ? wanted : fullCatalog.areas[0];
   if (next === area) return;
   area = next;
   show();

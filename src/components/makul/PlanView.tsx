@@ -15,7 +15,6 @@ import { useMakul } from './MakulProvider';
 import { MenuCards } from './MenuCards';
 import { Money } from './Money';
 import { WaitingPage } from './Waiting';
-import { AreaPicker } from './PriceInfo';
 import { Page } from './Page';
 import { Stepper } from './Stepper';
 
@@ -200,7 +199,6 @@ export function PlanView() {
         </button>
       </div>
       <HalSection needs={lacks} />
-      <AreaPicker />
       <AllergenNotice />
       {plan.days.some((x) => !x) && (
         <Leftovers
