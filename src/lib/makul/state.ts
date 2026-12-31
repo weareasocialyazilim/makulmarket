@@ -2,7 +2,7 @@ import { areaFor, restoreAddress, type Address } from './address';
 import { isAllergen, type AllergenId } from './allergens';
 import { clampServings } from './engine';
 import { restoreOwnDish } from './dish-draft';
-import { isCategory, type Catalog, type CategoryId, type Meal, type Plan, type Recipe } from './types';
+import { isCategory, isWhen, type Catalog, type CategoryId, type Meal, type Plan, type Recipe, type When } from './types';
 import { IZMAR_ID, IZMIR } from './izmir';
 import { isShelfId } from './matching';
 
@@ -37,6 +37,8 @@ export interface AppState {
   atHome: string[];
   category: CategoryId | 'hepsi';
   delivery: boolean;
+  /** Ne zaman lazım? Karşılaştırmaya yalnızca bu zamana uyan teslimatlar girer */
+  when: When;
   /** Yalnızca bu cihazda kalır, hesaba gönderilmez */
   address: Address | null;
   /** Adresin fiyat bölgesi, adresten bulunur. null: adres yok, ilk bölge kullanılır */
@@ -71,6 +73,7 @@ export const initialState = (): AppState => ({
   atHome: ['yag', 'tuz', 'pul'],
   category: 'hepsi',
   delivery: true,
+  when: 'any',
   address: null,
   area: null,
   picked: {},
@@ -129,6 +132,7 @@ export function restoreState(raw: unknown, catalog: Catalog, recipes: Record<str
     atHome: productList(s.atHome, base.atHome),
     category: isCategory(s.category) ? s.category : 'hepsi',
     delivery: s.delivery !== false,
+    when: isWhen(s.when) ? s.when : 'any',
     address,
     area: address && areaFor(address, catalog),
     picked: Object.fromEntries(

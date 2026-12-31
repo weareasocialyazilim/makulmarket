@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { catalog, engine, formatCount, fullCatalog, inIzmir, tl, tlRound, type MarketQuote, type SplitQuote, unbroken } from '@/lib/makul';
+import { catalog, engine, formatCount, fullCatalog, inIzmir, tl, tlRound, type MarketQuote, type SplitQuote, type When, unbroken } from '@/lib/makul';
 import { EmptyCart } from './EmptyCart';
 import { BackLink } from './BackLink';
 import { pointsOf } from './HomeView';
 import { CheckIcon } from './icons';
-import { useMakul } from './MakulProvider';
+import { Instead } from './Instead';
+import { CANNOT_SEND, useMakul } from './MakulProvider';
 import { Journey } from './Journey';
 import { Money } from './Money';
 import { WaitingPage } from './Waiting';
@@ -22,6 +23,7 @@ const MIN_SPLIT_SAVING = 15;
 /** Bu kadar market satırı açık durur, kalanı tek dokunuşla açılır */
 const SHOWN = 5;
 const TABLE = 4;
+const TIMES: [When, string][] = [['any', 'Fark etmez'], ['now', 'Hemen'], ['slot', 'Randevulu']];
 
 export function CompareView() {
   const { state, ready, update, choose: chooseMarket, cart, meals, quotes, quoteOptions } = useMakul();
@@ -46,6 +48,7 @@ export function CompareView() {
     );
   }
 
+  const timed = state.delivery && state.when !== 'any';
   const best = quotes[0];
   const orderable = quotes.filter((q) => q.status === 'ok');
   const wins = best.status === 'ok';
@@ -57,7 +60,7 @@ export function CompareView() {
   const others = quotes.slice(wins ? 1 : 0).filter((q) => !isBad(q));
   /** Daha düşük görünen ama bu sepeti göndermeyen marketler, uygun olanların arasına karışmaz */
   const closed = quotes.filter(isBad);
-  const why = [closed.some((q) => q.status === 'below-min') && 'Minimum sepeti tutmayan', closed.some((q) => q.status === 'no-delivery') && 'teslimatı bilinmeyen'].filter(Boolean).join(' ya da ');
+  const why = [closed.some((q) => q.status === 'below-min') && 'Minimum sepeti tutmayan', closed.some((q) => q.status === 'no-time') && (state.when === 'now' ? 'hemen getirmeyen' : 'randevulu getirmeyen'), closed.some((q) => q.status === 'no-delivery') && 'teslimatı bilinmeyen'].filter(Boolean).join(' ya da ');
   const closedTitle = `${why[0]?.toLocaleUpperCase('tr')}${why.slice(1)} ${closed.length} market`;
   // Tek market fazla kaldıysa onu ayrıca saklamanın anlamı yok
   const shown = others.length > SHOWN + 1 ? others.slice(0, SHOWN) : others;
@@ -76,6 +79,15 @@ export function CompareView() {
         <>
           <BackLink href="/sepet" name="Sepet" />
           <Journey step={2} />
+          {/* Teslimatının türü bilinen market yoksa soru sonucu değiştirmez */}
+          {state.delivery && catalog.markets.some((m) => m.delivery.some((d) => d.kind)) && (
+            <div role="group" aria-labelledby="ne-zaman">
+              <p id="ne-zaman"><b>Ne zaman lazım?</b></p>
+              <div className="cats when">
+                {TIMES.map(([id, name]) => <button type="button" key={id} aria-pressed={state.when === id} onClick={() => update({ when: id })}>{name}</button>)}
+              </div>
+            </div>
+          )}
           {wins ? (
             <>
               <h1>{best.rest ? 'En uygunu ikisi birlikte: ' : 'En uygunu '}{nameOf(best).replace(' ', '\u00a0')}</h1>
@@ -96,6 +108,13 @@ export function CompareView() {
               <div className="big"><Money value={split.total} /></div>
               <p>Hiçbir market hepsini tek siparişte veremiyor, ama ikiye bölünce eksiksiz geliyor. {splitText(split, state.delivery)}</p>
               <button type="button" className="b" onClick={() => choose('split')}>İki listeyi gör</button>
+            </>
+          ) : timed ? (
+            <>
+              <h1>{state.when === 'now' ? 'Bu sepeti hemen' : 'Bu sepeti randevuyla'} getiren market yok</h1>
+              <p>Ürün ekleyerek minimum sepete ulaşabilir ya da başka zamanlara da bakabilirsin.</p>
+              <button type="button" className="b" onClick={() => update({ when: 'any' })}>Zaman fark etmez</button>
+              <Link className="o" href="/alisveris">Ürün ekle</Link>
             </>
           ) : (
             <>
@@ -186,19 +205,20 @@ const splitText = (split: SplitQuote, delivery: boolean) =>
     delivery ? '. İki teslimatın ücretleri dahil, ikisi de minimum sepeti geçiyor' : ''
   }.`;
 
-const isBad = (q: MarketQuote) => q.status === 'below-min' || q.status === 'no-delivery';
+const isBad = (q: MarketQuote) => CANNOT_SEND.includes(q.status);
 
 /** Toplamı oluşturan kalemler, eksikler ve teslimat seçenekleri */
 function MarketDetails({ quote: q }: { quote: MarketQuote }) {
   const { state, update } = useMakul();
   const noDelivery = q.status === 'no-delivery';
+  const noTime = q.status === 'no-time';
   const time = q.delivery && unbroken(q.delivery.option.time);
   return (
     <>
       <dl className="sums">
         {/* Ek ücret yoksa üstteki toplamın aynısıdır */}
         {Math.abs(q.total - q.subtotal) > 0.005 && <div><dt>Ürünler</dt><dd>{tl(q.subtotal)}</dd></div>}
-        <div><dt>Teslimat</dt><dd>{!state.delivery ? 'Mağazadan alacaksın' : noDelivery ? 'Bilinmiyor' : q.fee ? tl(q.fee) : 'Ücretsiz'}</dd></div>
+        <div><dt>Teslimat</dt><dd>{!state.delivery ? 'Mağazadan alacaksın' : noDelivery ? 'Bilinmiyor' : noTime ? 'Bu zamanda yok' : q.fee ? tl(q.fee) : 'Ücretsiz'}</dd></div>
         {state.delivery && q.extraFee > 0 && <div><dt>Poşet ve hizmet</dt><dd>{tl(q.extraFee)}</dd></div>}
         {q.rest && !isBad(q) && <div><dt>{catalog.markets[q.rest.market].name} siparişi</dt><dd>{tl(q.rest.total)}</dd></div>}
       </dl>
@@ -206,6 +226,7 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
         <p className="miss">Minimum sepet {tlRound(q.delivery.option.min)}. Sipariş için {tl(q.delivery.short)} daha eklemelisin.</p>
       )}
       {noDelivery && <p className="miss">Bu marketin teslimat kuralını bilmiyoruz. Yalnızca mağazadan alırsan karşılaştırabiliriz.</p>}
+      {noTime && <p className="miss">{state.when === 'now' ? 'Bu market hemen getirmiyor.' : 'Bu markette randevulu teslimat yok.'} “Fark etmez” seçersen öteki teslimatlarını görürsün.</p>}
       {isBad(q) && !q.items.length && <p className="miss">Sepetindeki ürünlerin hiçbiri bu markette yok.</p>}
       {q.missing.length > 0 && (
         <p className="miss">
@@ -215,6 +236,7 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
             : 'Kalanı başka markette tek başına minimum sepete ulaşmıyor.'}
         </p>
       )}
+      <Instead quote={q} />
       {q.rest && <PriceDate market={catalog.markets[q.rest.market]} named />}
       {q.options.length > 0 && (
         <details className="opts">
@@ -249,22 +271,24 @@ function MarketDetails({ quote: q }: { quote: MarketQuote }) {
 }
 
 function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: number | null; onChoose: () => void }) {
-  const { state } = useMakul();
+  const { state, cart } = useMakul();
   const bad = isBad(q);
   const shown = q.rest && !bad ? q.comparable : q.total;
   // Eksik ürün ya da minimum sepet, fiyat düşük görünse de satırda yazar
   const problem =
     q.status === 'no-delivery' ? 'Teslimatı bilinmiyor'
+      : q.status === 'no-time' ? (state.when === 'now' ? 'Hemen getirmiyor' : 'Randevulu teslimatı yok')
       : bad && q.delivery ? `Minimuma ${tlRound(q.delivery.short)} kaldı`
-        : q.rest ? `${q.missing.length} ürün başka marketten`
-        : q.missing.length > 1 ? `${q.missing.length} ürün yok`
-          : q.missing.length ? `${catalog.products[q.missing[0].product].name} yok` : null;
+        : q.rest ? `${q.missing.length} ürün başka marketten` : null;
   return (
     <details className={`mk ${bad ? 'cant' : ''}`}>
       <summary>
         <span>
           <b>{q.info.name}</b>
           <PriceDate market={q.info} />
+          {q.missing.length ? (
+            <small className="lacks">Eksik: {q.missing.length > 1 ? `${q.missing.length} ürün` : catalog.products[q.missing[0].product].name}</small>
+          ) : cart.every((x) => engine.hasPrice(x.product)) && <small className="full"><CheckIcon size={16} />Tam liste</small>}
           <small>
             {!state.delivery ? 'Mağazadan alacaksın' : q.delivery ? <>Teslimat {q.fee ? tl(q.fee) : 'ücretsiz'}<br />{q.delivery.option.time[0].toLocaleUpperCase('tr') + unbroken(q.delivery.option.time.slice(1))}</> : null}
           </small>
@@ -275,7 +299,7 @@ function MarketRow({ quote: q, best, onChoose }: { quote: MarketQuote; best: num
         </span>
       </summary>
       <MarketDetails quote={q} />
-      {q.status === 'no-delivery' ? null : bad ? (
+      {q.status === 'no-delivery' || q.status === 'no-time' ? null : bad ? (
         <Link className="b" href="/alisveris">Ürün ekle</Link>
       ) : (
         <button type="button" className="b" onClick={onChoose}>{nameOf(q)} ile listemi hazırla</button>

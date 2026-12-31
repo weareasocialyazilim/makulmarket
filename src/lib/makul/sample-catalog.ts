@@ -7,8 +7,8 @@ import type { Catalog, CategoryId, Market, Product } from './types';
  */
 
 const AREAS = ['Örnek Bölge 1', 'Örnek Bölge 2', 'Örnek Bölge 3'];
-const own = (time: string, min: number, fee: number, freeOver: number, areas?: string[]) => ({ name: 'Randevulu, kendi aracıyla', time, min, fee, freeOver, ...(areas && { areas }) });
-const fast = (time: string, min: number, fee: number, freeOver: number, areas?: string[]) => ({ name: 'Hızlı kurye', time, min, fee, freeOver, ...(areas && { areas }) });
+const own = (time: string, min: number, fee: number, freeOver: number, areas?: string[]) => ({ name: 'Randevulu, kendi aracıyla', kind: 'slot' as const, time, min, fee, freeOver, ...(areas && { areas }) });
+const fast = (time: string, min: number, fee: number, freeOver: number, areas?: string[]) => ({ name: 'Hızlı kurye', kind: 'now' as const, time, min, fee, freeOver, ...(areas && { areas }) });
 const cargo = (time: string, min: number, fee: number, freeOver: number) => ({ name: 'Kargo firmasıyla', time, min, fee, freeOver });
 
 const markets: (Market & { factor: number })[] = [

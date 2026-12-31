@@ -1,9 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { engine } from '@/lib/makul';
+import { useState } from 'react';
+import { catalog, engine, formatCount, type CartLine } from '@/lib/makul';
 import type { PastBasket } from '@/lib/makul/state';
+import { ProductWarning } from './Allergens';
 import { useMakul } from './MakulProvider';
+import { Picture } from './Picture';
+import { keepSize } from './ProductRow';
 
 const cartOf = (b: Pick<PastBasket, 'meals' | 'extra' | 'atHome'>) => engine.buildCart(b.meals, b.extra, b.atHome);
 const key = (lines: ReturnType<typeof cartOf>) => lines.map((x) => `${x.product}:${x.count}`).join();
@@ -45,12 +49,59 @@ export function PastBaskets() {
                   router.push('/sepet');
                 }}
               >
-                Getir
+                {cart.length ? 'Hepsini getir' : 'Getir'}
               </button>
+              <Pick day={day} lines={lines} />
             </li>
           );
         })}
       </ul>
     </section>
+  );
+}
+
+/** Eski sepetten yalnızca istenen ürünler şimdiki sepete eklenir */
+function Pick({ day, lines }: { day: string; lines: CartLine[] }) {
+  const { cart, addItems } = useMakul();
+  const [chosen, setChosen] = useState<string[]>([]);
+  const inCart = (id: string) => cart.some((x) => x.product === id);
+  const adding = lines.filter((x) => chosen.includes(x.product) && !inCart(x.product));
+  return (
+    <details className="onebyone">
+      <summary>Ürünleri tek tek seç</summary>
+      <ul>
+        {lines.map((x) => {
+          const p = catalog.products[x.product];
+          const has = inCart(x.product);
+          return (
+            <li key={x.product}>
+              <label className="chk">
+                <input
+                  type="checkbox"
+                  checked={has || chosen.includes(x.product)}
+                  disabled={has}
+                  onChange={(e) => setChosen(e.target.checked ? [...chosen, x.product] : chosen.filter((id) => id !== x.product))}
+                />
+                <Picture product={p} size="mini" />
+                <span>{keepSize(p.name)}<small>{has ? 'Sepetinde var' : formatCount(catalog, x.product, x.count)}</small></span>
+              </label>
+              <ProductWarning id={x.product} />
+            </li>
+          );
+        })}
+      </ul>
+      <button
+        type="button"
+        className="b"
+        disabled={!adding.length}
+        aria-label={`${day} sepetinden seçtiklerimi ekle`}
+        onClick={() => {
+          addItems(Object.fromEntries(adding.map((x) => [x.product, x.count])), `${adding.length} ürün sepete eklendi`);
+          setChosen([]);
+        }}
+      >
+        {adding.length ? `Seçtiğin ${adding.length} ürünü ekle` : 'Seçtiklerimi ekle'}
+      </button>
+    </details>
   );
 }

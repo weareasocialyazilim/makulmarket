@@ -1,4 +1,4 @@
-import type { CartLine, Catalog, DeliveryOption, Market, Meal, Plan, Recipe, Swaps } from './types';
+import { inTime, type CartLine, type Catalog, type DeliveryOption, type Market, type Meal, type Plan, type Recipe, type Swaps, type When } from './types.ts';
 
 export const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 export const MAX_SERVINGS = 12;
@@ -25,7 +25,8 @@ export interface Order {
   total: number;
 }
 
-export type QuoteStatus = 'ok' | 'incomplete' | 'below-min' | 'no-delivery';
+/** no-time: teslimat kuralı biliniyor ama istenen zamanda getirmiyor */
+export type QuoteStatus = 'ok' | 'incomplete' | 'below-min' | 'no-time' | 'no-delivery';
 
 export interface MarketQuote extends Order {
   info: Market;
@@ -46,13 +47,15 @@ export interface QuoteOptions {
   delivery: boolean;
   /** Market sırasına göre seçilen teslimat seçeneği */
   picked?: Record<number, number>;
+  /** Yalnızca bu zamana uyan teslimatlar sayılır */
+  when?: When;
 }
 
 /** Otomatik önerilerden elenecek yemekler için süzgeç */
 export type Allow = (meal: Meal) => boolean;
 
 const EPS = 1e-6;
-const STATUS_ORDER: Record<QuoteStatus, number> = { ok: 0, incomplete: 1, 'below-min': 2, 'no-delivery': 3 };
+const STATUS_ORDER: Record<QuoteStatus, number> = { ok: 0, incomplete: 1, 'below-min': 2, 'no-time': 3, 'no-delivery': 4 };
 
 export const clampServings = (n: number) => Math.min(MAX_SERVINGS, Math.max(1, Math.round(n) || 1));
 
@@ -138,7 +141,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
       ok: subtotal >= option.min,
       fee: option.freeOver && subtotal >= option.freeOver ? 0 : option.fee,
       short: Math.max(0, option.min - subtotal),
-    }));
+    })).filter((x) => inTime(x.option, o.when));
     const usable = options.filter((x) => x.ok).sort((a, b) => a.fee - b.fee);
     const delivery =
       usable.find((x) => x.index === pick) ?? usable[0] ?? [...options].sort((a, b) => a.short - b.short)[0];
@@ -173,7 +176,7 @@ export function createEngine(catalog: Catalog, recipes: Record<string, Recipe>, 
           : null;
         const gap = rest ? rest.total : missing.reduce((t, x) => t + lowest(x.product) * x.count, 0);
         const status: QuoteStatus =
-          !main.ok || !main.items.length ? (o.delivery && !info.delivery.length ? 'no-delivery' : 'below-min') : missing.length && !rest ? 'incomplete' : 'ok';
+          !main.ok || !main.items.length ? (!o.delivery || main.delivery ? 'below-min' : info.delivery.length ? 'no-time' : 'no-delivery') : missing.length && !rest ? 'incomplete' : 'ok';
         return { ...main, info, missing, rest, comparable: kurus(main.total + gap), status };
       })
       .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.comparable - b.comparable);

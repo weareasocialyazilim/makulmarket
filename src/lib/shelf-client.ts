@@ -43,6 +43,9 @@ export async function searchShelf(
   );
 }
 
+/** Bu markette olmayan ürünün orada satılan benzerleri */
+export const fetchInstead = (id: string, market: string) => get({ instead: id, market }, AbortSignal.timeout(20_000));
+
 export async function fetchByIds(ids: string[]): Promise<Pick<ShelfPage, 'markets' | 'products'>> {
   const parts: string[][] = [];
   for (let i = 0; i < ids.length; i += MAX_IDS) parts.push(ids.slice(i, i + MAX_IDS));

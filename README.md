@@ -73,7 +73,7 @@ Her marketin kendi dosyası vardır. İzni gelen market tek başına açılır, 
   "version": 2, "source": "Kaynak adı", "generatedAt": "2027-01-15T06:00:00+03:00",
   "market": {
     "id": "x", "name": "X Market", "url": "https://example.com", "extraFee": 4.9, "areas": ["Kadıköy, İstanbul"],
-    "delivery": [{ "name": "Randevulu", "time": "yarın", "min": 400, "fee": 49.9, "freeOver": 900 }]
+    "delivery": [{ "name": "Randevulu", "kind": "slot", "time": "yarın", "min": 400, "fee": 49.9, "freeOver": 900 }]
   },
   "listings": [
     { "sku": "123", "title": "Marka Tam Yağlı Süt 1 L", "brand": "Marka", "gtin": "barkod", "category": "sut", "price": 47.5,
@@ -85,9 +85,11 @@ Her marketin kendi dosyası vardır. İzni gelen market tek başına açılır, 
 
 - **Bölge:** `areas` fiyatların geçerli olduğu yerlerdir: `"İstanbul"` bütün ili, `"Kadıköy, İstanbul"` yalnızca ilçeyi anlatır. İl ve ilçe adları `src/content/iller.json` içindeki gibi yazılır. Bölgeye göre değişen teslimat kuralına kendi `areas` listesi yazılır. Aynı market bölgeye göre farklı fiyat uyguluyorsa her fiyat bölgesi ayrı bir market kimliğiyle verilir.
 - **Teslimat kuralı bilinmiyorsa** `delivery` boş bırakılır. Ücretsiz sayılmaz, yalnızca mağazadan alımda karşılaştırılır.
+- **Teslimat zamanı:** `kind` sipariş verince getirilen teslimatta `now`, gün ve saat seçilen teslimatta `slot` olur. Karşılaştırmadaki "Ne zaman lazım?" sorusu buna bakar. Bilinmiyorsa yazılmaz, o zaman yalnızca "Fark etmez" seçilince sayılır.
 - **Reyon:** `category`, `src/lib/makul/types.ts` içindeki `CATEGORIES` kimliklerinden biridir.
 - **Temel ürün:** `staple`, tariflerin kullandığı ürünün kimliğidir (`sample-catalog.ts`). Boyu aynı en ucuz marka "marka fark etmez" fiyatı olur. 830 g salçanın yerine 700 g'lık fiyat gelmez.
 - **Eşleştirme:** Aynı ürün önce barkodla, barkod yoksa marka, ad ve boyun hepsi aynıysa birleştirilir. Emin olunmayan ürün ayrı kalır. Derleme çıktısı kaç ürünün eşleştiğini ve neyin neden atlandığını yazar.
+- **Şüpheli fiyat:** Aynı ürünün öteki marketlerdeki ortanca fiyatının dörtte birinden ucuz olan fiyat gösterilmez ve derleme çıktısında sayılır. Koli yerine tek parçanın fiyatı yazılmış olabilir.
 - Depo herkese açık olduğu için fiyat dosyaları git'e girmez. Ürünlerin tamamı tarayıcıya inmez, `/api/products` arama sonucunu parça parça verir.
 
 ## Yayından önce

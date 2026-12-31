@@ -16,6 +16,7 @@ import { Money } from './Money';
 import { Page } from './Page';
 import { PastBaskets } from './PastBaskets';
 import { PriceLine } from './PriceLine';
+import { Shelves } from './Shelves';
 
 /** Çizgiye yalnızca sepetin tamamını tek başına veren marketler girer */
 export const pointsOf = (quotes: MarketQuote[]) =>
@@ -44,6 +45,7 @@ export function HomeView() {
     >
       <Steps />
       <Gap />
+      <Shelves />
       <section>
         <div className="head"><h2>Uygun ev yemekleri</h2><Link className="t" href="/yemek">Hepsi</Link></div>
         <DishList group="home" links mainOnly limit={6} onPick={(id) => { draftDish(id); router.push('/yemek'); }} />

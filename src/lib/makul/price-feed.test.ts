@@ -25,6 +25,18 @@ const line = (product: string, count = 1) => ({ product, count, for: [] });
 const milk = { staple: 'sut' };
 
 describe('market dosyaları', () => {
+  it('koli yerine tek parça fiyatı yazılmışsa o fiyatı göstermez, farklı boyu eşleştirmez', () => {
+    const { shelf, report } = build(
+      feed('x', [item('Alfa Su 60x180 ml', 2, { category: 'icecek' })]),
+      feed('y', [item('Alfa Su 60x180 ml', 220, { category: 'icecek' }), item('Alfa Su 180 ml', 4, { category: 'icecek' })]),
+    );
+    expect(shelf.map((p) => [p.packLabel, p.prices])).toEqual([['60 × 180 ml', [null, 220]], ['180 ml', [null, 4]]]);
+    expect(report.skipped).toEqual({ 'öteki marketlere göre şüpheli düşük fiyat': 1 });
+  });
+  it('gerçek bir indirimi şüpheli saymaz', () => {
+    const { shelf } = build(feed('x', [item('Alfa Süt 1 L', 20)]), feed('y', [item('Alfa Süt 1 L', 50)]));
+    expect(shelf[0].prices).toEqual([20, 50]);
+  });
   it('her marketi kendi kaynağı ve tarihiyle açar, temel ürüne en ucuz markayı yazar', () => {
     const { catalog, shelf, report } = build(
       feed('x', [item('Alfa Süt 1 L', 50, milk), item('Beta Süt 1 L', 45, { ...milk, url: 'https://example.com/beta' })]),

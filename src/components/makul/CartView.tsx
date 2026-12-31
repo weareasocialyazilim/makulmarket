@@ -10,6 +10,7 @@ import { Leftovers } from './Leftovers';
 import { pointsOf } from './HomeView';
 import { TrashIcon } from './icons';
 import { HalSection, MissingNote, missingInCart } from './Izmir';
+import { Limits } from './Limits';
 import { useMakul } from './MakulProvider';
 import { Journey } from './Journey';
 import { Money } from './Money';
@@ -32,6 +33,7 @@ export function CartView() {
   const whole = engine.bestTotal(cart, quoteOptions, quotes);
   /** Üstteki toplamı oluşturan siparişler: her satır alınacağı marketin fiyatını gösterir */
   const orders = whole?.split?.orders ?? (best?.status === 'ok' ? [best, ...(best.rest ? [best.rest] : [])] : []);
+  const timed = state.delivery && state.when !== 'any' ? (state.when === 'now' ? 'Hemen gelenler' : 'Randevulu teslimatlar') : null;
   const izmir = inIzmir();
   const lacks = izmir ? missingInCart(cart) : {};
   const priced = cart.length - Object.keys(lacks).length;
@@ -53,6 +55,8 @@ export function CartView() {
             {cart.length} ürün.{' '}
             {best?.status === 'ok' && `En uygunu ${best.info.name}${best.rest ? `, orada olmayanlar ${catalog.markets[best.rest.market].name} siparişinde` : ''}${state.delivery ? ', teslimat ve ek ücretler dahil' : ''}.`}
             {whole?.split && `Hepsi tek markette yok, ${whole.split.orders.map((x) => catalog.markets[x.market].name).join(' ve ')} birlikte tamamlıyor${state.delivery ? '. Teslimat ve ek ücretler dahil' : ''}.`}
+            {timed && best?.status !== 'no-time' && ` ${timed} arasında.`}
+            {best?.status === 'no-time' && `Seçtiğin zamanda getiren market yok. Zamanı karşılaştırmada değiştirebilirsin.`}
             {!whole && best?.status === 'below-min' && best.delivery && `En yakın marketin minimum sepetine ${tlRound(best.delivery.short)} kaldı.`}
           </p>
         </>
@@ -62,6 +66,7 @@ export function CartView() {
       ) : (
         <>
           <PriceLine shown points={pointsOf(quotes)} />
+          {state.delivery && <Limits orders={orders.length ? orders : best && best.items.length > 0 && best.status !== 'no-time' ? [best] : []} />}
           {cart.length > 0 && <Link className="b" href="/karsilastir">Marketleri karşılaştır</Link>}
         </>
       )}

@@ -78,16 +78,21 @@ function readFeed(raw: unknown, id: string, now: number): MarketFeed {
   check(Array.isArray(m.delivery), 'teslimat listesi');
   for (const d of m.delivery as unknown[]) {
     check(isObj(d) && text(d.name) && text(d.time) && money(d.min) && money(d.fee) && money(d.freeOver), 'teslimat kuralı');
+    check(d.kind === undefined || d.kind === 'now' || d.kind === 'slot', 'teslimat türü');
     check(d.areas === undefined || (textList(d.areas) && d.areas.every((a) => (m.areas as string[]).includes(a))), 'teslimat bölgesi');
   }
   check(Array.isArray(raw.listings), 'listings yok');
   return raw as unknown as MarketFeed;
 }
 
+/** Ortanca fiyatın bu kadarda birinden ucuz olan fiyat gösterilmez */
+const ODD_PRICE = 4;
+
 /** Eşleşen ürünleri site ürününe çevirir. Aynı markette birden çok kayıt varsa en ucuzu alınır */
 export function toShelf(all: Listing[], markets: Pick<Market, 'id'>[], o?: { allowInternalGtin?: boolean }) {
   const at = new Map(markets.map((m, i) => [m.id, i]));
   const { groups, skipped } = matchListings(all, o);
+  let odd = 0;
   const products = groups.map((g): Product => {
     const best: (Listing | null)[] = markets.map(() => null);
     const weighed = Boolean(g.listings[0].weighed);
@@ -96,6 +101,14 @@ export function toShelf(all: Listing[], markets: Pick<Market, 'id'>[], o?: { all
     for (const l of g.listings) {
       const m = at.get(l.market)!;
       if (!best[m] || priceOf(l) < priceOf(best[m])) best[m] = l;
+    }
+    // Koli yerine tek parçanın fiyatı yazılmış olabilir: ötekilerin dörtte birinden ucuzsa o markette fiyatı bilinmiyor sayılır
+    const known = best.flatMap((l) => (l ? [priceOf(l)] : [])).sort((a, b) => a - b);
+    for (let i = 0; i < best.length; i++) {
+      if (best[i] && known.length > 1 && priceOf(best[i]!) * ODD_PRICE < known[known.length >> 1]) {
+        best[i] = null;
+        odd++;
+      }
     }
     // Ad olarak büyük harfle yazılmamış ilk başlığı göster
     const shown = g.listings.find((l) => l.title !== l.title.toLocaleUpperCase('tr')) ?? g.listings[0];
@@ -111,7 +124,7 @@ export function toShelf(all: Listing[], markets: Pick<Market, 'id'>[], o?: { all
   });
   return {
     products,
-    skipped,
+    skipped: odd ? { ...skipped, 'öteki marketlere göre şüpheli düşük fiyat': odd } : skipped,
     matched: { barkod: groups.filter((g) => g.by === 'barkod').length, ad: groups.filter((g) => g.by === 'ad').length },
   };
 }

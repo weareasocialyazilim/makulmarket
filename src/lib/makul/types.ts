@@ -19,8 +19,14 @@ export const isCategory = (x: unknown): x is CategoryId => CATEGORIES.some(([id]
 /** Yenilip içilen reyonlar: yalnızca bunlarda alerjen bilgisi aranır */
 export const isFood = (c: CategoryId) => !['ev', 'kisisel', 'evcil'].includes(c);
 
+/** Alışveriş ne zaman gelsin? */
+export type When = 'any' | 'now' | 'slot';
+export const isWhen = (x: unknown): x is When => x === 'any' || x === 'now' || x === 'slot';
+
 export interface DeliveryOption {
   name: string;
+  /** now: sipariş verince yola çıkar. slot: gün ve saat seçilir. Boşsa ikisi de değil ya da bilinmiyor */
+  kind?: 'now' | 'slot';
   /** Tahmini teslimat zamanı, ekranda olduğu gibi gösterilir */
   time: string;
   /** Sipariş için gereken en az ürün tutarı */
@@ -31,6 +37,8 @@ export interface DeliveryOption {
   /** Bu kuralın geçerli olduğu teslimat bölgeleri. Yoksa marketin her yerinde geçerlidir */
   areas?: string[];
 }
+
+export const inTime = (d: DeliveryOption, when: When = 'any') => when === 'any' || d.kind === when;
 
 export interface Market {
   id: string;

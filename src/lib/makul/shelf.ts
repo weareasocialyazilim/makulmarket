@@ -62,6 +62,11 @@ export function createShelf(products: Product[], { markets, areas }: Pick<Catalo
         .slice(0, limit)
         .map((x) => x.p);
     },
+    /** Bir markette bulunmayan ürünün yerine o markette satılan benzerleri */
+    insteadOf(id: string, market: number, limit = 3): Product[] {
+      const p = byId.get(id);
+      return p ? this.similar(p, Infinity).filter((x) => x.prices[market] != null).slice(0, limit) : [];
+    },
     search({ text = '', category, staple, sort = 'onerilen', area, page = 0 }: ShelfQuery) {
       const openIn = (a: string) => markets.map((m) => serves(m.areas, a));
       const asOf = area ? openIn(area) : [];

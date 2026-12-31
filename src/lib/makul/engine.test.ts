@@ -52,6 +52,31 @@ describe('teslimat ve ücretler', () => {
   });
 });
 
+describe('ne zaman lazım', () => {
+  const timed = createEngine({ ...small, markets: [
+    { ...small.markets[0], delivery: [{ ...door, kind: 'now', min: 100, fee: 30, freeOver: 0 }, { ...door, kind: 'slot', min: 100, fee: 5, freeOver: 0 }] },
+    { ...small.markets[1], delivery: [{ ...door, min: 50, fee: 0, freeOver: 0 }] },
+  ] }, {}, {});
+  const cart = [line('un', 4)];
+  it('yalnızca istenen zamandaki teslimatı sayar', () => {
+    expect(timed.order(0, cart, { ...on, when: 'any' }).fee).toBe(5);
+    expect(timed.order(0, cart, { ...on, when: 'now' }).fee).toBe(30);
+    // Eski seçim yeni zamana uymuyorsa geçersizdir
+    expect(timed.order(0, cart, { ...on, when: 'now' }, 1).delivery?.index).toBe(0);
+  });
+  it('türü bilinmeyen teslimatı hemen ya da randevulu saymaz', () => {
+    expect(timed.quote(cart, { ...on, when: 'now' }).map((q) => [q.info.id, q.status])).toEqual([['x', 'ok'], ['y', 'no-time']]);
+    expect(timed.quote(cart, { ...on, when: 'any' })[0].info.id).toBe('y');
+  });
+  it('mağazadan alırken zamana bakmaz', () => {
+    expect(timed.quote(cart, { delivery: false, when: 'now' }).every((q) => q.status === 'ok')).toBe(true);
+  });
+  it('uydurma kayıt değerini almaz', () => {
+    expect(restoreState({ when: 'dun' }, catalog, recipes).when).toBe('any');
+    expect(restoreState({ when: 'slot' }, catalog, recipes).when).toBe('slot');
+  });
+});
+
 describe('market karşılaştırması', () => {
   it('minimumun altındaki marketi ucuz olsa da öne almaz', () => {
     const q = e.quote([line('un', 1), line('su', 5)], on);

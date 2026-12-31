@@ -2,11 +2,13 @@
 
 import { areaFor, type Address } from '@/lib/makul/address';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { IZMAR_ID, IZMIR, addProducts, catalog, engine, fullCatalog, inIzmir, izmirData, recipes, setArea, type CartLine, type MarketQuote, type Meal, type Order } from '@/lib/makul';
+import { IZMAR_ID, IZMIR, addProducts, catalog, engine, fullCatalog, inIzmir, izmirData, recipes, setArea, type CartLine, type MarketQuote, type Meal, type Order, type When } from '@/lib/makul';
 import { isIzmarId, isShelfId } from '@/lib/makul/matching';
 import { fetchByIds, loadIzmir } from '@/lib/shelf-client';
 import { initialState, remember, restoreState, type AppState, type PastBasket } from '@/lib/makul/state';
 
+/** Bu durumdaki market sepeti gönderemez */
+export const CANNOT_SEND: MarketQuote['status'][] = ['below-min', 'no-time', 'no-delivery'];
 const STORAGE_KEY = 'makulmarket-v1';
 
 interface Choice {
@@ -36,8 +38,12 @@ interface MakulContextValue {
   meals: Meal[];
   cart: CartLine[];
   quotes: MarketQuote[];
-  quoteOptions: { delivery: boolean; picked: Record<number, number> };
+  quoteOptions: { delivery: boolean; picked: Record<number, number>; when: When };
   changeCount: (product: string, delta: number) => void;
+  /** Birkaç ürünü birden ekler, tek dokunuşla geri alınır */
+  addItems: (counts: Record<string, number>, text: string) => void;
+  /** Markalı bir ürünün yerine benzerini koyar */
+  swapItem: (from: string, to: string, count: number) => void;
   search: (text: string) => boolean;
   /** Listeden seçilen yemeği malzemeleriyle açar */
   draftDish: (recipe: string) => void;
@@ -275,6 +281,21 @@ export function MakulProvider({ children }: { children: ReactNode }) {
     [undoable],
   );
 
+  const addItems = useCallback(
+    (counts: Record<string, number>, text: string) =>
+      undoable((s) => {
+        const { extra, atHome, plan } = Object.entries(counts).reduce((now, [id, n]) => ({ ...now, ...countChange(now, id, n) }), s);
+        return { extra, atHome, plan };
+      }, text),
+    [undoable],
+  );
+
+  const swapItem = useCallback(
+    (from: string, to: string, count: number) =>
+      undoable(({ extra: { [from]: _, ...extra } }) => ({ extra: { ...extra, [to]: (extra[to] ?? 0) + count } }), `Yerine ${catalog.products[to].name} geldi`),
+    [undoable],
+  );
+
   const choose = useCallback(
     (choice: string) =>
       update((s) => ({
@@ -331,7 +352,7 @@ export function MakulProvider({ children }: { children: ReactNode }) {
     const picked = Object.fromEntries(
       catalog.markets.flatMap((m, i) => (m.id in state.picked ? [[i, state.picked[m.id]]] : [])),
     );
-    const quoteOptions = { delivery: state.delivery && !inIzmir(), picked };
+    const quoteOptions = { delivery: state.delivery && !inIzmir(), picked, when: state.when };
     const quotes = cart.length ? engine.quote(cart, quoteOptions) : [];
     let choice: Choice | null = null;
     if (inIzmir()) {
@@ -342,23 +363,23 @@ export function MakulProvider({ children }: { children: ReactNode }) {
       if (split) choice = { orders: split.orders, left: [] };
     } else if (state.choice) {
       const q = quotes.find((x) => x.info.id === state.choice);
-      if (q && q.status !== 'below-min' && q.status !== 'no-delivery') {
+      if (q && !CANNOT_SEND.includes(q.status)) {
         choice = q.rest ? { orders: [q, q.rest], left: [] } : { orders: [q], left: q.missing };
       }
     }
-    const orderKey = `${state.choice}|${quoteOptions.delivery}|${cart.map((x) => `${x.product}:${x.count}`).join()}`;
+    const orderKey = `${state.choice}|${quoteOptions.delivery}${quoteOptions.delivery && state.when !== 'any' ? state.when : ''}|${cart.map((x) => `${x.product}:${x.count}`).join()}`;
     return { meals, cart, quoteOptions, quotes, choice, orderKey };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.area, state.picked, state.choice, loads]);
+  }, [state.meals, state.plan, state.extra, state.atHome, state.delivery, state.when, state.area, state.picked, state.choice, loads]);
 
   const { orderKey, ...shared } = derived;
   const orderedAt = derived.choice && state.ordered?.key === orderKey ? state.ordered.at : null;
   const setOrdered = useCallback((done: boolean) => update({ ordered: done ? { key: orderKey, at: Date.now() } : null }), [update, orderKey]);
 
   const value = useMemo(
-    () => ({ orderedAt, setOrdered, state: izmir ? { ...state, delivery: false } : state, saved: state, hydrated, goTo, moving, noPrices, retryPrices, hidden, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, ...shared }),
+    () => ({ orderedAt, setOrdered, state: izmir ? { ...state, delivery: false } : state, saved: state, hydrated, goTo, moving, noPrices, retryPrices, hidden, ready, update, changeCount, addItems, swapItem, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, ...shared }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [orderedAt, setOrdered, state, hydrated, goTo, moving, noPrices, retryPrices, hidden, ready, update, changeCount, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, derived],
+    [orderedAt, setOrdered, state, hydrated, goTo, moving, noPrices, retryPrices, hidden, ready, update, changeCount, addItems, swapItem, search, draftDish, choose, bringBack, replace, unloaded, retryItems, notify, undoable, remove, message, undo, derived],
   );
   return <MakulContext.Provider value={value}>{children}</MakulContext.Provider>;
 }

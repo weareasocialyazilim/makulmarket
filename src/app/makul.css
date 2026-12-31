@@ -730,3 +730,36 @@ html { scroll-padding-top: 5.5rem; }
 .mm .sources img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
 .mm .sources a { display: flex; align-items: center; min-height: 44px; }
 .mm .sources .by { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; font-size: var(--t1); }
+
+/* Ne zaman lazım: üç seçenek hep yan yana sığar */
+.mm .zone .cats.when { width: 100%; margin-inline: 0; padding-inline: 0; flex-wrap: nowrap; }
+.mm .cats.when button { flex: 1 1 auto; padding: 0 12px; }
+
+/* Minimum sepet ve ücretsiz teslimat */
+.mm .limits { display: grid; gap: 16px; }
+.mm .limits > div { display: grid; gap: 8px; }
+.mm .limits .bar { height: 8px; border-radius: 4px; overflow: hidden; }
+
+/* Olmayan ürünün benzeri */
+.mm .instead { display: grid; gap: 8px; justify-items: start; }
+.mm .instead .li { width: 100%; margin: 0; }
+.mm .zone .instead .li > li + li { border-color: color-mix(in srgb, var(--zi) 25%, transparent); }
+.mm .page .mk .instead .li { padding: 0; margin: 0; }
+
+/* Eski sepetten seçme */
+.mm .li .onebyone { flex: 1 1 100%; border: 0; padding-bottom: 0; }
+.mm .onebyone > summary { min-height: 44px; font-size: var(--t1); }
+.mm .onebyone li { padding: 4px 0; }
+.mm .onebyone .chk { gap: 16px; font-weight: 600; }
+.mm .onebyone .b { margin: 8px 0; }
+
+/* Ana sayfada reyonlar: telefonda kayar, geniş ekranda iki sıra */
+.mm .aisles { display: grid; grid-auto-flow: column; grid-auto-columns: 6rem; gap: 8px; overflow-x: auto; margin: 8px -16px 0; padding: 4px 16px; scrollbar-width: none; }
+.mm .aisles::-webkit-scrollbar { display: none; }
+.mm .aisles a { display: grid; gap: 8px; align-content: start; height: 100%; font-size: var(--t1); line-height: 1.25; font-weight: 600; text-align: center; border-radius: 18px; }
+.mm .aisles .pic { width: 100%; }
+@media (min-width: 761px) { .mm .aisles { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; overflow: visible; margin-inline: 0; padding-inline: 0; } .mm .aisles .pic { width: 70%; margin-inline: auto; } }
+
+/* Markette bütün ürünler var mı */
+.mm .mk .full { display: flex; align-items: center; gap: 4px; color: inherit; font-weight: 700; }
+.mm .mk .lacks { color: var(--warn); font-weight: 700; }
